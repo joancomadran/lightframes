@@ -2,6 +2,7 @@ import { StrictMode, useEffect } from 'react'
 import { Analytics } from '@vercel/analytics/react'
 import App from './App'
 import { trackEditorOpened } from './lib/analytics'
+import { recordReturningVisit } from './lib/returningVisit'
 import './index.css'
 
 // iOS Safari only hands touches to the page where it sees a listener, and React listens on the
@@ -12,6 +13,7 @@ window.addEventListener('pointerdown', () => {}, { passive: true })
 export default function EditorRoot() {
   useEffect(() => {
     trackEditorOpened()
+    recordReturningVisit()
   }, [])
 
   return (

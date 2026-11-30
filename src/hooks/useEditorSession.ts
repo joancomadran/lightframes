@@ -12,6 +12,7 @@ import {
   trackPresetApplied,
   trackToolUsed,
 } from "../lib/analytics";
+import { noteSuccessfulExport } from "../lib/starNudge";
 import {
   downloadBlob,
   fetchSampleImage,
@@ -1131,6 +1132,7 @@ export function useEditorSession({
         setStatus(message);
         showToast(message);
         trackExportCompleted(written.length, options.format);
+        noteSuccessfulExport();
       } catch (error) {
         trackExportFailed(options.format, coarseExportReason(error));
         setStatus(copy.status.exportFailed);
