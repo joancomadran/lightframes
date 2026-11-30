@@ -250,6 +250,21 @@ export function trackExportCompleted(count: number, format: string): void {
   })
 }
 
+/** Days from the first editor visit to a later calendar day. No identifiers. */
+export type DaysSinceFirst = '1' | '2-7' | '8-30' | '30+'
+
+export function trackReturningVisit(daysSinceFirst: DaysSinceFirst): void {
+  emit('returning_visit', { days_since_first: daysSinceFirst })
+}
+
+export function trackStarNudgeShown(): void {
+  emit('star_nudge_shown')
+}
+
+export function trackStarNudgeClicked(): void {
+  emit('star_nudge_clicked')
+}
+
 export function trackExportFailed(format: string, reason: ExportFailReason): void {
   emit('export_failed', { format, reason })
 }

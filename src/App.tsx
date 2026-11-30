@@ -26,6 +26,7 @@ import { HistogramIcon, PhoneDock, PhoneSheetHead } from './components/PhoneDock
 import { PresetsPanel } from './components/PresetsPanel'
 import { PreviewCanvas, type PreviewApi } from './components/PreviewCanvas'
 import { ShortcutsDialog } from './components/ShortcutsDialog'
+import { StarNudge } from './components/StarNudge'
 import { Toast } from './components/Toast'
 import { ToneCurvePanel } from './components/ToneCurvePanel'
 import { Toolbar } from './components/Toolbar'
@@ -814,6 +815,7 @@ export default function App() {
       </ConfirmDialog>
 
       <Toast toast={session.toast} onDismiss={session.dismissToast} />
+      <StarNudge />
     </div>
   )
 }

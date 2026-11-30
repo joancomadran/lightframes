@@ -36,6 +36,11 @@ const en = {
     'Your photos never leave your device. Editing runs in your browser and nothing is uploaded. The first time you remove an object, its AI model is downloaded from Hugging Face.',
   github: 'Star on GitHub',
   githubTitle: 'Lightframes is open source — star it on GitHub',
+  starNudge: {
+    message: "Enjoying Lightframes? It's free and open source. A star on GitHub helps a lot.",
+    action: 'Star on GitHub',
+    dismiss: 'Dismiss',
+  },
   donate: 'Buy me a coffee',
   donateCompact: 'Donate',
   donateTitle: 'Lightframes is free — buy me a coffee to keep it that way',
@@ -293,6 +298,11 @@ const es: EditorCopy = {
     'Tus fotos no salen de tu dispositivo. La edición se hace en el navegador, sin subir archivos. La primera vez que borras un objeto, el modelo de IA se descarga de Hugging Face.',
   github: 'Estrella en GitHub',
   githubTitle: 'Lightframes es open source: dale una estrella en GitHub',
+  starNudge: {
+    message: '¿Te gusta Lightframes? Es gratis y open source. Una estrella en GitHub ayuda mucho.',
+    action: 'Dar estrella en GitHub',
+    dismiss: 'Cerrar',
+  },
   donate: 'Invítame a un café',
   donateCompact: 'Donar',
   donateTitle: 'Lightframes es gratis: invítame a un café para que siga siéndolo',
