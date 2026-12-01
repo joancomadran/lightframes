@@ -44,7 +44,7 @@ test('copy matches the English and Spanish thank-you modal', () => {
   assert.equal(donateHref(), 'https://buymeacoffee.com/devcoma')
 })
 
-test('the modal shows after the first successful export, once', () => {
+test('the modal shows after every successful export, whatever happened last time', () => {
   const events = capture()
   const store = memory()
   let shown = 0
@@ -54,40 +54,29 @@ test('the modal shows after the first successful export, once', () => {
 
   assert.equal(noteSuccessfulExport(store), true)
   assert.equal(shown, 1)
-  assert.deepEqual(events, [{ name: 'star_nudge_shown', props: undefined }])
   assert.deepEqual(readStarNudge(store), { exports: 1, outcome: 'shown' })
 
-  assert.equal(noteSuccessfulExport(store), false)
-  assert.equal(shown, 1)
-  assert.equal(events.length, 1)
-
   markStarNudgeOutcome('dismissed', store)
-  assert.equal(noteSuccessfulExport(store), false)
   assert.equal(readStarNudge(store).outcome, 'dismissed')
-  assert.equal(events.length, 1)
+  assert.equal(noteSuccessfulExport(store), true)
+  assert.equal(shown, 2)
 
   markStarNudgeOutcome('clicked', store)
-  assert.equal(noteSuccessfulExport(store), false)
+  assert.equal(noteSuccessfulExport(store), true)
   markStarNudgeOutcome('donated', store)
-  assert.equal(noteSuccessfulExport(store), false)
-  assert.deepEqual(events, [
-    { name: 'star_nudge_shown', props: undefined },
-    { name: 'star_nudge_clicked', props: undefined },
-    { name: 'star_nudge_donate_clicked', props: undefined },
-  ])
+  assert.equal(noteSuccessfulExport(store), true)
+  assert.equal(shown, 4)
+  assert.deepEqual(
+    events.map((event) => event.name),
+    ['star_nudge_shown', 'star_nudge_shown', 'star_nudge_clicked', 'star_nudge_shown', 'star_nudge_donate_clicked', 'star_nudge_shown'],
+  )
   const stored = JSON.parse(store.data[STAR_NUDGE_STORAGE_KEY])
-  assert.equal(stored.exports, 1)
-  assert.equal(stored.outcome, 'donated')
+  assert.equal(stored.exports, 4)
+  assert.equal(stored.outcome, 'shown')
   assert.equal(Object.keys(stored).sort().join(','), 'exports,outcome')
 
   unsubscribe()
   setAnalyticsTransportForTests(null)
-})
-
-test('a device that counted one export under the old rule still gets the modal once', () => {
-  const store = memory({ [STAR_NUDGE_STORAGE_KEY]: JSON.stringify({ exports: 1 }) })
-  assert.equal(noteSuccessfulExport(store), true)
-  assert.equal(noteSuccessfulExport(store), false)
 })
 
 test('a broken store or a throwing subscriber cannot escape the export', () => {
@@ -100,8 +89,9 @@ test('a broken store or a throwing subscriber cannot escape the export', () => {
       throw new Error('quota')
     },
   }
-  assert.equal(noteSuccessfulExport(broken), false)
-  assert.equal(noteSuccessfulExport(null), false)
+  // No storage still shows the modal.
+  assert.equal(noteSuccessfulExport(broken), true)
+  assert.equal(noteSuccessfulExport(null), true)
 
   const store = memory()
   const unsubscribe = subscribeStarNudge(() => {

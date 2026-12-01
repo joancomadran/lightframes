@@ -8,9 +8,6 @@ const GITHUB_REPO = 'https://github.com/joancomadran/lightframes'
 /** Buy Me a Coffee page. Swap the handle if the account uses a different one. */
 const DONATE_URL = 'https://buymeacoffee.com/devcoma'
 
-/** Exports needed before the modal shows: right after the first one. */
-const SHOW_AFTER_EXPORTS = 1
-
 /** `clicked` is the GitHub star, `donated` the coffee link. */
 export type StarNudgeOutcome = 'shown' | 'dismissed' | 'clicked' | 'donated'
 
@@ -79,35 +76,30 @@ function writeStarNudge(store: KeyValueStore, state: StarNudgeState): void {
 }
 
 /**
- * Count one successful export. The modal is offered after the first one, once per device.
- * Returns true only on the export that should reveal it.
+ * Count one successful export and show the thank-you modal. It opens after every export,
+ * even when storage is blocked; the stored count and last outcome are only bookkeeping.
  */
 export function noteSuccessfulExport(store: KeyValueStore | null = browserStore()): boolean {
   try {
-    if (!store) return false
-    const state = readStarNudge(store)
-    if (state.outcome) return false
-    const exports = state.exports + 1
-    if (exports < SHOW_AFTER_EXPORTS) {
-      writeStarNudge(store, { exports })
-      return false
+    if (store) {
+      const state = readStarNudge(store)
+      writeStarNudge(store, { exports: state.exports + 1, outcome: 'shown' })
     }
-    writeStarNudge(store, { exports, outcome: 'shown' })
-    trackStarNudgeShown()
-    for (const listener of listeners) {
-      try {
-        listener()
-      } catch {
-        // A UI subscriber must not break the export that just finished.
-      }
-    }
-    return true
   } catch {
-    return false
+    // Storage can be full or blocked. The modal still shows.
   }
+  trackStarNudgeShown()
+  for (const listener of listeners) {
+    try {
+      listener()
+    } catch {
+      // A UI subscriber must not break the export that just finished.
+    }
+  }
+  return true
 }
 
-/** Remember a dismiss or a click so the modal never comes back. A click still reports if storage fails. */
+/** Remember how the modal was closed. A click still reports if storage fails. */
 export function markStarNudgeOutcome(
   outcome: 'dismissed' | 'clicked' | 'donated',
   store: KeyValueStore | null = browserStore(),

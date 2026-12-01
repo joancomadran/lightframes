@@ -16,7 +16,7 @@ async function exportActive(page: Page, spanish: boolean) {
   await expect(dialog).toHaveCount(0)
 }
 
-test('the thank-you modal opens after the first export, then Escape dismisses it for good', async ({ page }) => {
+test('the thank-you modal opens after every export, and Escape closes it', async ({ page }) => {
   await page.goto('/editor')
   await openSample(page, false)
 
@@ -52,10 +52,10 @@ test('the thank-you modal opens after the first export, then Escape dismisses it
     .toContain('"outcome":"dismissed"')
 
   await exportActive(page, false)
-  await expect(modal).toHaveCount(0)
+  await expect(modal).toBeVisible()
 })
 
-test('the Spanish modal records a star click, and a coffee click on another device', async ({ page, context }) => {
+test('the Spanish modal records a star click, then a coffee click on the next export', async ({ page, context }) => {
   await openSample(page, true)
   await exportActive(page, true)
 
@@ -71,8 +71,7 @@ test('the Spanish modal records a star click, and a coffee click on another devi
     .poll(() => page.evaluate(() => localStorage.getItem('lightframes:star-nudge')))
     .toContain('"outcome":"clicked"')
 
-  // A fresh browser: the coffee link closes it too.
-  await page.evaluate(() => localStorage.removeItem('lightframes:star-nudge'))
+  // The next export shows it again, and the coffee link closes it too.
   await exportActive(page, true)
   await expect(modal).toBeVisible()
   const coffeePopup = context.waitForEvent('page')
@@ -91,7 +90,6 @@ test('Not now and the backdrop both dismiss the modal', async ({ page }) => {
   await modal.getByRole('button', { name: 'Not now' }).click()
   await expect(modal).toHaveCount(0)
 
-  await page.evaluate(() => localStorage.removeItem('lightframes:star-nudge'))
   await exportActive(page, false)
   await expect(modal).toBeVisible()
   await page.mouse.click(5, 5)
