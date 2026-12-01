@@ -41,15 +41,16 @@ async function exportWith(page: Page, metadataLabel: string) {
     dialog.getByRole('button', { name: 'Export', exact: true }).click(),
   ])
   const path = await download.path()
+  // The thank-you modal opens after every export: close it before the next one.
+  const thanks = page.getByRole('dialog', { name: 'Enjoying Lightframes?' })
+  await expect(thanks).toBeVisible()
+  await page.keyboard.press('Escape')
+  await expect(thanks).toHaveCount(0)
   return parseSourceExif(new Uint8Array(await readFile(path)))
 }
 
 test('dropping a photo opens it, and the export keeps its camera data', async ({ page }) => {
   const bytes = await cameraJpeg()
-  // This test exports three times: keep the one-time thank-you modal out of the way.
-  await page.addInitScript(() => {
-    localStorage.setItem('lightframes:star-nudge', JSON.stringify({ exports: 1, outcome: 'dismissed' }))
-  })
   await page.goto('/editor')
   await expect(page.getByText('or drop photos or a folder anywhere on this page')).toBeVisible()
 
