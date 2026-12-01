@@ -39,6 +39,14 @@ const en = {
   },
   privacyNote:
     'Your photos never leave your device. Editing runs in your browser and nothing is uploaded. The first time you remove an object, its AI model is downloaded from Hugging Face.',
+  houseAd: {
+    label: 'Advertise here',
+    title: 'Your ad could appear here',
+    shortTitle: 'Your ad here',
+    detail: 'Reach photographers while they edit.',
+    cta: 'Contact',
+    ctaTitle: 'Send a DM to @dev_coma on X',
+  },
   github: 'Star on GitHub',
   githubTitle: 'Lightframes is open source — star it on GitHub',
   starNudge: {
@@ -315,6 +323,14 @@ const es: EditorCopy = {
   },
   privacyNote:
     'Tus fotos no salen de tu dispositivo. La edición se hace en el navegador, sin subir archivos. La primera vez que borras un objeto, el modelo de IA se descarga de Hugging Face.',
+  houseAd: {
+    label: 'Anúnciate aquí',
+    title: 'Tu anuncio podría aparecer aquí',
+    shortTitle: 'Tu anuncio aquí',
+    detail: 'Llega a fotógrafos mientras editan.',
+    cta: 'Contactar',
+    ctaTitle: 'Envía un MD a @dev_coma en X',
+  },
   github: 'Estrella en GitHub',
   githubTitle: 'Lightframes es open source: dale una estrella en GitHub',
   starNudge: {
