@@ -17,8 +17,10 @@ import {
   downloadBlob,
   fetchSampleImage,
   fetchSampleImages,
+  filesFromDrop,
   makeThumbnail,
   openImages,
+  type OpenImagesResult,
   type SamplePhoto,
 } from "../lib/files";
 import { zipFiles } from "../lib/zip";
@@ -39,6 +41,7 @@ import {
   type PasteGroupId,
 } from "../lib/pasteEdits";
 import { exportEditedImage } from "../lib/renderPipeline";
+import { withSourceMetadata } from "../lib/exifMeta";
 import {
   createPreset,
   downloadAllPresetsJson,
@@ -657,9 +660,10 @@ export function useEditorSession({
     [showToast, syncHistoryFlags],
   );
 
-  const handleOpen = useCallback(
-    async (opts?: { folder?: boolean }): Promise<PhotoSession[]> => {
-      const { files, unsupportedOnly } = await openImages(opts);
+  /** Photos picked with the open dialog or dropped on the page. */
+  const openPicked = useCallback(
+    async (picked: Promise<OpenImagesResult>): Promise<PhotoSession[]> => {
+      const { files, unsupportedOnly } = await picked;
       if (unsupportedOnly) {
         showToast(copy.status.unsupportedType, "error");
         if (photosRef.current.length === 0) {
@@ -671,6 +675,20 @@ export function useEditorSession({
       return loadFiles(files);
     },
     [loadFiles, showToast],
+  );
+
+  const handleOpen = useCallback(
+    (opts?: { folder?: boolean }) => openPicked(openImages(opts)),
+    [openPicked],
+  );
+
+  /** Run from the drop event itself: see filesFromDrop. */
+  const handleDrop = useCallback(
+    (dataTransfer: DataTransfer) => {
+      trackToolUsed("drop_open");
+      return openPicked(filesFromDrop(dataTransfer));
+    },
+    [openPicked],
   );
 
   /** First-visit demo: sample photos opened unedited, like a fresh RAW import. */
@@ -1091,7 +1109,7 @@ export function useEditorSession({
               : copy.status.exportingFile(photo.name, step),
           );
           const source = await loadExportSource(photo);
-          const { blob, filename, upscaleSkipped } = await exportEditedImage(
+          const { blob: pixels, filename, upscaleSkipped } = await exportEditedImage(
             source,
             photo.edits,
             options,
@@ -1104,6 +1122,11 @@ export function useEditorSession({
                   step,
                 ),
               ),
+          );
+          const blob = await withSourceMetadata(
+            pixels,
+            photo.file,
+            options.metadata,
           );
           written.push({ name: filename, data: blob });
           if (upscaleSkipped) skipped++;
@@ -1131,7 +1154,11 @@ export function useEditorSession({
               );
         setStatus(message);
         showToast(message);
-        trackExportCompleted(written.length, options.format);
+        trackExportCompleted(
+          written.length,
+          options.format,
+          options.metadata,
+        );
         noteSuccessfulExport();
       } catch (error) {
         trackExportFailed(options.format, coarseExportReason(error));
@@ -1485,6 +1512,7 @@ export function useEditorSession({
     dismissToast,
     showToast,
     handleOpen,
+    handleDrop,
     openSamples,
     openSample,
     clearWorkspace,

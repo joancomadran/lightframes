@@ -1018,6 +1018,19 @@ a.menu__item {
   margin-top: 1.5rem;
 }
 
+.preview__empty-drop {
+  margin: 0.7rem 0 0;
+  color: var(--text-muted);
+  font-size: 0.8rem;
+}
+
+/* Touch screens have no desktop to drag from. */
+@media (hover: none) {
+  .preview__empty-drop {
+    display: none;
+  }
+}
+
 .preview__samples {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -2365,6 +2378,40 @@ a.github-star {
   height: 100%;
   pointer-events: none;
   mix-blend-mode: normal;
+}
+
+/* Shown while files are dragged over the page. pointer-events: none so the drag keeps reaching the window. */
+.drop-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  display: grid;
+  place-items: center;
+  padding: 1rem;
+  background: rgba(12, 16, 14, 0.72);
+  pointer-events: none;
+}
+
+.drop-overlay__card {
+  width: min(440px, 100%);
+  padding: 2.25rem 1.5rem;
+  border: 2px dashed var(--accent);
+  border-radius: 14px;
+  background: var(--bg-panel);
+  text-align: center;
+}
+
+.drop-overlay__title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 1.5rem;
+  color: var(--text);
+}
+
+.drop-overlay__detail {
+  margin: 0.4rem 0 0;
+  color: var(--text-muted);
+  font-size: 0.85rem;
 }
 
 .modal {

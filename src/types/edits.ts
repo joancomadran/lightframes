@@ -330,6 +330,12 @@ export type ExportFrame = {
   background: string
 }
 
+/**
+ * Camera metadata copied from the original into the export (see exifMeta.ts):
+ * everything kept but GPS, everything including GPS, or nothing.
+ */
+export type ExportMetadata = 'noLocation' | 'all' | 'none'
+
 export type ExportOptions = {
   format: ExportFormat
   quality: number
@@ -341,6 +347,7 @@ export type ExportOptions = {
   filenamePattern: string
   /** AI upscaling (Real-ESRGAN): 1 = off. Capped by the export size and 8192 px. */
   upscale: 1 | 2 | 4
+  metadata: ExportMetadata
 }
 
 export const DEFAULT_WATERMARK: Watermark = {
@@ -359,6 +366,7 @@ export const DEFAULT_EXPORT_OPTIONS: ExportOptions = {
   upscale: 1,
   watermark: DEFAULT_WATERMARK,
   filenamePattern: '{name}-edited',
+  metadata: 'noLocation',
 }
 
 export const HSL_CHANNELS: {

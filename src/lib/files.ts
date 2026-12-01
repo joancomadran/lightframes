@@ -219,6 +219,72 @@ export async function openImages(opts?: { folder?: boolean }): Promise<OpenImage
   return pickImageFiles()
 }
 
+/** True when a drag carries files from the desktop (not text, links or a filmstrip photo). */
+export function dragHasFiles(dataTransfer: DataTransfer | null): boolean {
+  return Boolean(dataTransfer && Array.from(dataTransfer.types).includes('Files'))
+}
+
+function readDirectoryBatch(reader: FileSystemDirectoryReader): Promise<FileSystemEntry[]> {
+  return new Promise((resolve, reject) => reader.readEntries(resolve, reject))
+}
+
+function entryFile(entry: FileSystemFileEntry): Promise<File> {
+  return new Promise((resolve, reject) => entry.file(resolve, reject))
+}
+
+/** Every file under `entry`, subfolders included. Hidden files and folders (".DS_Store", ".git") are skipped. */
+async function collectEntry(entry: FileSystemEntry, into: File[]): Promise<void> {
+  if (entry.name.startsWith('.')) return
+  if (entry.isFile) {
+    into.push(await entryFile(entry as FileSystemFileEntry))
+    return
+  }
+  if (!entry.isDirectory) return
+  const reader = (entry as FileSystemDirectoryEntry).createReader()
+  // readEntries hands out a folder in batches (100 in Chrome) until it returns none.
+  for (let batch = await readDirectoryBatch(reader); batch.length > 0; batch = await readDirectoryBatch(reader)) {
+    for (const child of batch) await collectEntry(child, into)
+  }
+}
+
+/**
+ * The images in a drop: loose files, and whatever is inside dropped folders.
+ * Call it from the drop handler itself: the browser empties the DataTransfer
+ * once the event returns, so the entries are taken before the first await.
+ */
+export function filesFromDrop(dataTransfer: DataTransfer): Promise<OpenImagesResult> {
+  const entries = Array.from(dataTransfer.items)
+    .filter((item) => item.kind === 'file')
+    .map((item) => item.webkitGetAsEntry?.() ?? null)
+  const loose = Array.from(dataTransfer.files)
+
+  return (async () => {
+    let all: File[]
+    if (entries.length > 0 && entries.every((entry) => entry !== null)) {
+      all = []
+      for (const entry of entries) {
+        try {
+          await collectEntry(entry!, all)
+        } catch {
+          // An unreadable folder must not drop the files that were read.
+        }
+      }
+    } else {
+      all = loose
+    }
+    const files: File[] = []
+    const rejected: string[] = []
+    for (const file of all) {
+      if (isSupportedImage(file)) files.push(file)
+      else rejected.push(file.name)
+    }
+    // Folders come in directory order; sort like the folder picker does.
+    if (entries.some((entry) => entry?.isDirectory)) files.sort((a, b) => a.name.localeCompare(b.name))
+    trackUnsupportedSelection(files.length, rejected)
+    return { files, unsupportedOnly: files.length === 0 && rejected.length > 0 }
+  })()
+}
+
 /** Demo photos served from /public/samples, developed flat from the author's own RAWs. */
 export const SAMPLE_PHOTOS = ['pagoda.jpg', 'twelve-apostles.jpg', 'opera-night.jpg'] as const
 

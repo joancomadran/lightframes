@@ -911,6 +911,7 @@ export function PreviewCanvas({
             <span aria-hidden="true">▶</span> {copy.empty.watchDemo}
           </button>
         </div>
+        {onOpen && <p className="preview__empty-drop">{copy.empty.dropHint}</p>}
         {onOpenSample && (
           <ul className="preview__samples" aria-label={copy.empty.samplesLabel}>
             {copy.empty.samples.map((sample) => (

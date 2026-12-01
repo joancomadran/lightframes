@@ -32,6 +32,7 @@ export const EDITOR_TOOLS = [
   'panorama',
   'upscale',
   'histogram',
+  'drop_open',
 ] as const
 
 export type EditorTool = (typeof EDITOR_TOOLS)[number]
@@ -242,11 +243,13 @@ export function trackPhotoLoadFailed(fileName: string, reason: PhotoLoadFailReas
   emit('photo_load_failed', { file_type: fileExtension(fileName), reason })
 }
 
-export function trackExportCompleted(count: number, format: string): void {
+/** `metadata` is the export's metadata setting (noLocation / all / none), never the metadata itself. */
+export function trackExportCompleted(count: number, format: string, metadata?: string): void {
   emit('export_completed', {
     count: String(count),
     format,
     batch_size: batchSizeBucket(count),
+    ...(metadata ? { metadata } : {}),
   })
 }
 
