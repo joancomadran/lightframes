@@ -1679,21 +1679,81 @@ a.github-star {
   color: #fff;
 }
 
-.preset-pack__links {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.2rem 0.75rem;
-  margin: 0.1rem 0 0.55rem;
-  font-size: 0.72rem;
+/* Presets panel: My presets, Filters and the Lightframes Pack, each under its own heading. */
+.preset-section {
+  margin-top: 0.85rem;
+  padding-top: 0.7rem;
+  border-top: 1px solid var(--line-strong);
 }
 
-.preset-pack__links a {
+.preset-section__head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  margin-bottom: 0.5rem;
+  font-size: 0.76rem;
+  color: var(--text-muted);
+}
+
+.preset-section__title {
+  margin: 0;
+  font-size: 0.68rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--text);
+}
+
+.preset-hint {
+  margin: 0.1rem 0 0;
+  font-size: 0.72rem;
+  line-height: 1.45;
+  color: var(--text-muted);
+}
+
+.preset-pack {
+  margin-bottom: 0.65rem;
+  padding: 0.6rem 0.65rem;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--bg-elevated);
+}
+
+.preset-pack__text {
+  margin: 0 0 0.55rem;
+  font-size: 0.74rem;
+  line-height: 1.45;
+  color: var(--text-muted);
+}
+
+.preset-pack__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem 0.75rem;
+}
+
+.preset-pack__download {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  background: var(--bg-panel);
+  color: var(--text);
+  text-decoration: none;
+}
+
+.preset-pack__download:hover {
+  border-color: var(--accent);
+}
+
+.preset-pack__more {
+  font-size: 0.72rem;
   color: var(--text-muted);
   text-decoration: underline;
   text-underline-offset: 2px;
 }
 
-.preset-pack__links a:hover {
+.preset-pack__more:hover {
   color: var(--text);
 }
 

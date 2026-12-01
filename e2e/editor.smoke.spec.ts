@@ -168,11 +168,12 @@ test('lists the eight free pack looks in the presets panel', async ({ page }) =>
   for (const name of FREE_PACK_LOOKS) {
     await expect(panel.getByRole('button', { name, exact: true })).toBeVisible()
   }
-  await expect(panel.getByRole('link', { name: 'Download ZIP' })).toHaveAttribute(
+  await expect(panel.getByRole('heading', { name: 'Lightframes Pack' })).toBeVisible()
+  await expect(panel.getByRole('link', { name: 'Download .xmp + .cube' })).toHaveAttribute(
     'href',
     '/downloads/lightframes-free-presets-luts.zip',
   )
-  await expect(panel.getByRole('link', { name: 'About the pack' })).toHaveAttribute('href', '/free-presets-luts')
+  await expect(panel.getByRole('link', { name: 'What’s included' })).toHaveAttribute('href', '/free-presets-luts')
 })
 
 test('spanish presets panel names the free pack in Spanish', async ({ page }) => {
@@ -189,13 +190,13 @@ test('spanish presets panel names the free pack in Spanish', async ({ page }) =>
   }
 
   const panel = page.getByRole('region', { name: 'Preajustes' })
-  await expect(panel.getByText('Pack gratis')).toBeVisible()
+  await expect(panel.getByRole('heading', { name: 'Pack Lightframes' })).toBeVisible()
   await expect(panel.getByRole('button', { name: 'Bruma costera', exact: true })).toBeVisible()
-  await expect(panel.getByRole('link', { name: 'Descargar ZIP' })).toHaveAttribute(
+  await expect(panel.getByRole('link', { name: 'Descargar .xmp + .cube' })).toHaveAttribute(
     'href',
     '/downloads/lightframes-free-presets-luts.zip',
   )
-  await expect(panel.getByRole('link', { name: 'Sobre el pack' })).toHaveAttribute('href', '/es/presets-luts-gratis')
+  await expect(panel.getByRole('link', { name: 'Qué incluye' })).toHaveAttribute('href', '/es/presets-luts-gratis')
 })
 
 test('reports a batch with no importable images without creating a photo', async ({ page }) => {
