@@ -971,6 +971,11 @@ a {
 
 /* FAQ */
 
+/* The open row's rotated "+" pokes 3px past the column; keep it from widening the page. */
+.faq {
+  overflow-x: clip;
+}
+
 .faq details {
   border-bottom: 1px solid var(--line-strong);
 }

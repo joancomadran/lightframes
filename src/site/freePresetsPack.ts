@@ -17,8 +17,18 @@ export const freePresetsPackZipUrl = '/downloads/lightframes-free-presets-luts.z
 
 function lookFiles(id: string) {
   const base = `/downloads/free-presets-pack/${id}/${id}`
-  return { xmp: `${base}.xmp`, cube: `${base}.cube`, preview: `/site/looks/free-pack/${id}.jpg` }
+  return {
+    xmp: `${base}.xmp`,
+    cube: `${base}.cube`,
+    preview: `${PREVIEWS}/${id}.jpg`,
+    thumb: `${PREVIEWS}/${id}-thumb.jpg`,
+  }
 }
+
+/** Stills drawn by scripts/build-free-pack.mjs: the viewer pair and the picker thumbs. */
+const PREVIEWS = '/site/looks/free-pack'
+export const freePresetsPackPreview = { width: 960, height: 1439 } as const
+export const freePresetsPackThumb = { width: 280, height: 350 } as const
 
 export const freePresetsPack = {
   en: {
@@ -31,8 +41,12 @@ export const freePresetsPack = {
     license: `License: ${FREE_PACK_LICENSE}. Use, remix and share without attribution.`,
     zipLabel: 'Download the full pack (ZIP)',
     zipUrl: freePresetsPackZipUrl,
-    sampleBefore: '/samples/pagoda.jpg',
-    sampleBeforeAlt: 'Sample photo before any preset',
+    sampleBefore: `${PREVIEWS}/before.jpg`,
+    sampleBeforeAlt: 'Sample photo of a pagoda before any preset',
+    sampleAfterAlt: (look: string) => `The same photo with the ${look} look`,
+    beforeLabel: 'Before',
+    looksTitle: 'The eight looks',
+    compareLabel: 'Drag to compare the photo before and after the look',
     tryLabel: 'Try it in Lightframes',
     downloadXmp: 'Download .xmp',
     downloadCube: 'Download .cube',
@@ -93,8 +107,12 @@ export const freePresetsPack = {
     license: `Licencia: ${FREE_PACK_LICENSE}. Úsalos, remíxalos y compártelos sin atribución.`,
     zipLabel: 'Descargar el pack completo (ZIP)',
     zipUrl: freePresetsPackZipUrl,
-    sampleBefore: '/samples/pagoda.jpg',
-    sampleBeforeAlt: 'Foto de ejemplo antes del preset',
+    sampleBefore: `${PREVIEWS}/before.jpg`,
+    sampleBeforeAlt: 'Foto de ejemplo de una pagoda antes del preset',
+    sampleAfterAlt: (look: string) => `La misma foto con el look ${look}`,
+    beforeLabel: 'Antes',
+    looksTitle: 'Los ocho looks',
+    compareLabel: 'Arrastra para comparar la foto antes y después del look',
     tryLabel: 'Probar en Lightframes',
     downloadXmp: 'Descargar .xmp',
     downloadCube: 'Descargar .cube',

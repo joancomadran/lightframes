@@ -7,6 +7,8 @@
  * XMP files: Camera Raw–compatible develop settings mapped from the same numbers.
  *
  * Run: node scripts/build-free-pack.mjs
+ * Only redraw the page previews (leaves the pack files and the ZIP alone):
+ *   node scripts/build-free-pack.mjs --previews-only
  */
 import { mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
@@ -165,62 +167,72 @@ function buildXmp(look) {
 `
 }
 
-rmSync(OUT, { recursive: true, force: true })
-mkdirSync(OUT, { recursive: true })
+const previewsOnly = process.argv.includes('--previews-only')
+
 mkdirSync(THUMBS, { recursive: true })
 
-const manifest = []
+if (!previewsOnly) {
+  rmSync(OUT, { recursive: true, force: true })
+  mkdirSync(OUT, { recursive: true })
 
-for (const look of pack.looks) {
-  const dir = join(OUT, look.id)
-  mkdirSync(dir, { recursive: true })
-  const xmpPath = join(dir, `${look.id}.xmp`)
-  const cubePath = join(dir, `${look.id}.cube`)
-  writeFileSync(xmpPath, buildXmp(look))
-  writeFileSync(cubePath, buildCube(look))
-  manifest.push({ id: look.id, name: look.name, xmp: `/downloads/free-presets-pack/${look.id}/${look.id}.xmp`, cube: `/downloads/free-presets-pack/${look.id}/${look.id}.cube` })
+  const manifest = []
+
+  for (const look of pack.looks) {
+    const dir = join(OUT, look.id)
+    mkdirSync(dir, { recursive: true })
+    const xmpPath = join(dir, `${look.id}.xmp`)
+    const cubePath = join(dir, `${look.id}.cube`)
+    writeFileSync(xmpPath, buildXmp(look))
+    writeFileSync(cubePath, buildCube(look))
+    manifest.push({ id: look.id, name: look.name, xmp: `/downloads/free-presets-pack/${look.id}/${look.id}.xmp`, cube: `/downloads/free-presets-pack/${look.id}/${look.id}.cube` })
+  }
+
+  writeFileSync(join(OUT, 'README.txt'), `Lightframes free presets & LUTs pack\nLicense: ${pack.license}\n\nEach folder contains a Lightroom-compatible .xmp preset and a .cube 3D LUT (33³).\n`)
+
+  const zipPath = join(root, 'public/downloads/lightframes-free-presets-luts.zip')
+  try {
+    execSync(`cd "${OUT}" && zip -r "${zipPath}" . -x README.txt`, { stdio: 'inherit' })
+  } catch {
+    console.warn('zip command failed; install zip or create archive manually')
+  }
 }
 
-writeFileSync(join(OUT, 'README.txt'), `Lightframes free presets & LUTs pack\nLicense: ${pack.license}\n\nEach folder contains a Lightroom-compatible .xmp preset and a .cube 3D LUT (33³).\n`)
+/**
+ * Page previews via sharp when available. Per look: a 960px still for the
+ * before/after viewer and a 4:5 thumb for the look picker, plus one shared
+ * `before.jpg` cut from the same sample at the same size so the two halves of
+ * the viewer match pixel for pixel.
+ */
+const PREVIEW_WIDTH = 960
+const THUMB = { width: 280, height: 350 }
 
-const zipPath = join(root, 'public/downloads/lightframes-free-presets-luts.zip')
-try {
-  execSync(`cd "${OUT}" && zip -r "${zipPath}" . -x README.txt`, { stdio: 'inherit' })
-} catch {
-  console.warn('zip command failed; install zip or create archive manually')
-}
-
-/** Preview thumbs via sharp when available */
 await (async () => {
   try {
     const sharp = (await import('sharp')).default
     const sample = join(root, 'public/samples/pagoda.jpg')
+    const { data, info } = await sharp(sample)
+      .resize(PREVIEW_WIDTH, null, { withoutEnlargement: true })
+      .removeAlpha()
+      .raw()
+      .toBuffer({ resolveWithObject: true })
+    const raw = { raw: { width: info.width, height: info.height, channels: 3 } }
+    await sharp(data, raw).jpeg({ quality: 80, mozjpeg: true }).toFile(join(THUMBS, 'before.jpg'))
     for (const look of pack.looks) {
-      const { data, info } = await sharp(sample)
-        .resize(480, null, { withoutEnlargement: true })
-        .raw()
-        .ensureAlpha()
-        .toBuffer({ resolveWithObject: true })
       const outBuf = Buffer.alloc(info.width * info.height * 3)
-      for (let y = 0; y < info.height; y++) {
-        for (let x = 0; x < info.width; x++) {
-          const i = (y * info.width + x) * info.channels
-          const j = (y * info.width + x) * 3
-          const rgb = [data[i] / 255, data[i + 1] / 255, data[i + 2] / 255]
-          const out = transformPixel(rgb, look.edits)
-          outBuf[j] = Math.round(out[0] * 255)
-          outBuf[j + 1] = Math.round(out[1] * 255)
-          outBuf[j + 2] = Math.round(out[2] * 255)
-        }
+      for (let i = 0; i < outBuf.length; i += 3) {
+        const out = transformPixel([data[i] / 255, data[i + 1] / 255, data[i + 2] / 255], look.edits)
+        outBuf[i] = Math.round(out[0] * 255)
+        outBuf[i + 1] = Math.round(out[1] * 255)
+        outBuf[i + 2] = Math.round(out[2] * 255)
       }
-      await sharp(outBuf, { raw: { width: info.width, height: info.height, channels: 3 } })
-        .jpeg({ quality: 82 })
-        .toFile(join(THUMBS, `${look.id}.jpg`))
+      await sharp(outBuf, raw).jpeg({ quality: 80, mozjpeg: true }).toFile(join(THUMBS, `${look.id}.jpg`))
+      await sharp(outBuf, raw)
+        .resize(THUMB.width, THUMB.height, { fit: 'cover', position: 'attention' })
+        .jpeg({ quality: 78, mozjpeg: true })
+        .toFile(join(THUMBS, `${look.id}-thumb.jpg`))
     }
-    console.log('Generated preview thumbs with sharp')
+    console.log(`Generated previews (${info.width}×${info.height}) and thumbs with sharp`)
   } catch (err) {
     console.warn('Preview generation skipped (install sharp for thumbs):', err.message)
   }
 })()
-
-console.log(`Wrote ${pack.looks.length} looks to ${OUT}`)
