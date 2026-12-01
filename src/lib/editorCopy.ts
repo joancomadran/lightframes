@@ -29,8 +29,13 @@ const en = {
       { file: 'twelve-apostles.jpg' as SamplePhoto, name: 'Twelve Apostles' },
       { file: 'opera-night.jpg' as SamplePhoto, name: 'Opera House' },
     ],
+    dropHint: 'or drop photos or a folder anywhere on this page',
     nothingUploaded: 'Nothing uploaded',
     recommendedGear: 'Recommended gear',
+  },
+  drop: {
+    title: 'Drop to open',
+    detail: 'JPEG, PNG, WebP, HEIC, RAW or a whole folder. Nothing is uploaded.',
   },
   privacyNote:
     'Your photos never leave your device. Editing runs in your browser and nothing is uploaded. The first time you remove an object, its AI model is downloaded from Hugging Face.',
@@ -159,6 +164,12 @@ const en = {
     quality: 'Quality',
     filename: 'Filename',
     filenameTitle: '{name} is replaced with the original file name',
+    metadata: 'Metadata',
+    metadataNoLocation: 'Camera data, no location',
+    metadataAll: 'All, with location',
+    metadataNone: 'None',
+    metadataHint:
+      'Camera, lens, exposure, capture date and copyright from the original. Serial numbers are never copied.',
     watermark: 'Watermark',
     add: 'Add',
     watermarkText: 'Watermark text',
@@ -291,8 +302,13 @@ const es: EditorCopy = {
       { file: 'twelve-apostles.jpg', name: 'Doce Apóstoles' },
       { file: 'opera-night.jpg', name: 'Ópera de noche' },
     ],
+    dropHint: 'o suelta fotos o una carpeta en cualquier parte de la página',
     nothingUploaded: 'Sin subir archivos',
     recommendedGear: 'Equipo recomendado',
+  },
+  drop: {
+    title: 'Suelta para abrir',
+    detail: 'JPEG, PNG, WebP, HEIC, RAW o una carpeta entera. No se sube nada.',
   },
   privacyNote:
     'Tus fotos no salen de tu dispositivo. La edición se hace en el navegador, sin subir archivos. La primera vez que borras un objeto, el modelo de IA se descarga de Hugging Face.',
@@ -421,6 +437,12 @@ const es: EditorCopy = {
     quality: 'Calidad',
     filename: 'Nombre de archivo',
     filenameTitle: '{name} se sustituye por el nombre original',
+    metadata: 'Metadatos',
+    metadataNoLocation: 'Datos de cámara, sin ubicación',
+    metadataAll: 'Todo, con ubicación',
+    metadataNone: 'Ninguno',
+    metadataHint:
+      'Cámara, objetivo, exposición, fecha de captura y copyright del original. Los números de serie nunca se copian.',
     watermark: 'Marca de agua',
     add: 'Añadir',
     watermarkText: 'Texto de la marca de agua',

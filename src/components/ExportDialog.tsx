@@ -5,6 +5,7 @@ import {
   DEFAULT_EXPORT_OPTIONS,
   type ExportFormat,
   type ExportFrame,
+  type ExportMetadata,
   type ExportOptions,
   type WatermarkPosition,
 } from '../types/edits'
@@ -195,6 +196,19 @@ export function ExportDialog({ open, initial, selectionCount, onClose, onExport 
               title={ex.filenameTitle}
             />
           </label>
+          <div className="field-row">
+            <span>{ex.metadata}</span>
+            <select
+              className="field field--sm"
+              value={options.metadata}
+              onChange={(e) => patch({ metadata: e.target.value as ExportMetadata })}
+            >
+              <option value="noLocation">{ex.metadataNoLocation}</option>
+              <option value="all">{ex.metadataAll}</option>
+              <option value="none">{ex.metadataNone}</option>
+            </select>
+          </div>
+          {options.metadata !== 'none' && <p className="field-hint">{ex.metadataHint}</p>}
         </div>
 
         <div className="export-section">

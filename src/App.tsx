@@ -40,7 +40,7 @@ import { createCollageDoc, type CollageDoc } from './lib/collage'
 import { trackToolUsed } from './lib/analytics'
 import { aspectRatioFor, fitCropInImage, type FrameSize } from './lib/crop'
 import type { ClippingStats, HistogramBins } from './lib/histogram'
-import { isSamplePhoto } from './lib/files'
+import { dragHasFiles, isSamplePhoto } from './lib/files'
 import { isRawFile } from './lib/rawDecode'
 import { DEFAULT_EDITS, type HealSpot, type LiquifyStroke } from './types/edits'
 
@@ -238,6 +238,49 @@ export default function App() {
     }
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
+  }, [])
+
+  // Photos and folders dragged from the desktop open anywhere on the page, in any mode.
+  const [draggingFiles, setDraggingFiles] = useState(false)
+  const dropRef = useRef(session.handleDrop)
+  dropRef.current = session.handleDrop
+  useEffect(() => {
+    // dragenter / dragleave fire for every element crossed: count them to know when the drag left the page.
+    let depth = 0
+    const onEnter = (e: DragEvent) => {
+      if (!dragHasFiles(e.dataTransfer)) return
+      e.preventDefault()
+      depth += 1
+      setDraggingFiles(true)
+    }
+    const onOver = (e: DragEvent) => {
+      if (!dragHasFiles(e.dataTransfer)) return
+      // Without this the browser opens the file in the tab instead of handing it over.
+      e.preventDefault()
+      if (e.dataTransfer) e.dataTransfer.dropEffect = 'copy'
+    }
+    const onLeave = (e: DragEvent) => {
+      if (!dragHasFiles(e.dataTransfer)) return
+      depth = Math.max(0, depth - 1)
+      if (depth === 0) setDraggingFiles(false)
+    }
+    const onDrop = (e: DragEvent) => {
+      if (!dragHasFiles(e.dataTransfer)) return
+      e.preventDefault()
+      depth = 0
+      setDraggingFiles(false)
+      if (e.dataTransfer) void dropRef.current(e.dataTransfer)
+    }
+    window.addEventListener('dragenter', onEnter)
+    window.addEventListener('dragover', onOver)
+    window.addEventListener('dragleave', onLeave)
+    window.addEventListener('drop', onDrop)
+    return () => {
+      window.removeEventListener('dragenter', onEnter)
+      window.removeEventListener('dragover', onOver)
+      window.removeEventListener('dragleave', onLeave)
+      window.removeEventListener('drop', onDrop)
+    }
   }, [])
 
   // A studio's first visit starts from the filmstrip selection (or the photo being edited).
@@ -813,6 +856,15 @@ export default function App() {
         </p>
         <p className="confirm__note">{copy.confirm.note}</p>
       </ConfirmDialog>
+
+      {draggingFiles && (
+        <div className="drop-overlay" aria-hidden="true">
+          <div className="drop-overlay__card">
+            <p className="drop-overlay__title">{copy.drop.title}</p>
+            <p className="drop-overlay__detail">{copy.drop.detail}</p>
+          </div>
+        </div>
+      )}
 
       <Toast toast={session.toast} onDismiss={session.dismissToast} />
       <StarNudge />
