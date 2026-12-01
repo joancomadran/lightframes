@@ -51,7 +51,7 @@ test('opens a webp without loading the heic decoder', async ({ page }) => {
   // The format chips are desktop-only; phones keep the same list on the Open button.
   if (test.info().project.name === 'chromium') {
     await expect(page.getByText('JPEG, PNG, WebP, HEIC & RAW')).toBeVisible()
-    await page.screenshot({ path: '/opt/cursor/artifacts/editor-format-hints.png' })
+    await page.screenshot({ path: test.info().outputPath('editor-format-hints.png') })
   }
   await Promise.all(pending)
   expect(decoderScripts).toEqual([])
@@ -76,7 +76,7 @@ test('opens a webp without loading the heic decoder', async ({ page }) => {
   await Promise.all(pending)
   expect(decoderScripts).toEqual([])
   if (test.info().project.name === 'chromium') {
-    await page.screenshot({ path: '/opt/cursor/artifacts/webp-opened.png' })
+    await page.screenshot({ path: test.info().outputPath('webp-opened.png') })
   }
 })
 
@@ -108,7 +108,7 @@ test('decodes heic and heif in one batch and reports a corrupt file', async ({ p
   await Promise.all(pending)
   expect(decoderScripts.length).toBeGreaterThan(0)
   if (test.info().project.name === 'chromium') {
-    await page.screenshot({ path: '/opt/cursor/artifacts/heic-opened.png' })
+    await page.screenshot({ path: test.info().outputPath('heic-opened.png') })
   }
 
   await queueFiles(page, [{ name: 'broken.heic', type: 'image/heic', bytes: [0, 1, 2, 3, 4] }])
