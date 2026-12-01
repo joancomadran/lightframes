@@ -7,9 +7,12 @@
  */
 import type { Still } from '../results'
 
+/** AVIF is optional: a still that only ships one format skips the <source>. */
+type Shot = Omit<Still, 'avif'> & { avif?: string }
+
 interface Props {
-  before: Still
-  after: Still
+  before: Shot
+  after: Shot
   /** Accessible name for the handle, in the page language. */
   label: string
 }
@@ -25,7 +28,7 @@ const ratio = `${before.width} / ${before.height}`
 >
   <div class="compare__frame">
     <picture class="compare__layer compare__layer--before">
-      <source srcset={before.avif} type="image/avif" />
+      {before.avif && <source srcset={before.avif} type="image/avif" />}
       <img
         src={before.src}
         width={before.width}
@@ -37,7 +40,7 @@ const ratio = `${before.width} / ${before.height}`
       />
     </picture>
     <picture class="compare__layer compare__layer--after">
-      <source srcset={after.avif} type="image/avif" />
+      {after.avif && <source srcset={after.avif} type="image/avif" />}
       <img
         src={after.src}
         width={after.width}
