@@ -314,6 +314,7 @@ export function Toolbar({
         ].filter(Boolean).join(' ')}
         role="status"
         aria-busy={busy}
+        title={status || undefined}
       >
         {busy && <AppLoader />}
         <span className="toolbar__status-text">{status}</span>

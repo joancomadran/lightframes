@@ -245,7 +245,7 @@ const en = {
     openingRaw: (n: number) => `Opening ${n} RAW file${n === 1 ? '' : 's'}…`,
     decodingHeic: (n: number) => (n === 1 ? 'Decoding HEIC…' : `Decoding ${n} HEIC files…`),
     decodingHeicFile: (name: string, index: number, total: number) =>
-      total > 1 ? `Decoding ${name}… (${index}/${total})` : `Decoding ${name}…`,
+      total > 1 ? `Decoding ${index}/${total}: ${name}…` : `Decoding ${name}…`,
     heicCorrupt: (name: string) => `Could not decode ${name}. The HEIC file may be corrupted.`,
     heicCorruptMany: (n: number) => `Could not decode ${n} HEIC files. They may be corrupted.`,
     loadingImages: 'Loading images…',
@@ -531,7 +531,7 @@ const es: EditorCopy = {
     openingRaw: (n) => (n === 1 ? 'Abriendo 1 archivo RAW…' : `Abriendo ${n} archivos RAW…`),
     decodingHeic: (n) => (n === 1 ? 'Decodificando HEIC…' : `Decodificando ${n} archivos HEIC…`),
     decodingHeicFile: (name, index, total) =>
-      total > 1 ? `Decodificando ${name}… (${index}/${total})` : `Decodificando ${name}…`,
+      total > 1 ? `Decodificando ${index}/${total}: ${name}…` : `Decodificando ${name}…`,
     heicCorrupt: (name) => `No se ha podido decodificar ${name}. Puede que el archivo HEIC esté dañado.`,
     heicCorruptMany: (n) =>
       n === 1
