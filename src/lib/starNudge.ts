@@ -1,11 +1,18 @@
-import { trackStarNudgeClicked, trackStarNudgeShown } from './analytics'
+import { trackStarNudgeClicked, trackStarNudgeDonated, trackStarNudgeShown } from './analytics'
 
-/** Successful-export count and whether the GitHub star card has already been shown. */
+/** Successful-export count and whether the thank-you modal (GitHub star, coffee) has already been shown. */
 export const STAR_NUDGE_STORAGE_KEY = 'lightframes:star-nudge'
 
 const GITHUB_REPO = 'https://github.com/joancomadran/lightframes'
 
-export type StarNudgeOutcome = 'shown' | 'dismissed' | 'clicked'
+/** Buy Me a Coffee page. Swap the handle if the account uses a different one. */
+const DONATE_URL = 'https://buymeacoffee.com/devcoma'
+
+/** Exports needed before the modal shows: right after the first one. */
+const SHOW_AFTER_EXPORTS = 1
+
+/** `clicked` is the GitHub star, `donated` the coffee link. */
+export type StarNudgeOutcome = 'shown' | 'dismissed' | 'clicked' | 'donated'
 
 export type StarNudgeState = {
   exports: number
@@ -21,6 +28,10 @@ const listeners = new Set<() => void>()
 
 export function starNudgeHref(): string {
   return GITHUB_REPO
+}
+
+export function donateHref(): string {
+  return DONATE_URL
 }
 
 export function subscribeStarNudge(listener: () => void): () => void {
@@ -47,7 +58,12 @@ export function readStarNudge(store: KeyValueStore): StarNudgeState {
         ? Math.floor(parsed.exports)
         : 0
     const state: StarNudgeState = { exports }
-    if (parsed.outcome === 'shown' || parsed.outcome === 'dismissed' || parsed.outcome === 'clicked') {
+    if (
+      parsed.outcome === 'shown' ||
+      parsed.outcome === 'dismissed' ||
+      parsed.outcome === 'clicked' ||
+      parsed.outcome === 'donated'
+    ) {
       state.outcome = parsed.outcome
     }
     return state
@@ -63,7 +79,7 @@ function writeStarNudge(store: KeyValueStore, state: StarNudgeState): void {
 }
 
 /**
- * Count one successful export. The card is offered on the second one, once per device.
+ * Count one successful export. The modal is offered after the first one, once per device.
  * Returns true only on the export that should reveal it.
  */
 export function noteSuccessfulExport(store: KeyValueStore | null = browserStore()): boolean {
@@ -72,7 +88,7 @@ export function noteSuccessfulExport(store: KeyValueStore | null = browserStore(
     const state = readStarNudge(store)
     if (state.outcome) return false
     const exports = state.exports + 1
-    if (exports < 2) {
+    if (exports < SHOW_AFTER_EXPORTS) {
       writeStarNudge(store, { exports })
       return false
     }
@@ -91,9 +107,9 @@ export function noteSuccessfulExport(store: KeyValueStore | null = browserStore(
   }
 }
 
-/** Remember a dismiss or a click so the card never comes back. A click still reports if storage fails. */
+/** Remember a dismiss or a click so the modal never comes back. A click still reports if storage fails. */
 export function markStarNudgeOutcome(
-  outcome: 'dismissed' | 'clicked',
+  outcome: 'dismissed' | 'clicked' | 'donated',
   store: KeyValueStore | null = browserStore(),
 ): void {
   try {
@@ -105,4 +121,5 @@ export function markStarNudgeOutcome(
     // Storage can be full or blocked. Dismiss and the click event still proceed.
   }
   if (outcome === 'clicked') trackStarNudgeClicked()
+  if (outcome === 'donated') trackStarNudgeDonated()
 }

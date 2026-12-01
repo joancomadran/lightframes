@@ -46,6 +46,10 @@ async function exportWith(page: Page, metadataLabel: string) {
 
 test('dropping a photo opens it, and the export keeps its camera data', async ({ page }) => {
   const bytes = await cameraJpeg()
+  // This test exports three times: keep the one-time thank-you modal out of the way.
+  await page.addInitScript(() => {
+    localStorage.setItem('lightframes:star-nudge', JSON.stringify({ exports: 1, outcome: 'dismissed' }))
+  })
   await page.goto('/editor')
   await expect(page.getByText('or drop photos or a folder anywhere on this page')).toBeVisible()
 
