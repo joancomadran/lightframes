@@ -78,6 +78,15 @@ function PresetTile({
   )
 }
 
+function SectionHead({ title, count }: { title: string; count?: number }) {
+  return (
+    <div className="preset-section__head">
+      <h4 className="preset-section__title">{title}</h4>
+      {count !== undefined && <span className="field-row__count">{count}</span>}
+    </div>
+  )
+}
+
 type PresetsPanelProps = {
   presets: Preset[]
   /** Active photo the previews are rendered from. */
@@ -169,57 +178,6 @@ export function PresetsPanel({
         />
       </div>
 
-      <div className="field-row">
-        <span>{tx.filters}</span>
-        <span className="field-row__count">{BUILTIN_PRESETS.length}</span>
-      </div>
-      <ul className="preset-grid">
-        {BUILTIN_PRESETS.map((preset) => (
-          <PresetTile
-            key={preset.id}
-            preset={preset}
-            thumb={builtinThumbs[preset.id]}
-            selected={preset.id === selectedPresetId}
-            intensity={intensity}
-            disabled={disabled}
-            onApply={onApply}
-            onRemove={onRemove}
-            onIntensityChange={onIntensityChange}
-            {...tileLabels}
-          />
-        ))}
-      </ul>
-
-      <div className="field-row">
-        <span>{tx.freePack}</span>
-        <span className="field-row__count">{FREE_PACK_PRESETS.length}</span>
-      </div>
-      <p className="preset-pack__links">
-        <a href={freePresetsPackZipUrl} download onClick={() => trackFreePackDownload('full-pack')}>
-          {tx.downloadZip}
-        </a>
-        <a href={freePresetsPackPath[lang]}>{tx.packPage}</a>
-      </p>
-      <ul className="preset-grid" aria-label={tx.freePack}>
-        {FREE_PACK_PRESETS.map((preset) => {
-          const labeled = { ...preset, name: freePackPresetLabel(preset, lang) }
-          return (
-            <PresetTile
-              key={preset.id}
-              preset={labeled}
-              thumb={freePackThumbs[preset.id]}
-              selected={preset.id === selectedPresetId}
-              intensity={intensity}
-              disabled={disabled}
-              onApply={() => onApply(preset)}
-              onRemove={onRemove}
-              onIntensityChange={onIntensityChange}
-              {...tileLabels}
-            />
-          )
-        })}
-      </ul>
-
       <form
         className="preset-save"
         onSubmit={(e) => {
@@ -244,17 +202,10 @@ export function PresetsPanel({
       </form>
 
       {presets.length === 0 ? (
-        <div className="empty-state">
-          <p className="empty-state__text">
-            {tx.empty}
-          </p>
-        </div>
+        <p className="preset-hint">{tx.empty}</p>
       ) : (
-        <>
-          <div className="field-row">
-            <span>{tx.mine}</span>
-            <span className="field-row__count">{presets.length}</span>
-          </div>
+        <div className="preset-section">
+          <SectionHead title={tx.mine} count={presets.length} />
           <ul className="preset-grid">
             {presets.map((preset) => (
               <PresetTile
@@ -321,8 +272,81 @@ export function PresetsPanel({
               />
             ))}
           </ul>
-        </>
+        </div>
       )}
+
+      <div className="preset-section">
+        <SectionHead title={tx.filters} count={BUILTIN_PRESETS.length} />
+        <ul className="preset-grid">
+          {BUILTIN_PRESETS.map((preset) => (
+            <PresetTile
+              key={preset.id}
+              preset={preset}
+              thumb={builtinThumbs[preset.id]}
+              selected={preset.id === selectedPresetId}
+              intensity={intensity}
+              disabled={disabled}
+              onApply={onApply}
+              onRemove={onRemove}
+              onIntensityChange={onIntensityChange}
+              {...tileLabels}
+            />
+          ))}
+        </ul>
+      </div>
+
+      <div className="preset-section">
+        <div className="preset-section__head">
+          <h4 className="preset-section__title">
+            {tx.freePack}
+          </h4>
+          <span className="field-row__count">{FREE_PACK_PRESETS.length}</span>
+        </div>
+        <div className="preset-pack">
+          <p className="preset-pack__text">{tx.packText}</p>
+          <div className="preset-pack__actions">
+            <a
+              className="btn btn--sm preset-pack__download"
+              href={freePresetsPackZipUrl}
+              download
+              onClick={() => trackFreePackDownload('full-pack')}
+            >
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                <path
+                  d="M12 4v11m0 0-4.5-4.5M12 15l4.5-4.5M5 20h14"
+                  stroke="currentColor"
+                  strokeWidth="2"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                />
+              </svg>
+              {tx.downloadZip}
+            </a>
+            <a className="preset-pack__more" href={freePresetsPackPath[lang]}>
+              {tx.packPage}
+            </a>
+          </div>
+        </div>
+        <ul className="preset-grid" aria-label={tx.freePack}>
+          {FREE_PACK_PRESETS.map((preset) => {
+            const labeled = { ...preset, name: freePackPresetLabel(preset, lang) }
+            return (
+              <PresetTile
+                key={preset.id}
+                preset={labeled}
+                thumb={freePackThumbs[preset.id]}
+                selected={preset.id === selectedPresetId}
+                intensity={intensity}
+                disabled={disabled}
+                onApply={() => onApply(preset)}
+                onRemove={onRemove}
+                onIntensityChange={onIntensityChange}
+                {...tileLabels}
+              />
+            )
+          })}
+        </ul>
+      </div>
     </section>
   )
 }

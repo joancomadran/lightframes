@@ -48,8 +48,10 @@ test('the free pack is eight looks with Spanish names', () => {
   assert.equal(pack.looks.length, 8)
   assert.equal(pack.looks[0].name, 'Coastal Mist')
   assert.equal(pack.looks[0].nameEs, 'Bruma costera')
-  assert.equal(editorCopy('es').presets.freePack, 'Pack gratis')
-  assert.equal(editorCopy('en').presets.freePack, 'Free Pack')
+  assert.equal(editorCopy('es').presets.freePack, 'Pack Lightframes')
+  assert.equal(editorCopy('en').presets.freePack, 'Lightframes Pack')
+  assert.match(editorCopy('en').presets.packText, /\.xmp.*\.cube/)
+  assert.match(editorCopy('es').presets.packText, /\.xmp.*\.cube/)
 })
 
 test('the pack zip download event stays free_pack_download', () => {
