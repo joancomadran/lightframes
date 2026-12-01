@@ -268,6 +268,10 @@ export function trackStarNudgeClicked(): void {
   emit('star_nudge_clicked')
 }
 
+export function trackStarNudgeDonated(): void {
+  emit('star_nudge_donate_clicked')
+}
+
 export function trackExportFailed(format: string, reason: ExportFailReason): void {
   emit('export_failed', { format, reason })
 }

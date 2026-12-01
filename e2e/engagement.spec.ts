@@ -16,66 +16,89 @@ async function exportActive(page: Page, spanish: boolean) {
   await expect(dialog).toHaveCount(0)
 }
 
-test('the star card waits until the second export, then Escape dismisses it for good', async ({ page }) => {
+test('the thank-you modal opens after the first export, then Escape dismisses it for good', async ({ page }) => {
   await page.goto('/editor')
   await openSample(page, false)
 
-  const card = page.getByRole('dialog', { name: /Enjoying Lightframes/ })
+  const modal = page.getByRole('dialog', { name: 'Enjoying Lightframes?' })
   await exportActive(page, false)
-  await expect(card).toHaveCount(0)
-  await expect
-    .poll(() => page.evaluate(() => localStorage.getItem('lightframes:star-nudge')))
-    .toBe(JSON.stringify({ exports: 1 }))
+  await expect(modal).toBeVisible()
+  await expect(modal).toHaveAttribute('aria-modal', 'true')
+  const star = modal.getByRole('link', { name: 'Star on GitHub' })
+  await expect(star).toHaveAttribute('href', 'https://github.com/joancomadran/lightframes')
+  await expect(star).toHaveAttribute('target', '_blank')
+  const coffee = modal.getByRole('link', { name: 'Buy me a coffee' })
+  await expect(coffee).toHaveAttribute('href', 'https://buymeacoffee.com/devcoma')
+  await expect(coffee).toHaveAttribute('target', '_blank')
+  await expect(modal.locator('.star-nudge__card')).toBeFocused()
 
-  await exportActive(page, false)
-  await expect(card).toBeVisible()
-  const link = card.getByRole('link', { name: 'Star on GitHub' })
-  await expect(link).toHaveAttribute('href', 'https://github.com/joancomadran/lightframes')
-  await expect(link).toHaveAttribute('target', '_blank')
-  await expect(link).toHaveAttribute('rel', 'noopener')
-  await expect(card).toBeFocused()
-
+  // Centred in the viewport, without horizontal overflow (measured once the entrance animation ends).
+  await modal.locator('.star-nudge__card').evaluate((el) => Promise.all(el.getAnimations().map((a) => a.finished)))
+  const box = await modal.locator('.star-nudge__card').boundingBox()
+  const viewport = page.viewportSize()!
+  expect(Math.abs(box!.x + box!.width / 2 - viewport.width / 2)).toBeLessThan(2)
+  expect(Math.abs(box!.y + box!.height / 2 - viewport.height / 2)).toBeLessThan(2)
   const dimensions = await page.evaluate(() => ({
     viewport: document.documentElement.clientWidth,
     content: document.documentElement.scrollWidth,
   }))
   expect(dimensions.content).toBeLessThanOrEqual(dimensions.viewport + 1)
+  await page.screenshot({ path: test.info().outputPath('thank-you-modal.png') })
 
   await page.keyboard.press('Escape')
-  await expect(card).toHaveCount(0)
+  await expect(modal).toHaveCount(0)
   await expect
     .poll(() => page.evaluate(() => localStorage.getItem('lightframes:star-nudge')))
     .toContain('"outcome":"dismissed"')
 
   await exportActive(page, false)
-  await expect(card).toHaveCount(0)
+  await expect(modal).toHaveCount(0)
 })
 
-test('a click records the star and the Spanish card uses the Spanish copy', async ({ page }) => {
-  await page.addInitScript(() => {
-    localStorage.setItem('lightframes:star-nudge', JSON.stringify({ exports: 1 }))
-  })
+test('the Spanish modal records a star click, and a coffee click on another device', async ({ page, context }) => {
   await openSample(page, true)
   await exportActive(page, true)
 
-  const card = page.getByRole('dialog', {
-    name: '¿Te gusta Lightframes? Es gratis y open source. Una estrella en GitHub ayuda mucho.',
-  })
-  await expect(card).toBeVisible()
-  const link = card.getByRole('link', { name: 'Dar estrella en GitHub' })
-  await expect(link).toHaveAttribute('href', 'https://github.com/joancomadran/lightframes')
-  await expect(link).toHaveAttribute('target', '_blank')
-  await expect(link).toHaveAttribute('rel', 'noopener')
-
+  const modal = page.getByRole('dialog', { name: '¿Te gusta Lightframes?' })
+  await expect(modal).toBeVisible()
+  await expect(modal.getByRole('link', { name: 'Invítame a un café' })).toBeVisible()
+  const star = modal.getByRole('link', { name: 'Dar estrella en GitHub' })
   const popupPromise = page.waitForEvent('popup')
-  await link.click()
-  const popup = await popupPromise
-  await popup.close()
-
-  await expect(card).toHaveCount(0)
+  await star.click()
+  await (await popupPromise).close()
+  await expect(modal).toHaveCount(0)
   await expect
     .poll(() => page.evaluate(() => localStorage.getItem('lightframes:star-nudge')))
     .toContain('"outcome":"clicked"')
+
+  // A fresh browser: the coffee link closes it too.
+  await page.evaluate(() => localStorage.removeItem('lightframes:star-nudge'))
+  await exportActive(page, true)
+  await expect(modal).toBeVisible()
+  const coffeePopup = context.waitForEvent('page')
+  await modal.getByRole('link', { name: 'Invítame a un café' }).click()
+  await (await coffeePopup).close()
+  await expect(modal).toHaveCount(0)
+  await expect
+    .poll(() => page.evaluate(() => localStorage.getItem('lightframes:star-nudge')))
+    .toContain('"outcome":"donated"')
+})
+
+test('Not now and the backdrop both dismiss the modal', async ({ page }) => {
+  await openSample(page, false)
+  const modal = page.getByRole('dialog', { name: 'Enjoying Lightframes?' })
+  await exportActive(page, false)
+  await modal.getByRole('button', { name: 'Not now' }).click()
+  await expect(modal).toHaveCount(0)
+
+  await page.evaluate(() => localStorage.removeItem('lightframes:star-nudge'))
+  await exportActive(page, false)
+  await expect(modal).toBeVisible()
+  await page.mouse.click(5, 5)
+  await expect(modal).toHaveCount(0)
+  await expect
+    .poll(() => page.evaluate(() => localStorage.getItem('lightframes:star-nudge')))
+    .toContain('"outcome":"dismissed"')
 })
 
 test('a later calendar day updates the visit record without adding a cookie', async ({ page }) => {

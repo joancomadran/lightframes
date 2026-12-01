@@ -2580,70 +2580,95 @@ a.github-star {
   }
 }
 
-/* One-time GitHub star card. Centred under the toolbar so it misses the side ads
-   and the success toast. Phones drop it above the floating dock instead. */
+/* One-time thank-you modal after the first export: GitHub star or a coffee.
+   Uses the shared .modal backdrop and card; this only shapes the content. */
 
-.star-nudge {
-  position: fixed;
-  z-index: 35;
-  top: calc(env(safe-area-inset-top) + 4.25rem);
-  left: 50%;
-  translate: -50% 0;
-  display: flex;
-  flex-direction: column;
-  gap: 0.65rem;
-  width: min(22.5rem, calc(100vw - 2rem - env(safe-area-inset-left) - env(safe-area-inset-right)));
-  padding: 0.8rem 0.75rem 0.7rem 0.85rem;
+/* Doubled selectors: phones turn other dialogs into bottom sheets; this one stays a centred card. */
+.modal.star-nudge {
+  z-index: 45;
+  place-items: center;
+  padding: 1rem;
+}
+
+.star-nudge .star-nudge__card {
+  width: min(400px, 100%);
+  max-height: none;
+  overflow: visible;
+  align-items: center;
+  gap: 0.7rem;
+  padding: 1.75rem 1.5rem 1rem;
   border: 1px solid var(--line-strong);
-  border-radius: 12px;
-  background: var(--bg-elevated);
-  box-shadow: 0 12px 40px rgba(0, 0, 0, 0.45);
+  border-radius: 14px;
+  text-align: center;
   animation: toast-in 0.22s ease-out;
 }
 
-.star-nudge:focus {
+.modal.star-nudge .star-nudge__card > .star-nudge__later {
+  margin-bottom: 0;
+}
+
+.star-nudge__card:focus {
   outline: none;
 }
 
-.star-nudge:focus-visible {
-  outline: 2px solid var(--accent);
-  outline-offset: 2px;
+.star-nudge__close {
+  position: absolute;
+  top: 0.5rem;
+  right: 0.5rem;
+  font-size: 1.2rem;
+  line-height: 1;
+}
+
+.star-nudge__badge {
+  display: grid;
+  place-items: center;
+  width: 3rem;
+  height: 3rem;
+  border-radius: 50%;
+  background: rgba(200, 245, 96, 0.12);
+  color: var(--accent);
+}
+
+.star-nudge__title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 1.35rem;
+  line-height: 1.2;
+  color: var(--text);
 }
 
 .star-nudge__copy {
   margin: 0;
-  color: var(--text);
-  font-size: 0.82rem;
-  line-height: 1.4;
+  color: var(--text-muted);
+  font-size: 0.88rem;
+  line-height: 1.45;
 }
 
 .star-nudge__actions {
   display: flex;
-  align-items: center;
-  justify-content: space-between;
+  flex-direction: column;
   gap: 0.5rem;
+  width: 100%;
+  margin-top: 0.4rem;
 }
 
-.star-nudge a.btn {
+.star-nudge__action {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45rem;
+  width: 100%;
   text-decoration: none;
 }
 
-.star-nudge__dismiss {
-  flex-shrink: 0;
-  font-size: 1.1rem;
-  line-height: 1;
+/* A link styled as the plain button: keep the button's text colour, not the link colour. */
+.star-nudge__action:not(.btn--accent),
+.star-nudge__action:not(.btn--accent):visited {
+  color: var(--text);
 }
 
-@media (max-width: 767px) and (min-height: 501px) {
-  .star-nudge {
-    top: auto;
-    right: max(0.75rem, env(safe-area-inset-right));
-    left: max(0.75rem, env(safe-area-inset-left));
-    width: auto;
-    translate: none;
-    /* Clear the floating Photos / Tools buttons (3.25rem) plus their inset. */
-    bottom: calc(env(safe-area-inset-bottom) + 4.75rem);
-  }
+.star-nudge__later {
+  color: var(--text-muted);
 }
 
 /* ——— Ad slots ——— */

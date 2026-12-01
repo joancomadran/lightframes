@@ -6,6 +6,7 @@ import {
   STAR_NUDGE_STORAGE_KEY,
   markStarNudgeOutcome,
   noteSuccessfulExport,
+  donateHref,
   readStarNudge,
   starNudgeHref,
   subscribeStarNudge,
@@ -32,21 +33,18 @@ function capture() {
   return events
 }
 
-test('copy matches the English and Spanish star nudge', () => {
-  assert.equal(
-    editorCopy('en').starNudge.message,
-    "Enjoying Lightframes? It's free and open source. A star on GitHub helps a lot.",
-  )
+test('copy matches the English and Spanish thank-you modal', () => {
+  assert.equal(editorCopy('en').starNudge.title, 'Enjoying Lightframes?')
   assert.equal(editorCopy('en').starNudge.action, 'Star on GitHub')
-  assert.equal(
-    editorCopy('es').starNudge.message,
-    '¿Te gusta Lightframes? Es gratis y open source. Una estrella en GitHub ayuda mucho.',
-  )
+  assert.equal(editorCopy('en').starNudge.donate, 'Buy me a coffee')
+  assert.equal(editorCopy('es').starNudge.title, '¿Te gusta Lightframes?')
   assert.equal(editorCopy('es').starNudge.action, 'Dar estrella en GitHub')
+  assert.equal(editorCopy('es').starNudge.donate, 'Invítame a un café')
   assert.equal(starNudgeHref(), 'https://github.com/joancomadran/lightframes')
+  assert.equal(donateHref(), 'https://buymeacoffee.com/devcoma')
 })
 
-test('the card waits for the second successful export and shows once', () => {
+test('the modal shows after the first successful export, once', () => {
   const events = capture()
   const store = memory()
   let shown = 0
@@ -54,15 +52,10 @@ test('the card waits for the second successful export and shows once', () => {
     shown += 1
   })
 
-  assert.equal(noteSuccessfulExport(store), false)
-  assert.equal(shown, 0)
-  assert.deepEqual(readStarNudge(store), { exports: 1 })
-  assert.equal(events.length, 0)
-
   assert.equal(noteSuccessfulExport(store), true)
   assert.equal(shown, 1)
   assert.deepEqual(events, [{ name: 'star_nudge_shown', props: undefined }])
-  assert.equal(JSON.parse(store.data[STAR_NUDGE_STORAGE_KEY]).outcome, 'shown')
+  assert.deepEqual(readStarNudge(store), { exports: 1, outcome: 'shown' })
 
   assert.equal(noteSuccessfulExport(store), false)
   assert.equal(shown, 1)
@@ -75,17 +68,26 @@ test('the card waits for the second successful export and shows once', () => {
 
   markStarNudgeOutcome('clicked', store)
   assert.equal(noteSuccessfulExport(store), false)
+  markStarNudgeOutcome('donated', store)
+  assert.equal(noteSuccessfulExport(store), false)
   assert.deepEqual(events, [
     { name: 'star_nudge_shown', props: undefined },
     { name: 'star_nudge_clicked', props: undefined },
+    { name: 'star_nudge_donate_clicked', props: undefined },
   ])
   const stored = JSON.parse(store.data[STAR_NUDGE_STORAGE_KEY])
-  assert.equal(stored.exports, 2)
-  assert.equal(stored.outcome, 'clicked')
+  assert.equal(stored.exports, 1)
+  assert.equal(stored.outcome, 'donated')
   assert.equal(Object.keys(stored).sort().join(','), 'exports,outcome')
 
   unsubscribe()
   setAnalyticsTransportForTests(null)
+})
+
+test('a device that counted one export under the old rule still gets the modal once', () => {
+  const store = memory({ [STAR_NUDGE_STORAGE_KEY]: JSON.stringify({ exports: 1 }) })
+  assert.equal(noteSuccessfulExport(store), true)
+  assert.equal(noteSuccessfulExport(store), false)
 })
 
 test('a broken store or a throwing subscriber cannot escape the export', () => {
@@ -105,7 +107,7 @@ test('a broken store or a throwing subscriber cannot escape the export', () => {
   const unsubscribe = subscribeStarNudge(() => {
     throw new Error('render failed')
   })
-  assert.equal(noteSuccessfulExport(store), false)
+  assert.equal(noteSuccessfulExport(store), true)
   assert.doesNotThrow(() => noteSuccessfulExport(store))
   assert.equal(events[0]?.name, 'star_nudge_shown')
   unsubscribe()
