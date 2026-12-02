@@ -13,6 +13,28 @@ export const FASTDEPTH_URL = '/models/fastdepth-320x256.onnx'
 export const DEPTH_ANYTHING_SHA256 = 'eca72971aea64216d767c70c534160de53b5435b588d362bac6dbd5a73f9bf1e'
 export const FASTDEPTH_SHA256 = 'dfc532a08f0ee34283d890d845e3824973f17240ad1d7eb617d9959ec8dc23c9'
 
+/** Pinned fingerprints for the same-origin depth files. Keyed by pathname. */
+export const PARALLAX_MODEL_HASHES: Record<string, string> = {
+  [DEPTH_ANYTHING_URL]: DEPTH_ANYTHING_SHA256,
+  [FASTDEPTH_URL]: FASTDEPTH_SHA256,
+}
+
+/** SHA-256 hex of model bytes, the same check the other on-device models use. */
+export async function sha256Hex(bytes: BufferSource): Promise<string> {
+  const digest = await crypto.subtle.digest('SHA-256', bytes)
+  return [...new Uint8Array(digest)].map((byte) => byte.toString(16).padStart(2, '0')).join('')
+}
+
+/** The pinned hash for a model URL, or null when the URL is not one of ours. */
+export function modelHashForUrl(url: string): string | null {
+  try {
+    const path = new URL(url, 'https://lightframes.local').pathname
+    return PARALLAX_MODEL_HASHES[path] ?? null
+  } catch {
+    return null
+  }
+}
+
 /** Graph description passed to img-auto-parallax. URLs are same-origin paths. */
 export type DepthModelSpec = {
   url: string
