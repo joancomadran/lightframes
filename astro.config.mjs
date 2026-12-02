@@ -34,6 +34,38 @@ function serialize(item) {
   return item
 }
 
+/**
+ * img-auto-parallax's presets point at files inside the package (`new URL(..., import.meta.url)`,
+ * which Vite would emit a second time) and, for the f16 fallback and MiDaS, at Hugging Face and
+ * vgpu.sh. Rewrite those to the copies in /public/models so a model fetch stays on this origin.
+ */
+function selfHostParallaxModels() {
+  return {
+    name: 'self-host-parallax-models',
+    enforce: 'pre',
+    transform(code, id) {
+      if (!id.includes('img-auto-parallax') || !code.includes('MODEL_PRESETS')) return null
+      return code
+        .replaceAll(
+          'new URL("../models/depth-anything-v2-small-q4f16.onnx", import.meta.url)',
+          'new URL("/models/depth-anything-v2-small-q4f16.onnx", location.origin)',
+        )
+        .replaceAll(
+          'new URL("../models/fastdepth-320x256.onnx", import.meta.url)',
+          'new URL("/models/fastdepth-320x256.onnx", location.origin)',
+        )
+        .replaceAll(
+          'https://huggingface.co/onnx-community/depth-anything-v2-small/resolve/main/onnx/model_q4.onnx',
+          '/models/depth-anything-v2-small-q4f16.onnx',
+        )
+        .replaceAll(
+          'https://vgpu.sh/models/depth/midas-v21-small-256.onnx',
+          '/models/fastdepth-320x256.onnx',
+        )
+    },
+  }
+}
+
 /** Editorial <!-- TODO … --> notes stay in the Markdown source but never reach the published HTML. */
 function stripTodoComments() {
   return {
@@ -78,10 +110,11 @@ export default defineConfig({
     envPrefix: ['VITE_', 'PUBLIC_'],
     optimizeDeps: {
       // Pre-bundling moves these packages away from the .wasm files they load relative to themselves
-      exclude: ['libraw-wasm', 'onnxruntime-web', 'heic-to'],
+      exclude: ['libraw-wasm', 'onnxruntime-web', 'heic-to', 'img-auto-parallax', 'vgpu'],
     },
     worker: {
       format: 'es',
     },
+    plugins: [selfHostParallaxModels()],
   },
 })

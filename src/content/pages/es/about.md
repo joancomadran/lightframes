@@ -29,7 +29,7 @@ Lightframes va por un tercer camino: un editor completo que se abre como una web
 
 ## ¿Qué puedes hacer con él?
 
-En resumen: edición no destructiva de JPEG, PNG, WebP, HEIC y RAW de cámara (Sony, Canon, Nikon, Fujifilm, Olympus, Panasonic, Pentax, Samsung y DNG), con controles de tono y color, curva de tonos, recorte y enderezado, máscaras locales, eliminación de manchas, quitar el fondo, ampliación con IA al exportar y un modo de collage y carrusel continuo para Instagram. Las [páginas de herramientas](/es/herramientas/editor-fotos-raw) y las [preguntas frecuentes](/es/preguntas-frecuentes) lo explican con detalle.
+En resumen: edición no destructiva de JPEG, PNG, WebP, HEIC y RAW de cámara (Sony, Canon, Nikon, Fujifilm, Olympus, Panasonic, Pentax, Samsung y DNG), con controles de tono y color, curva de tonos, recorte y enderezado, máscaras locales, eliminación de manchas, quitar el fondo, ampliación con IA al exportar un modo de collage y carrusel continuo para Instagram, y un efecto de foto 3D con paralaje. Las [páginas de herramientas](/es/herramientas/editor-fotos-raw) y las [preguntas frecuentes](/es/preguntas-frecuentes) lo explican con detalle.
 
 ## ¿Cómo funciona, explicado sin tecnicismos?
 
@@ -40,7 +40,8 @@ No necesitas saber nada de esto para usarlo, pero explica cómo una web puede re
 - **Modelos de IA en el propio dispositivo** hacen funcionar las herramientas inteligentes. Se ejecutan en el navegador con ONNX Runtime Web:
   - borrar objetos usa MI-GAN (licencia MIT), que se descarga de Hugging Face la primera vez que lo usas,
   - detectar el sujeto y quitar el fondo usa IS-Net (Apache-2.0), que se descarga desde lightframes.si,
-  - ampliar fotos usa Real-ESRGAN (BSD-3-Clause), también desde lightframes.si.
+  - ampliar fotos usa Real-ESRGAN (BSD-3-Clause), también desde lightframes.si,
+  - el efecto de foto 3D usa [img-auto-parallax](https://github.com/antfu/img-auto-parallax) (MIT, Anthony Fu) con Depth Anything V2 Small (Apache-2.0) y, en GPUs sin shaders de 16 bits, FastDepth (MIT). Los dos modelos se descargan desde lightframes.si.
 
   Cada modelo se descarga una sola vez, la primera vez que usas la herramienta, se comprueba con una huella fija y se guarda en la caché del navegador. Tu foto se procesa en local; no viaja con esa descarga.
 

@@ -23,7 +23,7 @@ type ToolbarProps = {
   onClearWorkspace: () => void
 }
 
-type ToolbarMode = 'edit' | 'collage'
+type ToolbarMode = 'edit' | 'collage' | 'parallax'
 
 const MODES: { id: ToolbarMode; icon: ReactNode }[] = [
   {
@@ -44,6 +44,17 @@ const MODES: { id: ToolbarMode; icon: ReactNode }[] = [
         <rect x="3" y="3" width="8" height="18" rx="1.5" />
         <rect x="13" y="3" width="8" height="8" rx="1.5" />
         <rect x="13" y="13" width="8" height="8" rx="1.5" />
+      </>
+    ),
+  },
+  {
+    id: 'parallax',
+    icon: (
+      <>
+        <path d="M12 3 4 7.5v9L12 21l8-4.5v-9L12 3Z" />
+        <path d="M12 12 4 7.5" />
+        <path d="M12 12v9" />
+        <path d="m12 12 8-4.5" />
       </>
     ),
   },
@@ -83,8 +94,8 @@ export function Toolbar({
   const { copy } = useEditorLang()
   const tx = copy.toolbar
   const editing = mode === 'edit'
-  const modeLabel = { edit: tx.edit, collage: tx.collage }
-  const modeTitle = { edit: tx.editTitle, collage: tx.collageTitle }
+  const modeLabel = { edit: tx.edit, collage: tx.collage, parallax: tx.parallax }
+  const modeTitle = { edit: tx.editTitle, collage: tx.collageTitle, parallax: tx.parallaxTitle }
   const { state: installState, install } = useInstallPrompt()
   const [menuOpen, setMenuOpen] = useState(false)
   // The launch hint duplicates the empty state, so the compact status chip skips it.

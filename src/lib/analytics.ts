@@ -30,6 +30,7 @@ export const EDITOR_TOOLS = [
   'collage',
   'carousel',
   'panorama',
+  'parallax',
   'upscale',
   'histogram',
   'drop_open',
@@ -313,6 +314,13 @@ export function trackAiFeatureCompleted(feature: AiFeature): void {
 
 export function trackAiFeatureFailed(feature: AiFeature, reason: AiFailReason): void {
   emit('ai_feature_failed', { feature, reason })
+}
+
+export type ParallaxExportFormat = 'mp4' | 'gif'
+
+/** A finished 3D loop. `format` is mp4 or gif. No file names or image data. */
+export function trackParallaxExported(format: ParallaxExportFormat): void {
+  emit('parallax_exported', { format })
 }
 
 /** @internal Swaps the sender and clears the per-session tool dedupe. */

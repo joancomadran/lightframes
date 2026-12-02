@@ -3,11 +3,23 @@ import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { generateSW } from 'workbox-build'
 
-/** The HEIC decoder is a lazy chunk. Leave it out of the precache so the first visit does not download it. */
-function isHeicDecoderChunk(dir, url) {
+/**
+ * Lazy chunks the first visit should not download: the HEIC decoder, and the
+ * 3D photo runtime (img-auto-parallax, vgpu, its ONNX build). The depth models
+ * are .onnx under /models and are not in the precache globs.
+ */
+function isLazyChunk(dir, url) {
   if (!url.endsWith('.js')) return false
+  // The WebGPU ONNX build is fetched with the 3D runtime. Upscale inlines its own copy.
+  if (url.includes('ort.webgpu')) return true
   try {
-    return readFileSync(join(dir, url), 'utf8').includes('HEIF image not found')
+    const source = readFileSync(join(dir, url), 'utf8')
+    return (
+      source.includes('HEIF image not found') ||
+      source.includes('img-auto-parallax') ||
+      source.includes('depth-anything-v2') ||
+      source.includes('createParallaxRenderer')
+    )
   } catch {
     return false
   }
@@ -28,14 +40,22 @@ export function pwa() {
           swDest: `${globDirectory}sw.js`,
           // Precache the LibRaw WASM so RAW decoding works offline too
           globPatterns: ['**/*.{js,css,html,svg,png,wasm,webmanifest,woff2}'],
-          globIgnores: ['og-image.png', 'samples/**', 'site/**', 'video/**', '_astro/ort-*.wasm'],
+          globIgnores: [
+            'og-image.png',
+            'samples/**',
+            'site/**',
+            'video/**',
+            '_astro/ort-*.wasm',
+            '**/*.onnx',
+            '**/parallax*.js',
+          ],
           maximumFileSizeToCacheInBytes: 5 * 1024 * 1024,
           skipWaiting: true,
           clientsClaim: true,
           cleanupOutdatedCaches: true,
           manifestTransforms: [
             async (entries) => ({
-              manifest: entries.filter((entry) => !isHeicDecoderChunk(globDirectory, entry.url)),
+              manifest: entries.filter((entry) => !isLazyChunk(globDirectory, entry.url)),
               warnings: [],
             }),
           ],

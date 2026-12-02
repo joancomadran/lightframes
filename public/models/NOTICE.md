@@ -27,6 +27,36 @@ AI upscaling (super-resolution, ×4).
 
 Full license text: [LICENSE-realesrgan.txt](LICENSE-realesrgan.txt)
 
+## depth-anything-v2-small-q4f16.onnx
+
+3D photo effect (monocular depth), primary model.
+
+- Model: Depth Anything V2 Small by Lihe Yang, Bingyi Kang, Zilong Huang, Zhen Zhao, Xiaogang Xu, Jiashi Feng and Hengshuang Zhao.
+  Apache License 2.0. Only the Small variant is Apache-2.0. Base and Large are not used.
+- Original weights: https://huggingface.co/depth-anything/Depth-Anything-V2-Small
+- ONNX export (q4f16, unmodified): https://huggingface.co/onnx-community/depth-anything-v2-small
+- Shipped with [img-auto-parallax](https://github.com/antfu/img-auto-parallax) and copied here so the browser loads it from this origin.
+- SHA-256 of this file: `eca72971aea64216d767c70c534160de53b5435b588d362bac6dbd5a73f9bf1e`
+
+Full license text: [LICENSE-depth-anything.txt](LICENSE-depth-anything.txt)
+
+## fastdepth-320x256.onnx
+
+3D photo effect fallback when the GPU has no WebGPU `shader-f16` feature.
+
+- Model: FastDepth by Diana Wofk, Fangchang Ma, Tien-Ju Yang, Sertac Karaman and Vivienne Sze. MIT License.
+- Source: https://github.com/dwofk/fast-depth
+- ONNX export (320×256), as used by img-auto-parallax. Unmodified. Served from this origin.
+- SHA-256 of this file: `dfc532a08f0ee34283d890d845e3824973f17240ad1d7eb617d9959ec8dc23c9`
+
+Full license text: [LICENSE-fastdepth.txt](LICENSE-fastdepth.txt)
+
+## img-auto-parallax (code)
+
+The 3D preview and the depth runtime are [img-auto-parallax](https://github.com/antfu/img-auto-parallax) by Anthony Fu, MIT License.
+Copyright (c) 2025-PRESENT Anthony Fu. The effect runs in the browser on vgpu / WebGPU. The package is not copied into this folder.
+Full license text: [LICENSE-img-auto-parallax.txt](LICENSE-img-auto-parallax.txt)
+
 ## MI-GAN (downloaded at runtime, not stored here)
 
 Object removal (inpainting), [MI-GAN](https://github.com/Picsart-AI-Research/MI-GAN) by Picsart AI Research,
