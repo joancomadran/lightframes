@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react'
 import { AdSlot } from './components/AdSlot'
 import { AdjustmentsPanel } from './components/AdjustmentsPanel'
 import { BackgroundPanel } from './components/BackgroundPanel'
@@ -31,6 +31,7 @@ import { Toast } from './components/Toast'
 import { ToneCurvePanel } from './components/ToneCurvePanel'
 import { Toolbar } from './components/Toolbar'
 import { PANELS, useEditorSession, type PanelId } from './hooks/useEditorSession'
+import type { ParallaxStudioApi } from './components/ParallaxStudio'
 import { useEditorLang } from './hooks/useEditorLang'
 import { PHONE_QUERY, useMediaQuery } from './hooks/useMediaQuery'
 import { useSheetSwipe } from './hooks/useSheetSwipe'
@@ -44,7 +45,11 @@ import { dragHasFiles, isSamplePhoto } from './lib/files'
 import { isRawFile } from './lib/rawDecode'
 import { DEFAULT_EDITS, type HealSpot, type LiquifyStroke } from './types/edits'
 
-export type AppMode = 'edit' | 'collage'
+export type AppMode = 'edit' | 'collage' | 'parallax'
+
+const ParallaxStudio = lazy(() =>
+  import('./components/ParallaxStudio').then((mod) => ({ default: mod.ParallaxStudio })),
+)
 
 const HISTOGRAM_KEY = 'lightframes:phone-histogram'
 
@@ -72,6 +77,7 @@ export default function App() {
   const [studioReady, setStudioReady] = useState(false)
   const sawPhotos = useRef(false)
   const studioApi = useRef<StudioApi | null>(null)
+  const parallaxApi = useRef<ParallaxStudioApi | null>(null)
   const canEdit = Boolean(session.activePhoto)
   const edits = session.activePhoto?.edits ?? DEFAULT_EDITS
   const [histogram, setHistogram] = useState<{
@@ -305,8 +311,19 @@ export default function App() {
 
   const changeMode = (next: AppMode) => {
     if (next === 'collage') openStudio(studioFormat)
+    if (next === 'parallax') trackToolUsed('parallax')
     setMode(next)
   }
+
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search)
+    if (params.get('mode') !== 'parallax') return
+    setMode('parallax')
+    params.delete('mode')
+    const next = params.toString()
+    const path = window.location.pathname
+    window.history.replaceState({}, '', next ? `${path}?${next}` : path)
+  }, [])
 
   const updateCollage = useCallback((update: (doc: CollageDoc) => CollageDoc) => {
     trackToolUsed('collage')
@@ -407,9 +424,11 @@ export default function App() {
         onRedo={session.redo}
         onCopy={session.copyEdits}
         onPaste={session.openPaste}
-        onExport={() =>
-          mode === 'collage' ? studioApi.current?.exportSlides() : session.setExportOpen(true)
-        }
+        onExport={() => {
+          if (mode === 'collage') studioApi.current?.exportSlides()
+          else if (mode === 'parallax') parallaxApi.current?.exportMp4()
+          else session.setExportOpen(true)
+        }}
         onShowShortcuts={() => setShortcutsOpen(true)}
         onClearWorkspace={() => setClearOpen(true)}
       />
@@ -424,6 +443,19 @@ export default function App() {
           onNotify={session.showToast}
           apiRef={studioApi}
         />
+      ) : mode === 'parallax' ? (
+        <Suspense
+          fallback={<div className="workspace" role="region" aria-label={copy.parallax.region} />}
+        >
+          <ParallaxStudio
+            photo={session.activePhoto}
+            photoCount={photoCount}
+            phone={phone}
+            filmstrip={filmstrip}
+            onNotify={session.showToast}
+            apiRef={parallaxApi}
+          />
+        </Suspense>
       ) : mode === 'collage' && collage ? (
         <CollageStudio
           photos={session.photos}

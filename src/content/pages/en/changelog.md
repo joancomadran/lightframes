@@ -4,11 +4,15 @@ slug: changelog
 title: "Changelog: What's New in Lightframes"
 description: "Every update to Lightframes, the free in-browser photo editor: new tools, editing features and fixes, newest first, with the date each one shipped."
 h1: "Changelog"
-updated: 2026-10-20
+updated: 2026-12-02
 schemaType: WebPage
 ---
 
 What's changed in Lightframes, newest first. The full history is in the [commit log on GitHub](https://github.com/joancomadran/lightframes/commits/main).
+
+## 2 December 2026
+
+- **3D photo effect.** A new editor mode estimates depth on your device and previews parallax from the mouse, the phone's tilt or a gentle loop. Export a seamless MP4 or a small GIF in Instagram frames (1:1, 4:5, 9:16). The depth models are served by Lightframes. No uploads.
 
 ## 20 October 2026
 

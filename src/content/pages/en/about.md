@@ -29,7 +29,7 @@ Lightframes takes a third route: a full editor that loads like a web page but do
 
 ## What can it do?
 
-In short: non-destructive editing of JPEG, PNG, WebP, HEIC and camera RAW files (Sony, Canon, Nikon, Fujifilm, Olympus, Panasonic, Pentax, Samsung and DNG), with tone and colour controls, a tone curve, crop and straighten, local masks, spot removal, background removal, AI upscaling on export, and a collage and seamless Instagram carousel mode. The [tool pages](/tools/raw-photo-editor) and the [FAQ](/faq) go into detail.
+In short: non-destructive editing of JPEG, PNG, WebP, HEIC and camera RAW files (Sony, Canon, Nikon, Fujifilm, Olympus, Panasonic, Pentax, Samsung and DNG), with tone and colour controls, a tone curve, crop and straighten, local masks, spot removal, background removal, AI upscaling on export, a collage and seamless Instagram carousel mode, and a 3D parallax photo effect. The [tool pages](/tools/raw-photo-editor) and the [FAQ](/faq) go into detail.
 
 ## How does it work, in plain words?
 
@@ -40,7 +40,8 @@ You don't need to know any of this to use Lightframes, but it explains how a web
 - **On-device AI models** power the smart tools. They run in the browser with ONNX Runtime Web:
   - object removal uses MI-GAN (MIT licence), downloaded from Hugging Face the first time you use it,
   - subject and background detection use IS-Net (Apache-2.0), downloaded from lightframes.si,
-  - upscaling uses Real-ESRGAN (BSD-3-Clause), also from lightframes.si.
+  - upscaling uses Real-ESRGAN (BSD-3-Clause), also from lightframes.si,
+  - the 3D photo effect uses [img-auto-parallax](https://github.com/antfu/img-auto-parallax) (MIT, Anthony Fu) with Depth Anything V2 Small (Apache-2.0) and, on GPUs without 16-bit shaders, FastDepth (MIT). Both models are downloaded from lightframes.si.
 
   Each model is downloaded once, the first time you use the tool, checked against a fixed fingerprint, and cached in your browser. Your photo is processed locally; it isn't sent along with that download.
 

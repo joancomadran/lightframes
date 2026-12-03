@@ -38,6 +38,47 @@ test('switches between edit and collage modes', async ({ page }) => {
   await expect(page.getByRole('tab', { name: 'Edit' })).toHaveAttribute('aria-selected', 'true')
 })
 
+test('3D mode keeps the editor usable', async ({ page }) => {
+  await page.goto('/editor')
+
+  await page.getByRole('tab', { name: '3D' }).click()
+  await expect(page.getByRole('tab', { name: '3D' })).toHaveAttribute('aria-selected', 'true')
+  await expect(page.getByRole('region', { name: '3D photo' })).toBeVisible()
+  await expect(page.getByRole('button', { name: 'Open', exact: true })).toBeVisible()
+  await expect(page.getByText('100% private')).toHaveCount(0)
+
+  await page.getByRole('tab', { name: 'Edit' }).click()
+  await expect(page.getByRole('tab', { name: 'Edit' })).toHaveAttribute('aria-selected', 'true')
+  expect(await visibleH1Text(page)).toEqual(['The open-source photo editor that stays on your device'])
+})
+
+test('3D photo landings link the editor and list five questions', async ({ page }) => {
+  await page.goto('/tools/3d-photo-effect')
+  await expect(page).toHaveTitle('3D Photo Effect Online Free (Parallax) · Lightframes')
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('3D photo effect online, free in your browser')
+  await expect(page.locator('details')).toHaveCount(5)
+  await expect(page.locator('.editor-cta a')).toHaveAttribute('href', '/editor?mode=parallax')
+  await expect(page.locator('link[rel="alternate"][hreflang="es"]')).toHaveAttribute(
+    'href',
+    'https://www.lightframes.si/es/herramientas/efecto-foto-3d',
+  )
+  await expect(page.getByText('No uploads').first()).toBeVisible()
+  await expect(page.getByText('100% private')).toHaveCount(0)
+
+  await page.goto('/tools')
+  await expect(page.locator('a[href="/tools/3d-photo-effect"]').first()).toBeVisible()
+
+  await page.goto('/es/herramientas/efecto-foto-3d')
+  await expect(page).toHaveTitle('Efecto Foto 3D Online Gratis (Parallax) · Lightframes')
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Efecto foto 3D online, gratis en el navegador')
+  await expect(page.locator('details')).toHaveCount(5)
+  await expect(page.locator('.editor-cta a')).toHaveAttribute('href', '/es/editor?mode=parallax')
+  await expect(page.getByText('Sin subir nada').first()).toBeVisible()
+
+  await page.goto('/es/herramientas')
+  await expect(page.locator('a[href="/es/herramientas/efecto-foto-3d"]').first()).toBeVisible()
+})
+
 async function openCollageSettings(page: import('@playwright/test').Page) {
   await page.getByRole('tab', { name: 'Collage' }).click()
   const settings = page.getByRole('button', { name: 'Collage settings' })

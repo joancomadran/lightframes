@@ -4,11 +4,15 @@ slug: novedades
 title: "Novedades de Lightframes"
 description: "Todas las actualizaciones de Lightframes, el editor de fotos gratuito en el navegador: herramientas nuevas, funciones de edición y mejoras, con su fecha."
 h1: "Novedades"
-updated: 2026-10-20
+updated: 2026-12-02
 schemaType: WebPage
 ---
 
 Lo que ha cambiado en Lightframes, de lo más reciente a lo más antiguo. El historial completo está en el [registro de cambios de GitHub](https://github.com/joancomadran/lightframes/commits/main).
+
+## 2 de diciembre de 2026
+
+- **Efecto de foto 3D.** Un modo nuevo del editor estima la profundidad en tu dispositivo y muestra el paralaje con el ratón, la inclinación del móvil o un bucle suave. Exporta un MP4 continuo o un GIF pequeño en formatos de Instagram (1:1, 4:5 y 9:16). Los modelos de profundidad los sirve Lightframes. Sin subir nada.
 
 ## 20 de octubre de 2026
 

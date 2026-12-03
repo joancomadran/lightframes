@@ -23,8 +23,11 @@
     "@fontsource-variable/figtree": "^5.3.0",
     "@vercel/analytics": "^2.0.1",
     "astro": "^7.4.1",
+    "gifenc": "^1.0.3",
     "heic-to": "^1.6.7",
+    "img-auto-parallax": "^0.3.1",
     "libraw-wasm": "^1.6.0",
+    "mp4-muxer": "^5.2.2",
     "onnxruntime-web": "^1.30.0",
     "react": "^19.2.8",
     "react-dom": "^19.2.8"
