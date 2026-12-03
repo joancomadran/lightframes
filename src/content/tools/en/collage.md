@@ -54,7 +54,7 @@ There's no account and no upload, and once the app is loaded, collage also works
 
 ## Ten photos, twelve photos, and A4
 
-One slide holds at most 9 photos, so 10 or 12 photos always take more than one slide. Open 10 and Lightframes starts with three slides of 4, 4 and 2. Open 12 and it starts as three slides of four. You can then switch a slide to any layout for its photo count, for example two slides of 6, or 5 and 5. A collage can have up to 20 slides. Each slide keeps its own layout, and every slide uses the same pixel size.
+One slide holds at most 9 photos, so 10 or 12 photos always take more than one slide. Open 10 and Lightframes starts with three slides of 4, 4 and 2. Open 12 and it starts as three slides of four. You can then switch a slide to any layout for its photo count, for example two slides of 6, or 5 and 5. A collage can have up to 20 slides. Each slide keeps its own layout, and every slide uses the same pixel size. How to split 10, 12, 15 or 20 photos is in [how to make a collage with 10 or more photos](/blog/photo-collage-10-or-more-photos).
 
 There is no A4 preset and no print size in millimetres. The sizes below are pixel canvases, including common Instagram story, portrait, square and landscape ratios. Borders are straight gaps from 0.5% to 6% of the slide width, in white, black, cream, dark green or any colour, with an optional outer edge. Corners stay square. The exported JPEG has no watermark.
 

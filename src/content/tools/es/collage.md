@@ -84,7 +84,7 @@ Otros controles:
 - **Fill empty**: rellena las celdas vacías con las fotos que todavía no están en el collage.
 - **Diapositivas**: añade, duplica, mueve a izquierda o derecha o elimina diapositivas, hasta un máximo de 20.
 
-Si abres más de nueve fotos, Lightframes empieza con cuadrículas de cuatro por diapositiva; con nueve o menos, las pone todas en una.
+Si abres más de nueve fotos, Lightframes empieza con cuadrículas de cuatro por diapositiva; con nueve o menos, las pone todas en una. Cómo repartir 10, 12, 15 o 20 fotos está en [cómo hacer un collage con 10 fotos o más](/es/blog/collage-10-fotos-o-mas).
 
 ## Consejos
 
