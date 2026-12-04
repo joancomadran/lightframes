@@ -107,6 +107,18 @@ function errorText(error: unknown): string {
   return ''
 }
 
+function errorName(error: unknown): string {
+  try {
+    if (typeof error === 'object' && error && 'name' in error) {
+      const name = (error as { name?: unknown }).name
+      if (typeof name === 'string') return name.toLowerCase()
+    }
+  } catch {
+    // A hostile error object must not escape classification.
+  }
+  return ''
+}
+
 function isMemoryError(message: string): boolean {
   return /out of memory|allocation failed|invalid array length|array buffer|oom\b/.test(message)
 }
@@ -147,11 +159,25 @@ export function coarseAiReason(error: unknown): AiFailReason {
 
 export function coarsePhotoLoadReason(error: unknown): PhotoLoadFailReason {
   const message = errorText(error)
-  if (isMemoryError(message)) return 'too_large'
-  if (/unsupported|not supported|unknown format|invalid file type/.test(message)) return 'unsupported'
+  const name = errorName(error)
+  const text = `${name} ${message}`
+  // Browsers often reject img.decode() with an empty message and a DOMException name
+  // (EncodingError, InvalidStateError "broken"). LibRaw and WASM surface "out of bounds"
+  // or "worker sent an error" for a file they cannot read.
   if (
-    /decode|libraw|could not open|could not read|failed to encode|invalid image|not a valid|corrupt/.test(
-      message,
+    name === 'quotaexceedederror' ||
+    name === 'rangeerror' ||
+    isMemoryError(message) ||
+    /quota|too large/.test(text)
+  ) {
+    return 'too_large'
+  }
+  if (/unsupported|not supported|notsupported|unknown format|invalid file type/.test(text)) {
+    return 'unsupported'
+  }
+  if (
+    /decode|encodingerror|invalidstate|broken|notreadable|dataerror|libraw|could not open|could not read|failed to encode|invalid image|not a valid|corrupt|heif|worker sent an error|runtimeerror|out of bounds|unreachable/.test(
+      text,
     )
   ) {
     return 'decode_error'

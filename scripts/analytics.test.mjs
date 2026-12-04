@@ -71,9 +71,18 @@ test('coarse reasons stay on the small enum', () => {
   assert.equal(coarseAiReason(new Error('Could not read the photo')), 'unknown')
 
   assert.equal(coarsePhotoLoadReason(new Error('That file type is not supported')), 'unsupported')
+  assert.equal(coarsePhotoLoadReason(new DOMException('The operation is not supported.', 'NotSupportedError')), 'unsupported')
   assert.equal(coarsePhotoLoadReason(new Error('LibRaw returned no RGB image')), 'decode_error')
+  assert.equal(coarsePhotoLoadReason(new DOMException('', 'EncodingError')), 'decode_error')
+  assert.equal(
+    coarsePhotoLoadReason(new DOMException("The HTMLImageElement is in the 'broken' state.", 'InvalidStateError')),
+    'decode_error',
+  )
+  assert.equal(coarsePhotoLoadReason(new Error('worker sent an error!')), 'decode_error')
+  assert.equal(coarsePhotoLoadReason(new Error('memory access out of bounds')), 'decode_error')
   assert.equal(coarsePhotoLoadReason(new Error('something else')), 'unknown')
   assert.equal(coarsePhotoLoadReason(new Error('out of memory')), 'too_large')
+  assert.equal(coarsePhotoLoadReason(new DOMException('The quota has been exceeded.', 'QuotaExceededError')), 'too_large')
 
   assert.equal(coarseExportReason(new Error('Could not create export canvas')), 'encode')
   assert.equal(coarseExportReason(new Error('out of memory')), 'out_of_memory')

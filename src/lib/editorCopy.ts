@@ -195,6 +195,7 @@ const en = {
   },
   preview: {
     developingRaw: 'Developing RAW…',
+    couldNotShow: 'Could not show this photo. Open another file.',
     before: 'Before',
     after: 'After',
     pickCoarse: 'Tap a neutral grey or white area',
@@ -253,6 +254,12 @@ const en = {
     heicCorruptMany: (n: number) => `Could not decode ${n} HEIC files. They may be corrupted.`,
     loadingImages: 'Loading images…',
     couldNotOpen: (n: number) => `Could not open ${n} image${n === 1 ? '' : 's'}`,
+    openFailedDecode: (name: string) =>
+      `Could not open ${name}. It may be damaged, or this browser cannot decode it. Try another photo.`,
+    openFailedLarge: (name: string) =>
+      `${name} is too large to open in this browser. Try a smaller photo.`,
+    openFailedGeneric: (name: string) => `Could not open ${name}. Try another photo.`,
+    openFailedMany: (n: number) => `Could not open ${n} photos. Try another file.`,
     noneLoaded: 'No images were loaded',
     loaded: (n: number, failed: number, append: boolean) => {
       const base = append ? `Added ${images(n, 'image', 'images')}` : `Loaded ${images(n, 'image', 'images')}`
@@ -519,6 +526,7 @@ const es: EditorCopy = {
   },
   preview: {
     developingRaw: 'Revelando RAW…',
+    couldNotShow: 'No se ha podido mostrar esta foto. Abre otro archivo.',
     before: 'Antes',
     after: 'Después',
     pickCoarse: 'Toca una zona gris o blanca neutra',
@@ -582,6 +590,12 @@ const es: EditorCopy = {
         : `No se han podido decodificar ${n} archivos HEIC. Puede que estén dañados.`,
     loadingImages: 'Cargando imágenes…',
     couldNotOpen: (n) => (n === 1 ? 'No se ha podido abrir 1 imagen' : `No se han podido abrir ${n} imágenes`),
+    openFailedDecode: (name) =>
+      `No se ha podido abrir ${name}. Puede estar dañado, o este navegador no puede decodificarlo. Prueba con otra foto.`,
+    openFailedLarge: (name) =>
+      `${name} es demasiado grande para abrirlo en este navegador. Prueba con una foto más pequeña.`,
+    openFailedGeneric: (name) => `No se ha podido abrir ${name}. Prueba con otra foto.`,
+    openFailedMany: (n) => `No se han podido abrir ${n} fotos. Prueba con otro archivo.`,
     noneLoaded: 'No se ha cargado ninguna imagen',
     loaded: (n, failed, append) => {
       const base = append

@@ -228,6 +228,42 @@ function readDirectoryBatch(reader: FileSystemDirectoryReader): Promise<FileSyst
   return new Promise((resolve, reject) => reader.readEntries(resolve, reject))
 }
 
+export type NamedEntry = { name: string; fullPath?: string }
+
+/**
+ * Chrome repeats a directory batch when `readEntries` is not drained before other
+ * awaits. A batch whose entries were all seen already means the reader is stuck.
+ */
+export function absorbDirectoryBatch<T extends NamedEntry>(
+  seen: Set<string>,
+  batch: T[],
+): { fresh: T[]; repeated: boolean } {
+  const fresh: T[] = []
+  for (const entry of batch) {
+    const id = entry.fullPath || entry.name
+    if (seen.has(id)) continue
+    seen.add(id)
+    fresh.push(entry)
+  }
+  return { fresh, repeated: batch.length > 0 && fresh.length === 0 }
+}
+
+/** Read until the batch is empty, or until the reader starts repeating entries. */
+export async function readDirectoryEntries<T extends NamedEntry>(
+  readBatch: () => Promise<T[]>,
+): Promise<T[]> {
+  const seen = new Set<string>()
+  const entries: T[] = []
+  for (let guard = 0; guard < 10000; guard++) {
+    const batch = await readBatch()
+    if (batch.length === 0) return entries
+    const { fresh, repeated } = absorbDirectoryBatch(seen, batch)
+    entries.push(...fresh)
+    if (repeated) return entries
+  }
+  return entries
+}
+
 function entryFile(entry: FileSystemFileEntry): Promise<File> {
   return new Promise((resolve, reject) => entry.file(resolve, reject))
 }
@@ -241,10 +277,10 @@ async function collectEntry(entry: FileSystemEntry, into: File[]): Promise<void>
   }
   if (!entry.isDirectory) return
   const reader = (entry as FileSystemDirectoryEntry).createReader()
-  // readEntries hands out a folder in batches (100 in Chrome) until it returns none.
-  for (let batch = await readDirectoryBatch(reader); batch.length > 0; batch = await readDirectoryBatch(reader)) {
-    for (const child of batch) await collectEntry(child, into)
-  }
+  // Drain the directory before reading file bytes. Awaiting between readEntries
+  // calls makes Chrome hand the same batch back forever.
+  const children = await readDirectoryEntries(() => readDirectoryBatch(reader))
+  for (const child of children) await collectEntry(child, into)
 }
 
 /**

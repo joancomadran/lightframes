@@ -14,6 +14,7 @@ async function downloadFiles(files: File[]): Promise<void> {
   downloadBlob(zip, `lightframes-slides-${new Date().toISOString().slice(0, 10)}.zip`)
 }
 import { prepareBase, type RenderSource } from '../lib/imageProcessing'
+import { decodeObjectUrl } from '../lib/photoLoad'
 import { isRawFile, loadRawPreview } from '../lib/rawDecode'
 import { developBase } from '../lib/renderPipeline'
 import type { EditParams, PhotoSession } from '../types/edits'
@@ -35,11 +36,8 @@ export const SWATCH_COLORS = ['#ffffff', '#000000', '#f3ede2', '#1e2822']
 
 export type Preview = { edits: EditParams; url: string; w: number; h: number }
 
-async function loadImage(url: string): Promise<HTMLImageElement> {
-  const img = new Image()
-  img.src = url
-  await img.decode()
-  return img
+function loadImage(url: string): Promise<HTMLImageElement> {
+  return decodeObjectUrl(url)
 }
 
 async function loadPreviewSource(photo: PhotoSession): Promise<RenderSource> {
