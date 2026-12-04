@@ -239,7 +239,8 @@ export function loadRawPreview(file: Blob): Promise<LinearImage> {
   }
   const pending = decodeRawLinear(file, { halfSize: true })
   previewCache.set(file, pending)
-  pending.catch(() => previewCache.delete(file))
+  // Keep the rejection. Deleting it made the next preview render construct another
+  // LibRaw worker and decode the same file again.
   while (previewCache.size > PREVIEW_CACHE_SIZE) {
     const oldest = previewCache.keys().next().value
     if (oldest === undefined) break

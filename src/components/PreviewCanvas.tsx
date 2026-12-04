@@ -33,6 +33,7 @@ import { liquifyField, liquifyKey } from '../lib/liquify'
 import { getAiVersion, subscribeAi } from '../lib/ai'
 import { ensureCutout, getCutout, setSourceKey } from '../lib/cutout'
 import { ensurePatches } from '../lib/inpaint'
+import { decodeObjectUrl } from '../lib/photoLoad'
 import { loadRawPreview } from '../lib/rawDecode'
 import { developBase } from '../lib/renderPipeline'
 import {
@@ -269,7 +270,10 @@ export function PreviewCanvas({
   const aiVersion = useSyncExternalStore(subscribeAi, getAiVersion)
   /** The `src` whose pixels are loaded; a RAW is still developing until it matches. */
   const [readySrc, setReadySrc] = useState<string | null>(null)
-  const developingRaw = Boolean(rawFile) && readySrc !== src
+  /** Object URL that failed to decode. A re-render must not start another decode. */
+  const [loadErrorSrc, setLoadErrorSrc] = useState<string | null>(null)
+  const loadError = Boolean(src) && loadErrorSrc === src
+  const developingRaw = Boolean(rawFile) && readySrc !== src && !loadError
   const [splitPos, setSplitPos] = useState(0.5)
 
   const cropActive = cropOverlay != null
@@ -605,24 +609,22 @@ export function PreviewCanvas({
       setSourceKey(source, src)
       setSourceVersion((v) => v + 1)
       setSourceDims(sourceSize(source))
+      setLoadErrorSrc((current) => (current === src ? null : current))
       setReadySrc(src)
     }
-    const loadImage = () => {
-      const img = new Image()
-      img.src = src
-      return img.decode().then(() => showSource(img))
+    const loadImage = () => decodeObjectUrl(src).then((img) => showSource(img))
+    const fail = () => {
+      if (!cancelled) setLoadErrorSrc(src)
     }
 
     if (rawFile) {
       loadRawPreview(rawFile)
         .then(showSource)
-        // LibRaw could not develop this file: fall back to the embedded JPEG.
-        .catch(loadImage)
-        .catch(() => {
-          if (!cancelled) setReadySrc(src)
-        })
+        // LibRaw could not develop this file: fall back to the embedded JPEG once.
+        .catch(() => loadImage())
+        .catch(fail)
     } else {
-      void loadImage()
+      loadImage().catch(fail)
     }
 
     return () => {
@@ -967,7 +969,9 @@ export function PreviewCanvas({
       ref={rootRef}
       className={`preview preview--bg-${background}${fullscreen ? ' preview--fullscreen' : ''}`}
     >
-      {developingRaw ? (
+      {loadError ? (
+        <div className="preview__badge preview__badge--error">{copy.preview.couldNotShow}</div>
+      ) : developingRaw ? (
         <div className="preview__badge">{copy.preview.developingRaw}</div>
       ) : (
         (compareMode || holdingBefore) && <div className="preview__badge">{copy.preview.before}</div>

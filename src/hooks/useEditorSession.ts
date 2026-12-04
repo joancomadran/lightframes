@@ -8,7 +8,6 @@ import {
   trackExportFailed,
   trackLocalTool,
   trackPhotoLoaded,
-  trackPhotoLoadFailed,
   trackPresetApplied,
   trackToolUsed,
 } from "../lib/analytics";
@@ -50,8 +49,15 @@ import {
   readPresetsFromFile,
   savePresets,
 } from "../lib/presets";
+import type { EditorCopy } from "../lib/editorCopy";
 import { isHeicFile } from "../lib/heicDecode";
 import { imageForSession } from "../lib/imageImport";
+import {
+  allowAnotherPhotoLoadAttempt,
+  decodeObjectUrl,
+  loadPhotoOnce,
+  uniquePhotos,
+} from "../lib/photoLoad";
 import {
   decodeRawLinear,
   isRawFile,
@@ -162,7 +168,7 @@ async function makePhoto(
   try {
     // A supported extension/MIME type does not guarantee valid image data.
     // Decode once before accepting the file into the session.
-    await loadImage(objectUrl);
+    await decodeObjectUrl(objectUrl);
     const thumbnail = await makeThumbnail(image);
     return {
       id: uid(),
@@ -189,11 +195,31 @@ export type Toast = {
 
 const TOAST_DURATION_MS = 3500;
 
-async function loadImage(url: string): Promise<HTMLImageElement> {
-  const img = new Image();
-  img.src = url;
-  await img.decode();
-  return img;
+function loadImage(url: string): Promise<HTMLImageElement> {
+  return decodeObjectUrl(url);
+}
+
+function describeLoadFailures(
+  copy: EditorCopy,
+  failed: { name: string; file: { name: string; type?: string }; error: unknown }[],
+): string {
+  const heic = failed.filter((item) => isHeicFile(item.file));
+  if (heic.length === failed.length && failed.length === 1) {
+    return copy.status.heicCorrupt(failed[0]!.name);
+  }
+  if (heic.length === failed.length && failed.length > 1) {
+    return copy.status.heicCorruptMany(failed.length);
+  }
+  if (failed.length === 1) {
+    const item = failed[0]!;
+    const reason = coarsePhotoLoadReason(item.error);
+    if (reason === "too_large") return copy.status.openFailedLarge(item.name);
+    if (reason === "decode_error" || reason === "unsupported") {
+      return copy.status.openFailedDecode(item.name);
+    }
+    return copy.status.openFailedGeneric(item.name);
+  }
+  return copy.status.openFailedMany(failed.length);
 }
 
 /** Full-resolution export source: RAWs are developed from the sensor data. */
@@ -409,6 +435,11 @@ export function useEditorSession({
         const studio = unpackStudioState(snap.studio);
         setStatus(copy.status.restoring(snap.photos.length));
         const next: PhotoSession[] = [];
+        const restoreFailures: {
+          name: string;
+          file: File;
+          error: unknown;
+        }[] = [];
         let heicIndex = 0;
         const heicTotal = snap.photos.filter((item) =>
           isHeicFile({ name: item.fileName || item.name, type: item.fileType }),
@@ -426,17 +457,32 @@ export function useEditorSession({
               copy.status.decodingHeicFile(file.name, heicIndex, heicTotal),
             );
           }
-          const photo = await makePhoto(
-            file,
-            normalizeEdits(item.edits) ?? undefined,
-          );
-          photo.id = item.id;
-          photo.rating = item.rating ?? 0;
-          photo.flag = item.flag ?? null;
-          next.push(photo);
+          try {
+            const photo = await loadPhotoOnce(file, () =>
+              makePhoto(file, normalizeEdits(item.edits) ?? undefined),
+            );
+            photo.id = item.id;
+            photo.rating = item.rating ?? 0;
+            photo.flag = item.flag ?? null;
+            next.push(photo);
+          } catch (error) {
+            // One bad file must not abort the rest or be written back and restored again.
+            restoreFailures.push({ name: file.name, file, error });
+          }
         }
         if (cancelled) {
           revokeAll(next);
+          return;
+        }
+        if (restoreFailures.length > 0) {
+          showToast(describeLoadFailures(copy, restoreFailures), "error");
+        }
+        if (next.length === 0) {
+          setStatus(
+            restoreFailures.length > 0
+              ? copy.status.couldNotOpen(restoreFailures.length)
+              : copy.status.restoreFailed,
+          );
           return;
         }
         studioRef.current = studio;
@@ -588,8 +634,9 @@ export function useEditorSession({
 
   const loadFiles = useCallback(
     async (files: File[], edits?: EditParams): Promise<PhotoSession[]> => {
-      const heicFiles = files.filter(isHeicFile);
-      const rawCount = files.filter(isRawFile).length;
+      const batch = uniquePhotos(files);
+      const heicFiles = batch.filter(isHeicFile);
+      const rawCount = batch.filter(isRawFile).length;
       setStatus(
         heicFiles.length > 0 && rawCount === 0
           ? copy.status.decodingHeic(heicFiles.length)
@@ -600,36 +647,35 @@ export function useEditorSession({
 
       // Keep imports sequential to avoid spiking memory with large RAW and HEIC batches.
       // A single corrupt or unsupported file must not discard successful imports.
+      // Duplicate entries (a directory reader handing the same file back) are one load.
       let heicIndex = 0;
+      const heicTotal = heicFiles.length;
       const { successful: next, failed } = await processBatchIndividually(
-        files,
+        batch,
         (file) => {
           if (isHeicFile(file)) {
             heicIndex += 1;
             setStatus(
-              copy.status.decodingHeicFile(
-                file.name,
-                heicIndex,
-                heicFiles.length,
-              ),
+              copy.status.decodingHeicFile(file.name, heicIndex, heicTotal),
             );
           }
-          return makePhoto(file, edits);
+          return loadPhotoOnce(file, () => makePhoto(file, edits));
         },
       );
-      const heicFailed = failed.filter(({ item }) => isHeicFile(item));
-      const firstHeicFailure = heicFailed[0];
-      if (heicFailed.length === 1 && firstHeicFailure) {
-        showToast(copy.status.heicCorrupt(firstHeicFailure.item.name), "error");
-      } else if (heicFailed.length > 1) {
-        showToast(copy.status.heicCorruptMany(heicFailed.length), "error");
+      if (failed.length > 0) {
+        showToast(
+          describeLoadFailures(
+            copy,
+            failed.map(({ item, error }) => ({
+              name: item.name,
+              file: item,
+              error,
+            })),
+          ),
+          "error",
+        );
       }
-      const failures = failed.map(({ item, error }) => {
-        trackPhotoLoadFailed(item.name, coarsePhotoLoadReason(error));
-        const reason =
-          error instanceof Error ? error.message : "Could not open file";
-        return `${item.name}: ${reason}`;
-      });
+      const failures = failed;
 
       if (next.length === 0) {
         setStatus(
@@ -672,6 +718,8 @@ export function useEditorSession({
         return [];
       }
       if (files.length === 0) return [];
+      // A new choice may be the file that just failed. Automatic restores do not come through here.
+      allowAnotherPhotoLoadAttempt();
       return loadFiles(files);
     },
     [loadFiles, showToast],
@@ -692,7 +740,8 @@ export function useEditorSession({
   );
 
   /** First-visit demo: sample photos opened unedited, like a fresh RAW import. */
-  const openSamples = useCallback(async () => {
+  const openSamples = useCallback(async (opts?: { retry?: boolean }) => {
+    if (opts?.retry) allowAnotherPhotoLoadAttempt();
     setStatus(copy.status.loadingSamples);
     let files: File[];
     try {
@@ -710,6 +759,7 @@ export function useEditorSession({
   /** One demo photo, from a thumbnail on the empty state. */
   const openSample = useCallback(
     async (name: SamplePhoto) => {
+      allowAnotherPhotoLoadAttempt();
       setStatus(copy.status.loadingSamples);
       try {
         await loadFiles([await fetchSampleImage(name)]);

@@ -505,7 +505,7 @@ export default function App() {
               onHistogram={onHistogram}
               onFrameSize={setFrameSize}
               onOpen={() => session.handleOpen()}
-              onOpenSamples={session.openSamples}
+              onOpenSamples={() => void session.openSamples({ retry: true })}
               onOpenSample={(name) => {
                 if (isSamplePhoto(name)) void session.openSample(name)
               }}

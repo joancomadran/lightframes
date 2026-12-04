@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { DEFAULT_EDITS, blendEdits, type CropRect, type Preset, type RotateDegrees } from '../types/edits'
 import { prepareBase, processImageSync } from '../lib/imageProcessing'
+import { decodeObjectUrl } from '../lib/photoLoad'
 
 /** Long edge of the shared base the previews are rendered from. */
 const THUMB_EDGE = 240
@@ -9,9 +10,7 @@ const THUMB_EDGE = 240
 export type ThumbGeometry = { rotate: RotateDegrees; crop: CropRect }
 
 function loadImage(url: string): Promise<HTMLImageElement> {
-  const img = new Image()
-  img.src = url
-  return img.decode().then(() => img)
+  return decodeObjectUrl(url)
 }
 
 function nextIdle(): Promise<void> {
