@@ -6,6 +6,7 @@ import { CarouselStudio } from './components/CarouselStudio'
 import { CollageStudio } from './components/CollageStudio'
 import { ColorPanel } from './components/ColorPanel'
 import { CropPanel } from './components/CropPanel'
+import { GeometryPanel } from './components/GeometryPanel'
 import { EffectsPanel } from './components/EffectsPanel'
 import { ConfirmDialog } from './components/ConfirmDialog'
 import { ExportDialog } from './components/ExportDialog'
@@ -43,7 +44,14 @@ import { aspectRatioFor, fitCropInImage, type FrameSize } from './lib/crop'
 import type { ClippingStats, HistogramBins } from './lib/histogram'
 import { dragHasFiles, isSamplePhoto } from './lib/files'
 import { isRawFile } from './lib/rawDecode'
-import { DEFAULT_EDITS, type HealSpot, type LiquifyStroke } from './types/edits'
+import {
+  DEFAULT_EDITS,
+  createDefaultLens,
+  createDefaultTransform,
+  type HealSpot,
+  type LiquifyStroke,
+  type UprightMode,
+} from './types/edits'
 
 export type AppMode = 'edit' | 'collage' | 'parallax'
 
@@ -93,6 +101,18 @@ export default function App() {
   const [shortcutsOpen, setShortcutsOpen] = useState(false)
   const [clearOpen, setClearOpen] = useState(false)
   const closeClear = useCallback(() => setClearOpen(false), [])
+  // Photos waiting for confirmation before they leave the workspace.
+  const [removeIds, setRemoveIds] = useState<string[] | null>(null)
+  const closeRemove = useCallback(() => setRemoveIds(null), [])
+  /** The clicked photo, or the whole selection when it is part of one. */
+  const requestRemove = (id?: string) => {
+    const selected = session.selectedIds
+    const target = id ?? session.activeId
+    if (!target) return
+    setRemoveIds(selected.length > 1 && selected.includes(target) ? selected : [target])
+  }
+  const requestRemoveRef = useRef(requestRemove)
+  requestRemoveRef.current = requestRemove
   const [brush, setBrush] = useState<BrushSettings>({ size: 0.05, feather: 0.6, flow: 1, erase: false })
   const [healTool, setHealTool] = useState<HealTool>({ mode: 'heal', size: 0.015, feather: 0.3, opacity: 1 })
   const [selectedSpotId, setSelectedSpotId] = useState<string | null>(null)
@@ -213,6 +233,44 @@ export default function App() {
     if (values) session.updateEdits(values, { commit: true })
   }
 
+  // Upright and the chromatic aberration measure take a moment: show it, then let the button repaint first.
+  const [uprightBusy, setUprightBusy] = useState<UprightMode | null>(null)
+  const [caBusy, setCaBusy] = useState(false)
+  const applyUpright = (mode: UprightMode) => {
+    const transform = edits.transform ?? createDefaultTransform()
+    if (mode === 'off') {
+      session.updateEdits(
+        { transform: { ...transform, upright: 'off', uprightAngles: { pitch: 0, yaw: 0, roll: 0 } } },
+        { commit: true },
+      )
+      return
+    }
+    setUprightBusy(mode)
+    window.setTimeout(() => {
+      const angles = previewApi.current?.upright(mode) ?? null
+      setUprightBusy(null)
+      if (!angles) {
+        session.showToast(copy.geometry.uprightNone, 'error')
+        return
+      }
+      session.updateEdits({ transform: { ...transform, upright: mode, uprightAngles: angles } }, { commit: true })
+      trackToolUsed('upright')
+    }, 30)
+  }
+  const autoChromaticAberration = () => {
+    setCaBusy(true)
+    window.setTimeout(() => {
+      const values = previewApi.current?.autoChromaticAberration() ?? null
+      setCaBusy(false)
+      if (!values) {
+        session.showToast(copy.geometry.caNone, 'error')
+        return
+      }
+      session.updateEdits({ lens: { ...(edits.lens ?? createDefaultLens()), ...values } }, { commit: true })
+      session.showToast(copy.geometry.caDone)
+    }, 30)
+  }
+
   // App-level keys: W picker, O mask tint, ? shortcuts, Esc cancels the picker.
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -240,6 +298,11 @@ export default function App() {
       } else if (e.key.toLowerCase() === 'o' && !e.altKey) {
         e.preventDefault()
         setShowMaskTint((v) => !v)
+      } else if ((e.key === 'Delete' || e.key === 'Backspace') && !e.altKey && !e.shiftKey) {
+        // Panels that use the key themselves (a selected heal spot) mark it handled; they run after us.
+        window.setTimeout(() => {
+          if (!e.defaultPrevented) requestRemoveRef.current()
+        })
       }
     }
     window.addEventListener('keydown', onKey)
@@ -404,6 +467,7 @@ export default function App() {
       onSelect={session.selectPhoto}
       onOpen={session.handleOpen}
       onClear={() => setClearOpen(true)}
+      onRemove={requestRemove}
     />
   )
 
@@ -580,6 +644,7 @@ export default function App() {
                   : null
               }
               maskTint={canEdit && session.panelFocus === 'local' && showMaskTint ? selectedMask : null}
+              showGrid={canEdit && session.panelFocus === 'geometry'}
               onPickWhiteBalance={
                 canEdit && pickingWhiteBalance
                   ? (wb) => {
@@ -739,6 +804,20 @@ export default function App() {
                 />
               )}
 
+              {session.panelFocus === 'geometry' && (
+                <GeometryPanel
+                  edits={edits}
+                  disabled={!canEdit}
+                  uprightBusy={uprightBusy}
+                  caBusy={caBusy}
+                  onChange={session.updateEdits}
+                  onUpright={applyUpright}
+                  onAutoChromaticAberration={autoChromaticAberration}
+                  onBegin={begin}
+                  onCommit={commit}
+                />
+              )}
+
               {session.panelFocus === 'heal' && (
                 <BackgroundPanel
                   background={edits.background}
@@ -885,6 +964,31 @@ export default function App() {
       >
         <p>
           {copy.confirm.body(session.photos.length)}
+        </p>
+        <p className="confirm__note">{copy.confirm.note}</p>
+      </ConfirmDialog>
+
+      <ConfirmDialog
+        open={removeIds !== null}
+        title={copy.confirm.removeTitle(removeIds?.length ?? 1)}
+        confirmLabel={copy.confirm.remove(removeIds?.length ?? 1)}
+        onCancel={closeRemove}
+        onConfirm={() => {
+          if (removeIds) {
+            if (removeIds.length >= session.photos.length) {
+              setCollage(null)
+              setCarousel(null)
+            }
+            session.removePhotos(removeIds)
+          }
+          closeRemove()
+        }}
+      >
+        <p>
+          {copy.confirm.removeBody(
+            removeIds?.length ?? 1,
+            session.photos.find((p) => p.id === removeIds?.[0])?.name ?? '',
+          )}
         </p>
         <p className="confirm__note">{copy.confirm.note}</p>
       </ConfirmDialog>

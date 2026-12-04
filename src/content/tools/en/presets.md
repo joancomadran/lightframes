@@ -42,7 +42,7 @@ faq:
   - q: "Does applying a preset keep my crop?"
     a: "Yes. Crop, rotation, spot removal and background removal stay as they are on each photo. The preset replaces the tone and colour adjustments, and Remove brings the previous ones back."
   - q: "Are there built-in presets?"
-    a: "Yes, 15 built-in Filters: Vintage, Old Money, Japan Film, Moody Brown, Analog Dreamy, Moody Forest, Teal & Orange, Warm Film, Bright & Airy, Nordic, B&W, B&W Noir, B&W Matte, Sepia and Selenium."
+    a: "Yes, 25 built-in Filters: Vintage, Old Money, Japan Film, Moody Brown, Analog Dreamy, Moody Forest, Teal & Orange, Warm Film, Bright & Airy, Nordic, Portrait Film, Gold Film, Vivid Slide, Tungsten Night, Cross Process, Bleach Bypass, Infrared, Disposable, Hong Kong Neon, B&W, B&W Noir, B&W Matte, Sepia, Selenium and Cyanotype."
 updated: 2026-10-20
 ---
 
@@ -58,7 +58,7 @@ Applying a preset is non-destructive. It replaces the photo's tone and colour se
 
 ## What you can do in the Presets tab
 
-- **Filters:** 15 built-in, read-only looks: Vintage, Old Money, Japan Film, Moody Brown, Analog Dreamy, Moody Forest, Teal & Orange, Warm Film, Bright & Airy, Nordic, B&W, B&W Noir, B&W Matte, Sepia and Selenium.
+- **Filters:** 25 built-in, read-only looks: Vintage, Old Money, Japan Film, Moody Brown, Analog Dreamy, Moody Forest, Teal & Orange, Warm Film, Bright & Airy, Nordic, Portrait Film, Gold Film, Vivid Slide, Tungsten Night, Cross Process, Bleach Bypass, Infrared, Disposable, Hong Kong Neon, B&W, B&W Noir, B&W Matte, Sepia, Selenium and Cyanotype.
 - **Live thumbnails:** each preset tile shows the active photo with that preset applied.
 - **Intensity:** after applying, set it from 0% to 100%.
 - **Save:** store the current photo's edits as a new preset under My presets.

@@ -14,6 +14,9 @@ export const EDITOR_TOOLS = [
   'tone_curve',
   'crop',
   'rotate',
+  'lens',
+  'transform',
+  'upright',
   'heal',
   'remove_objects',
   'liquify',
@@ -207,6 +210,8 @@ export function toolsForEditPatch(patch: Record<string, unknown>): EditorTool[] 
       if (!Object.prototype.hasOwnProperty.call(patch, 'rotate')) tools.add('crop')
     } else if (key === 'rotate') tools.add('rotate')
     else if (key === 'liquify') tools.add('liquify')
+    else if (key === 'lens' && patch.lens) tools.add('lens')
+    else if (key === 'transform' && patch.transform) tools.add('transform')
     else if (key === 'background') tools.add('background')
     else if (key === 'localAdjustments') addMaskTools(tools, patch.localAdjustments)
     else if (key === 'heal') addHealTools(tools, patch.heal)

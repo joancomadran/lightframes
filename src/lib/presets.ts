@@ -158,12 +158,23 @@ export function downloadAllPresetsJson(presets: Preset[]): void {
   URL.revokeObjectURL(url)
 }
 
+/**
+ * A photo's edits as a look: spots, liquify, lens corrections and perspective
+ * only make sense on the photo they were made on, and a look doesn't remove
+ * backgrounds.
+ */
+export function withoutPhotoOnly(edits: EditParams): EditParams {
+  const next = { ...cloneEdits(edits), heal: [], liquify: [], background: { ...DEFAULT_EDITS.background } }
+  delete next.lens
+  delete next.transform
+  return next
+}
+
 export function createPreset(name: string, edits: EditParams): Preset {
   return {
     id: uid(),
     name: name.trim() || 'Untitled preset',
-    // Spots and liquify only make sense on the photo they were painted on; a look doesn't remove backgrounds.
-    edits: { ...cloneEdits(edits), heal: [], liquify: [], background: { ...DEFAULT_EDITS.background } },
+    edits: withoutPhotoOnly(edits),
     createdAt: new Date().toISOString(),
   }
 }

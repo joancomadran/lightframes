@@ -2974,6 +2974,31 @@ a.github-star {
   pointer-events: none;
 }
 
+/* Guide grid for straightening (Geometry panel). */
+.preview__grid {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background-image:
+    linear-gradient(to right, rgba(255, 255, 255, 0.32) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(255, 255, 255, 0.32) 1px, transparent 1px);
+  background-size: 12.5% 12.5%;
+  background-position: -0.5px -0.5px;
+  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.25);
+}
+
+.geometry__subheader {
+  margin-top: 0.5rem;
+}
+
+.geometry__subheader .adjust-group__title {
+  font-size: 0.72rem;
+}
+
+.geometry__upright {
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+}
+
 .btn--on {
   color: var(--accent) !important;
   background: rgba(200, 245, 96, 0.12);
@@ -3588,6 +3613,57 @@ select.field option {
 .filmstrip__thumb-wrap {
   position: relative;
   display: block;
+}
+
+.filmstrip__cell {
+  position: relative;
+}
+
+/* Remove from the workspace: on hover with a mouse, always on the active photo. */
+.filmstrip__remove {
+  position: absolute;
+  top: 0.55rem;
+  right: 0.55rem;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  width: 1.3rem;
+  height: 1.3rem;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: rgba(0, 0, 0, 0.65);
+  color: #fff;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.45);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.12s ease, background 0.12s ease;
+}
+
+.filmstrip__item--active + .filmstrip__remove,
+.filmstrip__remove:focus-visible {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+@media (hover: hover) {
+  .filmstrip__cell:hover .filmstrip__remove {
+    opacity: 1;
+    pointer-events: auto;
+  }
+}
+
+.filmstrip__remove:hover,
+.filmstrip__remove:focus-visible {
+  background: #e25555;
+  outline: none;
+}
+
+/* A bigger touch target than it looks. */
+.filmstrip__remove::before {
+  content: '';
+  position: absolute;
+  inset: -0.4rem;
 }
 
 .filmstrip__flag {
@@ -4948,6 +5024,13 @@ kbd {
 
   .filmstrip__list > li {
     scroll-snap-align: start;
+  }
+
+  .filmstrip__remove {
+    top: 0.2rem;
+    right: 0.2rem;
+    width: 1.15rem;
+    height: 1.15rem;
   }
 
   .filmstrip__item,

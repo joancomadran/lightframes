@@ -42,7 +42,7 @@ faq:
   - q: "¿Aplicar un preset me cambia el recorte?"
     a: "No. El recorte, el giro, los retoques y el fondo de cada foto se mantienen. El preset sustituye los ajustes de tono y color, y con Remove recuperas los que tenías."
   - q: "¿Trae presets incluidos?"
-    a: "Sí, 15 filtros: Vintage, Old Money, Japan Film, Moody Brown, Analog Dreamy, Moody Forest, Teal & Orange, Warm Film, Bright & Airy, Nordic, B&W, B&W Noir, B&W Matte, Sepia y Selenium."
+    a: "Sí, 25 filtros: Vintage, Old Money, Japan Film, Moody Brown, Analog Dreamy, Moody Forest, Teal & Orange, Warm Film, Bright & Airy, Nordic, Portrait Film, Gold Film, Vivid Slide, Tungsten Night, Cross Process, Bleach Bypass, Infrared, Disposable, Hong Kong Neon, B&W, B&W Noir, B&W Matte, Sepia, Selenium y Cyanotype."
 updated: 2026-10-20
 ---
 
@@ -60,7 +60,7 @@ Aplicar un preset no es destructivo. Sustituye los ajustes de tono y color de la
 
 ## Qué puedes hacer en la pestaña Presets
 
-- **Filters:** 15 estilos incluidos: Vintage, Old Money, Japan Film, Moody Brown, Analog Dreamy, Moody Forest, Teal & Orange, Warm Film, Bright & Airy, Nordic, B&W, B&W Noir, B&W Matte, Sepia y Selenium.
+- **Filters:** 25 estilos incluidos: Vintage, Old Money, Japan Film, Moody Brown, Analog Dreamy, Moody Forest, Teal & Orange, Warm Film, Bright & Airy, Nordic, Portrait Film, Gold Film, Vivid Slide, Tungsten Night, Cross Process, Bleach Bypass, Infrared, Disposable, Hong Kong Neon, B&W, B&W Noir, B&W Matte, Sepia, Selenium y Cyanotype.
 - **Miniaturas en vivo:** cada preset se muestra aplicado a la foto activa.
 - **Intensity:** tras aplicar un preset, lo regulas del 0 al 100 %.
 - **Save:** guarda la edición actual como preset nuevo en My presets.

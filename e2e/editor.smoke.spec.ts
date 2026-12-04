@@ -248,3 +248,61 @@ test('reports a batch with no importable images without creating a photo', async
   await expect(page.locator('.toolbar__status')).toHaveText('Could not open 1 image')
   await expect(page.locator('.filmstrip__count')).toHaveCount(0)
 })
+
+test('removes one photo from the workspace and keeps the rest', async ({ page }) => {
+  await page.goto('/editor')
+  await page.getByRole('button', { name: 'Try sample photos' }).click()
+  await expect(page.locator('.toolbar__status')).toHaveText(/^Loaded \d+ images$/)
+
+  // On phones the filmstrip lives inside the Photos tray, which is closed by default.
+  if ((await page.evaluate(() => window.innerWidth)) <= 767) {
+    await page.getByRole('button', { name: 'Show photos' }).click()
+  }
+  const count = page.locator('.filmstrip__count')
+  const total = Number((await count.textContent())!.split('/')[1])
+  expect(total).toBeGreaterThan(1)
+
+  // The active photo always shows its remove button, on touch screens too.
+  const remove = page.locator('.filmstrip__item--active + .filmstrip__remove')
+  await expect(remove).toBeVisible()
+  await remove.click()
+  await page.getByRole('button', { name: 'Remove 1 photo', exact: true }).click()
+
+  await expect(page.locator('.toolbar__status')).toHaveText('Removed 1 photo')
+  await expect(count).toHaveText(`${total - 1}/${total - 1}`)
+  await expect(page.locator('.filmstrip__item--active')).toHaveCount(1)
+})
+
+async function openGeometry(page: Page) {
+  const tab = page.getByRole('tab', { name: 'Geometry', exact: true })
+  if (await tab.isVisible()) {
+    await tab.click()
+    return
+  }
+  await page.getByRole('button', { name: 'Editing tools' }).click()
+  await page.getByRole('button', { name: 'Geometry', exact: true }).click()
+}
+
+test('geometry panel corrects the lens and levels the photo with Upright', async ({ page }) => {
+  await page.goto('/editor')
+  await page.getByRole('button', { name: 'Open sample photo Twelve Apostles' }).click()
+  await expect(page.locator('.toolbar__status')).toHaveText('Loaded 1 image')
+  await openGeometry(page)
+
+  const canvas = page.locator('canvas[aria-label="twelve-apostles.jpg"]')
+  const before = await canvas.evaluate((c: HTMLCanvasElement) => c.toDataURL())
+
+  // Type a distortion value: the photo re-renders.
+  const distortion = page.locator('.cslider', { has: page.locator('.cslider__label', { hasText: /^Distortion$/ }) })
+  await distortion.locator('.cslider__value').click()
+  await distortion.locator('.cslider__input').fill('40')
+  await distortion.locator('.cslider__input').press('Enter')
+  await expect
+    .poll(() => canvas.evaluate((c: HTMLCanvasElement) => c.toDataURL()), { timeout: 10_000 })
+    .not.toBe(before)
+
+  // Level finds the horizon and turns on.
+  const level = page.getByRole('group', { name: 'Upright' }).getByRole('button', { name: 'Level', exact: true })
+  await level.click()
+  await expect(level).toHaveAttribute('aria-pressed', 'true', { timeout: 10_000 })
+})

@@ -1,5 +1,6 @@
-import type { CropRect, HealSpot, RotateDegrees } from '../types/edits'
+import type { CropRect, HealSpot, LensCorrection, PerspectiveTransform, RotateDegrees } from '../types/edits'
 import { isFullCrop } from './crop'
+import { prepareWarp, type Warp } from './lensGeometry'
 import { liquifyFromSource, liquifyToSource, type LiquifyField } from './liquify'
 
 /*
@@ -554,6 +555,9 @@ export type HealGeometry = {
   crop: CropRect
   /** Liquify between the source and the framing, for overlays drawn over the liquified photo. */
   liquify?: LiquifyField | null
+  /** Lens corrections and perspective, between orientation and straighten. */
+  lens?: LensCorrection
+  transform?: PerspectiveTransform
 }
 
 type Frame = {
@@ -568,6 +572,7 @@ type Frame = {
   outY: number
   outW: number
   outH: number
+  warp: Warp | null
 }
 
 function frameOf(geo: HealGeometry): Frame {
@@ -580,8 +585,10 @@ function frameOf(geo: HealGeometry): Frame {
   const sin = Math.sin(theta)
   const rotW = ow * Math.abs(cos) + oh * Math.abs(sin)
   const rotH = ow * Math.abs(sin) + oh * Math.abs(cos)
+  const warp = prepareWarp(geo.lens, geo.transform, ow, oh)
   return cropped
     ? {
+        warp,
         ow,
         oh,
         cropped,
@@ -594,7 +601,7 @@ function frameOf(geo: HealGeometry): Frame {
         outW: geo.crop.width * rotW,
         outH: geo.crop.height * rotH,
       }
-    : { ow, oh, cropped, cos, sin, rotW: ow, rotH: oh, outX: 0, outY: 0, outW: ow, outH: oh }
+    : { warp, ow, oh, cropped, cos, sin, rotW: ow, rotH: oh, outX: 0, outY: 0, outW: ow, outH: oh }
 }
 
 /** Size of the framed (rotated, cropped) image in source pixels. */
@@ -621,6 +628,13 @@ export function sourceToFrame(geo: HealGeometry, x: number, y: number): { x: num
     ox = sy
     oy = geo.width - sx
   }
+  if (f.warp) {
+    const pt = new Float64Array(2)
+    // Off the camera's view: park it far outside the frame.
+    if (!f.warp.fromSource(ox, oy, pt)) return { x: -10, y: -10 }
+    ox = pt[0]!
+    oy = pt[1]!
+  }
   let px = ox
   let py = oy
   if (f.cropped) {
@@ -634,7 +648,29 @@ export function sourceToFrame(geo: HealGeometry, x: number, y: number): { x: num
 
 /** Framed image (0–1) → source (0–1). */
 export function frameToSource(geo: HealGeometry, u: number, v: number): { x: number; y: number } {
+  return frameMapper(geo)(u, v)
+}
+
+/**
+ * frameToSource with the geometry worked out once, for mapping many points.
+ * `warped` says whether lens or perspective make the map non-affine.
+ */
+export function frameMapper(geo: HealGeometry): ((u: number, v: number) => { x: number; y: number }) & {
+  warped: boolean
+} {
   const f = frameOf(geo)
+  const pt = new Float64Array(2)
+  const map = (u: number, v: number) => frameToSourceIn(geo, f, pt, u, v)
+  return Object.assign(map, { warped: Boolean(f.warp?.moves) })
+}
+
+function frameToSourceIn(
+  geo: HealGeometry,
+  f: Frame,
+  pt: Float64Array,
+  u: number,
+  v: number,
+): { x: number; y: number } {
   const px = f.outX + u * f.outW
   const py = f.outY + v * f.outH
   let ox = px
@@ -644,6 +680,11 @@ export function frameToSource(geo: HealGeometry, u: number, v: number): { x: num
     const dy = py - f.rotH / 2
     ox = dx * f.cos + dy * f.sin + f.ow / 2
     oy = -dx * f.sin + dy * f.cos + f.oh / 2
+  }
+  if (f.warp) {
+    if (!f.warp.toSource(ox, oy, pt)) return { x: -10, y: -10 }
+    ox = pt[0]!
+    oy = pt[1]!
   }
   let sx = ox
   let sy = oy

@@ -13,7 +13,7 @@ export const landing = {
     h1: 'The open-source photo editor that stays on your device',
     lead: 'Apply your own presets, Lightroom XMP files and .cube LUTs across a whole shoot, then export an Instagram-ready carousel. It all runs in the browser. Nothing is uploaded.',
     secondary: 'How it works',
-    cta: 'Open the editor — no sign-up',
+    cta: 'Open the editor',
     promise: 'No uploads. It runs in this tab.',
     results: {
       h2: 'Before and after, from the sample photos',
@@ -76,7 +76,7 @@ export const landing = {
     h1: 'El editor de fotos open source que se queda en tu dispositivo',
     lead: 'Aplica tus presets, archivos XMP de Lightroom y LUTs .cube a toda una sesión y exporta un carrusel listo para Instagram. Todo ocurre en el navegador. No se sube nada.',
     secondary: 'Cómo funciona',
-    cta: 'Abrir el editor — sin registro',
+    cta: 'Abrir el editor',
     promise: 'Sin subir archivos. Se ejecuta en esta pestaña.',
     results: {
       h2: 'Antes y después, con las fotos de ejemplo',

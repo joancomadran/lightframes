@@ -45,7 +45,7 @@ const SECTIONS: { title: string; items: [string, string][] }[] = [
       ['F', 'Full screen'],
       ['B', 'Black / white background'],
       ['G', 'Show / hide filmstrip'],
-      ['⇧ 1 … 8', 'Switch panel'],
+      ['⇧ 1 … 9, 0', 'Switch panel'],
     ],
   },
   {
@@ -56,6 +56,7 @@ const SECTIONS: { title: string; items: [string, string][] }[] = [
       ['P / X / U', 'Pick / reject / unflag'],
       ['[ ]  or  ↑ ↓', 'Previous / next photo'],
       [`${MOD} A`, 'Select all'],
+      ['⌫ / Del', 'Remove photo from workspace'],
       ['?', 'This list'],
     ],
   },

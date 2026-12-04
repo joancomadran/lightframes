@@ -15,6 +15,8 @@ type FilmstripProps = {
   onSelect: (id: string, opts?: { additive?: boolean; range?: boolean }) => void
   onOpen: (opts?: { folder?: boolean }) => void
   onClear?: () => void
+  /** Remove one photo (or the selection it belongs to) from the workspace. */
+  onRemove?: (id: string) => void
 }
 
 const FILTER_IDS: FilmstripFilter[] = [
@@ -54,6 +56,7 @@ export function Filmstrip({
   onSelect,
   onOpen,
   onClear,
+  onRemove,
 }: FilmstripProps) {
   const { copy } = useEditorLang()
   const strip = copy.filmstrip
@@ -197,7 +200,7 @@ export function Filmstrip({
           const selected = selectedIds.includes(photo.id)
           const active = photo.id === activeId
           return (
-            <li key={photo.id}>
+            <li key={photo.id} className="filmstrip__cell">
               <button
                 type="button"
                 className={[
@@ -267,6 +270,19 @@ export function Filmstrip({
                   )}
                 </span>
               </button>
+              {onRemove && (
+                <button
+                  type="button"
+                  className="filmstrip__remove"
+                  title={strip.removePhoto(photo.name)}
+                  aria-label={strip.removePhoto(photo.name)}
+                  onClick={() => onRemove(photo.id)}
+                >
+                  <svg width="10" height="10" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                    <path d="M6 6l12 12M18 6L6 18" stroke="currentColor" strokeWidth="3" strokeLinecap="round" />
+                  </svg>
+                </button>
+              )}
             </li>
           )
         })}

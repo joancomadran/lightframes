@@ -12,6 +12,8 @@ export type PasteGroupId =
   | 'look'
   | 'masks'
   | 'crop'
+  | 'lens'
+  | 'transform'
   | 'heal'
   | 'liquify'
   | 'background'
@@ -36,6 +38,8 @@ export const PASTE_GROUPS: PasteGroup[] = [
   { id: 'look', label: 'Look (LUT)', keys: ['lut', 'lutMix'] },
   { id: 'masks', label: 'Masks', keys: ['localAdjustments'], local: true },
   { id: 'crop', label: 'Crop & rotate', keys: ['crop', 'rotate'], local: true },
+  { id: 'lens', label: 'Lens corrections', keys: ['lens'] },
+  { id: 'transform', label: 'Transform & Upright', keys: ['transform'], local: true },
   { id: 'heal', label: 'Spot removal', keys: ['heal'], local: true },
   { id: 'liquify', label: 'Liquify', keys: ['liquify'], local: true },
   { id: 'background', label: 'Background', keys: ['background'], local: true },

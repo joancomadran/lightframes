@@ -48,6 +48,7 @@ import {
   loadPresets,
   readPresetsFromFile,
   savePresets,
+  withoutPhotoOnly,
 } from "../lib/presets";
 import type { EditorCopy } from "../lib/editorCopy";
 import { isHeicFile } from "../lib/heicDecode";
@@ -121,18 +122,20 @@ export type PanelId =
   | "effects"
   | "curve"
   | "crop"
+  | "geometry"
   | "heal"
   | "liquify"
   | "local"
   | "presets";
 
-/** Panels in tab order; Shift + 1…9 jumps to them. */
+/** Panels in tab order; Shift + 1…9, then 0, jumps to them. */
 export const PANELS: { id: PanelId; label: string }[] = [
   { id: "adjust", label: "Adjust" },
   { id: "color", label: "Color" },
   { id: "effects", label: "Effects" },
   { id: "curve", label: "Curve" },
   { id: "crop", label: "Crop" },
+  { id: "geometry", label: "Geometry" },
   { id: "heal", label: "Retouch" },
   { id: "liquify", label: "Liquify" },
   { id: "local", label: "Local" },
@@ -238,6 +241,15 @@ export async function loadExportSource(
   // Reuse the preview's background cutout instead of finding the subject again.
   setSourceKey(source, photo.objectUrl);
   return source;
+}
+
+/** A photo's lens corrections and perspective, which looks and resets leave alone. */
+function geometryOf(edits: EditParams): Pick<EditParams, "lens" | "transform"> {
+  const copy = cloneEdits(edits);
+  return {
+    ...(copy.lens ? { lens: copy.lens } : {}),
+    ...(copy.transform ? { transform: copy.transform } : {}),
+  };
 }
 
 function revokeAll(photos: PhotoSession[]) {
@@ -788,6 +800,51 @@ export function useEditorSession({
     setStatus(copy.status.cleared(count));
   }, [syncHistoryFlags]);
 
+  /** Drop some photos and their history; the next photo in order becomes active. */
+  const removePhotos = useCallback(
+    (ids: string[]) => {
+      const drop = new Set(ids);
+      const current = photosRef.current;
+      const removed = current.filter((p) => drop.has(p.id));
+      if (removed.length === 0) return;
+      const kept = current.filter((p) => !drop.has(p.id));
+      revokeAll(removed);
+      setPhotos(kept);
+
+      let nextActive = activeIdRef.current;
+      if (!nextActive || drop.has(nextActive)) {
+        // The first kept photo after the removed active one, else the one before it.
+        const from = current.findIndex((p) => p.id === nextActive);
+        const after = current.slice(from + 1).find((p) => !drop.has(p.id));
+        const before = current
+          .slice(0, Math.max(0, from))
+          .reverse()
+          .find((p) => !drop.has(p.id));
+        nextActive = (after ?? before)?.id ?? null;
+      }
+      setActiveId(nextActive);
+      setSelectedIds(nextActive ? [nextActive] : []);
+
+      pastRef.current = pastRef.current.filter((e) => !drop.has(e.photoId));
+      futureRef.current = futureRef.current.filter(
+        (e) => !drop.has(e.photoId),
+      );
+      syncHistoryFlags();
+      for (const id of drop) presetBaseRef.current.delete(id);
+      setAppliedPresets((prev) => {
+        const next = { ...prev };
+        for (const id of drop) delete next[id];
+        return next;
+      });
+      setStatus(
+        kept.length === 0
+          ? copy.status.cleared(removed.length)
+          : copy.status.removed(removed.length),
+      );
+    },
+    [syncHistoryFlags],
+  );
+
   const selectPhoto = useCallback(
     (id: string, opts?: { additive?: boolean; range?: boolean }) => {
       if (opts?.additive) {
@@ -847,6 +904,7 @@ export function useEditorSession({
             heal: cloneEdits(p.edits).heal,
             liquify: cloneEdits(p.edits).liquify,
             background: { ...p.edits.background },
+            ...geometryOf(p.edits),
           },
         };
       }),
@@ -871,6 +929,9 @@ export function useEditorSession({
           blended.heal = cloneEdits(photo.edits).heal;
           blended.liquify = cloneEdits(photo.edits).liquify;
           blended.background = { ...photo.edits.background };
+          delete blended.lens;
+          delete blended.transform;
+          Object.assign(blended, geometryOf(photo.edits));
           return { ...photo, edits: blended };
         }),
       );
@@ -985,12 +1046,7 @@ export function useEditorSession({
         updatedName = preset.name;
         return {
           ...preset,
-          edits: {
-            ...cloneEdits(photo.edits),
-            heal: [],
-            liquify: [],
-            background: { ...DEFAULT_EDITS.background },
-          },
+          edits: withoutPhotoOnly(photo.edits),
         };
       }),
     );
@@ -1053,6 +1109,9 @@ export function useEditorSession({
           const next = cloneEdits(base);
           next.rotate = photo.edits.rotate;
           next.crop = cloneEdits(photo.edits).crop;
+          delete next.lens;
+          delete next.transform;
+          Object.assign(next, geometryOf(photo.edits));
           return { ...photo, edits: next };
         }),
       );
@@ -1441,7 +1500,7 @@ export function useEditorSession({
       // Shift + 1…9 picks a panel (e.code: Shift changes e.key on most layouts).
       const digit = /^Digit([0-9])$/.exec(e.code)?.[1];
       if (e.shiftKey && !mod && digit) {
-        const panel = PANELS[Number(digit) - 1];
+        const panel = PANELS[digit === "0" ? 9 : Number(digit) - 1];
         if (panel) {
           e.preventDefault();
           setPanelFocus(panel.id);
@@ -1566,6 +1625,7 @@ export function useEditorSession({
     openSamples,
     openSample,
     clearWorkspace,
+    removePhotos,
     selectPhoto,
     selectAll,
     updateEdits,

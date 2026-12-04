@@ -232,6 +232,42 @@ export type ColorGrading = Record<GradeZoneId, GradeZone> & {
   balance: number
 }
 
+/** Lens corrections, applied before Transform, straighten and crop. */
+export type LensCorrection = {
+  /** −100…100: + straightens barrel (bulging) lines, − straightens pincushion (pinched) lines. */
+  distortion: number
+  /** −100…100: lateral chromatic aberration, red/cyan fringes. */
+  caRed: number
+  /** −100…100: lateral chromatic aberration, blue/yellow fringes. */
+  caBlue: number
+  /** −100…100: + brightens the dark corners a lens leaves, − darkens them. */
+  vignetting: number
+}
+
+export type UprightMode = 'off' | 'auto' | 'level' | 'vertical' | 'full'
+
+/** Perspective transform: keystone, rotation and framing of the whole photo. */
+export type PerspectiveTransform = {
+  upright: UprightMode
+  /** Degrees Upright found for this photo, added to the manual sliders. */
+  uprightAngles: { pitch: number; yaw: number; roll: number }
+  /** −100…100: keystone up/down (converging verticals). */
+  vertical: number
+  /** −100…100: keystone left/right. */
+  horizontal: number
+  /** −10…10 degrees. */
+  rotate: number
+  /** −100…100: + stretches horizontally, − vertically. */
+  aspect: number
+  /** 50…150 percent. */
+  scale: number
+  /** −100…100 each: slides the photo inside the frame. */
+  offsetX: number
+  offsetY: number
+  /** Zoom in just enough that no empty edges show. */
+  constrain: boolean
+}
+
 export type EditParams = {
   exposure: number
   contrast: number
@@ -270,6 +306,10 @@ export type EditParams = {
   lut?: Lut3D
   /** LUT strength 0–1 (used when dialing preset intensity on .cube looks). */
   lutMix?: number
+  /** Distortion, chromatic aberration and lens vignetting. Missing means none. */
+  lens?: LensCorrection
+  /** Upright and manual perspective. Missing means none. */
+  transform?: PerspectiveTransform
 }
 
 export type BasicEditKey = Exclude<
@@ -285,6 +325,8 @@ export type BasicEditKey = Exclude<
   | 'liquify'
   | 'background'
   | 'colorGrading'
+  | 'lens'
+  | 'transform'
 >
 
 export type Preset = {
@@ -399,6 +441,49 @@ export function createDefaultHsl(): HslEdits {
     purples: { ...NEUTRAL_BAND },
     magentas: { ...NEUTRAL_BAND },
   }
+}
+
+export function createDefaultLens(): LensCorrection {
+  return { distortion: 0, caRed: 0, caBlue: 0, vignetting: 0 }
+}
+
+export function createDefaultTransform(): PerspectiveTransform {
+  return {
+    upright: 'off',
+    uprightAngles: { pitch: 0, yaw: 0, roll: 0 },
+    vertical: 0,
+    horizontal: 0,
+    rotate: 0,
+    aspect: 0,
+    scale: 100,
+    offsetX: 0,
+    offsetY: 0,
+    constrain: true,
+  }
+}
+
+export function isNeutralLens(lens: LensCorrection | undefined): boolean {
+  return !lens || (lens.distortion === 0 && lens.caRed === 0 && lens.caBlue === 0 && lens.vignetting === 0)
+}
+
+/** True when the transform leaves the photo as it is (`constrain` alone changes nothing). */
+export function isNeutralTransform(t: PerspectiveTransform | undefined): boolean {
+  if (!t) return true
+  const a = t.uprightAngles
+  return (
+    (t.upright === 'off' || (a.pitch === 0 && a.yaw === 0 && a.roll === 0)) &&
+    t.vertical === 0 &&
+    t.horizontal === 0 &&
+    t.rotate === 0 &&
+    t.aspect === 0 &&
+    t.scale === 100 &&
+    t.offsetX === 0 &&
+    t.offsetY === 0
+  )
+}
+
+function cloneTransform(t: PerspectiveTransform): PerspectiveTransform {
+  return { ...t, uprightAngles: { ...t.uprightAngles } }
 }
 
 export function createDefaultCrop(): CropRect {
@@ -582,6 +667,10 @@ export function cloneEdits(edits: EditParams): EditParams {
   else delete next.lut
   if (typeof edits.lutMix === 'number') next.lutMix = edits.lutMix
   else delete next.lutMix
+  if (edits.lens) next.lens = { ...edits.lens }
+  else delete next.lens
+  if (edits.transform) next.transform = cloneTransform(edits.transform)
+  else delete next.transform
   return next
 }
 
@@ -794,6 +883,11 @@ export function blendEdits(from: EditParams, to: EditParams, t: number): EditPar
 
   next.rotate = amount >= 0.5 ? to.rotate : from.rotate
   next.crop = amount >= 0.5 ? cloneCrop(to.crop) : cloneCrop(from.crop)
+  const geometry = amount >= 0.5 ? to : from
+  if (geometry.lens) next.lens = { ...geometry.lens }
+  else delete next.lens
+  if (geometry.transform) next.transform = cloneTransform(geometry.transform)
+  else delete next.transform
   next.toneCurve =
     amount >= 0.5 ? cloneToneCurve(to.toneCurve) : cloneToneCurve(from.toneCurve)
   next.localAdjustments =
@@ -889,7 +983,9 @@ export function isNeutralEdits(edits: EditParams): boolean {
     edits.heal.length === 0 &&
     edits.liquify.length === 0 &&
     edits.background.mode === 'original' &&
-    !edits.lut
+    !edits.lut &&
+    isNeutralLens(edits.lens) &&
+    isNeutralTransform(edits.transform)
   )
 }
 
@@ -1055,6 +1151,50 @@ function normalizeLiquify(value: unknown): LiquifyStroke[] {
   return out
 }
 
+const UPRIGHT_MODES: UprightMode[] = ['off', 'auto', 'level', 'vertical', 'full']
+
+function rangeNum(v: unknown, min: number, max: number, fallback: number): number {
+  return typeof v === 'number' && Number.isFinite(v) ? Math.min(max, Math.max(min, v)) : fallback
+}
+
+export function normalizeLens(value: unknown): LensCorrection | undefined {
+  if (!value || typeof value !== 'object') return undefined
+  const obj = value as Record<string, unknown>
+  const lens: LensCorrection = {
+    distortion: rangeNum(obj.distortion, -100, 100, 0),
+    caRed: rangeNum(obj.caRed, -100, 100, 0),
+    caBlue: rangeNum(obj.caBlue, -100, 100, 0),
+    vignetting: rangeNum(obj.vignetting, -100, 100, 0),
+  }
+  return isNeutralLens(lens) ? undefined : lens
+}
+
+export function normalizeTransform(value: unknown): PerspectiveTransform | undefined {
+  if (!value || typeof value !== 'object') return undefined
+  const obj = value as Record<string, unknown>
+  const angles = (obj.uprightAngles && typeof obj.uprightAngles === 'object' ? obj.uprightAngles : {}) as Record<
+    string,
+    unknown
+  >
+  const t: PerspectiveTransform = {
+    upright: UPRIGHT_MODES.includes(obj.upright as UprightMode) ? (obj.upright as UprightMode) : 'off',
+    uprightAngles: {
+      pitch: rangeNum(angles.pitch, -45, 45, 0),
+      yaw: rangeNum(angles.yaw, -45, 45, 0),
+      roll: rangeNum(angles.roll, -45, 45, 0),
+    },
+    vertical: rangeNum(obj.vertical, -100, 100, 0),
+    horizontal: rangeNum(obj.horizontal, -100, 100, 0),
+    rotate: rangeNum(obj.rotate, -10, 10, 0),
+    aspect: rangeNum(obj.aspect, -100, 100, 0),
+    scale: rangeNum(obj.scale, 50, 150, 100),
+    offsetX: rangeNum(obj.offsetX, -100, 100, 0),
+    offsetY: rangeNum(obj.offsetY, -100, 100, 0),
+    constrain: obj.constrain !== false,
+  }
+  return isNeutralTransform(t) ? undefined : t
+}
+
 /** Whether rendering these edits needs the subject cutout (background modes, subject masks). */
 export function needsCutout(edits: EditParams): boolean {
   return edits.background.mode !== 'original' || edits.localAdjustments.some((adj) => adj.type === 'subject')
@@ -1084,6 +1224,10 @@ export function normalizeEdits(value: unknown): EditParams | null {
     next.localAdjustments = normalizeLocalAdjustments(obj.localAdjustments)
   }
   if (obj.heal !== undefined) next.heal = normalizeHeal(obj.heal)
+  const lens = normalizeLens(obj.lens)
+  if (lens) next.lens = lens
+  const transform = normalizeTransform(obj.transform)
+  if (transform) next.transform = transform
   if (obj.liquify !== undefined) next.liquify = normalizeLiquify(obj.liquify)
   if (obj.background && typeof obj.background === 'object') {
     const bg = obj.background as Record<string, unknown>
@@ -1125,7 +1269,9 @@ export function normalizeEdits(value: unknown): EditParams | null {
   const hasCurve = obj.toneCurve !== undefined
   const hasLocal = Array.isArray(obj.localAdjustments) && obj.localAdjustments.length > 0
   const hasGrading = obj.colorGrading !== undefined
+  const hasGeometry = Boolean(lens || transform)
   if (
+    !hasGeometry &&
     !hasBasic &&
     !hasHsl &&
     !hasLut &&

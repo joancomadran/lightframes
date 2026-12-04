@@ -24,6 +24,13 @@ const PATHS: Record<PanelId, ReactNode> = {
     </>
   ),
   crop: <path d="M6 2v14a2 2 0 0 0 2 2h14M18 22V8a2 2 0 0 0-2-2H2" />,
+  // A keystoned frame squared up: perspective correction.
+  geometry: (
+    <>
+      <path d="M7 4h10l3 16H4z" />
+      <path d="M12 4v16" strokeDasharray="2 2" />
+    </>
+  ),
   heal: (
     <g transform="rotate(-45 12 12)">
       <rect x="2" y="7.5" width="20" height="9" rx="4.5" />

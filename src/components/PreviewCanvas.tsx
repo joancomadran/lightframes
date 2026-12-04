@@ -43,7 +43,10 @@ import {
   type EditParams,
   type HealSpot,
   type LocalAdjustment,
+  type UprightMode,
 } from '../types/edits'
+import { analyzeChromaticAberration, analyzeUpright } from '../lib/geometryAnalysis'
+import type { Angles } from '../lib/upright'
 import { COARSE_QUERY, useMediaQuery } from '../hooks/useMediaQuery'
 import { useEditorLang } from '../hooks/useEditorLang'
 import type { SamplePhoto } from '../lib/files'
@@ -69,6 +72,10 @@ export type PreviewApi = {
    * after the one it uses now (to cycle through alternatives).
    */
   healSource: (spot: HealSpot, next?: boolean) => { dx: number; dy: number } | null
+  /** Camera angles that straighten the photo for an Upright mode; null without enough straight lines. */
+  upright: (mode: Exclude<UprightMode, 'off'>) => Angles | null
+  /** Chromatic aberration sliders that cancel the measured fringes; null when nothing measurable. */
+  autoChromaticAberration: () => { caRed: number; caBlue: number } | null
 }
 
 type WhiteBalance = { temperature: number; tint: number }
@@ -99,6 +106,8 @@ type PreviewCanvasProps = {
   liquifyOverlay?: LiquifyOverlayConfig | null
   /** Mask to tint red over the image (mask overlay, O). */
   maskTint?: LocalAdjustment | null
+  /** A square guide grid over the photo, for judging straight lines. */
+  showGrid?: boolean
   /** While set, clicking the image picks a neutral point for white balance. */
   onPickWhiteBalance?: ((wb: WhiteBalance) => void) | null
   apiRef?: { current: PreviewApi | null }
@@ -203,6 +212,7 @@ export function PreviewCanvas({
   refineOverlay = null,
   liquifyOverlay = null,
   maskTint = null,
+  showGrid = false,
   onPickWhiteBalance = null,
   apiRef,
   onFrameSize,
@@ -367,7 +377,7 @@ export function PreviewCanvas({
   const getBase = useCallback((source: RenderSource, renderEdits: EditParams, maxEdge: number) => {
     const c = renderEdits.crop
     const cutout = needsCutout(renderEdits) ? getCutout(source) : null
-    const key = `${maxEdge}|${renderEdits.rotate}|${c.x},${c.y},${c.width},${c.height},${c.straighten}|${healKey(renderEdits.heal)}|${liquifyKey(renderEdits.liquify)}|${cutout ? `cut${JSON.stringify(renderEdits.background.refine)}` : ''}`
+    const key = `${maxEdge}|${renderEdits.rotate}|${c.x},${c.y},${c.width},${c.height},${c.straighten}|${healKey(renderEdits.heal)}|${liquifyKey(renderEdits.liquify)}|${cutout ? `cut${JSON.stringify(renderEdits.background.refine)}` : ''}|${JSON.stringify(renderEdits.lens ?? null)}|${JSON.stringify(renderEdits.transform ?? null)}`
     const cached = baseCacheRef.current
     if (cached && cached.source === source && cached.key === key) return cached.base
     const base = prepareBaseWithCutout(source, renderEdits, maxEdge, cutout)
@@ -500,6 +510,14 @@ export function PreviewCanvas({
         return base ? computeAutoWhiteBalance(base) : null
       },
       healSource: findHealSource,
+      upright: (mode) => {
+        const source = sourceRef.current
+        return source ? analyzeUpright(source, latestRef.current.edits, mode) : null
+      },
+      autoChromaticAberration: () => {
+        const source = sourceRef.current
+        return source ? analyzeChromaticAberration(source, latestRef.current.edits) : null
+      },
     }
     return () => {
       apiRef.current = null
@@ -953,6 +971,8 @@ export function PreviewCanvas({
     height: sourceDims.h,
     rotate: renderEdits.rotate,
     crop: renderEdits.crop,
+    lens: renderEdits.lens,
+    transform: renderEdits.transform,
     liquify: healOverlay || refineOverlay ? liquifyField(renderEdits.liquify, sourceDims.w, sourceDims.h) : null,
   }
   const overlayFrame = {
@@ -1027,6 +1047,7 @@ export function PreviewCanvas({
             aria-hidden="true"
           />
           <canvas ref={tintRef} className="preview__tint" aria-hidden="true" />
+          {showGrid && <div className="preview__grid" aria-hidden="true" />}
         </div>
         {splitActive && contentSize.w > 0 && (
           <div
@@ -1071,7 +1092,14 @@ export function PreviewCanvas({
           <LiquifyOverlay
             frame={overlayFrame}
             viewport={viewportSize}
-            geometry={{ width: sourceDims.w, height: sourceDims.h, rotate: renderEdits.rotate, crop: renderEdits.crop }}
+            geometry={{
+              width: sourceDims.w,
+              height: sourceDims.h,
+              rotate: renderEdits.rotate,
+              crop: renderEdits.crop,
+              lens: renderEdits.lens,
+              transform: renderEdits.transform,
+            }}
             config={liquifyOverlay}
           />
         )}

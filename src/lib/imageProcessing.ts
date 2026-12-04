@@ -26,7 +26,8 @@ import {
 } from '../types/edits'
 import { isFullCrop } from './crop'
 import { applyLutToImageData } from './cubeLut'
-import { applyHeal, frameToSource, healBounds, healKey, type HealGeometry } from './heal'
+import { applyHeal, frameMapper, healBounds, healKey, type HealGeometry } from './heal'
+import { prepareWarp, warpRgba } from './lensGeometry'
 import { liquifyArea, liquifyField, liquifyKey, warpPixels } from './liquify'
 import type { LinearImage } from './rawDecode'
 
@@ -1793,13 +1794,13 @@ function transformLinear(
   const rotate = normalizeRotate(edits.rotate ?? 0)
   const crop = edits.crop
   const cropped = Boolean(crop && !isFullCrop(crop))
-  if (rotate === 0 && !cropped) return { image: src, alpha: null }
-
   const sw = src.width
   const sh = src.height
   const swapped = rotate === 90 || rotate === 270
   const ow = swapped ? sh : sw
   const oh = swapped ? sw : sh
+  const warp = prepareWarp(edits.lens, edits.transform, ow, oh)
+  if (rotate === 0 && !cropped && !warp) return { image: src, alpha: null }
 
   let theta = 0
   let rotW = ow
@@ -1824,47 +1825,76 @@ function transformLinear(
   const sin = Math.sin(theta)
   const { data } = src
   const out = new Uint16Array(outW * outH * 3)
-  const alpha = theta !== 0 ? new Uint8Array(outW * outH) : null
+  const alpha = theta !== 0 || warp ? new Uint8Array(outW * outH) : null
+  const pt = new Float64Array(2)
+  const ca = Boolean(warp && (warp.caRed !== 1 || warp.caBlue !== 1))
+
+  /** Oriented → source pixel: undo the 90° orientation step. */
+  const unorient = (ox: number, oy: number, o: Float64Array) => {
+    if (rotate === 90) {
+      o[0] = oy
+      o[1] = ow - ox
+    } else if (rotate === 180) {
+      o[0] = ow - ox
+      o[1] = oh - oy
+    } else if (rotate === 270) {
+      o[0] = oh - oy
+      o[1] = ox
+    } else {
+      o[0] = ox
+      o[1] = oy
+    }
+  }
+  /** Bilinear on pixel centres, one channel. */
+  const sample = (sx: number, sy: number, ch: number) => {
+    const fx = Math.min(sw - 1, Math.max(0, sx - 0.5))
+    const fy = Math.min(sh - 1, Math.max(0, sy - 0.5))
+    const x0 = Math.floor(fx)
+    const y0 = Math.floor(fy)
+    const x1 = Math.min(sw - 1, x0 + 1)
+    const y1 = Math.min(sh - 1, y0 + 1)
+    const tx = fx - x0
+    const ty = fy - y0
+    const a = data[(y0 * sw + x0) * 3 + ch]!
+    const b = data[(y0 * sw + x1) * 3 + ch]!
+    const c = data[(y1 * sw + x0) * 3 + ch]!
+    const d = data[(y1 * sw + x1) * 3 + ch]!
+    const top = a + (b - a) * tx
+    return top + (c + (d - c) * tx - top) * ty
+  }
 
   for (let v = 0, k = 0; v < outH; v++) {
     const dy = offY + v + 0.5 - rotH / 2
     for (let u = 0; u < outW; u++, k++) {
       const dx = offX + u + 0.5 - rotW / 2
-      // Undo straighten, then the 90° orientation step.
-      const ox = dx * cos + dy * sin + ow / 2
-      const oy = -dx * sin + dy * cos + oh / 2
-      let sx = ox
-      let sy = oy
-      if (rotate === 90) {
-        sx = oy
-        sy = ow - ox
-      } else if (rotate === 180) {
-        sx = ow - ox
-        sy = oh - oy
-      } else if (rotate === 270) {
-        sx = oh - oy
-        sy = ox
+      // Undo straighten, then lens and perspective, then the 90° orientation step.
+      let ox = dx * cos + dy * sin + ow / 2
+      let oy = -dx * sin + dy * cos + oh / 2
+      if (warp) {
+        if (!warp.toSource(ox, oy, pt)) continue
+        ox = pt[0]!
+        oy = pt[1]!
       }
+      unorient(ox, oy, pt)
+      const sx = pt[0]!
+      const sy = pt[1]!
       if (sx < 0 || sy < 0 || sx > sw || sy > sh) continue
       if (alpha) alpha[k] = 255
 
-      // Bilinear on pixel centres.
-      const fx = Math.min(sw - 1, Math.max(0, sx - 0.5))
-      const fy = Math.min(sh - 1, Math.max(0, sy - 0.5))
-      const x0 = Math.floor(fx)
-      const y0 = Math.floor(fy)
-      const x1 = Math.min(sw - 1, x0 + 1)
-      const y1 = Math.min(sh - 1, y0 + 1)
-      const tx = fx - x0
-      const ty = fy - y0
-      const a = (y0 * sw + x0) * 3
-      const b = (y0 * sw + x1) * 3
-      const c = (y1 * sw + x0) * 3
-      const d = (y1 * sw + x1) * 3
-      for (let ch = 0; ch < 3; ch++) {
-        const top = data[a + ch]! + (data[b + ch]! - data[a + ch]!) * tx
-        const bottom = data[c + ch]! + (data[d + ch]! - data[c + ch]!) * tx
-        out[k * 3 + ch] = top + (bottom - top) * ty
+      if (!warp) {
+        for (let ch = 0; ch < 3; ch++) out[k * 3 + ch] = sample(sx, sy, ch)
+        continue
+      }
+      const gain = warp.gainAt(ox, oy)
+      out[k * 3 + 1] = Math.min(65535, sample(sx, sy, 1) * gain)
+      if (ca) {
+        unorient(ow / 2 + (ox - ow / 2) * warp.caRed, oh / 2 + (oy - oh / 2) * warp.caRed, pt)
+        out[k * 3] = Math.min(65535, sample(pt[0]!, pt[1]!, 0) * gain)
+        unorient(ow / 2 + (ox - ow / 2) * warp.caBlue, oh / 2 + (oy - oh / 2) * warp.caBlue, pt)
+        out[k * 3 + 2] = Math.min(65535, sample(pt[0]!, pt[1]!, 2) * gain)
+      } else {
+        out[k * 3] = Math.min(65535, sample(sx, sy, 0) * gain)
+        out[k * 3 + 2] = Math.min(65535, sample(sx, sy, 2) * gain)
       }
     }
   }
@@ -2188,10 +2218,12 @@ export function sourceSquare(source: RenderSource, size: number): Uint8ClampedAr
  */
 function framedMask(mask: Uint8ClampedArray, geometry: HealGeometry, width: number, height: number): Uint8Array {
   const n = Math.round(Math.sqrt(mask.length))
-  // Framed → source is affine: find it from three points instead of per pixel.
-  const o = frameToSource(geometry, 0, 0)
-  const ux = frameToSource(geometry, 1, 0)
-  const vy = frameToSource(geometry, 0, 1)
+  const toSource = frameMapper(geometry)
+  // Without lens or perspective, framed → source is affine: find it from three points instead of per pixel.
+  const affine = !toSource.warped
+  const o = toSource(0, 0)
+  const ux = toSource(1, 0)
+  const vy = toSource(0, 1)
   const ax = ux.x - o.x
   const ay = ux.y - o.y
   const bx = vy.x - o.x
@@ -2201,8 +2233,18 @@ function framedMask(mask: Uint8ClampedArray, geometry: HealGeometry, width: numb
     const v = (y + 0.5) / height
     for (let x = 0; x < width; x++) {
       const u = (x + 0.5) / width
-      const sx = (o.x + ax * u + bx * v) * n - 0.5
-      const sy = (o.y + ay * u + by * v) * n - 0.5
+      let px: number
+      let py: number
+      if (affine) {
+        px = o.x + ax * u + bx * v
+        py = o.y + ay * u + by * v
+      } else {
+        const p = toSource(u, v)
+        px = p.x
+        py = p.y
+      }
+      const sx = px * n - 0.5
+      const sy = py * n - 0.5
       if (sx < -0.5 || sy < -0.5 || sx > n - 0.5 || sy > n - 0.5) continue
       const fx = Math.min(n - 1, Math.max(0, sx))
       const fy = Math.min(n - 1, Math.max(0, sy))
@@ -2304,7 +2346,14 @@ export function prepareBaseWithCutout(
   if (!base || !raw) return base
   const { width, height } = sourceDimensions(source)
   const cutout = liquifyMask(refineCutout(raw, edits.background.refine, width, height), edits.liquify ?? [], width, height)
-  const geometry = { width, height, rotate: normalizeRotate(edits.rotate ?? 0), crop: edits.crop }
+  const geometry = {
+    width,
+    height,
+    rotate: normalizeRotate(edits.rotate ?? 0),
+    crop: edits.crop,
+    lens: edits.lens,
+    transform: edits.transform,
+  }
   const out: BaseImage = { ...base }
   if (edits.background.mode !== 'original') out.cutout = framedMask(cutout, geometry, base.width, base.height)
   if (edits.localAdjustments.some((adj) => adj.type === 'subject')) {
@@ -2371,6 +2420,12 @@ export function prepareBase(source: RenderSource, edits: EditParams, maxEdge = 2
     strokes.length > 0 ? (liquifyCanvas(healed, w, h, strokes, srcW, srcH) ?? healed) : healed
   sctx.drawImage(retouched, 0, 0, w, h)
   sctx.restore()
+
+  const warp = prepareWarp(edits.lens, edits.transform, orientedW, orientedH)
+  if (warp) {
+    const pixels = sctx.getImageData(0, 0, orientedW, orientedH)
+    sctx.putImageData(new ImageData(warpRgba(pixels.data, orientedW, orientedH, warp), orientedW, orientedH), 0, 0)
+  }
 
   let work = scratch
   if (crop && !isFullCrop(crop)) {
