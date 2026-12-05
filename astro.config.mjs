@@ -1,12 +1,30 @@
 import mdx from '@astrojs/mdx'
 import react from '@astrojs/react'
 import sitemap from '@astrojs/sitemap'
+import { randomBytes } from 'node:crypto'
 import { readFileSync } from 'node:fs'
 import { readFile, readdir, writeFile } from 'node:fs/promises'
 import { defineConfig } from 'astro/config'
 import { pwa } from './integrations/pwa.mjs'
 
 const outDir = new URL('./dist/', import.meta.url)
+
+/** One id per `astro build`. Dev stays `dev` so a missing version.json never shows the banner. */
+const buildId = process.argv.includes('build')
+  ? `${Date.now().toString(36)}-${randomBytes(3).toString('hex')}`
+  : 'dev'
+
+function writeBuildVersion() {
+  return {
+    name: 'lightframes-build-version',
+    hooks: {
+      'astro:build:done': async ({ dir }) => {
+        const { writeFile } = await import('node:fs/promises')
+        await writeFile(new URL('version.json', dir), `${JSON.stringify({ id: buildId })}\n`)
+      },
+    },
+  }
+}
 
 /** Built HTML of a page URL (build.format 'file': /tools/x → dist/tools/x.html), or '' if missing. */
 function builtHtml(url) {
@@ -96,6 +114,7 @@ export default defineConfig({
   build: { format: 'file' },
   integrations: [
     react(),
+    writeBuildVersion(),
     mdx(),
     sitemap({
       filter: (page) => !/\/404$/.test(page),
@@ -111,6 +130,9 @@ export default defineConfig({
     optimizeDeps: {
       // Pre-bundling moves these packages away from the .wasm files they load relative to themselves
       exclude: ['libraw-wasm', 'onnxruntime-web', 'heic-to', 'img-auto-parallax', 'vgpu'],
+    },
+    define: {
+      __LIGHTFRAMES_BUILD_ID__: JSON.stringify(buildId),
     },
     worker: {
       format: 'es',

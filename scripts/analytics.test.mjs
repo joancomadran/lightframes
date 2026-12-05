@@ -105,10 +105,10 @@ test('export batch size is bucketed without dropping count or format', () => {
   trackExportCompleted(12, 'webp')
   trackExportCompleted(21, 'jpeg')
   assert.deepEqual(events.map((event) => event.props), [
-    { count: '1', format: 'jpeg', batch_size: '1' },
-    { count: '4', format: 'png', batch_size: '2-5' },
-    { count: '12', format: 'webp', batch_size: '6-20' },
-    { count: '21', format: 'jpeg', batch_size: '21+' },
+    { count: '1', format: 'jpeg', batch_size: '1', visit_type: 'new' },
+    { count: '4', format: 'png', batch_size: '2-5', visit_type: 'new' },
+    { count: '12', format: 'webp', batch_size: '6-20', visit_type: 'new' },
+    { count: '21', format: 'jpeg', batch_size: '21+', visit_type: 'new' },
   ])
   assert.equal(batchSizeBucket(0), '1')
   assert.equal(batchSizeBucket(5), '2-5')

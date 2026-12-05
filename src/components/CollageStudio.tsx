@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties } from 'react'
-import { trackToolUsed } from '../lib/analytics'
+import { trackCollageExported, trackToolUsed } from '../lib/analytics'
 import { COARSE_QUERY, PHONE_QUERY, useMediaQuery } from '../hooks/useMediaQuery'
 import { useSheetSwipe } from '../hooks/useSheetSwipe'
 import {
@@ -429,6 +429,9 @@ export function CollageStudio({ photos, doc, onChange, onFormatChange, onOpen, o
       const size = await resolveCollageOutputSize(doc, slides, exportSettings.preset, getPhoto)
       if (size.clamped) onNotify(tx.canvasLimited)
       const files: File[] = []
+      const photoCount = new Set(
+        slides.flatMap((s) => visibleCells(s).flatMap((c) => (c.photoId ? [c.photoId] : []))),
+      ).size
       for (let i = 0; i < slides.length; i++) {
         onProgress(i, slides.length)
         const blob = await renderCollageSlide({
@@ -441,6 +444,7 @@ export function CollageStudio({ photos, doc, onChange, onFormatChange, onOpen, o
         })
         files.push(new File([blob], slideFileName('collage', i, slides.length), { type: 'image/jpeg' }))
       }
+      if (files.length > 0) trackCollageExported(files.length, photoCount, 'jpeg')
       return files
     },
     [doc, exportSettings, onNotify, photoById, tx.canvasLimited],

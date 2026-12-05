@@ -4,6 +4,8 @@ import type { KeyValueStore } from './starNudge'
 /** First editor calendar day and the last day a visit was recorded. No id, no cookie. */
 export const RETURNING_VISIT_STORAGE_KEY = 'lightframes:visits'
 
+export type VisitType = 'new' | 'returning'
+
 export type VisitRecord = {
   first: string
   last: string
@@ -65,6 +67,23 @@ function readVisit(store: KeyValueStore): VisitRecord | null {
     return { first: parsed.first, last }
   } catch {
     return null
+  }
+}
+
+/** `new` on the first calendar day, `returning` once a later day is on record. */
+export function currentVisitType(
+  today = localCalendarDay(new Date()),
+  store: KeyValueStore | null = browserStore(),
+): 'new' | 'returning' {
+  try {
+    if (!store || !parseCalendarDay(today)) return 'new'
+    const current = readVisit(store)
+    if (!current) return 'new'
+    const days = calendarDaysBetween(current.first, today)
+    if (days !== null && days >= 1) return 'returning'
+    return 'new'
+  } catch {
+    return 'new'
   }
 }
 

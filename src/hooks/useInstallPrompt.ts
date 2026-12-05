@@ -1,4 +1,11 @@
 import { useCallback, useSyncExternalStore } from 'react'
+import {
+  trackAppInstalled,
+  trackInstallPromptAccepted,
+  trackInstallPromptDismissed,
+  trackInstallPromptShown,
+  trackLaunchedStandalone,
+} from '../lib/analytics'
 
 /** Chromium's install event; not in the DOM typings yet. */
 type BeforeInstallPromptEvent = Event & {
@@ -21,6 +28,7 @@ const notify = () => listeners.forEach((fn) => fn())
 
 // Listen at import time: Chromium can fire the event before React mounts.
 if (typeof window !== 'undefined') {
+  if (isStandalone()) trackLaunchedStandalone()
   window.addEventListener('beforeinstallprompt', (e) => {
     e.preventDefault()
     deferred = e as BeforeInstallPromptEvent
@@ -29,6 +37,7 @@ if (typeof window !== 'undefined') {
   window.addEventListener('appinstalled', () => {
     deferred = null
     installed = true
+    trackAppInstalled()
     notify()
   })
 }
@@ -91,8 +100,14 @@ export function useInstallPrompt() {
       notify()
       return
     }
+    trackInstallPromptShown()
     const { outcome } = await event.userChoice
-    if (outcome === 'accepted') installed = true
+    if (outcome === 'accepted') {
+      installed = true
+      trackInstallPromptAccepted()
+    } else {
+      trackInstallPromptDismissed()
+    }
     notify()
   }, [])
 

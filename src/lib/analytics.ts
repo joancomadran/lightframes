@@ -1,4 +1,5 @@
 import { track } from '@vercel/analytics'
+import { currentVisitType, type VisitType } from './returningVisit'
 
 /**
  * Cookieless Vercel Web Analytics custom events.
@@ -84,6 +85,16 @@ const EFFECT_KEYS = new Set([
 ])
 
 const toolsUsed = new Set<string>()
+/** Install events fire once per page load. */
+const onceEvents = new Set<string>()
+
+function visitProp(): { visit_type: VisitType } {
+  try {
+    return { visit_type: currentVisitType() }
+  } catch {
+    return { visit_type: 'new' }
+  }
+}
 
 function defaultTransport(name: string, props?: AnalyticsProps): void {
   if (props && Object.keys(props).length > 0) track(name, props)
@@ -264,11 +275,11 @@ export function presetImportTool(fileName: string, text: string): PresetImportTo
 }
 
 export function trackEditorOpened(): void {
-  emit('editor_opened')
+  emit('editor_opened', visitProp())
 }
 
 export function trackPhotoLoaded(fileType: 'raw' | 'jpeg' | 'png' | 'webp' | 'heic' | 'other'): void {
-  emit('photo_loaded', { file_type: fileType })
+  emit('photo_loaded', { file_type: fileType, ...visitProp() })
 }
 
 export function trackPhotoLoadFailed(fileName: string, reason: PhotoLoadFailReason): void {
@@ -282,7 +293,54 @@ export function trackExportCompleted(count: number, format: string, metadata?: s
     format,
     batch_size: batchSizeBucket(count),
     ...(metadata ? { metadata } : {}),
+    ...visitProp(),
   })
+}
+
+function countProp(count: number): string {
+  const n = Number.isFinite(count) ? Math.max(0, Math.floor(count)) : 0
+  return String(n)
+}
+
+/** A finished collage download. Counts are slide images and distinct photos. Format is the encoded type. */
+export function trackCollageExported(slides: number, photos: number, format: string): void {
+  emit('collage_export', { slides: countProp(slides), photos: countProp(photos), format, ...visitProp() })
+}
+
+/** A finished carousel download. Counts are slide images and distinct photos. Format is the encoded type. */
+export function trackCarouselExported(slides: number, photos: number, format: string): void {
+  emit('carousel_export', { slides: countProp(slides), photos: countProp(photos), format, ...visitProp() })
+}
+
+/** A saved session, saved presets, or both came back on load. No identifiers. */
+export function trackSessionRestored(props: { photos: string; presets: 'yes' | 'no' }): void {
+  emit('session_restored', props)
+}
+
+function emitOnce(name: string): void {
+  if (onceEvents.has(name)) return
+  onceEvents.add(name)
+  emit(name)
+}
+
+export function trackInstallPromptShown(): void {
+  emitOnce('install_prompt_shown')
+}
+
+export function trackInstallPromptAccepted(): void {
+  emitOnce('install_prompt_accepted')
+}
+
+export function trackInstallPromptDismissed(): void {
+  emitOnce('install_prompt_dismissed')
+}
+
+export function trackAppInstalled(): void {
+  emitOnce('app_installed')
+}
+
+export function trackLaunchedStandalone(): void {
+  emitOnce('launched_standalone')
 }
 
 /** Days from the first editor visit to a later calendar day. No identifiers. */
@@ -357,5 +415,6 @@ export function trackParallaxExported(format: ParallaxExportFormat): void {
 /** @internal Swaps the sender and clears the per-session tool dedupe. */
 export function setAnalyticsTransportForTests(next: AnalyticsTransport | null): void {
   toolsUsed.clear()
+  onceEvents.clear()
   transport = next ?? defaultTransport
 }

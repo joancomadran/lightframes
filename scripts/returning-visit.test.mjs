@@ -6,6 +6,7 @@ import {
   calendarDaysBetween,
   daysSinceFirstBucket,
   localCalendarDay,
+  currentVisitType,
   recordReturningVisit,
 } from '../src/lib/returningVisit.ts'
 
@@ -48,15 +49,20 @@ test('the first day only stores the date, and a later day fires once', () => {
   const events = capture()
   const store = memory()
 
+  assert.equal(currentVisitType('2026-11-01', store), 'new')
   assert.equal(recordReturningVisit('2026-11-01', store), null)
+  assert.equal(currentVisitType('2026-11-01', store), 'new')
   assert.deepEqual(JSON.parse(store.data[RETURNING_VISIT_STORAGE_KEY]), {
     first: '2026-11-01',
     last: '2026-11-01',
   })
   assert.equal(recordReturningVisit('2026-11-01', store), null)
+  assert.equal(currentVisitType('2026-11-01', store), 'new')
   assert.equal(events.length, 0)
 
+  assert.equal(currentVisitType('2026-11-02', store), 'returning')
   assert.equal(recordReturningVisit('2026-11-02', store), '1')
+  assert.equal(currentVisitType('2026-11-02', store), 'returning')
   assert.equal(recordReturningVisit('2026-11-02', store), null)
   assert.equal(recordReturningVisit('2026-11-08', store), '2-7')
   assert.equal(recordReturningVisit('2026-12-01', store), '8-30')

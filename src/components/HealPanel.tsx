@@ -1,6 +1,7 @@
 import { useEffect, useSyncExternalStore } from 'react'
 import { useEditorLang } from '../hooks/useEditorLang'
 import { getAiStatus, preloadModel, subscribeAi, type AiStatus } from '../lib/ai'
+import { ModelProblem } from './ModelProblem'
 import type { HealMode, HealSpot } from '../types/edits'
 import type { HealTool } from './HealOverlay'
 import { Slider } from './Slider'
@@ -35,7 +36,6 @@ function statusText(status: AiStatus): string | null {
     return `Downloading the removal model (28 MB, once)… ${Math.round(status.progress * 100)}%`
   }
   if (status.phase === 'working') return 'Removing…'
-  if (status.phase === 'error') return `Removal failed: ${status.message}`
   return null
 }
 
@@ -223,10 +223,14 @@ export function HealPanel({
         </div>
       ) : null}
 
-      {inpaintText && (
-        <p className={inpaint.phase === 'error' ? 'field-hint heal-status heal-status--error' : 'field-hint heal-status'} role="status">
-          {inpaintText}
-        </p>
+      {inpaint.phase === 'error' ? (
+        <ModelProblem model="inpaint" />
+      ) : (
+        inpaintText && (
+          <p className="field-hint heal-status" role="status">
+            {inpaintText}
+          </p>
+        )
       )}
 
       <p className="field-hint">

@@ -63,6 +63,10 @@ function settle(model: ModelId) {
   if (running[model] === 0 && statuses[model].phase === 'working') setStatus(model, IDLE)
 }
 
+function isAbort(error: unknown): boolean {
+  return typeof error === 'object' && error !== null && 'name' in error && (error as { name?: string }).name === 'AbortError'
+}
+
 function onReply(e: MessageEvent<AiReply>) {
   const reply = e.data
   if (reply.kind === 'progress') {
@@ -159,8 +163,28 @@ export function runModel(job: Job, onProgress?: (fraction: number) => void): Pro
       return data
     },
     (err: unknown) => {
-      trackAiFeatureFailed(feature, coarseAiReason(err))
+      if (!isAbort(err)) trackAiFeatureFailed(feature, coarseAiReason(err))
       throw err
     },
   )
+}
+
+/** Drop a failed worker and download the model again. In-flight jobs on that worker are cancelled. */
+export function retryModel(model: ModelId): void {
+  const slot = model === 'upscale' ? gpu : cpu
+  const gpuSlot = slot === gpu
+  for (const [id, job] of pending) {
+    if ((job.model === 'upscale') !== gpuSlot) continue
+    pending.delete(id)
+    running[job.model] = 0
+    if (statuses[job.model].phase === 'working' || statuses[job.model].phase === 'downloading') {
+      setStatus(job.model, IDLE)
+    }
+    job.reject(new DOMException('The model load was retried.', 'AbortError'))
+  }
+  slot.worker?.terminate()
+  slot.worker = null
+  setStatus(model, { phase: 'downloading', progress: 0 })
+  preloadModel(model)
+  bumpAiVersion()
 }
