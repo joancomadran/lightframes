@@ -1,9 +1,11 @@
 import { useEffect, useState } from 'react'
+import { GuidedStepBoundary } from './GuidedStepBoundary'
 import { usePresetThumbnails, type ThumbGeometry } from '../hooks/usePresetThumbnails'
 import { useEditorLang } from '../hooks/useEditorLang'
 import { trackGuidedExportClicked, trackGuidedLookApplied, trackGuidedStepDismissed, trackGuidedStepShown } from '../lib/analytics'
 import { BUILTIN_PRESETS } from '../lib/builtinPresets'
 import { GUIDED_LOOK_SLUGS, type GuidedLookSlug } from '../lib/guidedStep'
+import { armDeferredReady } from '../lib/idle'
 import type { EditorCopy } from '../lib/editorCopy'
 import type { Preset } from '../types/edits'
 
@@ -44,27 +46,15 @@ function lookText(copy: EditorCopy, slug: GuidedLookSlug): { short: string; name
 
 /**
  * The main preview starts its decode in an earlier effect. Thumbnails wait
- * for an idle slice so they do not compete with that first paint.
+ * for an idle slice, or a timer where the browser has no idle callback.
  */
 function useDeferredSrc(src: string): string | null {
   const [ready, setReady] = useState<{ src: string } | null>(null)
-  useEffect(() => {
-    let cancelled = false
-    const idleId = window.requestIdleCallback(
-      () => {
-        if (!cancelled) setReady({ src })
-      },
-      { timeout: 700 },
-    )
-    return () => {
-      cancelled = true
-      window.cancelIdleCallback(idleId)
-    }
-  }, [src])
+  useEffect(() => armDeferredReady(() => setReady({ src })), [src])
   return ready?.src === src ? src : null
 }
 
-export function GuidedFirstStep({
+function GuidedFirstStepView({
   photoId,
   src,
   geometry,
@@ -153,5 +143,14 @@ export function GuidedFirstStep({
         </button>
       </div>
     </section>
+  )
+}
+
+/** The strip. A render or effect error here removes the strip and leaves the editor mounted. */
+export function GuidedFirstStep(props: GuidedFirstStepProps) {
+  return (
+    <GuidedStepBoundary>
+      <GuidedFirstStepView {...props} />
+    </GuidedStepBoundary>
   )
 }

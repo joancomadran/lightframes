@@ -1,5 +1,8 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
+import { readFileSync } from 'node:fs'
+import { armDeferredReady, scheduleIdle } from '../src/lib/idle.ts'
+import { GuidedStepBoundary } from '../src/components/GuidedStepBoundary.ts'
 import { BUILTIN_PRESETS } from '../src/lib/builtinPresets.ts'
 import { editorCopy } from '../src/lib/editorCopy.ts'
 import {
@@ -176,4 +179,88 @@ test('guided copy exists in English and Spanish without an em dash', () => {
   assert.equal(editorCopy('en').guided.export, 'Export')
   assert.equal(editorCopy('es').guided.export, 'Exportar')
   assert.match(editorCopy('es').guided.skip, /explorar/)
+})
+
+async function withWindow(windowValue, run) {
+  const previous = globalThis.window
+  globalThis.window = windowValue
+  try {
+    return await run()
+  } finally {
+    globalThis.window = previous
+  }
+}
+
+test('useDeferredSrc waits on a timer when requestIdleCallback is undefined', async () => {
+  await withWindow({}, async () => {
+    assert.equal('requestIdleCallback' in globalThis.window, false)
+    let ready = false
+    const cancel = armDeferredReady(() => {
+      ready = true
+    })
+    assert.equal(ready, false)
+    cancel()
+    await new Promise((resolve) => setTimeout(resolve, 30))
+    assert.equal(ready, false)
+
+    armDeferredReady(() => {
+      ready = true
+    })
+    await new Promise((resolve) => setTimeout(resolve, 30))
+    assert.equal(ready, true)
+  })
+})
+
+test('a throwing requestIdleCallback still lets the deferred preview run', async () => {
+  await withWindow(
+    {
+      requestIdleCallback() {
+        throw new TypeError('requestIdleCallback is not a function')
+      },
+      cancelIdleCallback() {},
+    },
+    async () => {
+      let ready = false
+      assert.doesNotThrow(() => {
+        armDeferredReady(() => {
+          ready = true
+        })
+      })
+      await new Promise((resolve) => setTimeout(resolve, 30))
+      assert.equal(ready, true)
+    },
+  )
+})
+
+test('scheduleIdle cancels with cancelIdleCallback when both idle APIs exist', () => {
+  const requested = []
+  const cancelled = []
+  withWindow(
+    {
+      requestIdleCallback(_task, options) {
+        requested.push(options)
+        return 7
+      },
+      cancelIdleCallback(id) {
+        cancelled.push(id)
+      },
+    },
+    () => {
+      const cancel = scheduleIdle(() => {}, 700)
+      cancel()
+    },
+  )
+  assert.deepEqual(requested, [{ timeout: 700 }])
+  assert.deepEqual(cancelled, [7])
+})
+
+test('the guided strip does not call idle callbacks itself, and its boundary renders nothing after an error', () => {
+  const source = readFileSync(new URL('../src/components/GuidedFirstStep.tsx', import.meta.url), 'utf8')
+  assert.equal(source.includes('requestIdleCallback'), false)
+  assert.equal(source.includes('cancelIdleCallback'), false)
+  assert.equal(source.includes('armDeferredReady'), true)
+  assert.equal(source.includes('GuidedStepBoundary'), true)
+  assert.deepEqual(GuidedStepBoundary.getDerivedStateFromError(new TypeError('requestIdleCallback is not a function')), {
+    failed: true,
+  })
 })

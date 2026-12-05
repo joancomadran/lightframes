@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { DEFAULT_EDITS, blendEdits, type CropRect, type Preset, type RotateDegrees } from '../types/edits'
+import { scheduleIdle } from '../lib/idle'
 import { prepareBase, processImageSync } from '../lib/imageProcessing'
 import { decodeObjectUrl } from '../lib/photoLoad'
 
@@ -15,8 +16,7 @@ function loadImage(url: string): Promise<HTMLImageElement> {
 
 function nextIdle(): Promise<void> {
   return new Promise((resolve) => {
-    if ('requestIdleCallback' in window) window.requestIdleCallback(() => resolve(), { timeout: 200 })
-    else setTimeout(resolve, 0)
+    scheduleIdle(resolve, 200)
   })
 }
 
