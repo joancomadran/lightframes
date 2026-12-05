@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { DEFAULT_EDITS, blendEdits, type CropRect, type Preset, type RotateDegrees } from '../types/edits'
+import { scheduleIdle } from '../lib/idle'
 import { prepareBase, processImageSync } from '../lib/imageProcessing'
 import { decodeObjectUrl } from '../lib/photoLoad'
 
@@ -15,8 +16,7 @@ function loadImage(url: string): Promise<HTMLImageElement> {
 
 function nextIdle(): Promise<void> {
   return new Promise((resolve) => {
-    if ('requestIdleCallback' in window) window.requestIdleCallback(() => resolve(), { timeout: 200 })
-    else setTimeout(resolve, 0)
+    scheduleIdle(resolve, 200)
   })
 }
 
@@ -28,10 +28,12 @@ export function usePresetThumbnails(
   presets: Preset[],
   src: string | null,
   geometry: ThumbGeometry | null,
+  edge = THUMB_EDGE,
 ): Record<string, string> {
   // Previews only change when a preset's look does, not when it is renamed.
   const key = [
     src,
+    String(edge),
     geometry ? JSON.stringify(geometry) : '',
     ...presets.map((p) => `${p.id}:${JSON.stringify(p.edits).length}`),
   ].join('|')
@@ -57,7 +59,7 @@ export function usePresetThumbnails(
         return
       }
       const framing = geometry ?? { rotate: 0, crop: DEFAULT_EDITS.crop }
-      const base = prepareBase(img, { ...DEFAULT_EDITS, ...framing }, THUMB_EDGE)
+      const base = prepareBase(img, { ...DEFAULT_EDITS, ...framing }, edge)
       if (!base || cancelled) return
       const canvas = document.createElement('canvas')
       canvas.width = base.width
@@ -84,7 +86,7 @@ export function usePresetThumbnails(
     return () => {
       cancelled = true
     }
-  }, [src, key])
+  }, [src, key, edge])
 
   return rendered.key === key ? rendered.thumbs : {}
 }

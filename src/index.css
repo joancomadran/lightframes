@@ -645,6 +645,7 @@ a.menu__item {
 /* ——— Stage / preview ——— */
 
 .stage {
+  position: relative;
   min-width: 0;
   min-height: 0;
   display: grid;
@@ -6032,4 +6033,160 @@ kbd {
   flex-wrap: wrap;
   align-items: center;
   gap: 0.5rem;
+}
+
+/* First-export guide: a compact strip on the photo, clear of the desktop canvas controls. */
+.guided-step {
+  position: absolute;
+  z-index: 4;
+  left: 0.75rem;
+  bottom: 0.75rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  width: min(28rem, calc(100% - 7.5rem));
+  padding: 0.4rem 0.45rem 0.45rem;
+  border: 1px solid var(--line-strong);
+  border-radius: 12px;
+  background: rgba(18, 24, 22, 0.94);
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.45);
+  pointer-events: auto;
+}
+
+.guided-step__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  padding-inline: 0.15rem;
+}
+
+.guided-step__title {
+  margin: 0;
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+
+.guided-step__skip {
+  flex-shrink: 0;
+  padding: 0.2rem 0.15rem;
+  border: none;
+  background: none;
+  color: var(--text-muted);
+  font-size: 0.72rem;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.guided-step__row {
+  display: flex;
+  align-items: stretch;
+  gap: 0.4rem;
+  min-width: 0;
+}
+
+.guided-step__looks {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0.25rem;
+  flex: 1;
+  min-width: 0;
+}
+
+.guided-step__look {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 0.15rem;
+  min-width: 0;
+  padding: 0.15rem;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  background: transparent;
+}
+
+.guided-step__look--on {
+  border-color: var(--accent);
+  background: rgba(200, 245, 96, 0.08);
+}
+
+.guided-step__thumb {
+  display: block;
+  width: 100%;
+  aspect-ratio: 1;
+  border-radius: 6px;
+  overflow: hidden;
+  background: var(--bg-void);
+}
+
+.guided-step__thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.guided-step__thumb--warm-film {
+  background: #8a6244;
+}
+
+.guided-step__thumb--bright-airy {
+  background: #d5d0c4;
+}
+
+.guided-step__thumb--bw {
+  background: #6a6a6a;
+}
+
+.guided-step__thumb--moody-forest {
+  background: #24302a;
+}
+
+.guided-step__name {
+  font-size: 0.62rem;
+  line-height: 1.2;
+  text-align: center;
+  color: var(--text-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.guided-step__look--on .guided-step__name {
+  color: var(--accent);
+}
+
+.guided-step__export {
+  align-self: center;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.35rem;
+  flex: 0 0 auto;
+  min-height: 2.75rem;
+  padding-inline: 0.85rem;
+  border-radius: 999px;
+}
+
+/* Phone: a bar above the floating photo and tool buttons, in the thumb zone. */
+@media (max-width: 767px) and (min-height: 501px) {
+  .guided-step {
+    left: 0.5rem;
+    right: 0.5rem;
+    bottom: calc(var(--fab-inset, 0.75rem) + var(--fab-size, 3.25rem) + 0.45rem);
+    width: auto;
+  }
+
+  .guided-step__thumb {
+    aspect-ratio: 4 / 3;
+  }
+
+  .guided-step__export {
+    min-height: 3rem;
+    padding-inline: 0.7rem;
+    white-space: nowrap;
+  }
 }

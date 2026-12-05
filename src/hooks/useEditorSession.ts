@@ -13,6 +13,7 @@ import {
   trackSessionRestored,
   trackToolUsed,
 } from "../lib/analytics";
+import { markGuidedExportDone } from "../lib/guidedStep";
 import { noteSuccessfulExport } from "../lib/starNudge";
 import {
   downloadBlob,
@@ -1310,6 +1311,7 @@ export function useEditorSession({
           options.format,
           options.metadata,
         );
+        markGuidedExportDone();
         noteSuccessfulExport();
       } catch (error) {
         trackExportFailed(options.format, coarseExportReason(error));

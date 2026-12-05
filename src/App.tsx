@@ -1,4 +1,4 @@
-import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react'
+import { lazy, Suspense, useCallback, useEffect, useRef, useState, useSyncExternalStore } from 'react'
 import { AdSlot } from './components/AdSlot'
 import { AdjustmentsPanel } from './components/AdjustmentsPanel'
 import { BackgroundPanel } from './components/BackgroundPanel'
@@ -11,6 +11,7 @@ import { EffectsPanel } from './components/EffectsPanel'
 import { ConfirmDialog } from './components/ConfirmDialog'
 import { ExportDialog } from './components/ExportDialog'
 import { Filmstrip } from './components/Filmstrip'
+import { GuidedFirstStep } from './components/GuidedFirstStep'
 import { DonateButton } from './components/DonateButton'
 import { GithubStar } from './components/GithubStar'
 import type { HealTool } from './components/HealOverlay'
@@ -42,6 +43,7 @@ import type { StudioApi, StudioFormat } from './hooks/useStudio'
 import { createCarouselDoc, type CarouselDoc } from './lib/carousel'
 import { createCollageDoc, type CollageDoc } from './lib/collage'
 import { trackToolUsed } from './lib/analytics'
+import { hasCompletedFirstExport, subscribeGuidedExport } from './lib/guidedStep'
 import { aspectRatioFor, fitCropInImage, type FrameSize } from './lib/crop'
 import type { ClippingStats, HistogramBins } from './lib/histogram'
 import { dragHasFiles, isSamplePhoto } from './lib/files'
@@ -137,10 +139,20 @@ export default function App() {
   }, [])
   const previewApi = useRef<PreviewApi | null>(null)
   const phone = useMediaQuery(PHONE_QUERY)
+  const guidedExported = useSyncExternalStore(subscribeGuidedExport, hasCompletedFirstExport, () => false)
+  const [guidedDismissed, setGuidedDismissed] = useState(false)
   // Phones keep the photo full-size until a tool is picked from the floating menu; its panel then
   // opens as a sheet under the photo and can be closed again.
   const [sheetCollapsed, setSheetCollapsed] = useState(true)
   const sheetOpen = !phone || !sheetCollapsed
+  // Single-photo edit only. Step aside while a tool needs the canvas or the phone sheet is open.
+  const guidedConcealed =
+    (phone && sheetOpen) ||
+    session.panelFocus === 'crop' ||
+    session.panelFocus === 'heal' ||
+    session.panelFocus === 'liquify' ||
+    session.panelFocus === 'local'
+  const showGuided = mode === 'edit' && canEdit && !guidedExported && !guidedDismissed
   // Any panel change (tab, shortcut, mask added…) unfolds the sheet again.
   const [sheetPanel, setSheetPanel] = useState(session.panelFocus)
   if (sheetPanel !== session.panelFocus) {
@@ -658,6 +670,18 @@ export default function App() {
               }
               apiRef={previewApi}
             />
+            {showGuided && session.activePhoto && (
+              <GuidedFirstStep
+                photoId={session.activePhoto.id}
+                src={session.activePhoto.objectUrl}
+                geometry={{ rotate: edits.rotate, crop: edits.crop }}
+                selectedPresetId={session.selectedPresetId}
+                concealed={guidedConcealed}
+                onApply={session.applyPreset}
+                onExport={() => session.setExportOpen(true)}
+                onDismiss={() => setGuidedDismissed(true)}
+              />
+            )}
           </main>
 
           {phone && (
