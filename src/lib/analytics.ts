@@ -317,22 +317,34 @@ export function trackSessionRestored(props: { photos: string; presets: 'yes' | '
   emit('session_restored', props)
 }
 
-function emitOnce(name: string): void {
-  if (onceEvents.has(name)) return
-  onceEvents.add(name)
-  emit(name)
+function emitOnce(name: string, props?: AnalyticsProps, dedupeKey = name): void {
+  if (onceEvents.has(dedupeKey)) return
+  onceEvents.add(dedupeKey)
+  emit(name, props)
 }
 
-export function trackInstallPromptShown(): void {
-  emitOnce('install_prompt_shown')
+/** The post-export card. The header install button leaves this unset. */
+export type InstallPromptSource = 'post_export'
+
+function installEventProps(source?: InstallPromptSource): AnalyticsProps | undefined {
+  if (!source) return undefined
+  return { source, ...visitProp() }
 }
 
-export function trackInstallPromptAccepted(): void {
-  emitOnce('install_prompt_accepted')
+function installDedupe(name: string, source?: InstallPromptSource): string {
+  return source ? `${name}:${source}` : name
 }
 
-export function trackInstallPromptDismissed(): void {
-  emitOnce('install_prompt_dismissed')
+export function trackInstallPromptShown(source?: InstallPromptSource): void {
+  emitOnce('install_prompt_shown', installEventProps(source), installDedupe('install_prompt_shown', source))
+}
+
+export function trackInstallPromptAccepted(source?: InstallPromptSource): void {
+  emitOnce('install_prompt_accepted', installEventProps(source), installDedupe('install_prompt_accepted', source))
+}
+
+export function trackInstallPromptDismissed(source?: InstallPromptSource): void {
+  emitOnce('install_prompt_dismissed', installEventProps(source), installDedupe('install_prompt_dismissed', source))
 }
 
 export function trackAppInstalled(): void {
@@ -450,6 +462,34 @@ export function trackGuidedStepDismissed(): void {
 
 export function trackGuidedExportClicked(): void {
   emit('guided_export_clicked', guidedProps())
+}
+
+function visitOnly(): AnalyticsProps {
+  return { ...visitProp() }
+}
+
+export function trackContinueCardShown(): void {
+  emit('continue_card_shown', visitOnly())
+}
+
+export function trackContinueCardContinue(): void {
+  emit('continue_card_continue', visitOnly())
+}
+
+export function trackContinueCardFresh(): void {
+  emit('continue_card_fresh', visitOnly())
+}
+
+export function trackPresetsBackupExported(): void {
+  emit('presets_backup_exported', visitOnly())
+}
+
+export function trackPresetsBackupImported(): void {
+  emit('presets_backup_imported', visitOnly())
+}
+
+export function trackSavedNoticeShown(): void {
+  emit('saved_notice_shown', visitOnly())
 }
 
 /** @internal Swaps the sender and clears the per-session tool dedupe. */

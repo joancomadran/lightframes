@@ -87,9 +87,9 @@ function subscribe(onChange: () => void) {
 export function useInstallPrompt() {
   const state = useSyncExternalStore(subscribe, getSnapshot, () => snapshot)
 
-  const install = useCallback(async () => {
+  const install = useCallback(async (source?: 'post_export'): Promise<'accepted' | 'dismissed' | 'unavailable'> => {
     const event = deferred
-    if (!event) return
+    if (!event) return 'unavailable'
     // The event can only prompt once.
     deferred = null
     try {
@@ -98,17 +98,19 @@ export function useInstallPrompt() {
       // Refused (e.g. no user gesture): keep the event so the button can try again.
       deferred = event
       notify()
-      return
+      return 'unavailable'
     }
-    trackInstallPromptShown()
+    trackInstallPromptShown(source)
     const { outcome } = await event.userChoice
     if (outcome === 'accepted') {
       installed = true
-      trackInstallPromptAccepted()
-    } else {
-      trackInstallPromptDismissed()
+      trackInstallPromptAccepted(source)
+      notify()
+      return 'accepted'
     }
+    trackInstallPromptDismissed(source)
     notify()
+    return 'dismissed'
   }, [])
 
   return { state, install }

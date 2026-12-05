@@ -11,7 +11,10 @@ import { EffectsPanel } from './components/EffectsPanel'
 import { ConfirmDialog } from './components/ConfirmDialog'
 import { ExportDialog } from './components/ExportDialog'
 import { Filmstrip } from './components/Filmstrip'
+import { ContinueCard } from './components/ContinueCard'
 import { GuidedFirstStep } from './components/GuidedFirstStep'
+import { PostExportInstall } from './components/PostExportInstall'
+import { SavedNotice } from './components/SavedNotice'
 import { DonateButton } from './components/DonateButton'
 import { GithubStar } from './components/GithubStar'
 import type { HealTool } from './components/HealOverlay'
@@ -141,12 +144,14 @@ export default function App() {
   const phone = useMediaQuery(PHONE_QUERY)
   const guidedExported = useSyncExternalStore(subscribeGuidedExport, hasCompletedFirstExport, () => false)
   const [guidedDismissed, setGuidedDismissed] = useState(false)
+  const [photosTrayOpen, setPhotosTrayOpen] = useState(false)
   // Phones keep the photo full-size until a tool is picked from the floating menu; its panel then
   // opens as a sheet under the photo and can be closed again.
   const [sheetCollapsed, setSheetCollapsed] = useState(true)
   const sheetOpen = !phone || !sheetCollapsed
   // Single-photo edit only. Step aside while a tool needs the canvas or the phone sheet is open.
   const guidedConcealed =
+    photosTrayOpen ||
     (phone && sheetOpen) ||
     session.panelFocus === 'crop' ||
     session.panelFocus === 'heal' ||
@@ -555,7 +560,7 @@ export default function App() {
         >
           {!phone && filmstrip}
 
-          <main className="stage">
+          <main className={session.sessionOffer ? 'stage stage--resume' : 'stage'}>
             <PreviewCanvas
               src={session.activePhoto?.objectUrl ?? null}
               rawFile={
@@ -682,12 +687,22 @@ export default function App() {
                 onDismiss={() => setGuidedDismissed(true)}
               />
             )}
+            {session.sessionOffer && (
+              <ContinueCard
+                offer={session.sessionOffer}
+                onContinue={() => void session.continueSavedSession()}
+                onFresh={() => void session.startFreshSession()}
+              />
+            )}
+            <SavedNotice />
+            <PostExportInstall />
           </main>
 
           {phone && (
             <PhoneDock
               photoCount={session.photos.length}
               onAddPhotos={session.handleOpen}
+              onPhotosTray={setPhotosTrayOpen}
               filmstrip={filmstrip}
               overlay={canEdit && !histogramHidden ? histogramPanel : null}
               exit={

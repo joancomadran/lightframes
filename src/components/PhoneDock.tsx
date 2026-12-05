@@ -28,6 +28,8 @@ type PhoneDockProps = {
     | { kind: 'toggle'; label: string; open: boolean; onToggle: () => void }
   /** While a tool is open, a small button over the action one that leaves it. */
   exit?: { label: string; onExit: () => void } | null
+  /** True while the photo tray is unfolded. */
+  onPhotosTray?: (open: boolean) => void
 }
 
 const CLOSE_PATH = <path d="M18 6 6 18M6 6l12 12" />
@@ -61,11 +63,15 @@ function DockIcon({ size = 22, children }: { size?: number; children: ReactNode 
  * Phone controls floating over the stage: a photos button bottom-left that unfolds the photo list,
  * and an action button bottom-right — the editor's list of tools, or a studio's settings sheet.
  */
-export function PhoneDock({ photoCount, filmstrip, overlay, onAddPhotos, action, exit }: PhoneDockProps) {
+export function PhoneDock({ photoCount, filmstrip, overlay, onAddPhotos, action, exit, onPhotosTray }: PhoneDockProps) {
   const { copy } = useEditorLang()
   const dock = copy.dock
   const addDirectly = photoCount < 1 && Boolean(onAddPhotos)
   const [open, setOpen] = useState<'menu' | 'photos' | null>(null)
+
+  useEffect(() => {
+    onPhotosTray?.(open === 'photos')
+  }, [open, onPhotosTray])
 
   useEffect(() => {
     if (!open) return

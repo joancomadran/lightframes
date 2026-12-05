@@ -36,7 +36,22 @@ export type PersistedSession = {
    * Stored only in this IndexedDB record. Never uploaded.
    */
   studio?: unknown
+  /**
+   * Small JPEG of the active photo, already made for the filmstrip.
+   * Omitted when the only image on hand is the full file.
+   */
+  thumb?: Blob
 }
+
+/** Enough to offer "continue", without reading the photo files. */
+export type SessionOffer = {
+  photoCount: number
+  updatedAt: string
+  thumb: Blob | null
+}
+
+/** A filmstrip JPEG is far under this. Anything larger is not the cheap thumb. */
+const THUMB_MAX_BYTES = 250_000
 
 /** A restored photo with its file, whichever store it came from. */
 export type RestoredPhoto = PersistedPhoto & { file: Blob }
@@ -79,8 +94,15 @@ let saving: Promise<void> = Promise.resolve()
  * dropped with their photo. Saves run one after another, so a slow first
  * save (all the files) can't make the next one write them again.
  */
-export function saveSessionSnapshot(session: PersistedSession, files: Map<string, Blob>): Promise<void> {
-  saving = saving.catch(() => {}).then(() => writeSession(session, files))
+export function saveSessionSnapshot(
+  session: PersistedSession,
+  files: Map<string, Blob>,
+  thumb?: Blob | null,
+): Promise<void> {
+  const record: PersistedSession = { ...session }
+  if (thumb && thumb.size > 0 && thumb.size <= THUMB_MAX_BYTES) record.thumb = thumb
+  else delete record.thumb
+  saving = saving.catch(() => {}).then(() => writeSession(record, files))
   return saving
 }
 
@@ -100,6 +122,36 @@ async function writeSession(session: PersistedSession, files: Map<string, Blob>)
     await done(tx)
     storedFiles.clear()
     for (const id of ids) storedFiles.add(id)
+  } finally {
+    db.close()
+  }
+}
+
+function canUseIndexedDb(): boolean {
+  try {
+    return typeof indexedDB !== 'undefined' && typeof indexedDB.open === 'function'
+  } catch {
+    return false
+  }
+}
+
+/** Photo count, last edit time, and a thumb when one was stored. Does not read file blobs. */
+export async function peekSessionOffer(): Promise<SessionOffer | null> {
+  if (!canUseIndexedDb()) return null
+  const db = await openDb()
+  try {
+    const tx = db.transaction(STORE, 'readonly')
+    const session = (await request(tx.objectStore(STORE).get(KEY))) as PersistedSession | undefined
+    if (!session || !Array.isArray(session.photos) || session.photos.length === 0) return null
+    const thumb =
+      session.thumb instanceof Blob && session.thumb.size > 0 && session.thumb.size <= THUMB_MAX_BYTES
+        ? session.thumb
+        : null
+    return {
+      photoCount: session.photos.length,
+      updatedAt: typeof session.updatedAt === 'string' ? session.updatedAt : '',
+      thumb,
+    }
   } finally {
     db.close()
   }
