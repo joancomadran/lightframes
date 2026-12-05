@@ -694,8 +694,8 @@ export default function App() {
                 onFresh={() => void session.startFreshSession()}
               />
             )}
-            <SavedNotice />
             <PostExportInstall />
+            <SavedNotice hold={session.toast != null} />
           </main>
 
           {phone && (

@@ -5,6 +5,7 @@ import {
   dismissSavedNotice,
   markSavedNoticeShown,
   readClientEvictionRisk,
+  savedNoticeClosed,
   savedNoticeSnapshot,
   subscribeSavedNotice,
 } from '../lib/savedWork'
@@ -12,24 +13,24 @@ import { QuietBoundary } from './QuietBoundary'
 
 let tracked = false
 
-function SavedNoticeView() {
+function SavedNoticeView({ hold }: { hold: boolean }) {
   const { copy } = useEditorLang()
-  const open = useSyncExternalStore(subscribeSavedNotice, savedNoticeSnapshot, () => false)
-  const evict = open ? readClientEvictionRisk() : false
+  const notice = useSyncExternalStore(subscribeSavedNotice, savedNoticeSnapshot, savedNoticeClosed)
+  const evict = notice.open && !hold ? readClientEvictionRisk() : false
 
   useEffect(() => {
-    if (!open || tracked) return
+    if (!notice.open || hold || tracked) return
     tracked = true
     markSavedNoticeShown()
     trackSavedNoticeShown()
-  }, [open])
+  }, [notice.open, hold])
 
-  if (!open) return null
+  if (!notice.open || hold) return null
 
   return (
     <div className="saved-notice" role="status">
       <p>
-        {copy.saved.notice}
+        {notice.photos ? copy.saved.noticePhotos : copy.saved.notice}
         {evict ? <span className="saved-notice__extra">{copy.saved.noticeSafari}</span> : null}
       </p>
       <button type="button" className="saved-notice__close" aria-label={copy.saved.dismiss} onClick={() => dismissSavedNotice()}>
@@ -40,10 +41,10 @@ function SavedNoticeView() {
 }
 
 /** One-time line after the first preset or session save. Failure removes only this line. */
-export function SavedNotice() {
+export function SavedNotice({ hold = false }: { hold?: boolean }) {
   return (
     <QuietBoundary>
-      <SavedNoticeView />
+      <SavedNoticeView hold={hold} />
     </QuietBoundary>
   )
 }

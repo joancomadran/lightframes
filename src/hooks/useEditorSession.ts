@@ -55,6 +55,7 @@ import {
   downloadAllPresetsJson,
   downloadPresetJson,
   loadPresets,
+  isLightframesPresetBackup,
   readPresetsFromFile,
   savePresets,
   withoutPhotoOnly,
@@ -699,7 +700,7 @@ export function useEditorSession({
         const thumb = await activeThumbBlob(photos, activeId);
         try {
           await saveSessionSnapshot(snapshot, files, thumb);
-          requestSavedNotice();
+          requestSavedNotice({ photos: true });
         } catch {
           // The next edit tries again. IndexedDB failures stay off the canvas.
         }
@@ -1342,7 +1343,8 @@ export function useEditorSession({
       const existing = new Set(presetsRef.current.map((p) => p.id));
       const fresh = imported.filter((p) => !existing.has(p.id));
       setPresets((prev) => [...fresh, ...prev]);
-      trackPresetsBackupImported();
+      const whole = await file.text();
+      if (isLightframesPresetBackup(whole)) trackPresetsBackupImported();
       trackToolUsed(presetImportTool(file.name, sample));
       if (imported.length === 1) {
         if (activeIdRef.current)
