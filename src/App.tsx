@@ -468,6 +468,7 @@ export default function App() {
       onFilterChange={session.setFilmstripFilter}
       onSelect={session.selectPhoto}
       onOpen={session.handleOpen}
+      alwaysShowAdd={phone}
       onClear={() => setClearOpen(true)}
       onRemove={requestRemove}
     />
@@ -659,13 +660,14 @@ export default function App() {
             />
           </main>
 
-          {phone && canEdit && (
+          {phone && (
             <PhoneDock
               photoCount={session.photos.length}
+              onAddPhotos={session.handleOpen}
               filmstrip={filmstrip}
-              overlay={histogramHidden ? null : histogramPanel}
+              overlay={canEdit && !histogramHidden ? histogramPanel : null}
               exit={
-                photoTool
+                canEdit && photoTool
                   ? {
                       label: copy.panels.closeTool(
                         copy.panels[session.panelFocus] ?? 'tool',
@@ -674,7 +676,7 @@ export default function App() {
                     }
                   : null
               }
-              action={{
+              action={canEdit ? {
                 kind: 'menu',
                 items: [
                   ...PANELS.map(({ id }) => ({
@@ -697,7 +699,7 @@ export default function App() {
                       ]
                     : []),
                 ],
-              }}
+              } : undefined}
             />
           )}
 

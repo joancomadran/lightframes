@@ -17,6 +17,22 @@ async function visibleH1Text(page: Page): Promise<string[]> {
   )
 }
 
+/** Header Open on desktop. Phones fold that into the photos button. */
+async function openFiles(page: Page) {
+  const headerOpen = page.getByRole('button', { name: 'Open', exact: true })
+  if (await headerOpen.isVisible()) {
+    await headerOpen.click()
+    return
+  }
+  const add = page.getByRole('button', { name: 'Add photos', exact: true })
+  if (await add.isVisible()) {
+    await add.click()
+    return
+  }
+  await page.getByRole('button', { name: 'Show photos' }).click()
+  await page.getByRole('button', { name: 'Add photos', exact: true }).click()
+}
+
 test('editor shell mounts with the expected primary controls', async ({ page }) => {
   await page.goto('/editor')
 
@@ -25,7 +41,13 @@ test('editor shell mounts with the expected primary controls', async ({ page }) 
   expect(await visibleH1Text(page)).toEqual(['The open-source photo editor that stays on your device'])
   await expect(page.getByRole('tab', { name: 'Edit' })).toHaveAttribute('aria-selected', 'true')
   await expect(page.getByRole('tab', { name: 'Collage' })).toBeVisible()
-  await expect(page.getByRole('button', { name: 'Open', exact: true })).toBeVisible()
+  const headerOpen = page.getByRole('button', { name: 'Open', exact: true })
+  if (test.info().project.name === 'mobile-chromium') {
+    await expect(headerOpen).toBeHidden()
+    await expect(page.getByRole('button', { name: 'Add photos', exact: true })).toBeVisible()
+  } else {
+    await expect(headerOpen).toBeVisible()
+  }
 })
 
 test('switches between edit and collage modes', async ({ page }) => {
@@ -139,7 +161,7 @@ async function prepareFilePicker(page: import('@playwright/test').Page, includeV
 test('keeps valid images when another image in the same import batch is corrupt', async ({ page }) => {
   await prepareFilePicker(page, true)
 
-  await page.getByRole('button', { name: 'Open', exact: true }).click()
+  await openFiles(page)
 
   await expect(page.locator('.toolbar__status')).toHaveText('Loaded 1 image; 1 failed')
 
@@ -196,7 +218,13 @@ test('spanish editor localizes the empty state', async ({ page }) => {
   await expect(page.getByRole('button', { name: 'Sin subir archivos' })).toBeVisible()
   await expect(page.getByRole('heading', { level: 1, name: 'The open-source photo editor that stays on your device' })).toHaveCount(0)
   await expect(page.getByRole('tab', { name: 'Editar' })).toBeVisible()
-  await expect(page.getByRole('button', { name: 'Abrir', exact: true })).toBeVisible()
+  const abrir = page.getByRole('button', { name: 'Abrir', exact: true })
+  if (test.info().project.name === 'mobile-chromium') {
+    await expect(abrir).toBeHidden()
+    await expect(page.getByRole('button', { name: 'Añadir fotos', exact: true })).toBeVisible()
+  } else {
+    await expect(abrir).toBeVisible()
+  }
 })
 
 test('lists the eight free pack looks in the presets panel', async ({ page }) => {
@@ -243,7 +271,7 @@ test('spanish presets panel names the free pack in Spanish', async ({ page }) =>
 test('reports a batch with no importable images without creating a photo', async ({ page }) => {
   await prepareFilePicker(page, false)
 
-  await page.getByRole('button', { name: 'Open', exact: true }).click()
+  await openFiles(page)
 
   await expect(page.locator('.toolbar__status')).toHaveText('Could not open 1 image')
   await expect(page.locator('.filmstrip__count')).toHaveCount(0)

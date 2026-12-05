@@ -7,6 +7,22 @@ const fixtureDir = join(dirname(fileURLToPath(import.meta.url)), 'fixtures')
 const tinyHeic = [...readFileSync(join(fixtureDir, 'tiny.heic'))]
 const tinyHeif = [...readFileSync(join(fixtureDir, 'tiny.heif'))]
 
+/** Header Open on desktop. On a phone with photos loaded, Add photos lives in the tray. */
+async function openFiles(page: Page) {
+  const headerOpen = page.getByRole('button', { name: 'Open', exact: true })
+  if (await headerOpen.isVisible()) {
+    await headerOpen.click()
+    return
+  }
+  const add = page.getByRole('button', { name: 'Add photos', exact: true })
+  if (await add.isVisible()) {
+    await add.click()
+    return
+  }
+  await page.getByRole('button', { name: 'Show photos' }).click()
+  await page.getByRole('button', { name: 'Add photos', exact: true }).click()
+}
+
 function installPicker(page: Page) {
   return page.addInitScript(() => {
     Object.defineProperty(window, 'showOpenFilePicker', {
@@ -44,7 +60,10 @@ test('opens a webp without loading the heic decoder', async ({ page }) => {
   await installPicker(page)
   await page.goto('/editor')
   await expect(page.getByRole('button', { name: 'Open photos' })).toBeVisible()
-  await expect(page.getByRole('button', { name: 'Open', exact: true })).toHaveAttribute(
+  const headerOpen = page.getByRole('button', { name: 'Open', exact: true })
+  const addPhotos = page.getByRole('button', { name: 'Add photos', exact: true })
+  const openControl = (await headerOpen.isVisible()) ? headerOpen : addPhotos
+  await expect(openControl).toHaveAttribute(
     'title',
     'Open JPEG, PNG, WebP, HEIC or RAW. Hold Option/Alt to open a folder.',
   )
@@ -70,7 +89,7 @@ test('opens a webp without loading the heic decoder', async ({ page }) => {
       new File([blob], 'frame.webp', { type: 'image/webp' }),
     ]
   })
-  await page.getByRole('button', { name: 'Open', exact: true }).click()
+  await openControl.click()
   await expect(page.locator('.toolbar__status')).toHaveText('Loaded 1 image')
   await expect(page.locator('canvas[aria-label="frame.webp"]')).toBeVisible()
   await Promise.all(pending)
@@ -102,7 +121,7 @@ test('decodes heic and heif in one batch and reports a corrupt file', async ({ p
     { name: 'IMG_1234.heic', type: 'image/heic', bytes: tinyHeic },
     { name: 'IMG_5678.heif', type: 'image/heif', bytes: tinyHeif },
   ])
-  await page.getByRole('button', { name: 'Open', exact: true }).click()
+  await openFiles(page)
   await expect(page.locator('.toolbar__status')).toHaveText('Loaded 2 images', { timeout: 60_000 })
   await expect(page.locator('canvas[aria-label="IMG_1234.heic"]')).toBeVisible()
   await Promise.all(pending)
@@ -112,7 +131,7 @@ test('decodes heic and heif in one batch and reports a corrupt file', async ({ p
   }
 
   await queueFiles(page, [{ name: 'broken.heic', type: 'image/heic', bytes: [0, 1, 2, 3, 4] }])
-  await page.getByRole('button', { name: 'Open', exact: true }).click()
+  await openFiles(page)
   await expect(page.locator('.toolbar__status')).toHaveText('Could not open 1 image', { timeout: 30_000 })
   await expect(page.locator('.toast__message')).toHaveText(
     'Could not decode broken.heic. The HEIC file may be corrupted.',

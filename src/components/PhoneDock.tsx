@@ -17,8 +17,13 @@ type PhoneDockProps = {
   filmstrip: ReactNode
   /** Floats over the stage alongside the buttons (the editor's histogram). */
   overlay?: ReactNode
+  /**
+   * With no photos loaded, the photos button opens the file picker instead of an empty tray.
+   * Same path as the header Open button (RAW, multi-select, Option/Alt for a folder).
+   */
+  onAddPhotos?: (opts?: { folder?: boolean }) => void
   /** Brush button with a list of tools (editor), or a settings button that opens the sheet (studios). */
-  action:
+  action?:
     | { kind: 'menu'; items: DockItem[] }
     | { kind: 'toggle'; label: string; open: boolean; onToggle: () => void }
   /** While a tool is open, a small button over the action one that leaves it. */
@@ -56,9 +61,10 @@ function DockIcon({ size = 22, children }: { size?: number; children: ReactNode 
  * Phone controls floating over the stage: a photos button bottom-left that unfolds the photo list,
  * and an action button bottom-right — the editor's list of tools, or a studio's settings sheet.
  */
-export function PhoneDock({ photoCount, filmstrip, overlay, action, exit }: PhoneDockProps) {
+export function PhoneDock({ photoCount, filmstrip, overlay, onAddPhotos, action, exit }: PhoneDockProps) {
   const { copy } = useEditorLang()
   const dock = copy.dock
+  const addDirectly = photoCount < 1 && Boolean(onAddPhotos)
   const [open, setOpen] = useState<'menu' | 'photos' | null>(null)
 
   useEffect(() => {
@@ -70,8 +76,10 @@ export function PhoneDock({ photoCount, filmstrip, overlay, action, exit }: Phon
     return () => window.removeEventListener('keydown', onKey)
   }, [open])
 
-  const items = action.kind === 'menu' ? action.items : []
-  const actionOn = action.kind === 'menu' ? open === 'menu' : action.open
+  if (photoCount < 1 && open === 'photos') setOpen(null)
+
+  const items = action?.kind === 'menu' ? action.items : []
+  const actionOn = action?.kind === 'menu' ? open === 'menu' : Boolean(action?.kind === 'toggle' && action.open)
 
   return (
     <div className="phone-dock">
@@ -112,9 +120,16 @@ export function PhoneDock({ photoCount, filmstrip, overlay, action, exit }: Phon
       <button
         type="button"
         className={open === 'photos' ? 'phone-fab phone-fab--photos phone-fab--on' : 'phone-fab phone-fab--photos'}
-        aria-label={open === 'photos' ? dock.hidePhotos : dock.showPhotos}
-        aria-expanded={open === 'photos'}
-        onClick={() => setOpen((v) => (v === 'photos' ? null : 'photos'))}
+        aria-label={addDirectly ? copy.filmstrip.addPhotos : open === 'photos' ? dock.hidePhotos : dock.showPhotos}
+        aria-expanded={addDirectly ? undefined : open === 'photos'}
+        title={addDirectly ? copy.toolbar.openTitle : undefined}
+        onClick={(e) => {
+          if (addDirectly) {
+            onAddPhotos?.({ folder: e.altKey })
+            return
+          }
+          setOpen((v) => (v === 'photos' ? null : 'photos'))
+        }}
       >
         <DockIcon>
           <path d="M18 22H4a2 2 0 0 1-2-2V6" />
@@ -141,22 +156,24 @@ export function PhoneDock({ photoCount, filmstrip, overlay, action, exit }: Phon
         </button>
       )}
 
-      <button
-        type="button"
-        className={actionOn ? 'phone-fab phone-fab--tools phone-fab--on' : 'phone-fab phone-fab--tools'}
-        aria-label={action.kind === 'menu' ? (actionOn ? dock.closeTools : dock.editingTools) : action.label}
-        aria-expanded={actionOn}
-        onClick={() => {
-          if (action.kind === 'menu') {
-            setOpen((v) => (v === 'menu' ? null : 'menu'))
-          } else {
-            setOpen(null)
-            action.onToggle()
-          }
-        }}
-      >
-        <DockIcon>{actionOn ? CLOSE_PATH : action.kind === 'menu' ? BRUSH_ICON : SLIDERS_ICON}</DockIcon>
-      </button>
+      {action && (
+        <button
+          type="button"
+          className={actionOn ? 'phone-fab phone-fab--tools phone-fab--on' : 'phone-fab phone-fab--tools'}
+          aria-label={action.kind === 'menu' ? (actionOn ? dock.closeTools : dock.editingTools) : action.label}
+          aria-expanded={actionOn}
+          onClick={() => {
+            if (action.kind === 'menu') {
+              setOpen((v) => (v === 'menu' ? null : 'menu'))
+            } else {
+              setOpen(null)
+              action.onToggle()
+            }
+          }}
+        >
+          <DockIcon>{actionOn ? CLOSE_PATH : action.kind === 'menu' ? BRUSH_ICON : SLIDERS_ICON}</DockIcon>
+        </button>
+      )}
     </div>
   )
 }
