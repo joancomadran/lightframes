@@ -412,6 +412,46 @@ export function trackParallaxExported(format: ParallaxExportFormat): void {
   emit('parallax_exported', { format })
 }
 
+/** Built-in looks offered on the first-export guide. Short slugs only. */
+const GUIDED_LOOKS = new Set(['warm-film', 'bright-airy', 'bw', 'moody-forest'])
+
+/** Phone layout width. Omitted when the browser cannot answer. */
+function deviceTypeProp(): 'mobile' | 'desktop' | null {
+  try {
+    const query = globalThis.matchMedia?.('(max-width: 767px)')
+    if (!query) return null
+    return query.matches ? 'mobile' : 'desktop'
+  } catch {
+    return null
+  }
+}
+
+function guidedProps(extra?: AnalyticsProps): AnalyticsProps {
+  const props: AnalyticsProps = { ...visitProp() }
+  const device = deviceTypeProp()
+  if (device) props.device_type = device
+  if (extra) Object.assign(props, extra)
+  return props
+}
+
+export function trackGuidedStepShown(): void {
+  emit('guided_step_shown', guidedProps())
+}
+
+/** `look` is a built-in preset slug. Unknown values are dropped. */
+export function trackGuidedLookApplied(look: string): void {
+  if (!GUIDED_LOOKS.has(look)) return
+  emit('guided_look_applied', guidedProps({ look }))
+}
+
+export function trackGuidedStepDismissed(): void {
+  emit('guided_step_dismissed', guidedProps())
+}
+
+export function trackGuidedExportClicked(): void {
+  emit('guided_export_clicked', guidedProps())
+}
+
 /** @internal Swaps the sender and clears the per-session tool dedupe. */
 export function setAnalyticsTransportForTests(next: AnalyticsTransport | null): void {
   toolsUsed.clear()
