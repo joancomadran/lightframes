@@ -147,9 +147,14 @@ export async function savePresets(presets: Preset[]): Promise<void> {
   }
 }
 
+/** One JSON file of every custom preset. `parsePresetJson` reads it back. */
+export function presetsBackupJson(presets: Preset[]): string {
+  return JSON.stringify(presets, null, 2)
+}
+
 /** Download every custom preset as one JSON file (importable again). */
 export function downloadAllPresetsJson(presets: Preset[]): void {
-  const blob = new Blob([JSON.stringify(presets, null, 2)], { type: 'application/json' })
+  const blob = new Blob([presetsBackupJson(presets)], { type: 'application/json' })
   const url = URL.createObjectURL(blob)
   const a = document.createElement('a')
   a.href = url

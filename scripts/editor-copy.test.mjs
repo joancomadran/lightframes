@@ -37,6 +37,8 @@ test('new editor strings exist in English and Spanish without an em dash', () =>
     const blob = JSON.stringify({
       update: copy.update,
       model: copy.model,
+      saved: copy.saved,
+      presetBackup: { import: copy.presets.import, backup: copy.presets.backup },
       xmpDrop: {
         title: copy.xmpDrop.title,
         one: copy.xmpDrop.body(1),
@@ -55,6 +57,13 @@ test('new editor strings exist in English and Spanish without an em dash', () =>
   assert.match(editorCopy('es').update.message, /versión/)
   assert.equal(editorCopy('es').model.retry, 'Reintentar')
   assert.match(editorCopy('es').xmpDrop.body(1), /\.xmp/)
+  assert.equal(
+    editorCopy('en').saved.notice,
+    'Your edits and presets are saved in this browser, nothing is uploaded.',
+  )
+  assert.match(editorCopy('es').saved.notice, /navegador/)
+  assert.equal(editorCopy('en').presets.backup, 'Export my presets')
+  assert.equal(editorCopy('es').presets.import, 'Importar presets')
 })
 
 test('english status lines used by the editor stay exact', () => {

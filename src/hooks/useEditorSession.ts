@@ -8,12 +8,17 @@ import {
   trackExportCompleted,
   trackExportFailed,
   trackLocalTool,
+  trackContinueCardContinue,
+  trackContinueCardFresh,
   trackPhotoLoaded,
   trackPresetApplied,
+  trackPresetsBackupExported,
+  trackPresetsBackupImported,
   trackSessionRestored,
   trackToolUsed,
 } from "../lib/analytics";
 import { markGuidedExportDone } from "../lib/guidedStep";
+import { noteExportForInstall, requestSavedNotice } from "../lib/savedWork";
 import { noteSuccessfulExport } from "../lib/starNudge";
 import {
   downloadBlob,
@@ -33,6 +38,7 @@ import {
   freePackPresetLabel,
   isFreePackPreset,
 } from "../lib/freePackPresets";
+import type { ContinueOffer } from "../components/ContinueCard";
 import { useEditorLang } from "./useEditorLang";
 import { setSourceKey } from "../lib/cutout";
 import { type RenderSource } from "../lib/imageProcessing";
@@ -70,6 +76,7 @@ import {
 import {
   clearSessionSnapshot,
   loadSessionSnapshot,
+  peekSessionOffer,
   photosToPersisted,
   saveSessionSnapshot,
 } from "../lib/sessionStore";
@@ -202,6 +209,24 @@ export type Toast = {
 };
 
 const TOAST_DURATION_MS = 3500;
+/** Filmstrip JPEG already in memory. Larger than this is not the cheap thumb. */
+const SESSION_THUMB_MAX = 250_000;
+
+async function activeThumbBlob(
+  photos: PhotoSession[],
+  activeId: string | null,
+): Promise<Blob | null> {
+  const photo = photos.find((item) => item.id === activeId) ?? photos[0];
+  if (!photo || photo.thumbnailUrl === photo.objectUrl) return null;
+  try {
+    const blob = await fetch(photo.thumbnailUrl).then((res) => res.blob());
+    if (blob.size === 0 || blob.size > SESSION_THUMB_MAX) return null;
+    if (blob.type && !blob.type.startsWith("image/")) return null;
+    return blob;
+  } catch {
+    return null;
+  }
+}
 
 /** Both restores report together, once per page load (Strict Mode remounts the hook). */
 const restoreReport: { photos: number | null; presets: number | null; done: boolean } = {
@@ -358,11 +383,16 @@ export function useEditorSession({
   const [canUndo, setCanUndo] = useState(false);
   const [canRedo, setCanRedo] = useState(false);
   const [sessionReady, setSessionReady] = useState(false);
+  const [sessionOffer, setSessionOffer] = useState<ContinueOffer | null>(null);
   const [restoredStudio, setRestoredStudio] = useState<PackedStudio | null>(null);
   const [toast, setToast] = useState<Toast | null>(null);
   const [presetOffer, setPresetOffer] = useState<File[] | null>(null);
 
   const photosRef = useRef(photos);
+  const sessionOfferRef = useRef<ContinueOffer | null>(null);
+  const bootTakenRef = useRef(false);
+  const aliveRef = useRef(true);
+  const restoreRef = useRef<() => Promise<void>>(async () => {});
   const presetsRef = useRef(presets);
   const intensityRef = useRef(presetIntensity);
   const activeIdRef = useRef(activeId);
@@ -455,97 +485,192 @@ export function useEditorSession({
 
   useEffect(() => {
     return () => {
+      aliveRef.current = false;
+      const thumbUrl = sessionOfferRef.current?.thumbUrl;
+      if (thumbUrl) URL.revokeObjectURL(thumbUrl);
       revokeAll(photosRef.current);
       window.clearTimeout(persistTimerRef.current);
       window.clearTimeout(toastTimerRef.current);
     };
   }, []);
 
-  // Restore session from IndexedDB once on mount
+  const dropOffer = useCallback(() => {
+    const thumbUrl = sessionOfferRef.current?.thumbUrl;
+    if (thumbUrl) {
+      try {
+        URL.revokeObjectURL(thumbUrl);
+      } catch {
+        // The card is going away either way.
+      }
+    }
+    sessionOfferRef.current = null;
+    setSessionOffer(null);
+  }, []);
+
+  // The saved session stays on disk until Continue. Opening something else drops it.
+  const takeOverSavedSession = useCallback(async () => {
+    bootTakenRef.current = true;
+    const had = sessionOfferRef.current;
+    dropOffer();
+    if (had) {
+      try {
+        await clearSessionSnapshot();
+      } catch {
+        // The next save replaces whatever is still stored.
+      }
+      noteRestore("photos", 0);
+    }
+    setSessionReady(true);
+  }, [dropOffer]);
+
+  const startFreshSession = useCallback(async () => {
+    if (bootTakenRef.current) return;
+    bootTakenRef.current = true;
+    dropOffer();
+    trackContinueCardFresh();
+    try {
+      await clearSessionSnapshot();
+    } catch {
+      // The empty workspace save clears it again.
+    }
+    noteRestore("photos", 0);
+    setSessionReady(true);
+  }, [dropOffer]);
+
+  const continueSavedSession = useCallback(async () => {
+    if (bootTakenRef.current) return;
+    bootTakenRef.current = true;
+    dropOffer();
+    trackContinueCardContinue();
+    await restoreRef.current();
+  }, [dropOffer]);
+
+  useEffect(() => {
+    restoreRef.current = async () => {
+    try {
+      const snap = await loadSessionSnapshot();
+      if (!aliveRef.current) return;
+      if (!snap || snap.photos.length === 0) {
+        noteRestore("photos", 0);
+        setSessionReady(true);
+        return;
+      }
+      const studio = unpackStudioState(snap.studio);
+      setStatus(copy.status.restoring(snap.photos.length));
+      const next: PhotoSession[] = [];
+      const restoreFailures: {
+        name: string;
+        file: File;
+        error: unknown;
+      }[] = [];
+      let heicIndex = 0;
+      const heicTotal = snap.photos.filter((item) =>
+        isHeicFile({ name: item.fileName || item.name, type: item.fileType }),
+      ).length;
+      for (const item of snap.photos) {
+        const file =
+          item.file instanceof File
+            ? item.file
+            : new File([item.file], item.fileName || item.name, {
+                type: item.fileType || "application/octet-stream",
+              });
+        if (isHeicFile(file)) {
+          heicIndex += 1;
+          setStatus(
+            copy.status.decodingHeicFile(file.name, heicIndex, heicTotal),
+          );
+        }
+        try {
+          const photo = await loadPhotoOnce(file, () =>
+            makePhoto(file, normalizeEdits(item.edits) ?? undefined),
+          );
+          photo.id = item.id;
+          photo.rating = item.rating ?? 0;
+          photo.flag = item.flag ?? null;
+          next.push(photo);
+        } catch (error) {
+          // One bad file must not abort the rest or be written back and restored again.
+          restoreFailures.push({ name: file.name, file, error });
+        }
+      }
+      if (!aliveRef.current) {
+        revokeAll(next);
+        return;
+      }
+      if (restoreFailures.length > 0) {
+        showToast(describeLoadFailures(copy, restoreFailures), "error");
+      }
+      if (next.length === 0) {
+        setStatus(
+          restoreFailures.length > 0
+            ? copy.status.couldNotOpen(restoreFailures.length)
+            : copy.status.restoreFailed,
+        );
+        noteRestore("photos", 0);
+        return;
+      }
+      studioRef.current = studio;
+      setRestoredStudio(studio);
+      setPhotos(next);
+      setActiveId(
+        snap.activeId && next.some((p) => p.id === snap.activeId)
+          ? snap.activeId
+          : (next[0]?.id ?? null),
+      );
+      setSelectedIds(
+        snap.selectedIds.filter((id) => next.some((p) => p.id === id)),
+      );
+      setStatus(copy.status.restored(next.length));
+      noteRestore("photos", next.length);
+    } catch {
+      if (aliveRef.current) {
+        setStatus(copy.status.restoreFailed);
+        noteRestore("photos", 0);
+      }
+    } finally {
+      if (aliveRef.current) setSessionReady(true);
+    }
+    };
+  }, [copy, showToast]);
+
+  // Peek only. Photos stay unloaded until Continue, so the card can show first.
   useEffect(() => {
     let cancelled = false;
     (async () => {
       try {
-        const snap = await loadSessionSnapshot();
-        if (!snap || cancelled || snap.photos.length === 0) {
-          if (!cancelled) noteRestore("photos", 0);
-          setSessionReady(true);
-          return;
-        }
-        const studio = unpackStudioState(snap.studio);
-        setStatus(copy.status.restoring(snap.photos.length));
-        const next: PhotoSession[] = [];
-        const restoreFailures: {
-          name: string;
-          file: File;
-          error: unknown;
-        }[] = [];
-        let heicIndex = 0;
-        const heicTotal = snap.photos.filter((item) =>
-          isHeicFile({ name: item.fileName || item.name, type: item.fileType }),
-        ).length;
-        for (const item of snap.photos) {
-          const file =
-            item.file instanceof File
-              ? item.file
-              : new File([item.file], item.fileName || item.name, {
-                  type: item.fileType || "application/octet-stream",
-                });
-          if (isHeicFile(file)) {
-            heicIndex += 1;
-            setStatus(
-              copy.status.decodingHeicFile(file.name, heicIndex, heicTotal),
-            );
-          }
-          try {
-            const photo = await loadPhotoOnce(file, () =>
-              makePhoto(file, normalizeEdits(item.edits) ?? undefined),
-            );
-            photo.id = item.id;
-            photo.rating = item.rating ?? 0;
-            photo.flag = item.flag ?? null;
-            next.push(photo);
-          } catch (error) {
-            // One bad file must not abort the rest or be written back and restored again.
-            restoreFailures.push({ name: file.name, file, error });
-          }
-        }
-        if (cancelled) {
-          revokeAll(next);
-          return;
-        }
-        if (restoreFailures.length > 0) {
-          showToast(describeLoadFailures(copy, restoreFailures), "error");
-        }
-        if (next.length === 0) {
-          setStatus(
-            restoreFailures.length > 0
-              ? copy.status.couldNotOpen(restoreFailures.length)
-              : copy.status.restoreFailed,
-          );
+        const offer = await peekSessionOffer();
+        if (cancelled) return;
+        if (bootTakenRef.current) {
           noteRestore("photos", 0);
           return;
         }
-        studioRef.current = studio;
-        setRestoredStudio(studio);
-        setPhotos(next);
-        setActiveId(
-          snap.activeId && next.some((p) => p.id === snap.activeId)
-            ? snap.activeId
-            : (next[0]?.id ?? null),
-        );
-        setSelectedIds(
-          snap.selectedIds.filter((id) => next.some((p) => p.id === id)),
-        );
-        setStatus(copy.status.restored(next.length));
-        noteRestore("photos", next.length);
+        if (offer && offer.photoCount > 0) {
+          let thumbUrl: string | null = null;
+          if (offer.thumb) {
+            try {
+              thumbUrl = URL.createObjectURL(offer.thumb);
+            } catch {
+              thumbUrl = null;
+            }
+          }
+          const next: ContinueOffer = {
+            ...offer,
+            thumbUrl,
+            offeredAt: Date.now(),
+          };
+          sessionOfferRef.current = next;
+          setSessionOffer(next);
+          return;
+        }
       } catch {
-        if (!cancelled) {
-          setStatus(copy.status.restoreFailed);
-          noteRestore("photos", 0);
-        }
-      } finally {
-        if (!cancelled) setSessionReady(true);
+        if (cancelled || bootTakenRef.current) return;
+        bootTakenRef.current = true;
+        await restoreRef.current();
+        return;
+      }
+      if (!cancelled) {
+        noteRestore("photos", 0);
+        setSessionReady(true);
       }
     })();
     return () => {
@@ -562,16 +687,23 @@ export function useEditorSession({
         void clearSessionSnapshot();
         return;
       }
-      void saveSessionSnapshot(
-        {
-          photos: photosToPersisted(photos),
-          activeId,
-          selectedIds,
-          updatedAt: new Date().toISOString(),
-          studio: studioRef.current,
-        },
-        new Map(photos.map((p) => [p.id, p.file])),
-      );
+      const snapshot = {
+        photos: photosToPersisted(photos),
+        activeId,
+        selectedIds,
+        updatedAt: new Date().toISOString(),
+        studio: studioRef.current,
+      };
+      const files = new Map(photos.map((p) => [p.id, p.file]));
+      void (async () => {
+        const thumb = await activeThumbBlob(photos, activeId);
+        try {
+          await saveSessionSnapshot(snapshot, files, thumb);
+          requestSavedNotice();
+        } catch {
+          // The next edit tries again. IndexedDB failures stay off the canvas.
+        }
+      })();
     }, 600);
   }, [photos, activeId, selectedIds, sessionReady, studioTick]);
 
@@ -766,9 +898,10 @@ export function useEditorSession({
       if (files.length === 0) return [];
       // A new choice may be the file that just failed. Automatic restores do not come through here.
       allowAnotherPhotoLoadAttempt();
+      await takeOverSavedSession();
       return loadFiles(files);
     },
-    [loadFiles, showToast],
+    [loadFiles, showToast, takeOverSavedSession],
   );
 
   const handleOpen = useCallback(
@@ -797,10 +930,11 @@ export function useEditorSession({
       setStatus(copy.status.openToBegin);
       return;
     }
+    await takeOverSavedSession();
     const loaded = await loadFiles(files);
     if (loaded.length === 0) return;
     showToast(copy.status.samplesReady);
-  }, [loadFiles, showToast]);
+  }, [loadFiles, showToast, takeOverSavedSession]);
 
   /** One demo photo, from a thumbnail on the empty state. */
   const openSample = useCallback(
@@ -808,7 +942,9 @@ export function useEditorSession({
       allowAnotherPhotoLoadAttempt();
       setStatus(copy.status.loadingSamples);
       try {
-        await loadFiles([await fetchSampleImage(name)]);
+        const file = await fetchSampleImage(name);
+        await takeOverSavedSession();
+        await loadFiles([file]);
       } catch {
         showToast(copy.status.samplesFailed, "error");
         if (photosRef.current.length === 0) {
@@ -816,7 +952,7 @@ export function useEditorSession({
         }
       }
     },
-    [loadFiles, showToast],
+    [loadFiles, showToast, takeOverSavedSession],
   );
 
   /** Drop every open photo and its history; presets and the clipboard stay. */
@@ -1057,6 +1193,7 @@ export function useEditorSession({
     if (!photo) return;
     const preset = createPreset(name, photo.edits);
     setPresets((prev) => [preset, ...prev]);
+    requestSavedNotice();
     // The saved preset is the photo's own look, so there is nothing to revert to
     presetBaseRef.current.delete(photo.id);
     setAppliedPreset([photo.id], preset.id);
@@ -1194,6 +1331,7 @@ export function useEditorSession({
     const all = presetsRef.current;
     if (all.length === 0) return;
     downloadAllPresetsJson(all);
+    trackPresetsBackupExported();
     setStatus(copy.status.exportedBackup(all.length));
   }, []);
 
@@ -1204,6 +1342,7 @@ export function useEditorSession({
       const existing = new Set(presetsRef.current.map((p) => p.id));
       const fresh = imported.filter((p) => !existing.has(p.id));
       setPresets((prev) => [...fresh, ...prev]);
+      trackPresetsBackupImported();
       trackToolUsed(presetImportTool(file.name, sample));
       if (imported.length === 1) {
         if (activeIdRef.current)
@@ -1313,6 +1452,7 @@ export function useEditorSession({
         );
         markGuidedExportDone();
         noteSuccessfulExport();
+        noteExportForInstall();
       } catch (error) {
         trackExportFailed(options.format, coarseExportReason(error));
         setStatus(copy.status.exportFailed);
@@ -1641,6 +1781,9 @@ export function useEditorSession({
   return {
     photos,
     sessionReady,
+    sessionOffer,
+    continueSavedSession,
+    startFreshSession,
     restoredStudio,
     rememberStudio,
     activePhoto,

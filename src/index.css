@@ -6190,3 +6190,147 @@ kbd {
     white-space: nowrap;
   }
 }
+
+/* Continue card, save notice, and the post-export install card. Optional, so they sit over the stage. */
+.quiet-card {
+  position: absolute;
+  z-index: 5;
+  display: flex;
+  gap: 0.65rem;
+  align-items: center;
+  width: min(24rem, calc(100% - 1.5rem));
+  padding: 0.55rem 0.65rem;
+  border: 1px solid var(--line-strong);
+  border-radius: 12px;
+  background: rgba(18, 24, 22, 0.94);
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.45);
+  pointer-events: auto;
+  text-align: left;
+}
+
+.quiet-card__thumb {
+  width: 3.25rem;
+  height: 3.25rem;
+  flex: 0 0 auto;
+  object-fit: cover;
+  border-radius: 8px;
+  background: var(--bg-void);
+}
+
+.quiet-card__body {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  min-width: 0;
+  flex: 1;
+}
+
+.quiet-card__title {
+  margin: 0;
+  font-size: 0.84rem;
+  font-weight: 600;
+  color: var(--text);
+}
+
+.quiet-card__meta {
+  margin: 0;
+  font-size: 0.75rem;
+  line-height: 1.35;
+  color: var(--text-muted);
+}
+
+.quiet-card__share {
+  display: inline-block;
+  margin-right: 0.3rem;
+  vertical-align: -2px;
+}
+
+.quiet-card__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+}
+
+.continue-card,
+.post-export-install {
+  left: 0.75rem;
+  bottom: 0.75rem;
+}
+
+.stage--resume .preview--empty {
+  padding-bottom: 8.5rem;
+}
+
+.saved-notice {
+  position: absolute;
+  z-index: 6;
+  top: 0.75rem;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  align-items: flex-start;
+  gap: 0.55rem;
+  width: min(34rem, calc(100% - 1.5rem));
+  padding: 0.55rem 0.45rem 0.55rem 0.75rem;
+  border: 1px solid var(--line-strong);
+  border-radius: 12px;
+  background: rgba(18, 24, 22, 0.94);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+  text-align: left;
+  pointer-events: auto;
+}
+
+.saved-notice p {
+  margin: 0;
+  font-size: 0.78rem;
+  line-height: 1.4;
+  color: var(--text);
+}
+
+.saved-notice__extra {
+  display: block;
+  margin-top: 0.2rem;
+  color: var(--text-muted);
+}
+
+.saved-notice__close {
+  flex: 0 0 auto;
+  width: 1.75rem;
+  height: 1.75rem;
+  border: none;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--text-muted);
+  font-size: 1.1rem;
+  line-height: 1;
+}
+
+.panel--presets .adjust-group__header {
+  flex-direction: column;
+  align-items: flex-start;
+  flex-shrink: 0;
+  gap: 0.45rem;
+  min-height: auto;
+}
+
+.panel--presets .adjust-group__header .btn-group {
+  flex: none;
+  width: 100%;
+  flex-wrap: wrap;
+  justify-content: flex-start;
+  gap: 0.35rem;
+}
+
+@media (max-width: 767px) and (min-height: 501px) {
+  .continue-card,
+  .post-export-install {
+    left: 0.5rem;
+    right: 0.5rem;
+    width: auto;
+    bottom: calc(var(--fab-inset, 0.75rem) + var(--fab-size, 3.25rem) + 0.45rem);
+  }
+
+  .stage--resume .preview--empty {
+    padding-bottom: calc(9rem + var(--fab-size, 3.25rem) + env(safe-area-inset-bottom));
+  }
+}
