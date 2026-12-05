@@ -14,6 +14,8 @@ type FilmstripProps = {
   onFilterChange: (filter: FilmstripFilter) => void
   onSelect: (id: string, opts?: { additive?: boolean; range?: boolean }) => void
   onOpen: (opts?: { folder?: boolean }) => void
+  /** Keep an Add photos tile in the strip even when photos are already loaded (phone tray). */
+  alwaysShowAdd?: boolean
   onClear?: () => void
   /** Remove one photo (or the selection it belongs to) from the workspace. */
   onRemove?: (id: string) => void
@@ -55,6 +57,7 @@ export function Filmstrip({
   onFilterChange,
   onSelect,
   onOpen,
+  alwaysShowAdd = false,
   onClear,
   onRemove,
 }: FilmstripProps) {
@@ -176,13 +179,14 @@ export function Filmstrip({
       )}
 
       <ul className="filmstrip__list">
-        {totalCount === 0 && (
+        {(totalCount === 0 || alwaysShowAdd) && (
           <li>
             <button
               type="button"
               className="filmstrip__add"
               title={strip.openTitle}
-              onClick={() => onOpen()}
+              aria-label={strip.addPhotos}
+              onClick={(e) => onOpen({ folder: e.altKey })}
             >
               <span className="filmstrip__add-tile" aria-hidden="true">
                 <svg width="22" height="22" viewBox="0 0 24 24" fill="none">

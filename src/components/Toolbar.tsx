@@ -127,7 +127,9 @@ export function Toolbar({
   }
 
   return (
-    <header className={editing && !canEdit ? 'toolbar toolbar--empty' : 'toolbar'}>
+    <header
+      className={['toolbar', editing && 'toolbar--edit', editing && !canEdit && 'toolbar--empty'].filter(Boolean).join(' ')}
+    >
       <div className="toolbar__brand">
         <span className="brand-mark" aria-hidden="true" />
         {/* Logo, not a second page title. The visible h1 is the empty-state headline. */}
@@ -155,7 +157,7 @@ export function Toolbar({
       <div className="toolbar__actions">
         <button
           type="button"
-          className="btn btn--labelled"
+          className="btn btn--labelled toolbar__open"
           title={tx.openTitle}
           onClick={(e) => onOpen({ folder: e.altKey })}
         >

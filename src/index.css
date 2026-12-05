@@ -5103,8 +5103,8 @@ kbd {
 /* ——— Phone ——— */
 
 @media (max-width: 767px) and (min-height: 501px) {
-  /* One flat row balanced around the centred brand mark:
-     mode switch + undo/redo on the left, open/more/export on the right. */
+  /* One row: logo on the left, then mode and history, then the rest.
+     The mark used to sit in the centre and covered the undo/redo arrows. */
   /* Opaque bar: iOS Safari smears backdrop-filter and the breathing glow into a haze. */
   .toolbar {
     gap: 0.3rem;
@@ -5139,18 +5139,29 @@ kbd {
     order: -1;
   }
 
-  .toolbar .btn--labelled {
+  /* Edit mode adds photos from the bottom-left photos button, not a second control here. */
+  .toolbar--edit .toolbar__open {
+    display: none;
+  }
+
+  .toolbar--edit .toolbar__more {
     margin-left: auto;
   }
 
   .toolbar .brand-mark {
-    position: absolute;
-    top: max(0.4rem, env(safe-area-inset-top));
-    bottom: 0.4rem;
-    left: 0;
-    right: 0;
-    margin: auto;
+    position: static;
+    order: -3;
+    flex: none;
+    margin: 0;
     pointer-events: none;
+  }
+
+  .toolbar .brand-mark,
+  .mode-switch,
+  .toolbar .btn--icon,
+  .toolbar .btn--labelled,
+  .toolbar .btn--accent:not(.btn--labelled) {
+    flex-shrink: 0;
   }
 
   .brand-name {
@@ -5218,6 +5229,26 @@ kbd {
     background: transparent;
   }
 
+  /* One photo used to hide the whole strip, so the photos button opened an empty tray. */
+  .phone-dock__tray .filmstrip--sparse {
+    display: flex;
+  }
+
+  .phone-dock__tray .filmstrip__add {
+    width: 4.6rem;
+    align-items: center;
+    text-align: center;
+  }
+
+  .phone-dock__tray .filmstrip__add-tile {
+    aspect-ratio: 1;
+  }
+
+  .phone-dock__tray .filmstrip__add-label {
+    font-size: 0.66rem;
+    line-height: 1.15;
+  }
+
   .filmstrip__filter {
     padding-inline: 0.5rem;
   }
@@ -5240,7 +5271,15 @@ kbd {
   }
 
   .preview--empty {
-    padding: 1.5rem 1.25rem calc(1.5rem + env(safe-area-inset-bottom));
+    /* Clear the photos button, which opens files when the workspace is empty. */
+    padding: 1.5rem 1.25rem calc(5.75rem + env(safe-area-inset-bottom));
+  }
+
+  /* The photos button sits on the lower left. Keep the sample row out from under it. */
+  .preview__samples {
+    width: 100%;
+    padding-left: 3.4rem;
+    box-sizing: border-box;
   }
 
   .preview__empty-title {
@@ -5801,10 +5840,23 @@ kbd {
   }
 }
 
-/* Below ~350px the two sides would reach the centre, so the brand mark steps aside. */
-@media (max-width: 349px) and (min-height: 501px) {
-  .toolbar .brand-mark {
-    display: none;
+/* 320px: the logo stays on the left, and the row still fits Exportar. */
+@media (max-width: 359px) and (min-height: 501px) {
+  .toolbar {
+    gap: 0.15rem;
+    padding-inline: 0.4rem;
+  }
+
+  .toolbar .btn--icon,
+  .toolbar .btn--labelled {
+    width: 1.9rem;
+    height: 1.9rem;
+  }
+
+  .toolbar .btn--accent:not(.btn--labelled) {
+    height: 1.9rem;
+    padding-inline: 0.55rem;
+    font-size: 0.78rem;
   }
 }
 
@@ -5817,7 +5869,7 @@ kbd {
 }
 
 @media (max-width: 767px) and (min-height: 501px) {
-  /* The mode switch takes the brand mark's place, icons only; the mark moves to the centre. */
+  /* Icons only. The mark sits at the left of the row, ahead of this switch. */
   .mode-switch {
     margin-left: 0;
   }
@@ -5861,6 +5913,13 @@ kbd {
   .collage-swatch {
     width: 1.75rem;
     height: 1.75rem;
+  }
+}
+
+@media (max-width: 359px) and (min-height: 501px) {
+  .mode-switch__btn {
+    width: 1.7rem;
+    height: 1.7rem;
   }
 }
 
