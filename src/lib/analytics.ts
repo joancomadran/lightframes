@@ -484,6 +484,7 @@ export function trackPresetsBackupExported(): void {
   emit('presets_backup_exported', visitOnly())
 }
 
+/** A Lightframes preset backup (the JSON array from Export my presets) was restored. */
 export function trackPresetsBackupImported(): void {
   emit('presets_backup_imported', visitOnly())
 }

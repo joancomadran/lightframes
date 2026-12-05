@@ -1,7 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { DEFAULT_EDITS, cloneEdits } from '../src/types/edits.ts'
-import { createPreset, parsePresetJson, presetsBackupJson } from '../src/lib/presets.ts'
+import { createPreset, isLightframesPresetBackup, parsePresetJson, presetToJson, presetsBackupJson } from '../src/lib/presets.ts'
 import {
   INSTALL_DISMISS_MS,
   INSTALL_NUDGE_KEY,
@@ -9,6 +9,7 @@ import {
   dismissInstallNudge,
   noteExportForInstall,
   readInstallNudge,
+  reduceSavedNotice,
   relativeEdited,
   shouldOfferInstall,
 } from '../src/lib/savedWork.ts'
@@ -83,6 +84,30 @@ test('a corrupt install record does not throw or show the card', () => {
   assert.equal(next.exports, 1)
   assert.equal(shouldOfferInstall(next, { now: 0, supported: true, standalone: false }), false)
   assert.equal(shouldOfferInstall({ exports: 4, dismissedAt: Number.NaN }, { now: 10, supported: true, standalone: false }), false)
+})
+
+test('a preset backup is the JSON array, not one preset or an XMP', () => {
+  const warm = cloneEdits(DEFAULT_EDITS)
+  warm.exposure = 0.4
+  const harbor = createPreset('Harbor', warm)
+  const backup = presetsBackupJson([harbor])
+  assert.equal(isLightframesPresetBackup(backup), true)
+  assert.equal(isLightframesPresetBackup(presetToJson(harbor)), false)
+  assert.equal(isLightframesPresetBackup('[]'), false)
+  assert.equal(isLightframesPresetBackup('<x:xmpmeta xmlns:crs="urn:crs"></x:xmpmeta>'), false)
+  assert.equal(isLightframesPresetBackup('LUT_3D_SIZE 2\n0 0 0\n1 1 1\n'), false)
+  assert.equal(isLightframesPresetBackup('{'), false)
+})
+
+test('the save notice mentions photos only after a session that stored them', () => {
+  const closed = { open: false, photos: false, recorded: false }
+  assert.deepEqual(reduceSavedNotice(closed, false), { open: true, photos: false })
+  assert.deepEqual(reduceSavedNotice({ open: true, photos: false, recorded: false }, true), {
+    open: true,
+    photos: true,
+  })
+  assert.equal(reduceSavedNotice({ open: true, photos: true, recorded: false }, false), null)
+  assert.equal(reduceSavedNotice({ open: false, photos: false, recorded: true }, true), null)
 })
 
 test('preset backup JSON round trips without dropping edits', () => {

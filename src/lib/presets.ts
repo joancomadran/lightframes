@@ -210,6 +210,19 @@ function presetFromJsonValue(parsed: unknown): Preset {
   throw new Error('Invalid preset JSON')
 }
 
+/**
+ * The file from Export my presets: a JSON array of saved presets.
+ * A single preset object, an XMP, or a CUBE LUT is not a backup.
+ */
+export function isLightframesPresetBackup(text: string): boolean {
+  try {
+    const parsed: unknown = JSON.parse(text)
+    return Array.isArray(parsed) && parsed.length > 0 && parsed.every(isPreset)
+  } catch {
+    return false
+  }
+}
+
 /** A single preset export, or a full backup (array of presets). */
 export function parsePresetJson(text: string): Preset[] {
   const parsed: unknown = JSON.parse(text)

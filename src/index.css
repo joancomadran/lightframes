@@ -6321,6 +6321,18 @@ kbd {
   gap: 0.35rem;
 }
 
+@media (max-width: 767px) {
+  /* The status chip and the floating histogram own the top of the photo. */
+  .saved-notice {
+    top: auto;
+    left: 0.5rem;
+    right: 0.5rem;
+    width: auto;
+    transform: none;
+    bottom: 0.75rem;
+  }
+}
+
 @media (max-width: 767px) and (min-height: 501px) {
   .continue-card,
   .post-export-install {
@@ -6328,6 +6340,19 @@ kbd {
     right: 0.5rem;
     width: auto;
     bottom: calc(var(--fab-inset, 0.75rem) + var(--fab-size, 3.25rem) + 0.45rem);
+  }
+
+  .saved-notice {
+    bottom: calc(var(--fab-inset, 0.75rem) + var(--fab-size, 3.25rem) + 0.45rem);
+  }
+
+  /* Install card and the guided strip use that same band. Sit above them. */
+  .post-export-install ~ .saved-notice {
+    bottom: calc(var(--fab-inset, 0.75rem) + var(--fab-size, 3.25rem) + 8.5rem);
+  }
+
+  .guided-step:not([hidden]) ~ .saved-notice {
+    bottom: calc(var(--fab-inset, 0.75rem) + var(--fab-size, 3.25rem) + 11.75rem);
   }
 
   .stage--resume .preview--empty {

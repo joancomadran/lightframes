@@ -61,6 +61,14 @@ test('new editor strings exist in English and Spanish without an em dash', () =>
     editorCopy('en').saved.notice,
     'Your edits and presets are saved in this browser, nothing is uploaded.',
   )
+  assert.equal(
+    editorCopy('en').saved.noticePhotos,
+    'Your photos, edits and presets are saved in this browser. Nothing is uploaded.',
+  )
+  assert.equal(
+    editorCopy('es').saved.noticePhotos,
+    'Tus fotos, ediciones y presets se guardan en este navegador. No se sube nada.',
+  )
   assert.match(editorCopy('es').saved.notice, /navegador/)
   assert.equal(editorCopy('en').presets.backup, 'Export my presets')
   assert.equal(editorCopy('es').presets.import, 'Importar presets')

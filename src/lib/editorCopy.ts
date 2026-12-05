@@ -248,6 +248,7 @@ const en = {
     fresh: 'Start fresh',
     photos: (n: number) => (n === 1 ? '1 photo' : `${n} photos`),
     notice: 'Your edits and presets are saved in this browser, nothing is uploaded.',
+    noticePhotos: 'Your photos, edits and presets are saved in this browser. Nothing is uploaded.',
     noticeSafari:
       'This browser may clear it after 7 days unless you add Lightframes to the Home Screen or back up your presets.',
     dismiss: 'Dismiss',
@@ -671,6 +672,7 @@ const es: EditorCopy = {
     fresh: 'Empezar de cero',
     photos: (n: number) => (n === 1 ? '1 foto' : `${n} fotos`),
     notice: 'Tus ediciones y presets se guardan en este navegador, no se sube nada.',
+    noticePhotos: 'Tus fotos, ediciones y presets se guardan en este navegador. No se sube nada.',
     noticeSafari:
       'Este navegador puede borrarlo a los 7 días si no añades Lightframes a la pantalla de inicio o haces una copia de tus presets.',
     dismiss: 'Cerrar',

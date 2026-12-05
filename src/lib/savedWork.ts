@@ -29,8 +29,13 @@ export type SavedLang = 'en' | 'es'
 const noticeListeners = new Set<() => void>()
 const installListeners = new Set<() => void>()
 
+export type SavedNoticeState = { open: boolean; photos: boolean }
+
+const SAVED_NOTICE_CLOSED: SavedNoticeState = { open: false, photos: false }
+
 let noticeOpen = false
-let noticeSnapshot = false
+let noticePhotos = false
+let noticeSnapshot: SavedNoticeState = SAVED_NOTICE_CLOSED
 let installSnapshot: InstallNudgeState = { exports: 0 }
 
 function browserStore(): KeyValueStore | null {
@@ -43,7 +48,7 @@ function browserStore(): KeyValueStore | null {
 }
 
 function notifyNotice(): void {
-  noticeSnapshot = noticeOpen
+  noticeSnapshot = { open: noticeOpen, photos: noticePhotos }
   for (const listener of noticeListeners) {
     try {
       listener()
@@ -68,8 +73,26 @@ export function subscribeSavedNotice(listener: () => void): () => void {
   return () => noticeListeners.delete(listener)
 }
 
-export function savedNoticeSnapshot(): boolean {
+export function savedNoticeSnapshot(): SavedNoticeState {
   return noticeSnapshot
+}
+
+export function savedNoticeClosed(): SavedNoticeState {
+  return SAVED_NOTICE_CLOSED
+}
+
+/**
+ * One-time notice state. A later save that really stored photos can upgrade
+ * the line while it is still open. A recorded notice stays closed.
+ */
+export function reduceSavedNotice(
+  current: SavedNoticeState & { recorded: boolean },
+  photos: boolean,
+): SavedNoticeState | null {
+  if (current.recorded) return null
+  if (!current.open) return { open: true, photos }
+  if (photos && !current.photos) return { open: true, photos: true }
+  return null
 }
 
 export function savedNoticeRecorded(store: KeyValueStore | null = browserStore()): boolean {
@@ -91,19 +114,28 @@ export function markSavedNoticeShown(store: KeyValueStore | null = browserStore(
 
 export function dismissSavedNotice(store: KeyValueStore | null = browserStore()): void {
   noticeOpen = false
+  noticePhotos = false
   markSavedNoticeShown(store)
   notifyNotice()
 }
 
 /**
- * Ask for the one-time notice. No-op once it has been shown or recorded.
- * `fromBrowser` publishes to the open editor; tests pass their own store.
+ * Ask for the one-time notice. `photos` is true only after a session snapshot
+ * that stored the photos succeeded. No-op once the notice has been recorded.
+ * A private store in a test does not flip the live editor's card.
  */
-export function requestSavedNotice(store: KeyValueStore | null = browserStore()): boolean {
-  if (savedNoticeRecorded(store) || noticeOpen) return false
-  // A private store in a test must not flip the live editor's card.
+export function requestSavedNotice(
+  options: { photos?: boolean; store?: KeyValueStore | null } = {},
+): boolean {
+  const store = options.store === undefined ? browserStore() : options.store
+  const next = reduceSavedNotice(
+    { open: noticeOpen, photos: noticePhotos, recorded: savedNoticeRecorded(store) },
+    options.photos === true,
+  )
+  if (!next) return false
   if (store !== browserStore()) return true
-  noticeOpen = true
+  noticeOpen = next.open
+  noticePhotos = next.photos
   notifyNotice()
   return true
 }
