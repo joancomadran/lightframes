@@ -1,11 +1,13 @@
 import { coarsePhotoLoadReason, trackPhotoLoadFailed } from './analytics'
 
 /**
- * One decode per file, and one `photo_load_failed` when it fails.
+ * One decode per file, and one `photo_load_failed` for that file per page load.
  *
  * A drop reader that repeats the same entry, a preview effect that re-runs,
- * or a restored session must not start another decoder or send the event again.
- * A later explicit open clears the failure so the person can try that file again.
+ * or a restored session must not start another decoder. Opening a file again
+ * may decode it again, but the failure event stays on the first rejection.
+ * `allowAnotherPhotoLoadAttempt` used to forget that rejection entirely, so a
+ * later automatic load of the same file emitted `decode_error` again.
  */
 
 type LoadableFile = {
@@ -14,9 +16,16 @@ type LoadableFile = {
   webkitRelativePath?: string
 }
 
+/** Successful decodes kept in memory. Failures are kept separately so they are not the first thing evicted. */
+export const DECODED_OBJECT_URL_CAP = 24
+
+type UrlEntry = { promise: Promise<HTMLImageElement>; sticky: boolean }
+
 const failures = new Map<string, unknown>()
+/** Files that already emitted `photo_load_failed` this page load. Not cleared by a retry. */
+const reported = new Set<string>()
 const inflight = new Map<string, Promise<unknown>>()
-const objectUrls = new Map<string, Promise<HTMLImageElement>>()
+const objectUrls = new Map<string, UrlEntry>()
 
 /** Name plus size. `lastModified` is omitted: `new File()` stamps "now", so a retry would look like a new file. */
 export function photoLoadKey(file: LoadableFile): string {
@@ -36,26 +45,72 @@ export function uniquePhotos<T extends LoadableFile>(files: T[]): T[] {
   return unique
 }
 
-/** Forget failures so a button, drop, or file dialog can try those photos again. */
+/** Forget failures so a button, drop, or file dialog can try those photos again. The failure event is not repeated. */
 export function allowAnotherPhotoLoadAttempt(): void {
   failures.clear()
+}
+
+/** Drop a decoded object URL, including a revoked one, so the cache does not keep it. */
+export function releaseDecodedObjectUrl(url: string): void {
+  objectUrls.delete(url)
+}
+
+/** @internal */
+export function decodedObjectUrlCount(): number {
+  return objectUrls.size
+}
+
+function evictObjectUrls(): void {
+  const loose: string[] = []
+  const sticky: string[] = []
+  for (const [url, entry] of objectUrls) {
+    if (entry.sticky) sticky.push(url)
+    else loose.push(url)
+  }
+  while (loose.length > DECODED_OBJECT_URL_CAP) {
+    const url = loose.shift()
+    if (url !== undefined) objectUrls.delete(url)
+  }
+  while (sticky.length > DECODED_OBJECT_URL_CAP) {
+    const url = sticky.shift()
+    if (url !== undefined) objectUrls.delete(url)
+  }
+}
+
+/** @internal Remembers a decode without constructing an image. */
+export function rememberDecodedObjectUrl(url: string, promise: Promise<HTMLImageElement>): Promise<HTMLImageElement> {
+  const existing = objectUrls.get(url)
+  if (existing) return existing.promise
+  const entry: UrlEntry = { promise, sticky: true }
+  promise.then(
+    () => {
+      entry.sticky = false
+      evictObjectUrls()
+    },
+    () => {
+      entry.sticky = true
+    },
+  )
+  objectUrls.set(url, entry)
+  evictObjectUrls()
+  return promise
 }
 
 /** @internal */
 export function resetPhotoLoadForTests(): void {
   failures.clear()
+  reported.clear()
   inflight.clear()
   objectUrls.clear()
 }
 
 /**
- * Run `decode` once for this file. A repeat — including one that arrives while
- * the first decode is still running — shares that result and does not emit again.
+ * Run `decode` once for this file. A repeat, including one that arrives while
+ * the first decode is still running, shares that result and does not emit again.
  */
 export function loadPhotoOnce<T>(file: LoadableFile, decode: () => Promise<T>): Promise<T> {
   const key = photoLoadKey(file)
-  const previous = failures.get(key)
-  if (previous !== undefined) return Promise.reject(previous)
+  if (failures.has(key)) return Promise.reject(failures.get(key))
   const running = inflight.get(key)
   if (running) return running as Promise<T>
 
@@ -63,7 +118,10 @@ export function loadPhotoOnce<T>(file: LoadableFile, decode: () => Promise<T>): 
     (value) => value,
     (error: unknown) => {
       failures.set(key, error)
-      trackPhotoLoadFailed(file.name, coarsePhotoLoadReason(error))
+      if (!reported.has(key)) {
+        reported.add(key)
+        trackPhotoLoadFailed(file.name, coarsePhotoLoadReason(error))
+      }
       throw error
     },
   )
@@ -99,13 +157,11 @@ function decodeImageElement(url: string): Promise<HTMLImageElement> {
 }
 
 /**
- * Decode one object URL once. The rejected promise stays cached, so a preview
- * effect that re-runs does not construct another image or start another decode.
+ * Decode one object URL once. A rejection stays cached so a preview effect
+ * that re-runs does not construct another image. Fulfilled entries are capped.
  */
 export function decodeObjectUrl(url: string): Promise<HTMLImageElement> {
   const existing = objectUrls.get(url)
-  if (existing) return existing
-  const job = decodeImageElement(url)
-  objectUrls.set(url, job)
-  return job
+  if (existing) return existing.promise
+  return rememberDecodedObjectUrl(url, decodeImageElement(url))
 }

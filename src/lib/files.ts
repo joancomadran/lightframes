@@ -81,8 +81,43 @@ function trackUnsupportedSelection(opened: number, rejectedNames: string[]): voi
 
 export type OpenImagesResult = {
   files: File[]
+  /** .xmp sidecars dropped with the photos. They are presets, not images. */
+  presetFiles: File[]
   /** User chose files or a folder but none were supported images (not a cancel). */
   unsupportedOnly: boolean
+}
+
+export function isXmpPresetFile(file: { name: string }): boolean {
+  return /\.xmp$/i.test(file.name)
+}
+
+/** Split a drop or picker selection into images, XMP presets, and everything else. */
+export function splitImageSelection(all: File[]): { files: File[]; presetFiles: File[]; rejected: string[] } {
+  const files: File[] = []
+  const presetFiles: File[] = []
+  const rejected: string[] = []
+  for (const file of all) {
+    if (isXmpPresetFile(file)) presetFiles.push(file)
+    else if (isSupportedImage(file)) files.push(file)
+    else rejected.push(file.name)
+  }
+  return { files, presetFiles, rejected }
+}
+
+function emptyOpen(): OpenImagesResult {
+  return { files: [], presetFiles: [], unsupportedOnly: false }
+}
+
+function selectionResult(all: File[], sort = false): OpenImagesResult {
+  const { files, presetFiles, rejected } = splitImageSelection(all)
+  if (sort) files.sort((a, b) => a.name.localeCompare(b.name))
+  // An XMP preset is a successful import path, not an unsupported photo.
+  trackUnsupportedSelection(files.length + presetFiles.length, rejected)
+  return {
+    files,
+    presetFiles,
+    unsupportedOnly: files.length === 0 && presetFiles.length === 0 && rejected.length > 0,
+  }
 }
 
 type OpenFilePickerWindow = Window & {
@@ -115,19 +150,11 @@ async function pickWithOpenFilePicker(): Promise<OpenImagesResult | null> {
         },
       ],
     })
-    const files: File[] = []
-    const rejected: string[] = []
-    for (const handle of handles) {
-      const file = await handle.getFile()
-      if (isSupportedImage(file)) files.push(file)
-      else rejected.push(file.name)
-    }
-    trackUnsupportedSelection(files.length, rejected)
-    return { files, unsupportedOnly: files.length === 0 && rejected.length > 0 }
+    const all: File[] = []
+    for (const handle of handles) all.push(await handle.getFile())
+    return selectionResult(all)
   } catch (err) {
-    if (err instanceof DOMException && err.name === 'AbortError') {
-      return { files: [], unsupportedOnly: false }
-    }
+    if (err instanceof DOMException && err.name === 'AbortError') return emptyOpen()
     return null
   }
 }
@@ -146,20 +173,7 @@ function pickFromHiddenInput(): Promise<OpenImagesResult> {
       resolve(result)
     }
 
-    const readInput = (): OpenImagesResult => {
-      const all = Array.from(input.files ?? [])
-      const files: File[] = []
-      const rejected: string[] = []
-      for (const file of all) {
-        if (isSupportedImage(file)) files.push(file)
-        else rejected.push(file.name)
-      }
-      trackUnsupportedSelection(files.length, rejected)
-      return {
-        files,
-        unsupportedOnly: all.length > 0 && files.length === 0,
-      }
-    }
+    const readInput = (): OpenImagesResult => selectionResult(Array.from(input.files ?? []))
 
     input.onchange = () => finish(readInput())
     window.addEventListener(
@@ -185,24 +199,14 @@ async function pickImageFolder(): Promise<OpenImagesResult | null> {
 
   try {
     const handle = await w.showDirectoryPicker()
-    const files: File[] = []
-    const rejected: string[] = []
+    const all: File[] = []
     for await (const entry of handle.values()) {
       if (entry.kind !== 'file') continue
-      const file = await entry.getFile()
-      if (isSupportedImage(file)) files.push(file)
-      else rejected.push(file.name)
+      all.push(await entry.getFile())
     }
-    files.sort((a, b) => a.name.localeCompare(b.name))
-    trackUnsupportedSelection(files.length, rejected)
-    return {
-      files,
-      unsupportedOnly: files.length === 0 && rejected.length > 0,
-    }
+    return selectionResult(all, true)
   } catch (err) {
-    if (err instanceof DOMException && err.name === 'AbortError') {
-      return { files: [], unsupportedOnly: false }
-    }
+    if (err instanceof DOMException && err.name === 'AbortError') return emptyOpen()
     return null
   }
 }
@@ -308,16 +312,7 @@ export function filesFromDrop(dataTransfer: DataTransfer): Promise<OpenImagesRes
     } else {
       all = loose
     }
-    const files: File[] = []
-    const rejected: string[] = []
-    for (const file of all) {
-      if (isSupportedImage(file)) files.push(file)
-      else rejected.push(file.name)
-    }
-    // Folders come in directory order; sort like the folder picker does.
-    if (entries.some((entry) => entry?.isDirectory)) files.sort((a, b) => a.name.localeCompare(b.name))
-    trackUnsupportedSelection(files.length, rejected)
-    return { files, unsupportedOnly: files.length === 0 && rejected.length > 0 }
+    return selectionResult(all, entries.some((entry) => entry?.isDirectory))
   })()
 }
 

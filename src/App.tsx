@@ -27,7 +27,9 @@ import { HistogramIcon, PhoneDock, PhoneSheetHead } from './components/PhoneDock
 import { PresetsPanel } from './components/PresetsPanel'
 import { PreviewCanvas, type PreviewApi } from './components/PreviewCanvas'
 import { ShortcutsDialog } from './components/ShortcutsDialog'
+import { PresetDropOffer } from './components/PresetDropOffer'
 import { StarNudge } from './components/StarNudge'
+import { UpdateBanner } from './components/UpdateBanner'
 import { Toast } from './components/Toast'
 import { ToneCurvePanel } from './components/ToneCurvePanel'
 import { Toolbar } from './components/Toolbar'
@@ -1003,6 +1005,14 @@ export default function App() {
       )}
 
       <Toast toast={session.toast} onDismiss={session.dismissToast} />
+      {session.presetOffer && session.presetOffer.length > 0 && (
+        <PresetDropOffer
+          count={session.presetOffer.length}
+          onImport={() => void session.acceptPresetOffer()}
+          onDismiss={session.dismissPresetOffer}
+        />
+      )}
+      <UpdateBanner />
       <StarNudge />
     </div>
   )

@@ -282,6 +282,8 @@ export function PreviewCanvas({
   const [readySrc, setReadySrc] = useState<string | null>(null)
   /** Object URL that failed to decode. A re-render must not start another decode. */
   const [loadErrorSrc, setLoadErrorSrc] = useState<string | null>(null)
+  const failedSrcs = useRef(new Set<string>())
+  const rawKey = rawFile instanceof File ? `${rawFile.name}\0${rawFile.size}` : rawFile ? 'blob' : ''
   const loadError = Boolean(src) && loadErrorSrc === src
   const developingRaw = Boolean(rawFile) && readySrc !== src && !loadError
   const [splitPos, setSplitPos] = useState(0.5)
@@ -619,6 +621,10 @@ export function PreviewCanvas({
 
     let cancelled = false
     sourceRef.current = null
+    if (failedSrcs.current.has(src)) {
+      setLoadErrorSrc(src)
+      return
+    }
     // Rendering happens in the effect below once the source is ready.
     const showSource = (source: RenderSource) => {
       if (cancelled) return
@@ -632,7 +638,9 @@ export function PreviewCanvas({
     }
     const loadImage = () => decodeObjectUrl(src).then((img) => showSource(img))
     const fail = () => {
-      if (!cancelled) setLoadErrorSrc(src)
+      if (cancelled) return
+      failedSrcs.current.add(src)
+      setLoadErrorSrc(src)
     }
 
     if (rawFile) {
@@ -648,7 +656,7 @@ export function PreviewCanvas({
     return () => {
       cancelled = true
     }
-  }, [src, rawFile])
+  }, [src, rawKey])
 
   useEffect(() => {
     cancelAnimationFrame(frameRef.current)
@@ -662,7 +670,7 @@ export function PreviewCanvas({
     if (!source || !edits.heal.some((s) => s.mode === 'remove')) return
     // Failures surface through the model status in the Retouch panel.
     ensurePatches(source, edits.heal).catch(() => {})
-  }, [edits.heal, sourceVersion])
+  }, [edits.heal, sourceVersion, aiVersion])
 
   // Background modes and "Subject" masks need the photo's subject: find it once.
   const wantsCutout = needsCutout(edits)
@@ -670,7 +678,7 @@ export function PreviewCanvas({
     const source = sourceRef.current
     if (!source || !wantsCutout) return
     ensureCutout(source).catch(() => {})
-  }, [wantsCutout, sourceVersion])
+  }, [wantsCutout, sourceVersion, aiVersion])
 
   // Red mask tint: a small grid of the selected mask's weights, scaled up by CSS.
   useEffect(() => {

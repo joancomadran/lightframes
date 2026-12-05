@@ -31,6 +31,32 @@ test('empty-state copy keeps the tagline and never says 100% private', () => {
   assert.equal(blob.toLowerCase().includes('100 % privado'), false)
 })
 
+test('new editor strings exist in English and Spanish without an em dash', () => {
+  for (const lang of ['en', 'es']) {
+    const copy = editorCopy(lang)
+    const blob = JSON.stringify({
+      update: copy.update,
+      model: copy.model,
+      xmpDrop: {
+        title: copy.xmpDrop.title,
+        one: copy.xmpDrop.body(1),
+        many: copy.xmpDrop.body(2),
+        confirm: copy.xmpDrop.confirm,
+        confirmMany: copy.xmpDrop.confirmMany,
+        cancel: copy.xmpDrop.cancel,
+      },
+    })
+    assert.equal(blob.includes('\u2014'), false)
+    assert.equal(blob.includes('\u2013'), false)
+  }
+  assert.equal(editorCopy('en').update.message, 'New version available.')
+  assert.equal(editorCopy('en').update.reload, 'Reload')
+  assert.equal(editorCopy('en').model.retry, 'Retry')
+  assert.match(editorCopy('es').update.message, /versión/)
+  assert.equal(editorCopy('es').model.retry, 'Reintentar')
+  assert.match(editorCopy('es').xmpDrop.body(1), /\.xmp/)
+})
+
 test('english status lines used by the editor stay exact', () => {
   const status = editorCopy('en').status
   assert.equal(status.loaded(1, 1, false), 'Loaded 1 image; 1 failed')

@@ -2,13 +2,18 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import { coarsePhotoLoadReason, setAnalyticsTransportForTests } from '../src/lib/analytics.ts'
 import { editorCopy } from '../src/lib/editorCopy.ts'
-import { readDirectoryEntries } from '../src/lib/files.ts'
+import { isXmpPresetFile, readDirectoryEntries, splitImageSelection } from '../src/lib/files.ts'
 import {
+  DECODED_OBJECT_URL_CAP,
   allowAnotherPhotoLoadAttempt,
+  decodedObjectUrlCount,
   loadPhotoOnce,
+  releaseDecodedObjectUrl,
+  rememberDecodedObjectUrl,
   resetPhotoLoadForTests,
   uniquePhotos,
 } from '../src/lib/photoLoad.ts'
+import { loadPreviewOnce, resetPreviewCacheForTests } from '../src/lib/rawPreviewCache.ts'
 
 function capture() {
   const events = []
@@ -90,8 +95,100 @@ test('an explicit retry can load the file again, still only once', async () => {
   assert.equal(decodes, 2)
   assert.deepEqual(
     events.map((event) => event.props.reason),
-    ['too_large', 'too_large'],
+    ['too_large'],
   )
+})
+
+test('clearing the retry cache cannot emit the same failure again', async () => {
+  resetPhotoLoadForTests()
+  const events = capture()
+  const file = photo('loop.jpg')
+  let decodes = 0
+  const decode = async () => {
+    decodes += 1
+    throw new Error('Could not decode image')
+  }
+  for (let i = 0; i < 20; i++) {
+    allowAnotherPhotoLoadAttempt()
+    await loadPhotoOnce(file, decode).catch(() => {})
+  }
+  assert.equal(decodes, 20)
+  assert.equal(events.length, 1)
+  assert.equal(events[0].props.reason, 'decode_error')
+})
+
+test('a rejected decode with an undefined reason is still remembered', async () => {
+  resetPhotoLoadForTests()
+  const events = capture()
+  const file = photo('empty.webp')
+  let decodes = 0
+  await loadPhotoOnce(file, async () => {
+    decodes += 1
+    throw undefined
+  }).catch(() => {})
+  await loadPhotoOnce(file, async () => {
+    decodes += 1
+    throw undefined
+  }).catch(() => {})
+  assert.equal(decodes, 1)
+  assert.equal(events.length, 1)
+})
+
+test('fulfilled object URLs are capped and a failed URL is not decoded again', async () => {
+  resetPhotoLoadForTests()
+  const image = /** @type {HTMLImageElement} */ ({})
+  const urls = []
+  for (let i = 0; i < DECODED_OBJECT_URL_CAP + 8; i++) {
+    urls.push(rememberDecodedObjectUrl(`blob:ok-${i}`, Promise.resolve(image)))
+  }
+  await Promise.all(urls)
+  assert.equal(decodedObjectUrlCount(), DECODED_OBJECT_URL_CAP)
+
+  const failure = Promise.reject(new Error('Could not decode image'))
+  failure.catch(() => {})
+  const stored = rememberDecodedObjectUrl('blob:bad', failure)
+  await failure.catch(() => {})
+  const again = rememberDecodedObjectUrl('blob:bad', Promise.resolve(image))
+  assert.equal(again, stored)
+
+  releaseDecodedObjectUrl('blob:bad')
+  rememberDecodedObjectUrl('blob:bad', Promise.resolve(image))
+  assert.ok(decodedObjectUrlCount() <= DECODED_OBJECT_URL_CAP + 1)
+})
+
+test('a failed RAW preview is not decoded again for another File with the same name and size', async () => {
+  resetPreviewCacheForTests()
+  let decodes = 0
+  const decode = async () => {
+    decodes += 1
+    throw new Error('LibRaw returned no RGB image')
+  }
+  const first = new File([Uint8Array.of(1, 2, 3)], 'IMG.CR2')
+  const copy = new File([Uint8Array.of(1, 2, 3)], 'IMG.CR2')
+  await loadPreviewOnce(first, decode).catch(() => {})
+  await loadPreviewOnce(copy, decode).catch(() => {})
+  for (let i = 0; i < 6; i++) {
+    const ok = new File([Uint8Array.of(i)], `ok-${i}.jpg`)
+    await loadPreviewOnce(ok, async () => ({ ok: true }))
+  }
+  await loadPreviewOnce(new File([Uint8Array.of(9, 9, 9)], 'IMG.CR2'), decode).catch(() => {})
+  assert.equal(decodes, 1)
+})
+
+test('a dropped .xmp is a preset, not an unsupported photo', () => {
+  const xmp = new File(['<x:xmpmeta/>'], 'look.xmp', { type: 'application/octet-stream' })
+  const jpeg = new File([Uint8Array.of(1)], 'shot.jpg', { type: 'image/jpeg' })
+  const text = new File(['hello'], 'notes.txt', { type: 'text/plain' })
+  assert.equal(isXmpPresetFile(xmp), true)
+  assert.equal(isXmpPresetFile(jpeg), false)
+  const onlyPreset = splitImageSelection([xmp])
+  assert.equal(onlyPreset.files.length, 0)
+  assert.equal(onlyPreset.presetFiles.length, 1)
+  assert.equal(onlyPreset.rejected.length, 0)
+  const mixed = splitImageSelection([jpeg, xmp, text])
+  assert.deepEqual(mixed.files.map((file) => file.name), ['shot.jpg'])
+  assert.deepEqual(mixed.presetFiles.map((file) => file.name), ['look.xmp'])
+  assert.deepEqual(mixed.rejected, ['notes.txt'])
 })
 
 test('open-failure copy tells the person to try another file, in English and Spanish', () => {

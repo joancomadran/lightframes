@@ -48,6 +48,7 @@ export function pwa() {
             '_astro/ort-*.wasm',
             '**/*.onnx',
             '**/parallax*.js',
+            'version.json',
           ],
           maximumFileSizeToCacheInBytes: 5 * 1024 * 1024,
           skipWaiting: true,

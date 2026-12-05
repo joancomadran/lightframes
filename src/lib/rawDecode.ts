@@ -1,4 +1,5 @@
 import LibRaw from 'libraw-wasm'
+import { loadPreviewOnce } from './rawPreviewCache'
 
 /** Common camera RAW extensions supported via embedded JPEG and/or LibRaw WASM. */
 export const RAW_EXTENSIONS = [
@@ -226,27 +227,13 @@ export async function decodeRawLinear(
   }
 }
 
-const PREVIEW_CACHE_SIZE = 3
-const previewCache = new Map<Blob, Promise<LinearImage>>()
-
-/** Half-size RAW decode for the editor preview; the last few photos stay cached. */
+/**
+ * Half-size RAW decode for the editor preview. The last few successes stay
+ * cached on the file object. A failure is remembered by name and size, so
+ * evicting it from the small success cache cannot start LibRaw again.
+ */
 export function loadRawPreview(file: Blob): Promise<LinearImage> {
-  const cached = previewCache.get(file)
-  if (cached) {
-    previewCache.delete(file)
-    previewCache.set(file, cached)
-    return cached
-  }
-  const pending = decodeRawLinear(file, { halfSize: true })
-  previewCache.set(file, pending)
-  // Keep the rejection. Deleting it made the next preview render construct another
-  // LibRaw worker and decode the same file again.
-  while (previewCache.size > PREVIEW_CACHE_SIZE) {
-    const oldest = previewCache.keys().next().value
-    if (oldest === undefined) break
-    previewCache.delete(oldest)
-  }
-  return pending
+  return loadPreviewOnce(file, () => decodeRawLinear(file, { halfSize: true }))
 }
 
 /**

@@ -63,6 +63,24 @@ const en = {
   install: 'Install app',
   installTitle:
     'Install Lightframes as an app — editing works offline after it has loaded, in its own window',
+  update: {
+    message: 'New version available.',
+    reload: 'Reload',
+  },
+  model: {
+    loadFailed: 'Could not load the model.',
+    retry: 'Retry',
+  },
+  xmpDrop: {
+    title: 'Import this preset?',
+    body: (n: number) =>
+      n === 1
+        ? 'This .xmp file is a preset, not a photo. Import it into your presets?'
+        : `These ${n} .xmp files are presets, not photos. Import them into your presets?`,
+    confirm: 'Import preset',
+    confirmMany: 'Import presets',
+    cancel: 'Not now',
+  },
   toolbar: {
     mode: 'Mode',
     edit: 'Edit',
@@ -438,6 +456,24 @@ const es: EditorCopy = {
   install: 'Instalar app',
   installTitle:
     'Instala Lightframes como app: la edición funciona sin conexión cuando ya ha cargado, en su propia ventana',
+  update: {
+    message: 'Hay una versión nueva.',
+    reload: 'Recargar',
+  },
+  model: {
+    loadFailed: 'No se ha podido cargar el modelo.',
+    retry: 'Reintentar',
+  },
+  xmpDrop: {
+    title: '¿Importar este preset?',
+    body: (n: number) =>
+      n === 1
+        ? 'Este archivo .xmp es un preset, no una foto. ¿Lo importas a tus presets?'
+        : `Estos ${n} archivos .xmp son presets, no fotos. ¿Los importas a tus presets?`,
+    confirm: 'Importar preset',
+    confirmMany: 'Importar presets',
+    cancel: 'Ahora no',
+  },
   toolbar: {
     mode: 'Modo',
     edit: 'Editar',

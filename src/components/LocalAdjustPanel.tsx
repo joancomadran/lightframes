@@ -1,6 +1,7 @@
 import { useSyncExternalStore } from 'react'
 import { useEditorLang } from '../hooks/useEditorLang'
 import { getAiStatus, preloadModel, subscribeAi } from '../lib/ai'
+import { ModelProblem } from './ModelProblem'
 import {
   DEFAULT_MASK_RANGE,
   isRangeActive,
@@ -193,16 +194,12 @@ export function LocalAdjustPanel({
         </button>
       </div>
 
-      {hasSubject && segment.phase !== 'idle' && (
-        <p
-          className={segment.phase === 'error' ? 'field-hint heal-status heal-status--error' : 'field-hint heal-status'}
-          role="status"
-        >
+      {hasSubject && segment.phase === 'error' && <ModelProblem model="segment" />}
+      {hasSubject && (segment.phase === 'downloading' || segment.phase === 'working') && (
+        <p className="field-hint heal-status" role="status">
           {segment.phase === 'downloading'
             ? `Downloading the subject model (45 MB, once)… ${Math.round(segment.progress * 100)}%`
-            : segment.phase === 'working'
-              ? 'Finding the subject…'
-              : `Could not find the subject: ${segment.message}`}
+            : 'Finding the subject…'}
         </p>
       )}
 

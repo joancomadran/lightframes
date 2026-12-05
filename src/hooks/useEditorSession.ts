@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
+  batchSizeBucket,
   coarseExportReason,
   coarsePhotoLoadReason,
   presetImportTool,
@@ -9,6 +10,7 @@ import {
   trackLocalTool,
   trackPhotoLoaded,
   trackPresetApplied,
+  trackSessionRestored,
   trackToolUsed,
 } from "../lib/analytics";
 import { noteSuccessfulExport } from "../lib/starNudge";
@@ -57,6 +59,7 @@ import {
   allowAnotherPhotoLoadAttempt,
   decodeObjectUrl,
   loadPhotoOnce,
+  releaseDecodedObjectUrl,
   uniquePhotos,
 } from "../lib/photoLoad";
 import {
@@ -185,6 +188,7 @@ async function makePhoto(
       flag: null,
     };
   } catch (error) {
+    releaseDecodedObjectUrl(objectUrl);
     URL.revokeObjectURL(objectUrl);
     throw error;
   }
@@ -197,6 +201,25 @@ export type Toast = {
 };
 
 const TOAST_DURATION_MS = 3500;
+
+/** Both restores report together, once per page load (Strict Mode remounts the hook). */
+const restoreReport: { photos: number | null; presets: number | null; done: boolean } = {
+  photos: null,
+  presets: null,
+  done: false,
+};
+
+function noteRestore(kind: "photos" | "presets", count: number) {
+  if (restoreReport.done) return;
+  restoreReport[kind] = count;
+  if (restoreReport.photos === null || restoreReport.presets === null) return;
+  restoreReport.done = true;
+  if (restoreReport.photos === 0 && restoreReport.presets === 0) return;
+  trackSessionRestored({
+    photos: restoreReport.photos === 0 ? "0" : batchSizeBucket(restoreReport.photos),
+    presets: restoreReport.presets > 0 ? "yes" : "no",
+  });
+}
 
 function loadImage(url: string): Promise<HTMLImageElement> {
   return decodeObjectUrl(url);
@@ -336,6 +359,7 @@ export function useEditorSession({
   const [sessionReady, setSessionReady] = useState(false);
   const [restoredStudio, setRestoredStudio] = useState<PackedStudio | null>(null);
   const [toast, setToast] = useState<Toast | null>(null);
+  const [presetOffer, setPresetOffer] = useState<File[] | null>(null);
 
   const photosRef = useRef(photos);
   const presetsRef = useRef(presets);
@@ -409,10 +433,12 @@ export function useEditorSession({
           return [...prev, ...loaded.filter((p) => !ids.has(p.id))];
         });
         setPresetsLoaded(true);
+        noteRestore("presets", loaded.length);
       })
       .catch(() => {
-        if (!cancelled)
-          setStatus(copy.status.presetsLoadFailed);
+        if (cancelled) return;
+        setStatus(copy.status.presetsLoadFailed);
+        noteRestore("presets", 0);
       });
     return () => {
       cancelled = true;
@@ -441,6 +467,7 @@ export function useEditorSession({
       try {
         const snap = await loadSessionSnapshot();
         if (!snap || cancelled || snap.photos.length === 0) {
+          if (!cancelled) noteRestore("photos", 0);
           setSessionReady(true);
           return;
         }
@@ -495,6 +522,7 @@ export function useEditorSession({
               ? copy.status.couldNotOpen(restoreFailures.length)
               : copy.status.restoreFailed,
           );
+          noteRestore("photos", 0);
           return;
         }
         studioRef.current = studio;
@@ -509,8 +537,12 @@ export function useEditorSession({
           snap.selectedIds.filter((id) => next.some((p) => p.id === id)),
         );
         setStatus(copy.status.restored(next.length));
+        noteRestore("photos", next.length);
       } catch {
-        if (!cancelled) setStatus(copy.status.restoreFailed);
+        if (!cancelled) {
+          setStatus(copy.status.restoreFailed);
+          noteRestore("photos", 0);
+        }
       } finally {
         if (!cancelled) setSessionReady(true);
       }
@@ -721,7 +753,8 @@ export function useEditorSession({
   /** Photos picked with the open dialog or dropped on the page. */
   const openPicked = useCallback(
     async (picked: Promise<OpenImagesResult>): Promise<PhotoSession[]> => {
-      const { files, unsupportedOnly } = await picked;
+      const { files, unsupportedOnly, presetFiles } = await picked;
+      if (presetFiles.length > 0) setPresetOffer(presetFiles);
       if (unsupportedOnly) {
         showToast(copy.status.unsupportedType, "error");
         if (photosRef.current.length === 0) {
@@ -1185,6 +1218,15 @@ export function useEditorSession({
       setStatus(copy.status.importFailed);
     }
   }, [setAppliedPreset]);
+
+  const acceptPresetOffer = useCallback(async () => {
+    const files = presetOffer;
+    setPresetOffer(null);
+    if (!files) return;
+    for (const file of files) await importPreset(file);
+  }, [importPreset, presetOffer]);
+
+  const dismissPresetOffer = useCallback(() => setPresetOffer(null), []);
 
   const runExport = useCallback(
     async (options: ExportOptions) => {
@@ -1650,6 +1692,9 @@ export function useEditorSession({
     exportPreset,
     exportAllPresets,
     importPreset,
+    presetOffer,
+    acceptPresetOffer,
+    dismissPresetOffer,
     setCompareMode,
     toggleSplit,
     setShowClipping: setShowClippingTracked,

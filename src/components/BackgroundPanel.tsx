@@ -1,6 +1,7 @@
 import { useSyncExternalStore } from 'react'
 import { useEditorLang } from '../hooks/useEditorLang'
 import { getAiStatus, preloadModel, subscribeAi } from '../lib/ai'
+import { ModelProblem } from './ModelProblem'
 import type { BackgroundEdit, BackgroundMode } from '../types/edits'
 import type { RefineTool } from './RefineOverlay'
 import { Slider } from './Slider'
@@ -172,16 +173,12 @@ export function BackgroundPanel({
         </div>
       )}
 
-      {active && status.phase !== 'idle' && (
-        <p
-          className={status.phase === 'error' ? 'field-hint heal-status heal-status--error' : 'field-hint heal-status'}
-          role="status"
-        >
+      {active && status.phase === 'error' && <ModelProblem model="segment" />}
+      {active && (status.phase === 'downloading' || status.phase === 'working') && (
+        <p className="field-hint heal-status" role="status">
           {status.phase === 'downloading'
             ? `Downloading the background model (45 MB, once)… ${Math.round(status.progress * 100)}%`
-            : status.phase === 'working'
-              ? 'Finding the subject…'
-              : `Background removal failed: ${status.message}`}
+            : 'Finding the subject…'}
         </p>
       )}
 
