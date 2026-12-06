@@ -1125,6 +1125,39 @@ a {
   margin-top: 16px;
 }
 
+.answer-block {
+  max-width: 72ch;
+  margin-bottom: 40px;
+}
+
+.answer-block p {
+  margin: 0;
+  font-size: 1.0625rem;
+  line-height: 1.65;
+}
+
+.answer-block table {
+  display: block;
+  width: 100%;
+  margin-top: 18px;
+  overflow-x: auto;
+  border-collapse: collapse;
+  font-size: 0.95rem;
+}
+
+.answer-block th,
+.answer-block td {
+  padding: 8px 16px 8px 0;
+  border-bottom: 1px solid var(--line-strong);
+  text-align: left;
+  vertical-align: top;
+}
+
+.answer-block th {
+  font-weight: 600;
+  white-space: nowrap;
+}
+
 .meta {
   font-size: 0.9rem;
   color: var(--text-muted);

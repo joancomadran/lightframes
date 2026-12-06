@@ -4,6 +4,12 @@ export const SITE = {
   url: 'https://www.lightframes.si',
   ogImage: '/og-image.png',
   github: 'https://github.com/joancomadran/lightframes',
+  /** Directory listings for Organization sameAs. Each URL was checked to resolve. */
+  profiles: [
+    'https://alternativeto.net/software/lightframes/about/',
+    'https://www.saashub.com/lightframes-si',
+    'https://www.libhunt.com/r/lightframes',
+  ],
   donate: 'https://buymeacoffee.com/devcoma',
   license: 'https://opensource.org/license/mit',
   author: {

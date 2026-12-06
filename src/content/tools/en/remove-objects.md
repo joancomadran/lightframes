@@ -27,7 +27,27 @@ steps:
     text: "Click for a dot or drag for a stroke. Heal and Clone pick a source area automatically; drag the green outline or press New source to try another one."
   - name: "Check and export"
     text: "Press H to hide the spot outlines and judge the result, then export as JPEG, PNG or WebP."
+answer: "Yes. You can remove objects from a photo without uploading it. Paint over the object in the browser and an on-device model fills the area. Several edited photos download as one ZIP, and the tool is free."
+facts:
+  - label: "Runs in the browser"
+    value: "Yes. Heal, Clone and AI Remove run in this tab."
+  - label: "Uploads"
+    value: "No uploads. The first use of Remove downloads the MI-GAN model (about 28 MB) from Hugging Face. The photo is not part of that download."
+  - label: "Batch and ZIP"
+    value: "Yes. Paste spot removal across the filmstrip, then export the selection. Several photos download as one ZIP. There is no fixed batch count."
+  - label: "Formats"
+    value: "JPEG, PNG, WebP, HEIC, HEIF and camera RAW (ARW, CR2, CR3, NEF, NRW, DNG, RAF, ORF, RW2, PEF, SRW). Export: JPEG, PNG or WebP."
+  - label: "Limits"
+    value: "Each Remove spot is filled from a crop of at most 1024 px on the long side. The model works at 512 px, so a very large removal can look softer than the surrounding detail. Export long edge up to 8192 px. The first HEIC in Chrome or Firefox downloads a decoder from this site."
+  - label: "Price"
+    value: "Free"
+  - label: "Open source"
+    value: "MIT"
 faq:
+  - q: "Can I remove objects from a photo without uploading?"
+    a: "Yes. You can remove objects from a photo without uploading it. Paint over the object in the browser and an on-device model fills the area. Several edited photos download as one ZIP, and the tool is free. No uploads."
+  - q: "What are the limits of AI object removal?"
+    a: "Each Remove spot is filled from a crop of at most 1024 px on the long side, and the MI-GAN model works at 512 px. Photos can be JPEG, PNG, WebP, HEIC, HEIF or camera RAW. Export is JPEG, PNG or WebP, up to 8192 px on the long edge. The first use downloads the model (about 28 MB) from Hugging Face. The photo is not uploaded."
   - q: "Can I remove a person from a photo for free?"
     a: "Yes. In Lightframes, choose the Remove mode in the Retouch panel and paint over the person; an AI inpainting model fills the area from its surroundings. It's free, needs no account, and the photo is processed on your device."
   - q: "What is the difference between Heal, Clone and Remove?"
@@ -38,7 +58,7 @@ faq:
     a: "No. Every spot is stored as an editable step, so you can select it, move its source, change its size or delete it later. The original file is never modified; the fix is baked in only in the copy you export."
   - q: "Can I remove the same dust spot from a whole series?"
     a: "Yes. Copy edits from the fixed photo, select the others in the filmstrip, use Paste edits and tick Spot removal. Spots are placed at the same position in each photo, so this works best for sensor dust, which sits in the same place in every frame."
-updated: 2026-10-20
+updated: 2026-12-06
 ---
 
 ## What the object remover is for

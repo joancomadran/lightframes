@@ -26,7 +26,27 @@ steps:
     text: "Pulsa Export, deja Size en Original, pon Format en JPEG (92 % por defecto) y confirma. Una foto se descarga como JPG. Pon el patrón de nombre en {name} para conservar el original."
   - name: "Por lotes"
     text: "Pulsa Ctrl/Cmd+A para seleccionar la tira y exporta una sola vez. Todos los archivos usan los mismos ajustes y los JPG se descargan en un ZIP."
+answer: "Sí. Puedes convertir RAW a JPG sin subir el archivo. Lightframes revela los datos del sensor en tu navegador y descarga un JPG, o un ZIP si conviertes varios. Es gratis y de código abierto (MIT)."
+facts:
+  - label: "En el navegador"
+    value: "Sí. LibRaw, compilado a WebAssembly, revela el archivo en esta pestaña."
+  - label: "Subida"
+    value: "Sin subir nada."
+  - label: "Lotes y ZIP"
+    value: "Sí. Selecciona la tira y exporta una vez. No hay un número máximo fijo. Varios archivos se descargan en un ZIP."
+  - label: "Formatos"
+    value: "RAW: CR2, CR3, NEF, NRW, ARW, DNG, RAF, ORF, RW2, PEF y SRW. Exportación: JPEG, PNG o WebP."
+  - label: "Límites"
+    value: "El tamaño Original usa todos los datos del sensor, hasta 8192 px en el lado largo. Si LibRaw no puede revelar un archivo, la exportación usa el JPEG a tamaño completo guardado dentro del RAW, cuando la cámara lo incluyó. La calidad de JPEG y WebP va de 50 a 100, 92 por defecto. Los metadatos por defecto son los datos de cámara sin GPS. Una carpeta entera se abre en Chrome, Edge o Brave."
+  - label: "Precio"
+    value: "Gratis"
+  - label: "Código abierto"
+    value: "MIT"
 faq:
+  - q: "¿Puedo convertir RAW a JPG sin subir el archivo?"
+    a: "Sí. Puedes convertir RAW a JPG sin subir el archivo. Lightframes revela los datos del sensor en tu navegador y descarga un JPG, o un ZIP si conviertes varios. Es gratis y de código abierto (MIT)."
+  - q: "¿Qué límites tiene convertir RAW a JPG?"
+    a: "El tamaño Original revela todos los datos del sensor, hasta 8192 px en el lado largo. Las extensiones RAW compatibles son CR2, CR3, NEF, NRW, ARW, DNG, RAF, ORF, RW2, PEF y SRW. La exportación es JPEG, PNG o WebP. Varios archivos se descargan en un ZIP, sin un número máximo fijo. Si LibRaw no puede revelar un archivo, se usa el JPEG incrustado a tamaño completo cuando la cámara lo guardó. Sin subir nada."
   - q: "¿Qué formatos RAW puedo convertir a JPG?"
     a: "Canon .cr3 y .cr2, Sony .arw, Nikon .nef y .nrw, .dng, Fujifilm .raf, Olympus / OM System .orf, Panasonic .rw2, Pentax .pef y Samsung .srw. La lectura la hace LibRaw compilado a WebAssembly, así que la compatibilidad con cada modelo de cámara depende de lo que soporte esa librería."
   - q: "¿Cómo abrir un NEF o un CR3 sin programas?"
@@ -40,12 +60,12 @@ faq:
   - q: "¿Qué calidad de JPEG elijo?"
     a: "El 92 % que viene por defecto va bien para casi todo. Usa 95–100 % para imprimir o seguir editando, y valores más bajos si quieres archivos ligeros para enviar o publicar. También puedes exportar en PNG (sin pérdida) o en WebP."
   - q: "¿El JPG conserva los datos EXIF de la cámara?"
-    a: "No. El JPG exportado solo contiene la imagen revelada: no se copian metadatos como la fecha de la foto, el modelo de cámara o la ubicación GPS. Si necesitas esa información, guarda también el RAW."
+    a: "Por defecto sí, salvo la ubicación. La exportación copia datos de cámara como la fecha, el modelo, el objetivo y la exposición, y deja fuera el GPS. Elige Todo, con ubicación para incluir el GPS, o Ninguno para no escribir datos de cámara. Las notas del fabricante, los números de serie y el nombre del propietario no se copian nunca."
   - q: "¿El JPG se verá igual que el JPEG de mi cámara?"
     a: "No exactamente. Lightframes revela todos los RAW con un mismo revelado base neutro y el balance de blancos de la cámara, sin los estilos de imagen del fabricante ni correcciones de objetivo. Si buscas otro resultado, ajusta los controles antes de exportar."
   - q: "¿Se modifica el archivo RAW original?"
     a: "No. La conversión crea un JPG nuevo; el RAW de tu disco no se toca."
-updated: 2026-11-26
+updated: 2026-12-06
 ---
 
 ## Qué significa convertir RAW a JPG con Lightframes
@@ -116,7 +136,7 @@ Tienes todos los controles explicados en el [editor de fotos RAW](/es/herramient
 
 - **Tamaño máximo.** La exportación llega hasta 8192 px en el lado largo.
 - **Revelado.** Se usa el mismo revelado base neutro para todas las cámaras, sin estilos de imagen del fabricante, perfiles de color por cámara ni corrección de objetivos, así que los colores pueden diferir del JPEG de la cámara.
-- **Metadatos.** Los datos EXIF (fecha, cámara, GPS) no se copian al JPG.
+- **Metadatos.** La exportación por defecto copia los datos de cámara (fecha, cámara, objetivo, exposición) y deja fuera el GPS. Puedes incluir la ubicación o quitar todos los metadatos. Las notas del fabricante y los números de serie no se copian.
 - **Cámaras muy nuevas.** Puede que la versión de LibRaw incluida aún no lea los modelos más recientes; en ese caso se usa la vista previa incrustada.
 - **Memoria y tiempo.** Cada RAW se revela a resolución completa, lo que lleva unos segundos por archivo. Los lotes grandes van mejor en un ordenador que en un móvil.
 - **Carpetas.** Abrir una carpeta entera requiere Chrome, Edge, Brave u otro navegador basado en Chromium; en los demás, selecciona los archivos con Open.

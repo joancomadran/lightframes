@@ -27,7 +27,7 @@ export function organization(): Node {
     name: SITE.name,
     url: SITE.url,
     logo: absoluteUrl('/pwa-512x512.png'),
-    sameAs: [SITE.github],
+    sameAs: [SITE.github, ...SITE.profiles],
   }
 }
 

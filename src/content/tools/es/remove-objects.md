@@ -27,7 +27,27 @@ steps:
     text: "Haz clic para un punto o arrastra para un trazo. Heal y Clone eligen solos de dónde copiar; arrastra el contorno verde o pulsa New source para probar otra zona."
   - name: "Revisa y exporta"
     text: "Pulsa H para ocultar los contornos y juzgar el resultado. Después exporta en JPEG, PNG o WebP."
+answer: "Sí. Puedes borrar objetos de una foto sin subirla. Pintas sobre el objeto en el navegador y un modelo en tu dispositivo rellena la zona. Varias fotos editadas se descargan en un ZIP, y la herramienta es gratis."
+facts:
+  - label: "En el navegador"
+    value: "Sí. Heal, Clone y Remove con IA se ejecutan en esta pestaña."
+  - label: "Subida"
+    value: "Sin subir nada. La primera vez que usas Remove se descarga el modelo MI-GAN (unos 28 MB) de Hugging Face. La foto no forma parte de esa descarga."
+  - label: "Lotes y ZIP"
+    value: "Sí. Pega la eliminación de manchas en la tira y exporta la selección. Varias fotos se descargan en un ZIP. No hay un número máximo fijo."
+  - label: "Formatos"
+    value: "JPEG, PNG, WebP, HEIC, HEIF y RAW de cámara (ARW, CR2, CR3, NEF, NRW, DNG, RAF, ORF, RW2, PEF, SRW). Exportación: JPEG, PNG o WebP."
+  - label: "Límites"
+    value: "Cada zona de Remove se rellena a partir de un recorte de como mucho 1024 px en el lado largo. El modelo trabaja a 512 px, así que un borrado muy grande puede verse más suave que el detalle de alrededor. El lado largo de la exportación llega hasta 8192 px. El primer HEIC en Chrome o Firefox descarga un decodificador de este sitio."
+  - label: "Precio"
+    value: "Gratis"
+  - label: "Código abierto"
+    value: "MIT"
 faq:
+  - q: "¿Puedo borrar objetos de una foto sin subirla?"
+    a: "Sí. Puedes borrar objetos de una foto sin subirla. Pintas sobre el objeto en el navegador y un modelo en tu dispositivo rellena la zona. Varias fotos editadas se descargan en un ZIP, y la herramienta es gratis. Sin subir nada."
+  - q: "¿Qué límites tiene el borrado de objetos con IA?"
+    a: "Cada zona de Remove se rellena a partir de un recorte de como mucho 1024 px en el lado largo, y el modelo MI-GAN trabaja a 512 px. Las fotos pueden ser JPEG, PNG, WebP, HEIC, HEIF o RAW de cámara. La exportación es JPEG, PNG o WebP, hasta 8192 px en el lado largo. La primera vez se descarga el modelo (unos 28 MB) de Hugging Face. La foto no se sube."
   - q: "¿Puedo borrar a una persona de una foto gratis?"
     a: "Sí. En Lightframes elige el modo Remove del panel Retouch y pinta encima de la persona: un modelo de IA rellena la zona a partir de lo que la rodea. Es gratis, no pide cuenta y la foto se procesa en tu dispositivo."
   - q: "¿Qué diferencia hay entre Heal, Clone y Remove?"
@@ -38,7 +58,7 @@ faq:
     a: "No. Cada corrección se guarda como un paso editable: puedes seleccionarla, cambiar de dónde copia, su tamaño o eliminarla cuando quieras. El original nunca se toca; el cambio solo queda fijado en la copia que exportas."
   - q: "¿Puedo quitar la misma mota de polvo en toda una serie de fotos?"
     a: "Sí. Copia los ajustes de la foto ya corregida, selecciona las demás en la tira de miniaturas, usa Paste edits y marca Spot removal. Las correcciones se colocan en la misma posición en cada foto, así que funciona sobre todo con el polvo del sensor, que sale siempre en el mismo sitio."
-updated: 2026-10-20
+updated: 2026-12-06
 ---
 
 ## Para qué sirve borrar objetos de una foto

@@ -45,6 +45,10 @@ const tools = defineCollection({
     keywords: z.array(z.string()).default([]),
     steps: z.array(z.object({ name: z.string(), text: z.string() })).default([]),
     faq: z.array(faqItem).default([]),
+    /** Two or three sentences under the hero: a direct answer, before the steps. */
+    answer: z.string().optional(),
+    /** Compact facts under `answer`. Only state what the editor code does. */
+    facts: z.array(z.object({ label: z.string(), value: z.string() })).default([]),
     updated: z.coerce.date(),
   }),
 })
