@@ -27,7 +27,27 @@ steps:
     text: "Click Export, leave Size on Original, set Format to JPEG (92% by default) and confirm. One photo downloads as a JPG. Set the file name pattern to {name} to keep the original name."
   - name: "Batch"
     text: "Press Ctrl/Cmd+A to select the filmstrip, then export once. Every file uses the same settings and the JPGs download as one ZIP."
+answer: "Yes. You can convert RAW to JPG without uploading the file. Lightframes develops the sensor data in your browser and downloads a JPG, or one ZIP when you convert several files. It is free and open source (MIT)."
+facts:
+  - label: "Runs in the browser"
+    value: "Yes. LibRaw, compiled to WebAssembly, develops the file in this tab."
+  - label: "Uploads"
+    value: "No uploads."
+  - label: "Batch and ZIP"
+    value: "Yes. Select the filmstrip and export once. There is no fixed batch count. Several files download as one ZIP."
+  - label: "Formats"
+    value: "RAW: CR2, CR3, NEF, NRW, ARW, DNG, RAF, ORF, RW2, PEF and SRW. Export: JPEG, PNG or WebP."
+  - label: "Limits"
+    value: "Original size uses the full sensor data, up to 8192 px on the long edge. If LibRaw cannot develop a file, export uses the full-size JPEG embedded in the RAW when the camera saved one. JPEG and WebP quality runs from 50 to 100, 92 by default. The default metadata is camera data without GPS. A whole folder opens in Chrome, Edge or Brave."
+  - label: "Price"
+    value: "Free"
+  - label: "Open source"
+    value: "MIT"
 faq:
+  - q: "Can I convert RAW to JPG without uploading?"
+    a: "Yes. You can convert RAW to JPG without uploading the file. Lightframes develops the sensor data in your browser and downloads a JPG, or one ZIP when you convert several files. It is free and open source (MIT)."
+  - q: "What are the limits when converting RAW to JPG?"
+    a: "Original size develops the full sensor data, up to 8192 px on the long edge. Supported RAW extensions are CR2, CR3, NEF, NRW, ARW, DNG, RAF, ORF, RW2, PEF and SRW. Export is JPEG, PNG or WebP. Several files download as one ZIP, with no fixed batch count. If LibRaw cannot develop a file, the export uses the embedded full-size JPEG when the camera saved one. No uploads."
   - q: "Which RAW formats can I convert to JPG?"
     a: "Canon .cr3 and .cr2, Sony .arw, Nikon .nef and .nrw, .dng, Fujifilm .raf, Olympus / OM System .orf, Panasonic .rw2, Pentax .pef and Samsung .srw. Decoding is done by LibRaw compiled to WebAssembly, so support for a specific camera model follows what that library can read."
   - q: "How do I open a NEF or CR3 without software?"
@@ -41,12 +61,12 @@ faq:
   - q: "What JPEG quality should I use?"
     a: "The default of 92% is a good balance for most photos. Use 95–100% for prints or further editing, and lower values for smaller files to send or post. You can also export PNG (lossless) or WebP instead."
   - q: "Does the JPG keep the camera's EXIF data?"
-    a: "No. The exported JPG contains the developed image only; camera metadata such as capture date, camera model and GPS position is not copied over. Keep the RAW if you need that information."
+    a: "By default, yes, except location. Export copies camera data such as capture date, camera model, lens and exposure, and leaves out GPS. Choose All, with location to include GPS, or None to write no camera data. Maker notes, serial numbers and the owner name are never copied."
   - q: "Will the JPG look like my camera's own JPEG?"
     a: "Not exactly. Lightframes develops every RAW with the same neutral base rendering and the camera's white balance, without the manufacturer's picture styles or lens corrections. Use the sliders before exporting if you want a different look."
   - q: "Is the original RAW file changed?"
     a: "No. Converting creates a new JPG file; the RAW on your disk is never modified."
-updated: 2026-11-26
+updated: 2026-12-06
 ---
 
 ## What converting RAW to JPG in Lightframes means
@@ -115,7 +135,7 @@ For the full list of controls, see the [RAW photo editor](/tools/raw-photo-edito
 
 - **Maximum size.** Exports are capped at 8192 px on the long edge.
 - **Rendering.** One neutral base rendering for every camera: no manufacturer picture styles, camera-specific colour profiles or lens corrections, so colours can differ from the camera's own JPEG.
-- **Metadata.** EXIF data (date, camera, GPS) is not copied into the JPG.
+- **Metadata.** The default export copies camera data (date, camera, lens, exposure) and leaves out GPS. You can include location, or drop metadata entirely. Maker notes and serial numbers are not copied.
 - **New cameras.** Very recent models may not be readable by the bundled LibRaw version; those files fall back to the embedded preview.
 - **Memory and speed.** Each RAW is developed at full resolution, which takes a few seconds per file. Big batches run faster on a computer than on a phone.
 - **Folders.** Opening a whole folder needs a Chromium-based browser such as Chrome, Edge or Brave; in other browsers select the files with Open.

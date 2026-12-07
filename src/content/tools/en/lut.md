@@ -28,7 +28,27 @@ steps:
     text: "Fine-tune Exposure, White balance and the other sliders. They are applied before the LUT, so you are correcting what goes into it."
   - name: "Export"
     text: "Click Export and choose JPEG, PNG or WebP. To use the same LUT on other photos, select them and apply the preset, or paste the Look (LUT) group."
+answer: "Yes. You can batch apply a .cube LUT online for free, and the photo is not uploaded. Lightframes reads the LUT in the browser, applies it to one photo or a whole selection, and downloads a single file or a ZIP. The editor is free and open source (MIT)."
+facts:
+  - label: "Runs in the browser"
+    value: "Yes. The .cube file is parsed and applied in this tab."
+  - label: "Uploads"
+    value: "No uploads. The photo and the LUT stay on your device."
+  - label: "Batch and ZIP"
+    value: "Yes. Apply the LUT preset to the filmstrip selection, then export. Several files download as one ZIP. There is no fixed batch count."
+  - label: "Formats"
+    value: "Photos: JPEG, PNG, WebP, HEIC, HEIF and camera RAW (ARW, CR2, CR3, NEF, NRW, DNG, RAF, ORF, RW2, PEF, SRW). LUT: 3D .cube only, LUT_3D_SIZE from 2 to 128. Export: JPEG, PNG or WebP."
+  - label: "Limits"
+    value: "One LUT per photo. Export long edge up to 8192 px. JPEG and WebP quality from 50 to 100, 92 by default. The first HEIC in Chrome or Firefox downloads a decoder from this site."
+  - label: "Price"
+    value: "Free"
+  - label: "Open source"
+    value: "MIT"
 faq:
+  - q: "Can I batch apply a LUT online for free without uploading?"
+    a: "Yes. You can batch apply a .cube LUT online for free, and the photo is not uploaded. Lightframes reads the LUT in the browser, applies it to one photo or a whole selection, and downloads a single file or a ZIP. The editor is free and open source (MIT)."
+  - q: "What formats and limits apply when using a .cube LUT?"
+    a: "Photos can be JPEG, PNG, WebP, HEIC, HEIF or camera RAW (ARW, CR2, CR3, NEF, NRW, DNG, RAF, ORF, RW2, PEF, SRW). Only 3D .cube files are accepted, with LUT_3D_SIZE from 2 to 128. One LUT per photo. Export is JPEG, PNG or WebP, up to 8192 px on the long edge, and several files download as one ZIP. No uploads."
   - q: "Which LUT formats are supported?"
     a: "3D LUTs in the .cube text format, with LUT_3D_SIZE from 2 to 128 and optional DOMAIN_MIN / DOMAIN_MAX lines. 1D .cube LUTs and other LUT formats are not supported."
   - q: "Where in the editing order is the LUT applied?"
@@ -41,7 +61,7 @@ faq:
     a: "Yes. RAW files are developed first, then the LUT is applied to the developed image, both in the preview and in the full-resolution export."
   - q: "Is my LUT or photo uploaded anywhere?"
     a: "No. The .cube file is parsed and applied in your browser, and the LUT is stored in your browser's local storage as part of the preset."
-updated: 2026-11-08
+updated: 2026-12-06
 ---
 
 ## What applying a LUT in Lightframes means

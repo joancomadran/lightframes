@@ -1,6 +1,6 @@
 import { SITE } from './config'
-import { entryPath, getAnswers, getFaq, getPages, getPosts, getTools } from './content'
-import { EDITOR_PATH, href } from './i18n'
+import { entryPath, getAnswers, getFaq, getPages, getPosts, getTools, pagePath } from './content'
+import { EDITOR_PATH, editorPath, href, ui } from './i18n'
 import { xmpLanding, xmpLandingPath } from './xmpLanding'
 import { freePresetsPack, freePresetsPackPath } from './freePresetsPack'
 
@@ -29,6 +29,7 @@ const FACTS = [
 ]
 
 export async function llmsTxt(): Promise<string> {
+  const novedades = await pagePath('changelog', 'es')
   const [tools, posts, postsEs, pages, toolsEs, compare, platforms, compareEs, platformsEs] = await Promise.all([
     getTools('en'),
     getPosts('en'),
@@ -55,6 +56,17 @@ export async function llmsTxt(): Promise<string> {
     `- [${freePresetsPack.es.h1}](${url(freePresetsPackPath.es)}): ${freePresetsPack.es.lead}`,
     `- [Home](${url(href('home', 'en'))}) / [Inicio](${url(href('home', 'es'))})`,
     `- [Editor](${url(EDITOR_PATH)})`,
+    '',
+    '## Hubs',
+    '',
+    `- [${ui.en.blogIndex.h1}](${url(href('blog', 'en'))}): ${ui.en.blogIndex.lead}`,
+    `- [${ui.en.compareIndex.h1}](${url(href('compare', 'en'))}): ${ui.en.compareIndex.lead}`,
+    `- [${ui.en.toolsIndex.h1}](${url(href('tools', 'en'))}): ${ui.en.toolsIndex.lead}`,
+    `- [${ui.en.platformIndex.h1}](${url(href('platforms', 'en'))}): ${ui.en.platformIndex.lead}`,
+    `- [${ui.en.gearPage.h1}](${url(href('gear', 'en'))}): ${ui.en.gearPage.lead}`,
+    `- [Editor en español](${url(editorPath('es'))}): the same editor, with the interface in Spanish.`,
+    `- [Novedades](${url(novedades)}): Spanish changelog.`,
+    `- [${ui.es.faqPage.h1}](${url(href('faq', 'es'))}): ${ui.es.faqPage.description}`,
     '',
     '## Tools',
     '',
@@ -92,18 +104,25 @@ export async function llmsTxt(): Promise<string> {
   ].join('\n')
 }
 
-/** Every tool page, guide and the FAQ as Markdown, for assistants that want the full text in one fetch. */
+/**
+ * Guides kept in full. The longer RAW and ONNX posts repeat the tool pages,
+ * so they stay as links in llms.txt. Same for comparisons, device pages and Spanish bodies.
+ * Together this stays under ~150 KB.
+ */
+const FULL_GUIDE_KEYS = ['cube-lut', 'remove-objects-guide', 'raw-in-browser'] as const
+
+/** One-format RAW pages. They repeat the RAW to JPG tool, so the full file links them instead of pasting the body. */
+const NARROW_TOOL_KEYS = new Set(['arw-to-jpg', 'cr3-to-jpg', 'nef-to-jpg', 'dng-to-jpg'])
+
+/** Product summary, English tool pages, the FAQ and a few key guides, for assistants that want more than the index. */
 export async function llmsFullTxt(): Promise<string> {
-  const [tools, posts, postsEs, faq, compare, platforms, compareEs, platformsEs] = await Promise.all([
-    getTools('en'),
-    getPosts('en'),
-    getPosts('es'),
-    getFaq('en'),
-    getAnswers('compare', 'en'),
-    getAnswers('platforms', 'en'),
-    getAnswers('compare', 'es'),
-    getAnswers('platforms', 'es'),
-  ])
+  const [tools, posts, faq] = await Promise.all([getTools('en'), getPosts('en'), getFaq('en')])
+  const fullTools = tools.filter((tool) => !NARROW_TOOL_KEYS.has(tool.data.key))
+  const narrowTools = tools.filter((tool) => NARROW_TOOL_KEYS.has(tool.data.key))
+  const guides = FULL_GUIDE_KEYS.flatMap((key) => {
+    const post = posts.find((entry) => entry.data.key === key)
+    return post ? [post] : []
+  })
   const section = (title: string, path: string, lead: string, body = '') =>
     [`## ${title}`, '', `Source: ${url(path)}`, '', lead, '', body.trim(), ''].join('\n')
   return [
@@ -113,88 +132,45 @@ export async function llmsFullTxt(): Promise<string> {
     '',
     ...FACTS,
     '',
-    ...tools.map((tool) =>
+    '## Features',
+    '',
+    ...tools.map((tool) => `- ${tool.data.label}: ${tool.data.summary}`),
+    '',
+    'Format-specific RAW converters use the same in-browser develop and export as the RAW to JPG tool:',
+    '',
+    ...narrowTools.map((tool) => `- [${tool.data.h1}](${url(entryPath(tool))}): ${tool.data.summary}`),
+    '',
+    ...fullTools.map((tool) =>
       section(
         tool.data.h1,
         entryPath(tool),
         tool.data.lead,
         [
+          tool.data.answer ?? '',
+          tool.data.facts.length
+            ? tool.data.facts.map((fact) => `- **${fact.label}.** ${fact.value}`).join('\n')
+            : '',
           stripComments(tool.body),
           tool.data.steps.length ? `### Steps\n\n${tool.data.steps.map((s, i) => `${i + 1}. **${s.name}.** ${s.text}`).join('\n')}` : '',
           tool.data.faq.length ? `### Questions\n\n${tool.data.faq.map((f) => `**${f.q}**\n${f.a}`).join('\n\n')}` : '',
         ].join('\n\n'),
       ),
     ),
-    '## Lightframes vs…',
+    '## Key guides',
     '',
-    ...compare.map((page) =>
-      section(
-        page.data.h1,
-        entryPath(page),
-        page.data.lead,
-        [stripComments(page.body), page.data.faq.length ? `### Questions\n\n${page.data.faq.map((f) => `**${f.q}**\n${f.a}`).join('\n\n')}` : ''].join('\n\n'),
-      ),
-    ),
-    '### By device',
-    '',
-    ...platforms.map((page) =>
-      section(
-        page.data.h1,
-        entryPath(page),
-        page.data.lead,
-        [stripComments(page.body), page.data.faq.length ? `### Questions\n\n${page.data.faq.map((f) => `**${f.q}**\n${f.a}`).join('\n\n')}` : ''].join('\n\n'),
-      ),
-    ),
-    ...compareEs.map((page) =>
-      section(
-        page.data.h1,
-        entryPath(page),
-        page.data.lead,
-        [stripComments(page.body), page.data.faq.length ? `### Preguntas\n\n${page.data.faq.map((f) => `**${f.q}**\n${f.a}`).join('\n\n')}` : ''].join('\n\n'),
-      ),
-    ),
-    ...platformsEs.map((page) =>
-      section(
-        page.data.h1,
-        entryPath(page),
-        page.data.lead,
-        [stripComments(page.body), page.data.faq.length ? `### Preguntas\n\n${page.data.faq.map((f) => `**${f.q}**\n${f.a}`).join('\n\n')}` : ''].join('\n\n'),
-      ),
-    ),
-    ...posts.map((post) => section(post.data.h1 ?? post.data.title, entryPath(post), post.data.description, stripComments(post.body))),
-    ...postsEs.map((post) =>
+    ...guides.map((post) =>
       section(
         post.data.h1 ?? post.data.title,
         entryPath(post),
         post.data.description,
         [
           stripComments(post.body),
-          post.data.faq.length ? `### Preguntas\n\n${post.data.faq.map((f) => `**${f.q}**\n${f.a}`).join('\n\n')}` : '',
+          post.data.faq.length ? `### Questions\n\n${post.data.faq.map((f) => `**${f.q}**\n${f.a}`).join('\n\n')}` : '',
         ].join('\n\n'),
       ),
     ),
-    section(
-      xmpLanding.en.h1,
-      xmpLandingPath.en,
-      xmpLanding.en.lead,
-      [
-        xmpLanding.en.trademark,
-        `### ${xmpLanding.en.stepsTitle}\n\n${xmpLanding.en.steps.map((s, i) => `${i + 1}. **${s.name}.** ${s.text}`).join('\n')}`,
-        `### ${xmpLanding.en.tableTitle}\n\n${xmpLanding.en.supportedRows.map((r) => `- ${r.setting}: ${r.supported ? 'imported' : 'not imported'}${r.notes ? ` (${r.notes})` : ''}`).join('\n')}`,
-        `${xmpLanding.en.linuxBridge.before}${xmpLanding.en.linuxBridge.label}${xmpLanding.en.linuxBridge.after}`,
-        `### Questions\n\n${xmpLanding.en.faq.map((f) => `**${f.q}**\n${f.a}`).join('\n\n')}`,
-      ].join('\n\n'),
-    ),
-    section(
-      freePresetsPack.en.h1,
-      freePresetsPackPath.en,
-      freePresetsPack.en.lead,
-      [
-        freePresetsPack.en.license,
-        `### ${freePresetsPack.en.howTitle}\n\n${freePresetsPack.en.how.map((s, i) => `${i + 1}. **${s.name}.** ${s.text}`).join('\n')}`,
-        `### Questions\n\n${freePresetsPack.en.faq.map((f) => `**${f.q}**\n${f.a}`).join('\n\n')}`,
-      ].join('\n\n'),
-    ),
     section('Frequently asked questions', href('faq', 'en'), '', faq.map((f) => `**${f.q}**\n${f.a}`).join('\n\n')),
+    'Comparisons, device pages, Spanish pages and the other guides are listed in llms.txt.',
+    '',
   ].join('\n')
 }

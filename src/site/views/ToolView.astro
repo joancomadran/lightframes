@@ -64,6 +64,26 @@ const crumbs = [
     </header>
 
     {
+      (data.answer || data.facts.length > 0) && (
+        <section class="answer-block" aria-label={lang === 'es' ? 'Respuesta breve' : 'Short answer'}>
+          {data.answer && <p>{data.answer}</p>}
+          {data.facts.length > 0 && (
+            <table>
+              <tbody>
+                {data.facts.map((fact) => (
+                  <tr>
+                    <th scope="row">{fact.label}</th>
+                    <td>{fact.value}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          )}
+        </section>
+      )
+    }
+
+    {
       example && (
         <section class="section-block" aria-labelledby="example-title">
           <h2 id="example-title">{lang === 'es' ? 'Un ejemplo real' : 'A real example'}</h2>

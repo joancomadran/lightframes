@@ -4,7 +4,7 @@ import CompareSlider from '../components/CompareSlider.astro'
 import FaqList from '../components/FaqList.astro'
 import ToolList from '../components/ToolList.astro'
 import { SITE, absoluteUrl } from '../config'
-import { entryPath, getFaq, getPosts, getTools } from '../content'
+import { entryPath, getFaq, getPages, getPosts, getTools } from '../content'
 import { editorPath, formatDate, href, sectionAlternates, ui, type Lang } from '../i18n'
 import { landing } from '../landing'
 import { resultExamples } from '../results'
@@ -25,6 +25,8 @@ const allTools = await getTools(lang)
 const tools = allTools.filter((tool) => tool.data.featured)
 const faq = (await getFaq(lang)).slice(0, 6)
 const posts = (await getPosts(lang)).slice(0, 3)
+// The homepage has no editorial date of its own. dateModified follows the changelog, the public record of product updates.
+const changelogUpdated = (await getPages(lang)).find((page) => page.data.key === 'changelog')?.data.updated
 // Person-removal stays on the tool page (`home: false`). Pairs become a slider;
 // anything else (the carousel filmstrip) keeps the labeled stills.
 const examples = resultExamples(lang).filter((example) => example.home !== false)
@@ -40,7 +42,7 @@ const galleries = examples.filter((example) => example.shots.length !== 2)
   path={path}
   alternates={sectionAlternates('home')}
   schema={[
-    webPage({ url, name: c.h1, description: c.description, lang }),
+    webPage({ url, name: c.h1, description: c.description, lang, updated: changelogUpdated }),
     webApplication(lang, allTools.map((tool) => tool.data.label), publishingOrganization()),
     videoObject({
       url,
