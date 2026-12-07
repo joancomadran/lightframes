@@ -436,6 +436,10 @@ const en = {
     gifHint: 'GIF is a small preview of the same loop.',
     credit: 'Depth stays on this device. The model is loaded from Lightframes. No uploads.',
   },
+  creator: {
+    hint: 'Creator is in development. Reserve a spot to sync presets across your devices.',
+    dismiss: 'Dismiss',
+  },
 }
 
 const es: EditorCopy = {
@@ -870,6 +874,10 @@ const es: EditorCopy = {
     noEncoder: 'Este navegador no puede codificar MP4. Prueba el GIF.',
     gifHint: 'El GIF es una vista pequeña del mismo bucle.',
     credit: 'La profundidad se queda en este dispositivo. El modelo se carga desde Lightframes. Sin subir nada.',
+  },
+  creator: {
+    hint: 'Creator está en desarrollo. Reserva tu plaza para sincronizar presets entre dispositivos.',
+    dismiss: 'Cerrar',
   },
 }
 

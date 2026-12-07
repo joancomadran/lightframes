@@ -56,6 +56,11 @@ const year = new Date().getFullYear()
       <h2>{t.footer.project}</h2>
       <ul>
         <li><a href={about}>{t.nav.about}</a></li>
+        <li>
+          <a href={`${lang === 'es' ? '/es/creator' : '/creator'}?source=footer`} data-creator-cta="footer">
+            {lang === 'es' ? 'Creator (en desarrollo)' : 'Creator (in development)'}
+          </a>
+        </li>
         <li><a href={SITE.github} rel="noopener">{t.footer.github}</a></li>
         <li><a href={SITE.donate} rel="noopener">{t.footer.donate}</a></li>
         <li><a href={privacy}>{t.footer.privacy}</a></li>
@@ -69,3 +74,18 @@ const year = new Date().getFullYear()
     <p>© {year} Lightframes. MIT-licensed code.</p>
   </div>
 </footer>
+<script>
+  import { trackCreatorCtaClick } from '../../lib/analytics'
+  document.addEventListener('click', (event) => {
+    try {
+      const target = event.target
+      if (!(target instanceof Element)) return
+      const link = target.closest('a[data-creator-cta]')
+      if (!link) return
+      const source = link.getAttribute('data-creator-cta')
+      if (source === 'footer' || source === 'export' || source === 'direct') trackCreatorCtaClick(source)
+    } catch {
+      // The link still navigates.
+    }
+  })
+</script>

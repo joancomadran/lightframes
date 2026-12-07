@@ -10,6 +10,10 @@ import {
   setAnalyticsTransportForTests,
   toolsForEditPatch,
   trackAiFeatureFailed,
+  trackCreatorCtaClick,
+  trackCreatorReserveSubmit,
+  trackCreatorReserveSuccess,
+  trackCreatorView,
   trackExportCompleted,
   trackPhotoLoadFailed,
   trackToolUsed,
@@ -143,4 +147,28 @@ test('preset imports are classified without keeping the file name', () => {
     'xmp_import',
   )
   assert.equal(presetImportTool('untitled.txt', 'LUT_3D_SIZE 33\n'), 'lut_import')
+})
+
+test('creator events keep only the source or the plan', () => {
+  const events = capture()
+  trackCreatorView('footer')
+  trackCreatorView('ada@example.com')
+  trackCreatorCtaClick('export')
+  trackCreatorCtaClick('direct')
+  trackCreatorReserveSubmit('monthly')
+  trackCreatorReserveSubmit('yearly')
+  trackCreatorReserveSubmit('lifetime')
+  trackCreatorReserveSuccess()
+  assert.deepEqual(events, [
+    { name: 'creator_view', props: { source: 'footer' } },
+    { name: 'creator_view', props: { source: 'direct' } },
+    { name: 'creator_cta_click', props: { source: 'export' } },
+    { name: 'creator_cta_click', props: { source: 'direct' } },
+    { name: 'creator_reserve_submit', props: { plan: 'monthly' } },
+    { name: 'creator_reserve_submit', props: { plan: 'yearly' } },
+    { name: 'creator_reserve_success', props: undefined },
+  ])
+  const blob = JSON.stringify(events)
+  assert.equal(blob.includes('ada@example.com'), false)
+  assert.equal(blob.includes('lifetime'), false)
 })

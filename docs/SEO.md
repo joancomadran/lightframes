@@ -22,6 +22,7 @@ npm run build    # astro check + build → dist/
 | `/faq` | `/es/preguntas-frecuentes` | `src/content/faq/{en,es}.json` (las 6 primeras salen también en la home) |
 | `/gear` | `/es/equipo` | `src/lib/affiliate.ts` (compartido con el editor) + traducciones en `src/site/views/GearView.astro` |
 | `/about`, `/changelog`, `/privacy`, `/cookies`, `/terms` | `/es/sobre-lightframes`, `/es/novedades`, `/es/privacidad`, `/es/cookies`, `/es/terminos` | `src/content/pages/{en,es}/*.md` |
+| `/creator` | `/es/creator` | `src/site/creator.ts`. Experimento de lista de espera, `noindex`, fuera del sitemap y de `llms.txt` |
 | `/sitemap-index.xml`, `/robots.txt`, `/llms.txt`, `/llms-full.txt` | | generados en el build |
 
 ## Frontmatter

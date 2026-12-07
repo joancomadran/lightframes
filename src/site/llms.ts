@@ -4,7 +4,10 @@ import { EDITOR_PATH, editorPath, href, ui } from './i18n'
 import { xmpLanding, xmpLandingPath } from './xmpLanding'
 import { freePresetsPack, freePresetsPackPath } from './freePresetsPack'
 
-/** llms.txt (https://llmstxt.org): a plain summary of the site for AI assistants, built from the collections. */
+/**
+ * llms.txt (https://llmstxt.org): a plain summary of the site for AI assistants, built from the collections.
+ * The Creator waitlist (/creator, /es/creator) is a noindex experiment and is left out on purpose.
+ */
 
 const url = (path: string) => new URL(path, SITE.url).href
 
