@@ -493,6 +493,31 @@ export function trackSavedNoticeShown(): void {
   emit('saved_notice_shown', visitOnly())
 }
 
+export type CreatorSource = 'export' | 'footer' | 'direct'
+export type CreatorPlan = 'monthly' | 'yearly'
+
+/** Unknown values become `direct`, so a query string cannot add a new property. */
+export function creatorSource(value: string | null | undefined): CreatorSource {
+  return value === 'export' || value === 'footer' || value === 'direct' ? value : 'direct'
+}
+
+export function trackCreatorView(source: string): void {
+  emit('creator_view', { source: creatorSource(source) })
+}
+
+export function trackCreatorCtaClick(source: string): void {
+  emit('creator_cta_click', { source: creatorSource(source) })
+}
+
+export function trackCreatorReserveSubmit(plan: string): void {
+  if (plan !== 'monthly' && plan !== 'yearly') return
+  emit('creator_reserve_submit', { plan })
+}
+
+export function trackCreatorReserveSuccess(): void {
+  emit('creator_reserve_success')
+}
+
 /** @internal Swaps the sender and clears the per-session tool dedupe. */
 export function setAnalyticsTransportForTests(next: AnalyticsTransport | null): void {
   toolsUsed.clear()

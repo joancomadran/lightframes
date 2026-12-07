@@ -13,6 +13,7 @@ import { ExportDialog } from './components/ExportDialog'
 import { Filmstrip } from './components/Filmstrip'
 import { ContinueCard } from './components/ContinueCard'
 import { GuidedFirstStep } from './components/GuidedFirstStep'
+import { CreatorHint } from './components/CreatorHint'
 import { PostExportInstall } from './components/PostExportInstall'
 import { SavedNotice } from './components/SavedNotice'
 import { DonateButton } from './components/DonateButton'
@@ -515,7 +516,9 @@ export default function App() {
         }}
         onShowShortcuts={() => setShortcutsOpen(true)}
         onClearWorkspace={() => setClearOpen(true)}
-      />
+      >
+        <CreatorHint />
+      </Toolbar>
 
       {mode === 'collage' && studioFormat === 'carousel' && carousel ? (
         <CarouselStudio

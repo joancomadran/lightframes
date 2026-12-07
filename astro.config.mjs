@@ -6,6 +6,7 @@ import { readFileSync } from 'node:fs'
 import { readFile, readdir, writeFile } from 'node:fs/promises'
 import { defineConfig } from 'astro/config'
 import { pwa } from './integrations/pwa.mjs'
+import { includeInSitemap } from './src/site/sitemapFilter.mjs'
 
 const outDir = new URL('./dist/', import.meta.url)
 
@@ -84,6 +85,46 @@ function selfHostParallaxModels() {
   }
 }
 
+/**
+ * Dev-only stand-in for the Vercel function at /api/waitlist.
+ * Production stays a static site; `api/waitlist.ts` is the deployed function.
+ */
+function waitlistDevRoute() {
+  return {
+    name: 'lightframes-waitlist-dev',
+    configureServer(server) {
+      server.middlewares.use(async (req, res, next) => {
+        const pathname = (req.url ?? '').split('?')[0]
+        if (pathname !== '/api/waitlist') return next()
+        try {
+          const chunks = []
+          for await (const chunk of req) chunks.push(Buffer.isBuffer(chunk) ? chunk : Buffer.from(chunk))
+          const body = Buffer.concat(chunks)
+          const headers = new Headers()
+          for (const [key, value] of Object.entries(req.headers)) {
+            if (typeof value === 'string') headers.set(key, value)
+            else if (Array.isArray(value)) headers.set(key, value.join(', '))
+          }
+          const mod = await server.ssrLoadModule('/api/_lib/waitlist.ts')
+          const request = new Request(new URL(req.url ?? '/api/waitlist', 'http://127.0.0.1'), {
+            method: req.method,
+            headers,
+            body: req.method === 'GET' || req.method === 'HEAD' ? undefined : body,
+          })
+          const response = await mod.handleWaitlist(request)
+          res.statusCode = response.status
+          response.headers.forEach((value, key) => {
+            res.setHeader(key, value)
+          })
+          res.end(Buffer.from(await response.arrayBuffer()))
+        } catch (error) {
+          next(error)
+        }
+      })
+    },
+  }
+}
+
 /** Editorial <!-- TODO … --> notes stay in the Markdown source but never reach the published HTML. */
 function stripTodoComments() {
   return {
@@ -117,7 +158,7 @@ export default defineConfig({
     writeBuildVersion(),
     mdx(),
     sitemap({
-      filter: (page) => !/\/404$/.test(page),
+      filter: includeInSitemap,
       serialize,
     }),
     // Before pwa(), so the precache revisions hash the cleaned HTML
@@ -137,6 +178,6 @@ export default defineConfig({
     worker: {
       format: 'es',
     },
-    plugins: [selfHostParallaxModels()],
+    plugins: [selfHostParallaxModels(), waitlistDevRoute()],
   },
 })

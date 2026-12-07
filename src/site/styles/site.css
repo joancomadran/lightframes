@@ -1546,6 +1546,147 @@ a {
   }
 }
 
+/* Creator waitlist */
+
+.creator-flag {
+  display: inline-block;
+  margin: 0 0 12px;
+  padding: 4px 10px;
+  border: 1px solid var(--line-strong);
+  border-radius: 999px;
+  color: var(--accent);
+  font-size: 0.82rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.creator-price {
+  margin: 0;
+  font: 700 1.35rem/1.3 var(--font-display);
+}
+
+.creator-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.creator-list li {
+  padding: 10px 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.creator-form {
+  display: grid;
+  gap: 16px;
+  margin-top: 8px;
+  max-width: 36rem;
+}
+
+.creator-field {
+  display: grid;
+  gap: 6px;
+  font-weight: 600;
+}
+
+.creator-field input,
+.creator-plans {
+  font-weight: 400;
+}
+
+.creator-field input {
+  width: 100%;
+  min-height: 48px;
+  padding: 0 14px;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius);
+  background: var(--bg-elevated);
+  color: var(--text);
+  font: 1rem/1.4 var(--font-ui);
+}
+
+.creator-field input:focus-visible,
+.creator-plans input:focus-visible,
+.creator-consent input:focus-visible,
+.creator-form button:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.creator-plans {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  display: grid;
+  gap: 8px;
+}
+
+.creator-plans legend {
+  margin-bottom: 8px;
+  font-weight: 600;
+}
+
+.creator-plans label,
+.creator-consent {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  min-height: 44px;
+  padding: 10px 12px;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius);
+  background: var(--bg-panel);
+}
+
+.creator-plans input,
+.creator-consent input {
+  width: 1.15rem;
+  height: 1.15rem;
+  margin-top: 0.2rem;
+  accent-color: var(--accent);
+}
+
+.creator-form .button {
+  width: 100%;
+  border: 0;
+  cursor: pointer;
+}
+
+.creator-form .button:disabled {
+  opacity: 0.65;
+  cursor: progress;
+}
+
+.creator-form__error,
+.creator-form__success {
+  margin: 0;
+  padding: 12px 14px;
+  border-radius: var(--radius);
+}
+
+.creator-form__error {
+  background: rgba(240, 168, 160, 0.12);
+  color: var(--text);
+}
+
+.creator-form__success {
+  background: rgba(200, 245, 96, 0.12);
+  color: var(--text);
+}
+
+.creator-hp {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,

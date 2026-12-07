@@ -21,6 +21,7 @@ type ToolbarProps = {
   onExport: () => void
   onShowShortcuts: () => void
   onClearWorkspace: () => void
+  children?: ReactNode
 }
 
 type ToolbarMode = 'edit' | 'collage' | 'parallax'
@@ -90,6 +91,7 @@ export function Toolbar({
   onExport,
   onShowShortcuts,
   onClearWorkspace,
+  children,
 }: ToolbarProps) {
   const { copy } = useEditorLang()
   const tx = copy.toolbar
@@ -332,6 +334,7 @@ export function Toolbar({
         {busy && <AppLoader />}
         <span className="toolbar__status-text">{status}</span>
       </p>
+      {children}
     </header>
   )
 }

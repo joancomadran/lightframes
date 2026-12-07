@@ -13,6 +13,6 @@
     "erasableSyntaxOnly": true,
     "noFallthroughCasesInSwitch": true
   },
-  "include": [".astro/types.d.ts", "src", "integrations", "astro.config.mjs"],
+  "include": [".astro/types.d.ts", "src", "api", "integrations", "astro.config.mjs"],
   "exclude": ["dist", "promo"]
 }

@@ -4,14 +4,14 @@ slug: privacy
 title: "Privacy policy"
 description: "How Lightframes handles your data: photos are edited locally in your browser and never uploaded. What the hosting, fonts and AI downloads involve."
 h1: "Privacy policy"
-updated: 2026-11-05
+updated: 2026-12-07
 schemaType: WebPage
 ---
 
 ## In short
 
 - **Your photos never leave your device.** Lightframes opens, decodes and edits images inside your browser (WebAssembly and Web Workers). Nothing is uploaded to us or to anyone else, and we cannot see your photos or your edits.
-- There is **no account, no login, no contact form and no newsletter**.
+- There is **no account and no login**. The free editor does not ask for an email. The only email we collect is the optional Creator waitlist, described below.
 - **Amazon affiliate links.** The editor and the gear page link to Amazon.es. As an Amazon Associate, we earn from qualifying purchases. A link opens Amazon only when you click it. The cards do not load images or scripts from Amazon.
 - **Object removal** downloads its AI model from Hugging Face the first time you use it; your photos never leave your device. That download shows Hugging Face your IP address, as any download does. Background removal, subject masks, upscaling and the 3D photo effect download their models from lightframes.si, not from another host.
 - Like any website, visiting Lightframes sends some technical data (mainly your IP address) to the hosting provider. Page visits are counted with Vercel Web Analytics, which does not use cookies and does not receive your photos. This policy explains each case.
@@ -72,9 +72,21 @@ The site's typefaces are served from lightframes.si itself. Displaying them send
 
 ### 4. When you contact us
 
-There is no contact form. If you send us a direct message on X ([@dev_coma](https://x.com/dev_coma)), we will use your X username and the content of your message only to reply to you. That message is also processed by X Corp. under its own terms and privacy policy. The legal basis is your request itself and our legitimate interest in answering it (art. 6(1)(f) GDPR). We keep the conversation for as long as needed to deal with it and no longer, unless a longer period is required by law.
+There is no general contact form. If you send us a direct message on X ([@dev_coma](https://x.com/dev_coma)), we will use your X username and the content of your message only to reply to you. That message is also processed by X Corp. under its own terms and privacy policy. The legal basis is your request itself and our legitimate interest in answering it (art. 6(1)(f) GDPR). We keep the conversation for as long as needed to deal with it and no longer, unless a longer period is required by law.
 
 If you open an issue or a discussion on GitHub (https://github.com/joancomadran/lightframes), that content is **public** and is processed by GitHub, Inc. under its own terms and privacy policy.
+
+### 5. Creator waitlist
+
+Lightframes Creator is a paid plan in development. It is not on sale, and joining the waitlist does not charge you.
+
+- **What:** if you reserve a spot, we store your email address, the plan you chose (monthly or yearly) and the language of the page (English or Spanish).
+- **Why:** only to tell you when Creator launches. We do not send a confirmation email when you join.
+- **What this list does not include:** photos, edits, EXIF, or your IP address. Original photos never leave your device.
+- **Who:** Resend, our email provider, acting as data processor.
+- **Legal basis:** your consent, given with the checkbox on the form (art. 6(1)(a) GDPR).
+- **How long:** until you unsubscribe, ask us to delete the email, or we no longer need it to tell you about the launch.
+- **Unsubscribe or deletion:** send a direct message on X to [@dev_coma](https://x.com/dev_coma).
 
 ## Affiliate links, donations and external sites
 
@@ -91,7 +103,7 @@ If we enable an advertising service in the future (for example, Google AdSense),
 
 ## International transfers
 
-Some of the providers above are based in the United States (Vercel, Hugging Face and, if you message us there, X). Where personal data is transferred outside the European Economic Area, the transfer relies on the European Commission's adequacy decision for the EU-US Data Privacy Framework, for providers certified under it, or on the Standard Contractual Clauses approved by the Commission.
+Some of the providers above are based in the United States (Vercel, Resend, Hugging Face and, if you message us there, X). Where personal data is transferred outside the European Economic Area, the transfer relies on the European Commission's adequacy decision for the EU-US Data Privacy Framework, for providers certified under it, or on the Standard Contractual Clauses approved by the Commission.
 
 <!-- TODO legal review: confirm the DPF certification or SCCs for each provider (Vercel, Hugging Face, X). -->
 
@@ -103,7 +115,7 @@ We do not sell, rent or share your data with anyone for their own purposes. Apar
 
 You can exercise your rights of **access, rectification, erasure, objection, restriction of processing and data portability** by sending a direct message on X to [@dev_coma](https://x.com/dev_coma). Please tell us which right you want to exercise; we may ask for information to verify your identity if needed. We will reply within one month.
 
-Bear in mind that we hold very little data that can be linked to you: your photos, edits and presets are only on your own device, and you can delete them yourself at any time.
+Bear in mind that we hold very little data that can be linked to you: your photos, edits and presets are only on your own device, and you can delete them yourself at any time. If you joined the Creator waitlist, we also hold the email you gave us, and you can ask us to delete it.
 
 If you believe your data has not been handled properly, you can lodge a complaint with the Spanish Data Protection Agency (Agencia Española de Protección de Datos, https://www.aepd.es) or with the supervisory authority of your country.
 

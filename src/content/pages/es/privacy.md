@@ -4,14 +4,14 @@ slug: privacidad
 title: "Política de privacidad"
 description: "Cómo trata Lightframes tus datos: tus fotos se editan en tu navegador y nunca se suben. Qué implican el alojamiento, las fuentes y las descargas de IA."
 h1: "Política de privacidad"
-updated: 2026-11-05
+updated: 2026-12-07
 schemaType: WebPage
 ---
 
 ## Resumen
 
 - **Tus fotos no salen de tu dispositivo.** Lightframes abre, decodifica y edita las imágenes dentro de tu navegador (WebAssembly y Web Workers). No se suben a nuestros servidores ni a los de terceros, y no tenemos acceso ni a tus fotos ni a tus ediciones.
-- **No hay cuentas de usuario, registro, formulario de contacto ni boletín.**
+- **No hay cuenta ni inicio de sesión.** El editor gratis no pide un correo. El único correo que recogemos es el de la lista de espera de Creator, descrita más abajo.
 - **Enlaces de afiliado de Amazon.** El editor y la página de equipo enlazan a Amazon.es. Como Afiliado de Amazon, obtengo ingresos por las compras adscritas que cumplen los requisitos aplicables. El enlace abre Amazon solo al hacer clic. Las tarjetas no cargan imágenes ni scripts de Amazon.
 - **El borrado de objetos** descarga su modelo de IA de Hugging Face la primera vez que lo usas; tus fotos no salen de tu dispositivo. Esa descarga, como cualquier otra, muestra tu dirección IP a Hugging Face. La eliminación de fondo, las máscaras de sujeto, la ampliación y el efecto de foto 3D descargan sus modelos desde lightframes.si, no desde otro servidor.
 - Como en cualquier web, al visitar Lightframes ciertos datos técnicos (principalmente tu dirección IP) llegan al proveedor de alojamiento. Las visitas se cuentan con Vercel Web Analytics, que no usa cookies y no recibe tus fotos. A continuación te explicamos cada caso.
@@ -72,9 +72,21 @@ Las tipografías de la web se sirven desde el propio dominio lightframes.si. Par
 
 ### 4. Si nos escribes
 
-No hay formulario de contacto. Si nos envías un mensaje directo en X ([@dev_coma](https://x.com/dev_coma)), usaremos tu nombre de usuario y el contenido del mensaje únicamente para responderte. Ese mensaje también lo trata X Corp. conforme a sus propias condiciones y política de privacidad. La base jurídica es tu propia solicitud y nuestro interés legítimo en atenderla (art. 6.1.f RGPD). Conservaremos la conversación mientras sea necesario para gestionarla y no más, salvo que la ley exija un plazo mayor.
+No hay un formulario de contacto general. Si nos envías un mensaje directo en X ([@dev_coma](https://x.com/dev_coma)), usaremos tu nombre de usuario y el contenido del mensaje únicamente para responderte. Ese mensaje también lo trata X Corp. conforme a sus propias condiciones y política de privacidad. La base jurídica es tu propia solicitud y nuestro interés legítimo en atenderla (art. 6.1.f RGPD). Conservaremos la conversación mientras sea necesario para gestionarla y no más, salvo que la ley exija un plazo mayor.
 
 Si abres una incidencia (*issue*) o una conversación en GitHub (https://github.com/joancomadran/lightframes), ese contenido es **público** y lo trata GitHub, Inc. conforme a sus propias condiciones y política de privacidad.
+
+### 5. Lista de espera de Creator
+
+Lightframes Creator es un plan de pago en desarrollo. No está a la venta, y apuntarte a la lista de espera no te cobra nada.
+
+- **Qué:** si reservas una plaza, guardamos tu correo, el plan que elegiste (mensual o anual) y el idioma de la página (inglés o español).
+- **Para qué:** solo para avisarte cuando se lance Creator. No enviamos un correo de confirmación al apuntarte.
+- **Qué no entra en esta lista:** fotos, ediciones, EXIF ni tu dirección IP. Las fotos originales no salen de tu dispositivo.
+- **Quién:** Resend, nuestro proveedor de correo, que actúa como encargado del tratamiento.
+- **Base jurídica:** tu consentimiento, dado con la casilla del formulario (art. 6.1.a RGPD).
+- **Cuánto tiempo:** hasta que te des de baja, pidas que borremos el correo o ya no lo necesitemos para avisarte del lanzamiento.
+- **Baja o supresión:** mensaje directo en X a [@dev_coma](https://x.com/dev_coma).
 
 ## Enlaces de afiliado, donaciones y sitios externos
 
@@ -91,7 +103,7 @@ Si en el futuro activamos un servicio de publicidad (por ejemplo, Google AdSense
 
 ## Transferencias internacionales
 
-Algunos de los proveedores citados tienen su sede en Estados Unidos (Vercel, Hugging Face y, si nos escribes por ahí, X). Cuando se transfieren datos personales fuera del Espacio Económico Europeo, la transferencia se ampara en la decisión de adecuación de la Comisión Europea relativa al Marco de Privacidad de Datos UE-EE. UU., en el caso de los proveedores adheridos a él, o en las cláusulas contractuales tipo aprobadas por la Comisión.
+Algunos de los proveedores citados tienen su sede en Estados Unidos (Vercel, Resend, Hugging Face y, si nos escribes por ahí, X). Cuando se transfieren datos personales fuera del Espacio Económico Europeo, la transferencia se ampara en la decisión de adecuación de la Comisión Europea relativa al Marco de Privacidad de Datos UE-EE. UU., en el caso de los proveedores adheridos a él, o en las cláusulas contractuales tipo aprobadas por la Comisión.
 
 <!-- TODO legal review: confirmar la adhesión al DPF o las CCT de cada proveedor (Vercel, Hugging Face, X). -->
 
@@ -103,7 +115,7 @@ No vendemos, alquilamos ni cedemos tus datos a terceros para sus propios fines. 
 
 Puedes ejercer tus derechos de **acceso, rectificación, supresión, oposición, limitación del tratamiento y portabilidad** enviándonos un mensaje directo en X a [@dev_coma](https://x.com/dev_coma). Indícanos qué derecho quieres ejercer; si fuera necesario, te pediremos información para verificar tu identidad. Te responderemos en el plazo de un mes.
 
-Ten en cuenta que apenas tratamos datos que puedan vincularse contigo: tus fotos, ediciones y *presets* solo están en tu propio dispositivo y puedes borrarlos tú mismo en cualquier momento.
+Ten en cuenta que apenas tratamos datos que puedan vincularse contigo: tus fotos, ediciones y *presets* solo están en tu propio dispositivo y puedes borrarlos tú mismo en cualquier momento. Si te apuntaste a la lista de espera de Creator, también conservamos el correo que nos diste, y puedes pedirnos que lo borremos.
 
 Si consideras que tus datos no se han tratado correctamente, puedes presentar una reclamación ante la Agencia Española de Protección de Datos (https://www.aepd.es) o ante la autoridad de control de tu país.
 

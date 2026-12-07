@@ -6257,6 +6257,49 @@ kbd {
   bottom: 0.75rem;
 }
 
+.creator-hint {
+  grid-column: 1 / -1;
+  display: flex;
+  align-items: center;
+  gap: 0.2rem;
+  width: auto;
+  max-width: none;
+  margin: 0;
+  padding: 0 0.35rem 0.2rem 0.15rem;
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+  text-align: left;
+}
+
+.creator-hint a {
+  flex: 1;
+  padding: 0.45rem 0;
+  color: var(--text);
+  font-size: 0.78rem;
+  line-height: 1.35;
+  text-decoration: underline;
+  text-underline-offset: 0.15em;
+}
+
+.creator-hint button {
+  flex: 0 0 auto;
+  min-width: 44px;
+  min-height: 44px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--text-muted);
+  font: 600 1.1rem/1 var(--font-ui);
+  cursor: pointer;
+}
+
+.creator-hint button:hover,
+.creator-hint button:focus-visible {
+  color: var(--text);
+  background: var(--bg-hover);
+}
+
 .stage--resume .preview--empty {
   padding-bottom: 8.5rem;
 }
