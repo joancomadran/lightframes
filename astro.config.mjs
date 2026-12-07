@@ -105,7 +105,7 @@ function waitlistDevRoute() {
             if (typeof value === 'string') headers.set(key, value)
             else if (Array.isArray(value)) headers.set(key, value.join(', '))
           }
-          const mod = await server.ssrLoadModule('/src/server/waitlist.ts')
+          const mod = await server.ssrLoadModule('/api/_lib/waitlist.ts')
           const request = new Request(new URL(req.url ?? '/api/waitlist', 'http://127.0.0.1'), {
             method: req.method,
             headers,

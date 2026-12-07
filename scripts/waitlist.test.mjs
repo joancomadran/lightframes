@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { handleWaitlist, resetWaitlistForTests } from '../src/server/waitlist.ts'
+import { handleWaitlist, resetWaitlistForTests } from '../api/_lib/waitlist.ts'
 import { includeInSitemap } from '../src/site/sitemapFilter.mjs'
 import { creator } from '../src/site/creator.ts'
 
@@ -137,6 +137,21 @@ test('a filled honeypot looks successful and stores nothing', async () => {
     },
   )
   assert.equal(response.status, 200)
+  assert.equal(called, false)
+})
+
+test('an invalid email is rejected even when Resend is not configured', async () => {
+  resetWaitlistForTests()
+  let called = false
+  const response = await handleWaitlist(signupRequest({ ...valid, email: 'not-an-email' }, '203.0.113.30'), {
+    env: {},
+    fetchImpl: async () => {
+      called = true
+      return jsonResponse(200, {})
+    },
+  })
+  assert.equal(response.status, 400)
+  assert.deepEqual(await response.json(), { ok: false, error: 'invalid' })
   assert.equal(called, false)
 })
 

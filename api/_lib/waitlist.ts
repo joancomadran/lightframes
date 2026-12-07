@@ -210,8 +210,6 @@ export async function handleWaitlist(
 ): Promise<Response> {
   if (request.method !== 'POST') return json(405, { ok: false, error: 'invalid' })
   if (!originAllowed(request)) return json(403, { ok: false, error: 'invalid' })
-  const config = waitlistConfig(deps.env)
-  if (!config) return json(503, { ok: false, error: 'unavailable' })
 
   let text = ''
   try {
@@ -236,6 +234,9 @@ export async function handleWaitlist(
   if (honeypotFilled(parsed)) return json(200, { ok: true })
   const signup = readSignup(parsed)
   if (!signup) return json(400, { ok: false, error: 'invalid' })
+
+  const config = waitlistConfig(deps.env)
+  if (!config) return json(503, { ok: false, error: 'unavailable' })
 
   try {
     const stored = await storeContact(deps.fetchImpl ?? fetch, config.apiKey, config.segmentId, signup)

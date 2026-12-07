@@ -1,4 +1,5 @@
-import { handleWaitlist } from '../src/server/waitlist'
+// `.js` is required: package.json is `"type": "module"`, and Vercel runs the compiled file as Node ESM.
+import { handleWaitlist } from './_lib/waitlist.js'
 
 /**
  * Vercel Function for the Creator waitlist.
