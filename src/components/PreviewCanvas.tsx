@@ -50,6 +50,7 @@ import type { Angles } from '../lib/upright'
 import { COARSE_QUERY, useMediaQuery } from '../hooks/useMediaQuery'
 import { useEditorLang } from '../hooks/useEditorLang'
 import type { SamplePhoto } from '../lib/files'
+import { sampleThumb } from '../lib/sampleThumbs'
 import { AppMark } from './AppMark'
 import { CropOverlay, type CropOverlayConfig } from './CropOverlay'
 import { DemoVideoDialog } from './DemoVideoDialog'
@@ -950,7 +951,15 @@ export function PreviewCanvas({
                   aria-label={copy.empty.openSample(sample.name)}
                   onClick={() => onOpenSample(sample.file)}
                 >
-                  <img src={`/samples/${sample.file}`} alt="" width={240} height={160} draggable={false} />
+                  {/* A small WebP thumb, not the full photo: this grid is the page's largest paint. */}
+                  <img
+                    src={sampleThumb(sample.file)}
+                    alt=""
+                    width={240}
+                    height={160}
+                    fetchPriority="high"
+                    draggable={false}
+                  />
                   <span>{sample.name}</span>
                 </button>
               </li>

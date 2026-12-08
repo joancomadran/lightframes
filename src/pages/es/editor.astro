@@ -2,6 +2,8 @@
 import '@fontsource-variable/bricolage-grotesque/opsz.css'
 import '@fontsource-variable/figtree'
 import EditorRoot from '../../EditorRoot'
+import { SAMPLE_PHOTOS } from '../../lib/files'
+import { sampleThumb } from '../../lib/sampleThumbs'
 import { SITE, absoluteUrl } from '../../site/config'
 import { ui } from '../../site/i18n'
 import { author, webApplication } from '../../site/schema'
@@ -20,6 +22,8 @@ const jsonLd = { '@context': 'https://schema.org', '@graph': [webApplication('es
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <link rel="manifest" href="/manifest.webmanifest" />
+    {/* The empty state's sample thumbs are its largest paint: fetch them before the island's JS runs. */}
+    {SAMPLE_PHOTOS.map((file) => <link rel="preload" as="image" type="image/webp" href={sampleThumb(file)} fetchpriority="high" />)}
     <meta
       name="viewport"
       content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content"
