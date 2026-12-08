@@ -494,7 +494,8 @@ export function trackSavedNoticeShown(): void {
 }
 
 export type CreatorSource = 'export' | 'footer' | 'direct'
-export type CreatorPlan = 'monthly' | 'yearly'
+/** The one-time Creator Pack. The earlier monthly/yearly subscription test is gone. */
+export type CreatorPlan = 'pack'
 
 /** Unknown values become `direct`, so a query string cannot add a new property. */
 export function creatorSource(value: string | null | undefined): CreatorSource {
@@ -510,7 +511,7 @@ export function trackCreatorCtaClick(source: string): void {
 }
 
 export function trackCreatorReserveSubmit(plan: string): void {
-  if (plan !== 'monthly' && plan !== 'yearly') return
+  if (plan !== 'pack') return
   emit('creator_reserve_submit', { plan })
 }
 

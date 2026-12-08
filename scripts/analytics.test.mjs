@@ -155,8 +155,8 @@ test('creator events keep only the source or the plan', () => {
   trackCreatorView('ada@example.com')
   trackCreatorCtaClick('export')
   trackCreatorCtaClick('direct')
+  trackCreatorReserveSubmit('pack')
   trackCreatorReserveSubmit('monthly')
-  trackCreatorReserveSubmit('yearly')
   trackCreatorReserveSubmit('lifetime')
   trackCreatorReserveSuccess()
   assert.deepEqual(events, [
@@ -164,11 +164,11 @@ test('creator events keep only the source or the plan', () => {
     { name: 'creator_view', props: { source: 'direct' } },
     { name: 'creator_cta_click', props: { source: 'export' } },
     { name: 'creator_cta_click', props: { source: 'direct' } },
-    { name: 'creator_reserve_submit', props: { plan: 'monthly' } },
-    { name: 'creator_reserve_submit', props: { plan: 'yearly' } },
+    { name: 'creator_reserve_submit', props: { plan: 'pack' } },
     { name: 'creator_reserve_success', props: undefined },
   ])
   const blob = JSON.stringify(events)
   assert.equal(blob.includes('ada@example.com'), false)
   assert.equal(blob.includes('lifetime'), false)
+  assert.equal(blob.includes('monthly'), false)
 })

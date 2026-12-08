@@ -17,16 +17,8 @@ export function creatorSourceFromLocation(search: string): CreatorSource {
   }
 }
 
-function selectedPlan(form: HTMLFormElement): CreatorPlan | null {
-  const monthly = form.elements.namedItem('plan')
-  if (monthly instanceof RadioNodeList) {
-    return monthly.value === 'monthly' || monthly.value === 'yearly' ? monthly.value : null
-  }
-  if (monthly instanceof HTMLInputElement && monthly.checked) {
-    return monthly.value === 'monthly' || monthly.value === 'yearly' ? monthly.value : null
-  }
-  return null
-}
+/** One offer on the page: the one-time Creator Pack. */
+const PLAN: CreatorPlan = 'pack'
 
 function emailLooksOk(value: string): boolean {
   if (value.length < 3 || value.length > 320 || value.includes(' ')) return false
@@ -56,7 +48,6 @@ function showSuccess(form: HTMLFormElement): void {
 async function send(form: HTMLFormElement): Promise<void> {
   const emailInput = form.elements.namedItem('email')
   const email = emailInput instanceof HTMLInputElement ? emailInput.value.trim() : ''
-  const plan = selectedPlan(form)
   const consent = form.elements.namedItem('consent')
   const agreed = consent instanceof HTMLInputElement && consent.checked
   const honey = form.elements.namedItem('company_website')
@@ -64,10 +55,6 @@ async function send(form: HTMLFormElement): Promise<void> {
 
   if (!emailLooksOk(email)) {
     showError(form, 'invalid')
-    return
-  }
-  if (!plan) {
-    showError(form, 'plan')
     return
   }
   if (!agreed) {
@@ -84,14 +71,14 @@ async function send(form: HTMLFormElement): Promise<void> {
     button.disabled = true
     button.setAttribute('aria-busy', 'true')
   }
-  trackCreatorReserveSubmit(plan)
+  trackCreatorReserveSubmit(PLAN)
   try {
     const response = await fetch('/api/waitlist', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
       body: JSON.stringify({
         email,
-        plan,
+        plan: PLAN,
         consent: true,
         language: form.getAttribute('data-lang') === 'es' ? 'es' : 'en',
         company_website: company,

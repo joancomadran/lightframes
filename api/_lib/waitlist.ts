@@ -1,5 +1,5 @@
 /**
- * Creator waitlist. Stores an email, plan choice and language on a Resend contact.
+ * Creator Pack waitlist. Stores an email, the plan (`pack`, the one-time pack) and language on a Resend contact.
  * Audiences are deprecated: the current API uses segments (`POST /contacts` plus `segments`).
  * Set `RESEND_API_KEY` and `RESEND_SEGMENT_ID`. `RESEND_AUDIENCE_ID` is not read.
  * The IP used for rate limiting stays in memory for this process and is never sent to Resend.
@@ -96,7 +96,7 @@ export function isWaitlistEmail(value: string): boolean {
 
 type Signup = {
   email: string
-  plan: 'monthly' | 'yearly'
+  plan: 'pack'
   language: 'en' | 'es'
 }
 
@@ -110,7 +110,7 @@ function readSignup(value: unknown): Signup | null {
   if (!value || typeof value !== 'object' || Array.isArray(value)) return null
   const record = value as Record<string, unknown>
   const email = typeof record.email === 'string' ? record.email.trim().toLowerCase() : ''
-  const plan = record.plan === 'monthly' || record.plan === 'yearly' ? record.plan : null
+  const plan = record.plan === 'pack' ? record.plan : null
   const language = record.language === 'es' ? 'es' : record.language === 'en' ? 'en' : null
   if (!plan || !language || record.consent !== true || !isWaitlistEmail(email)) return null
   return { email, plan, language }

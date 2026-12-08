@@ -1,5 +1,6 @@
 import type { SamplePhoto } from './files'
 import type { Lang } from '../site/i18n'
+import { creatorOffer } from '../site/creator'
 
 /** Editor copy follows the page route: English on /editor, Spanish on /es/editor. */
 export function editorLangFromLocation(pathname: string, htmlLang: string): Lang {
@@ -437,7 +438,7 @@ const en = {
     credit: 'Depth stays on this device. The model is loaded from Lightframes. No uploads.',
   },
   creator: {
-    hint: 'Creator is in development. Reserve a spot to sync presets across your devices.',
+    hint: `Like this look? The Creator Pack brings ${creatorOffer.looks} more. Reserve the ${creatorOffer.reservePrice} € price.`,
     dismiss: 'Dismiss',
   },
 }
@@ -876,7 +877,7 @@ const es: EditorCopy = {
     credit: 'La profundidad se queda en este dispositivo. El modelo se carga desde Lightframes. Sin subir nada.',
   },
   creator: {
-    hint: 'Creator está en desarrollo. Reserva tu plaza para sincronizar presets entre dispositivos.',
+    hint: `¿Te gusta el resultado? El Creator Pack trae ${creatorOffer.looks} looks. Reserva el precio de ${creatorOffer.reservePrice} €.`,
     dismiss: 'Cerrar',
   },
 }
