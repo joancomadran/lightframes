@@ -11,6 +11,7 @@ import {
   trackContinueCardContinue,
   trackContinueCardFresh,
   trackPhotoLoaded,
+  trackCreatorExportBlocked,
   trackPresetApplied,
   trackPresetsBackupExported,
   trackPresetsBackupImported,
@@ -38,6 +39,13 @@ import {
   freePackPresetLabel,
   isFreePackPreset,
 } from "../lib/freePackPresets";
+import {
+  CREATOR_PREVIEW_PRESETS,
+  creatorPreviewLabel,
+  creatorPreviewSlug,
+  hasPreviewLook,
+  isCreatorPreviewPreset,
+} from "../lib/creatorPreview";
 import type { ContinueOffer } from "../components/ContinueCard";
 import { useEditorLang } from "./useEditorLang";
 import { setSourceKey } from "../lib/cutout";
@@ -106,7 +114,11 @@ import {
 import { uid } from "../lib/uid";
 import { processBatchIndividually } from "../lib/processBatchIndividually.js";
 
-const ALL_SHIPPED_PRESETS = [...BUILTIN_PRESETS, ...FREE_PACK_PRESETS];
+const ALL_SHIPPED_PRESETS = [
+  ...BUILTIN_PRESETS,
+  ...FREE_PACK_PRESETS,
+  ...CREATOR_PREVIEW_PRESETS,
+];
 
 function coarseFileType(
   file: File,
@@ -121,8 +133,11 @@ function coarseFileType(
   return "other";
 }
 
-function presetAnalyticsKind(id: string): "builtin" | "saved" | "imported" | "free_pack" {
+function presetAnalyticsKind(
+  id: string,
+): "builtin" | "saved" | "imported" | "free_pack" | "creator_preview" {
   if (isBuiltinPreset(id)) return "builtin";
+  if (isCreatorPreviewPreset(id)) return "creator_preview";
   if (isFreePackPreset(id)) return "free_pack";
   if (id.startsWith("import:")) return "imported";
   return "saved";
@@ -315,7 +330,9 @@ export function useEditorSession({
 }: { keyboard?: boolean } = {}) {
   const { copy, lang } = useEditorLang();
   const presetLabel = (preset: { id: string; name: string }) =>
-    freePackPresetLabel(preset, lang);
+    isCreatorPreviewPreset(preset.id)
+      ? creatorPreviewLabel(preset, lang)
+      : freePackPresetLabel(preset, lang);
   // Other modes (the collage studio) turn the editor's shortcuts off.
   const keyboardRef = useRef(keyboard);
   useEffect(() => {
@@ -1103,6 +1120,10 @@ export function useEditorSession({
           delete blended.lens;
           delete blended.transform;
           Object.assign(blended, geometryOf(photo.edits));
+          // blendEdits starts clean, so any other preset drops an earlier preview mark.
+          // At 0% nothing of the look is on the photo, so nothing is held back.
+          if (isCreatorPreviewPreset(preset.id) && amount > 0)
+            blended.previewLook = creatorPreviewSlug(preset.id);
           return { ...photo, edits: blended };
         }),
       );
@@ -1141,6 +1162,16 @@ export function useEditorSession({
     );
     return { source, targets };
   }, [clipboard, photos, activeId, selectedIds]);
+  /** Of the photos an export would write, how many wear a Creator Pack preview look. */
+  const exportHeld = useMemo(() => {
+    const pool =
+      selectedIds.length > 0 ? selectedIds : activeId ? [activeId] : [];
+    const held = pool.filter((id) => {
+      const photo = photos.find((p) => p.id === id);
+      return photo ? hasPreviewLook(photo.edits) : false;
+    }).length;
+    return { total: pool.length, held };
+  }, [photos, activeId, selectedIds]);
   const pastePlanRef = useRef(pastePlan);
   useEffect(() => {
     pastePlanRef.current = pastePlan;
@@ -1192,6 +1223,10 @@ export function useEditorSession({
   const savePreset = useCallback((name: string) => {
     const photo = photosRef.current.find((p) => p.id === activeIdRef.current);
     if (!photo) return;
+    if (hasPreviewLook(photo.edits)) {
+      setStatus(copy.status.previewLookNoSave);
+      return;
+    }
     const preset = createPreset(name, photo.edits);
     setPresets((prev) => [preset, ...prev]);
     requestSavedNotice();
@@ -1206,11 +1241,16 @@ export function useEditorSession({
       !selectedPresetId ||
       isBuiltinPreset(selectedPresetId) ||
       isFreePackPreset(selectedPresetId) ||
+      isCreatorPreviewPreset(selectedPresetId) ||
       !activeIdRef.current
     )
       return;
     const photo = photosRef.current.find((p) => p.id === activeIdRef.current);
     if (!photo) return;
+    if (hasPreviewLook(photo.edits)) {
+      setStatus(copy.status.previewLookNoSave);
+      return;
+    }
     let updatedName = "";
     setPresets((prev) =>
       prev.map((preset) => {
@@ -1372,13 +1412,26 @@ export function useEditorSession({
 
   const runExport = useCallback(
     async (options: ExportOptions) => {
-      const targets =
+      const requested =
         selectedIdsRef.current.length > 0
           ? selectedIdsRef.current
           : activeIdRef.current
             ? [activeIdRef.current]
             : [];
-      if (targets.length === 0) return;
+      // Photos wearing a Creator Pack preview look stay behind; the dialog said so first.
+      const targets = requested.filter((id) => {
+        const photo = photosRef.current.find((p) => p.id === id);
+        return !photo || !hasPreviewLook(photo.edits);
+      });
+      const held = requested.length - targets.length;
+      if (held > 0) trackCreatorExportBlocked("editor", held);
+      if (targets.length === 0) {
+        if (held > 0) {
+          setExportOpen(false);
+          setStatus(copy.status.previewLookHeld(held));
+        }
+        return;
+      }
       if (options.upscale > 1) trackToolUsed("upscale");
       setExportOptions(options);
       setExportOpen(false);
@@ -1437,7 +1490,7 @@ export function useEditorSession({
           written.length === 1
             ? copy.status.exportedOne(saved)
             : copy.status.exportedZip(written.length, saved);
-        const message =
+        const upscaled =
           skipped === 0
             ? exported
             : copy.status.notUpscaled(
@@ -1445,6 +1498,8 @@ export function useEditorSession({
                 skipped,
                 targets.length,
               );
+        const message =
+          held > 0 ? copy.status.previewLookSkipped(upscaled, held) : upscaled;
         setStatus(message);
         showToast(message);
         trackExportCompleted(
@@ -1794,6 +1849,7 @@ export function useEditorSession({
     presets,
     selectedPresetId,
     presetIntensity,
+    exportHeld,
     clipboard,
     status,
     compareMode,

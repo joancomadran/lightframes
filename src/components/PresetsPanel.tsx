@@ -1,7 +1,9 @@
 import { useRef, useState, type ReactNode } from 'react'
 import { usePresetThumbnails, type ThumbGeometry } from '../hooks/usePresetThumbnails'
 import { useEditorLang } from '../hooks/useEditorLang'
-import { trackFreePackDownload } from '../lib/analytics'
+import { trackCreatorCtaClick, trackFreePackDownload } from '../lib/analytics'
+import { CREATOR_PREVIEW_PRESETS, creatorPreviewLabel, isCreatorPreviewPreset } from '../lib/creatorPreview'
+import { creatorPath } from '../site/creator'
 import { BUILTIN_PRESETS, isBuiltinPreset } from '../lib/builtinPresets'
 import { FREE_PACK_PRESETS, freePackPresetLabel, isFreePackPreset } from '../lib/freePackPresets'
 import { freePresetsPackPath, freePresetsPackZipUrl } from '../site/freePresetsPack'
@@ -18,6 +20,8 @@ type PresetTileProps = {
   onRemove: () => void
   onIntensityChange: (intensity: number) => void
   actions?: ReactNode
+  /** Short tag over the thumbnail, such as the Creator Pack's "Preview". */
+  badge?: string
   applyLabel: (name: string) => string
   removeLabel: (name: string) => string
   intensityLabel: (name: string) => string
@@ -34,6 +38,7 @@ function PresetTile({
   onRemove,
   onIntensityChange,
   actions,
+  badge,
   applyLabel,
   removeLabel,
   intensityLabel,
@@ -51,6 +56,15 @@ function PresetTile({
       >
         <span className="preset-grid__thumb">
           {thumb && <img src={thumb} alt="" draggable={false} />}
+          {badge && (
+            <span className="preset-grid__badge" aria-hidden="true">
+              <svg width="9" height="9" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                <rect x="5" y="11" width="14" height="10" rx="2" stroke="currentColor" strokeWidth="2.5" />
+                <path d="M8 11V8a4 4 0 0 1 8 0v3" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" />
+              </svg>
+              {badge}
+            </span>
+          )}
         </span>
         <span className="preset-grid__name">{preset.name}</span>
       </button>
@@ -127,13 +141,17 @@ export function PresetsPanel({
   const tx = copy.presets
   const [name, setName] = useState('')
   const fileRef = useRef<HTMLInputElement>(null)
-  const catalog = [...BUILTIN_PRESETS, ...FREE_PACK_PRESETS, ...presets]
+  const catalog = [...BUILTIN_PRESETS, ...FREE_PACK_PRESETS, ...CREATOR_PREVIEW_PRESETS, ...presets]
   const selected = catalog.find((p) => p.id === selectedPresetId) ?? null
-  const selectedIsLocked = Boolean(selected && (isBuiltinPreset(selected.id) || isFreePackPreset(selected.id)))
+  const selectedIsLocked = Boolean(
+    selected &&
+      (isBuiltinPreset(selected.id) || isFreePackPreset(selected.id) || isCreatorPreviewPreset(selected.id)),
+  )
   const canSave = Boolean(!disabled && name.trim())
   const canUpdate = Boolean(!disabled && selected && !selectedIsLocked)
   const builtinThumbs = usePresetThumbnails(BUILTIN_PRESETS, previewSrc, previewGeometry)
   const freePackThumbs = usePresetThumbnails(FREE_PACK_PRESETS, previewSrc, previewGeometry)
+  const creatorThumbs = usePresetThumbnails(CREATOR_PREVIEW_PRESETS, previewSrc, previewGeometry)
   const customThumbs = usePresetThumbnails(presets, previewSrc, previewGeometry)
   const tileLabels = {
     applyLabel: tx.apply,
@@ -292,6 +310,42 @@ export function PresetsPanel({
               {...tileLabels}
             />
           ))}
+        </ul>
+      </div>
+
+      <div className="preset-section">
+        <SectionHead title={tx.creatorPack} count={CREATOR_PREVIEW_PRESETS.length} />
+        <div className="preset-pack preset-pack--creator">
+          <p className="preset-pack__text">{tx.creatorText}</p>
+          <div className="preset-pack__actions">
+            <a
+              className="btn btn--sm preset-pack__download"
+              href={`${creatorPath[lang]}?source=presets`}
+              onClick={() => trackCreatorCtaClick('presets')}
+            >
+              {tx.creatorReserve}
+            </a>
+          </div>
+        </div>
+        <ul className="preset-grid" aria-label={tx.creatorPack}>
+          {CREATOR_PREVIEW_PRESETS.map((preset) => {
+            const labeled = { ...preset, name: creatorPreviewLabel(preset, lang) }
+            return (
+              <PresetTile
+                key={preset.id}
+                preset={labeled}
+                thumb={creatorThumbs[preset.id]}
+                selected={preset.id === selectedPresetId}
+                intensity={intensity}
+                disabled={disabled}
+                onApply={() => onApply(preset)}
+                onRemove={onRemove}
+                onIntensityChange={onIntensityChange}
+                badge={tx.creatorBadge}
+                {...tileLabels}
+              />
+            )
+          })}
         </ul>
       </div>
 

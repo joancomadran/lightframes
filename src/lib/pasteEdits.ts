@@ -82,5 +82,9 @@ export function pasteGroups(target: EditParams, source: EditParams, groups: Past
     if (!groups.includes(group.id)) continue
     for (const key of group.keys) assign(next, from, key)
   }
+  // A Creator Pack preview look travels with its colour and tone, not with crop or spot fixes.
+  if (from.previewLook && PASTE_GROUPS.some((g) => !g.local && g.id !== 'lens' && groups.includes(g.id))) {
+    next.previewLook = from.previewLook
+  }
   return next
 }

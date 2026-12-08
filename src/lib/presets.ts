@@ -172,6 +172,7 @@ export function withoutPhotoOnly(edits: EditParams): EditParams {
   const next = { ...cloneEdits(edits), heal: [], liquify: [], background: { ...DEFAULT_EDITS.background } }
   delete next.lens
   delete next.transform
+  delete next.previewLook
   return next
 }
 

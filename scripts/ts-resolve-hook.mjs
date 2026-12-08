@@ -10,5 +10,10 @@ export async function resolve(specifier, context, nextResolve) {
       return nextResolve(`${specifier}.js`, context)
     }
   }
+  // Vite imports JSON without an attribute; Node needs `type: 'json'` to load it.
+  if ((specifier.startsWith('.') || specifier.startsWith('/')) && specifier.endsWith('.json')) {
+    const resolved = await nextResolve(specifier, context)
+    return { ...resolved, importAttributes: { ...resolved.importAttributes, type: 'json' } }
+  }
   return nextResolve(specifier, context)
 }

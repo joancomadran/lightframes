@@ -10,7 +10,8 @@ import {
 
 type PackLook = (typeof pack.looks)[number]
 
-function mergeEdits(patch: PackLook['edits']): EditParams {
+/** Sparse look values from a pack JSON (only what differs from default) as full edits. */
+export function packLookEdits(patch: object): EditParams {
   const edits = cloneEdits(DEFAULT_EDITS)
   const { hsl, colorGrading, toneCurve, ...rest } = patch as PackLook['edits'] & {
     hsl?: Partial<EditParams['hsl']>
@@ -49,7 +50,7 @@ export const FREE_PACK_LOOKS = pack.looks.map((look) => ({
 export const FREE_PACK_PRESETS: Preset[] = pack.looks.map((look) => ({
   id: `freepack:${look.id}`,
   name: look.name,
-  edits: mergeEdits(look.edits),
+  edits: packLookEdits(look.edits),
   createdAt: '2026-11-05T00:00:00.000Z',
 }))
 

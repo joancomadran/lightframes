@@ -152,6 +152,10 @@ const en = {
     packText: 'Also a free download: these 8 looks as .xmp presets and .cube LUTs for other editors. CC0, no sign-up.',
     downloadZip: 'Download .xmp + .cube',
     packPage: 'What’s included',
+    creatorPack: 'Creator Pack · preview',
+    creatorText: `Try these looks from the Creator Pack on your photo. Exporting with them needs the pack, which is not out yet.`,
+    creatorReserve: `Reserve it for ${creatorOffer.reservePrice} €`,
+    creatorBadge: 'Preview',
     savePlaceholder: 'Save current edits as…',
     saveLabel: 'New preset name',
     save: 'Save',
@@ -212,6 +216,12 @@ const en = {
     opacity: 'Opacity',
     reset: 'Reset defaults',
     exportFiles: (n: number) => `Export ${n} files`,
+    heldOne: 'This photo uses a Creator Pack look you are previewing. Previews can’t be exported yet.',
+    heldAll: (n: number) => `These ${n} photos use a Creator Pack look you are previewing. Previews can’t be exported yet.`,
+    heldSome: (held: number, total: number) =>
+      `${held} of ${total} photos use a Creator Pack look you are previewing. They are left out of this export.`,
+    heldRemove: 'To export now, remove the look in Presets or pick another one.',
+    heldReserve: `Reserve the pack for ${creatorOffer.reservePrice} €`,
   },
   preview: {
     developingRaw: 'Developing RAW…',
@@ -371,6 +381,13 @@ const en = {
     pasteSelectTargets: 'Select other photos to paste to',
     pasted: (n: number) => `Pasted edits to ${n} photo${n === 1 ? '' : 's'}`,
     savedPreset: (name: string) => `Saved custom preset “${name}”`,
+    previewLookNoSave: 'A Creator Pack preview can’t be saved as your own preset',
+    previewLookHeld: (n: number) =>
+      n === 1
+        ? 'Not exported: the photo uses a Creator Pack preview look'
+        : `Not exported: ${n} photos use a Creator Pack preview look`,
+    previewLookSkipped: (message: string, n: number) =>
+      `${message} · ${n} left out (Creator Pack preview)`,
     updatedPreset: (name: string) => (name ? `Updated “${name}” with current edits` : 'Preset updated'),
     applied: (name: string, n: number) => `Applied “${name}” to ${n}`,
     removedNamed: (name: string) => `Removed “${name}”`,
@@ -440,6 +457,7 @@ const en = {
   creator: {
     hint: `Like this look? The Creator Pack brings ${creatorOffer.looks} more. Reserve the ${creatorOffer.reservePrice} € price.`,
     dismiss: 'Dismiss',
+    studioHeld: 'A photo here uses a Creator Pack preview look. Remove it in the editor to export.',
   },
 }
 
@@ -580,6 +598,10 @@ const es: EditorCopy = {
     packText: 'También en descarga gratis: estos 8 looks en presets .xmp y LUTs .cube para otros editores. CC0, sin registro.',
     downloadZip: 'Descargar .xmp + .cube',
     packPage: 'Qué incluye',
+    creatorPack: 'Creator Pack · vista previa',
+    creatorText: `Prueba estos looks del Creator Pack en tu foto. Para exportar con ellos hace falta el pack, que aún no ha salido.`,
+    creatorReserve: `Resérvalo por ${creatorOffer.reservePrice} €`,
+    creatorBadge: 'Vista previa',
     savePlaceholder: 'Guardar como preset…',
     saveLabel: 'Nombre del preset nuevo',
     save: 'Guardar',
@@ -640,6 +662,12 @@ const es: EditorCopy = {
     opacity: 'Opacidad',
     reset: 'Restaurar',
     exportFiles: (n) => `Exportar ${n} archivos`,
+    heldOne: 'Esta foto lleva un look del Creator Pack en vista previa. Las vistas previas aún no se pueden exportar.',
+    heldAll: (n) => `Estas ${n} fotos llevan un look del Creator Pack en vista previa. Las vistas previas aún no se pueden exportar.`,
+    heldSome: (held, total) =>
+      `${held} de ${total} fotos llevan un look del Creator Pack en vista previa. Se quedan fuera de esta exportación.`,
+    heldRemove: 'Para exportar ya, quita el look en Preajustes o elige otro.',
+    heldReserve: `Reserva el pack por ${creatorOffer.reservePrice} €`,
   },
   preview: {
     developingRaw: 'Revelando RAW…',
@@ -811,6 +839,12 @@ const es: EditorCopy = {
     pasteSelectTargets: 'Selecciona otras fotos para pegar',
     pasted: (n) => (n === 1 ? 'Ajustes pegados en 1 foto' : `Ajustes pegados en ${n} fotos`),
     savedPreset: (name) => `Preset propio «${name}» guardado`,
+    previewLookNoSave: 'Una vista previa del Creator Pack no se puede guardar como preset propio',
+    previewLookHeld: (n) =>
+      n === 1
+        ? 'Sin exportar: la foto lleva un look del Creator Pack en vista previa'
+        : `Sin exportar: ${n} fotos llevan un look del Creator Pack en vista previa`,
+    previewLookSkipped: (message, n) => `${message} · ${n} fuera (vista previa del Creator Pack)`,
     updatedPreset: (name) => (name ? `«${name}» actualizado con los ajustes actuales` : 'Preset actualizado'),
     applied: (name, n) => `«${name}» aplicado a ${n}`,
     removedNamed: (name) => `«${name}» quitado`,
@@ -879,6 +913,7 @@ const es: EditorCopy = {
   creator: {
     hint: `¿Te gusta el resultado? El Creator Pack trae ${creatorOffer.looks} looks. Reserva el precio de ${creatorOffer.reservePrice} €.`,
     dismiss: 'Cerrar',
+    studioHeld: 'Una foto de aquí lleva un look del Creator Pack en vista previa. Quítalo en el editor para exportar.',
   },
 }
 

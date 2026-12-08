@@ -981,6 +981,7 @@ export default function App() {
         open={session.exportOpen}
         initial={session.exportOptions}
         selectionCount={Math.max(1, session.selectedIds.length)}
+        held={session.exportHeld.held}
         onClose={() => session.setExportOpen(false)}
         onExport={session.runExport}
       />

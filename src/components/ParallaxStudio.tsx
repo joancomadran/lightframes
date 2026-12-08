@@ -5,7 +5,8 @@ import { Slider } from './Slider'
 import { loadExportSource } from '../hooks/useEditorSession'
 import { downloadBlob } from '../lib/files'
 import { exportEditedImage } from '../lib/renderPipeline'
-import { trackParallaxExported, trackToolUsed } from '../lib/analytics'
+import { trackCreatorExportBlocked, trackParallaxExported, trackToolUsed } from '../lib/analytics'
+import { hasPreviewLook } from '../lib/creatorPreview'
 import { encodeGif, encodeMp4 } from '../lib/parallaxExport'
 import {
   GIF_FPS,
@@ -222,6 +223,11 @@ export function ParallaxStudio({ photo, photoCount, phone, filmstrip, onNotify, 
         onNotify(current ? tx.notReady : tx.needPhoto)
         return
       }
+      if (hasPreviewLook(current.edits)) {
+        trackCreatorExportBlocked('parallax', 1)
+        onNotify(copy.creator.studioHeld)
+        return
+      }
       const settings = settingsRef.current
       const frame = PARALLAX_ASPECTS[settings.aspect]
       const size = format === 'gif' ? gifSize(frame.width, frame.height) : frame
@@ -299,7 +305,7 @@ export function ParallaxStudio({ photo, photoCount, phone, filmstrip, onNotify, 
         setExporting(false)
       }
     },
-    [applyLive, onNotify, phase, tx],
+    [applyLive, onNotify, phase, tx, copy],
   )
 
   useEffect(() => {

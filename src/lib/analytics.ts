@@ -378,7 +378,9 @@ export function trackExportFailed(format: string, reason: ExportFailReason): voi
   emit('export_failed', { format, reason })
 }
 
-export function trackPresetApplied(kind: 'builtin' | 'saved' | 'imported' | 'free_pack'): void {
+export function trackPresetApplied(
+  kind: 'builtin' | 'saved' | 'imported' | 'free_pack' | 'creator_preview',
+): void {
   emit('preset_applied', { kind })
 }
 
@@ -493,13 +495,24 @@ export function trackSavedNoticeShown(): void {
   emit('saved_notice_shown', visitOnly())
 }
 
-export type CreatorSource = 'export' | 'footer' | 'direct'
+export type CreatorSource = 'export' | 'footer' | 'direct' | 'presets' | 'export_lock'
 /** The one-time Creator Pack. The earlier monthly/yearly subscription test is gone. */
 export type CreatorPlan = 'pack'
 
 /** Unknown values become `direct`, so a query string cannot add a new property. */
 export function creatorSource(value: string | null | undefined): CreatorSource {
-  return value === 'export' || value === 'footer' || value === 'direct' ? value : 'direct'
+  return value === 'export' ||
+    value === 'footer' ||
+    value === 'direct' ||
+    value === 'presets' ||
+    value === 'export_lock'
+    ? value
+    : 'direct'
+}
+
+/** An export (editor, collage, carousel or loop) held back because photos wear a Creator Pack preview look. */
+export function trackCreatorExportBlocked(where: 'editor' | 'collage' | 'carousel' | 'parallax', photos: number): void {
+  emit('creator_export_blocked', { where, photos: batchSizeBucket(photos) })
 }
 
 export function trackCreatorView(source: string): void {

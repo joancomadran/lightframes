@@ -14,7 +14,8 @@ import {
   type CarouselFrame,
   type CarouselTemplateId,
 } from '../lib/carousel'
-import { trackCarouselExported, trackToolUsed } from '../lib/analytics'
+import { trackCarouselExported, trackCreatorExportBlocked, trackToolUsed } from '../lib/analytics'
+import { hasPreviewLook } from '../lib/creatorPreview'
 import { MAX_ZOOM, MIN_ZOOM, aspectById, cellDrawSize, coverOverflow, coverWindow, screenPanDelta } from '../lib/collage'
 import type { PhotoSession } from '../types/edits'
 import { stepRotate } from '../types/edits'
@@ -307,7 +308,7 @@ export function CarouselStudio({ photos, doc, onChange, onFormatChange, onOpen, 
   const stripRef = useRef<HTMLDivElement>(null)
   const dragRef = useRef<Drag | null>(null)
   const [stageSize, setStageSize] = useState({ w: 0, h: 0 })
-  const { strings: tx } = useEditorLang()
+  const { strings: tx, copy } = useEditorLang()
   const exportMessages = useMemo(
     () => ({
       exportedOne: tx.exportedOne,
@@ -589,6 +590,14 @@ export function CarouselStudio({ photos, doc, onChange, onFormatChange, onOpen, 
       onNotify(tx.addCarouselPhotos, 'error')
       return
     }
+    const held = new Set(
+      current.frames.filter((f) => hasPreviewLook(photoById.get(f.photoId)!.edits)).map((f) => f.photoId),
+    )
+    if (held.size > 0) {
+      trackCreatorExportBlocked('carousel', held.size)
+      onNotify(copy.creator.studioHeld, 'error')
+      return
+    }
     trackToolUsed('carousel')
     const photoCount = new Set(current.frames.map((frame) => frame.photoId)).size
     void run(async (onProgress) => {
@@ -596,7 +605,7 @@ export function CarouselStudio({ photos, doc, onChange, onFormatChange, onOpen, 
       if (blobs.length > 0) trackCarouselExported(blobs.length, photoCount, 'jpeg')
       return blobs.map((blob, i) => new File([blob], slideFileName('carousel', i, blobs.length), { type: 'image/jpeg' }))
     })
-  }, [doc, photoById, onNotify, run, tx.addCarouselPhotos])
+  }, [doc, photoById, onNotify, run, tx.addCarouselPhotos, copy])
 
   useEffect(() => {
     if (!apiRef) return

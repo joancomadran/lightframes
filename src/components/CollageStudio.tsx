@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties } from 'react'
-import { trackCollageExported, trackToolUsed } from '../lib/analytics'
+import { trackCollageExported, trackCreatorExportBlocked, trackToolUsed } from '../lib/analytics'
+import { hasPreviewLook } from '../lib/creatorPreview'
 import { COARSE_QUERY, PHONE_QUERY, useMediaQuery } from '../hooks/useMediaQuery'
 import { useSheetSwipe } from '../hooks/useSheetSwipe'
 import {
@@ -212,7 +213,7 @@ export function CollageStudio({ photos, doc, onChange, onFormatChange, onOpen, o
   const [activeSlideId, setActiveSlideId] = useState(doc.slides[0]?.id ?? '')
   const [selectedCell, setSelectedCell] = useState<number | null>(null)
   const [dropTarget, setDropTarget] = useState<number | null>(null)
-  const { strings: tx } = useEditorLang()
+  const { strings: tx, copy } = useEditorLang()
   const exportMessages = useMemo(
     () => ({
       exportedOne: tx.exportedOne,
@@ -450,6 +451,25 @@ export function CollageStudio({ photos, doc, onChange, onFormatChange, onOpen, o
     [doc, exportSettings, onNotify, photoById, tx.canvasLimited],
   )
 
+  /** True, after telling the user, when a slide holds a photo with a Creator Pack preview look. */
+  const holdsPreviewLook = useCallback(
+    (slides: typeof doc.slides) => {
+      const held = new Set(
+        slides.flatMap((s) =>
+          visibleCells(s)
+            .map((c) => (c.photoId ? photoById.get(c.photoId) : undefined))
+            .filter((photo) => photo && hasPreviewLook(photo.edits))
+            .map((photo) => photo!.id),
+        ),
+      )
+      if (held.size === 0) return false
+      trackCreatorExportBlocked('collage', held.size)
+      onNotify(copy.creator.studioHeld, 'error')
+      return true
+    },
+    [photoById, onNotify, copy],
+  )
+
   const exportSlides = useCallback(
     (onlyCurrent = false) => {
       if (onlyCurrent) {
@@ -457,6 +477,7 @@ export function CollageStudio({ photos, doc, onChange, onFormatChange, onOpen, o
           onNotify(tx.slideEmpty, 'error')
           return
         }
+        if (holdsPreviewLook([slide])) return
         trackToolUsed('collage')
         void run((onProgress) => renderExportFiles([slide], onProgress), {
           onSuccess: (files) => onNotify(files.length > 1 ? tx.exportedZip(files.length) : tx.exportedOne),
@@ -470,12 +491,13 @@ export function CollageStudio({ photos, doc, onChange, onFormatChange, onOpen, o
         onNotify(tx.addPhotosFirst, 'error')
         return
       }
+      if (holdsPreviewLook(slides)) return
       trackToolUsed('collage')
       void run((onProgress) => renderExportFiles(slides, onProgress), {
         onSuccess: (files) => onNotify(files.length > 1 ? tx.exportedZip(files.length) : tx.exportedOne),
       })
     },
-    [doc, onNotify, photoById, renderExportFiles, run, slide, slideHasPhotos, tx],
+    [doc, holdsPreviewLook, onNotify, photoById, renderExportFiles, run, slide, slideHasPhotos, tx],
   )
 
   useEffect(() => {

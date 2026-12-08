@@ -310,6 +310,12 @@ export type EditParams = {
   lens?: LensCorrection
   /** Upright and manual perspective. Missing means none. */
   transform?: PerspectiveTransform
+  /**
+   * Slug of a Creator Pack look the photo is only previewing. Set when such a look is
+   * applied and kept through slider tweaks, undo, paste and session restore; it blocks
+   * export until the pack is unlocked. Missing means the photo is free to export.
+   */
+  previewLook?: string
 }
 
 export type BasicEditKey = Exclude<
@@ -327,6 +333,7 @@ export type BasicEditKey = Exclude<
   | 'colorGrading'
   | 'lens'
   | 'transform'
+  | 'previewLook'
 >
 
 export type Preset = {

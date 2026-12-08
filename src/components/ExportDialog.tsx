@@ -1,6 +1,8 @@
 import { useState } from 'react'
 import { useEditorLang } from '../hooks/useEditorLang'
 import { preloadModel } from '../lib/ai'
+import { trackCreatorCtaClick } from '../lib/analytics'
+import { creatorPath } from '../site/creator'
 import {
   DEFAULT_EXPORT_OPTIONS,
   type ExportFormat,
@@ -15,6 +17,8 @@ type ExportDialogProps = {
   open: boolean
   initial: ExportOptions
   selectionCount: number
+  /** Photos in this export that wear a Creator Pack preview look; they are left out. */
+  held?: number
   onClose: () => void
   onExport: (options: ExportOptions) => void
 }
@@ -52,8 +56,8 @@ function presetFor(options: ExportOptions, presets: SizePreset[]): string {
   return match?.id ?? 'custom'
 }
 
-export function ExportDialog({ open, initial, selectionCount, onClose, onExport }: ExportDialogProps) {
-  const { copy } = useEditorLang()
+export function ExportDialog({ open, initial, selectionCount, held = 0, onClose, onExport }: ExportDialogProps) {
+  const { lang, copy } = useEditorLang()
   const ex = copy.export
   const sizePresets: SizePreset[] = [
     { ...SIZE_PRESETS[0]!, label: ex.original, detail: ex.originalDetail },
@@ -70,6 +74,7 @@ export function ExportDialog({ open, initial, selectionCount, onClose, onExport 
 
   if (!open) return null
   const preset = presetFor(options, sizePresets)
+  const exportable = Math.max(0, selectionCount - held)
 
   return (
     <div className="modal" role="dialog" aria-modal="true" aria-label={ex.dialog}>
@@ -81,6 +86,26 @@ export function ExportDialog({ open, initial, selectionCount, onClose, onExport 
             {ex.close}
           </button>
         </div>
+
+        {held > 0 && (
+          <div className="export-held" role="status">
+            <p className="export-held__text">
+              {selectionCount === 1
+                ? ex.heldOne
+                : held === selectionCount
+                  ? ex.heldAll(held)
+                  : ex.heldSome(held, selectionCount)}{' '}
+              {ex.heldRemove}
+            </p>
+            <a
+              className="btn btn--sm export-held__cta"
+              href={`${creatorPath[lang]}?source=export_lock`}
+              onClick={() => trackCreatorCtaClick('export_lock')}
+            >
+              {ex.heldReserve}
+            </a>
+          </div>
+        )}
 
         <div className="export-section">
           <h3 className="adjust-group__title">{ex.size}</h3>
@@ -275,8 +300,13 @@ export function ExportDialog({ open, initial, selectionCount, onClose, onExport 
           <button type="button" className="btn" onClick={() => setOptions(DEFAULT_EXPORT_OPTIONS)}>
             {ex.reset}
           </button>
-          <button type="button" className="btn btn--accent" onClick={() => onExport(options)}>
-            {selectionCount > 1 ? ex.exportFiles(selectionCount) : ex.title}
+          <button
+            type="button"
+            className="btn btn--accent"
+            disabled={exportable === 0}
+            onClick={() => onExport(options)}
+          >
+            {exportable > 1 ? ex.exportFiles(exportable) : ex.title}
           </button>
         </div>
       </div>

@@ -1,0 +1,101 @@
+{
+  "status": "draft: placeholder looks until the real Creator Pack looks replace them",
+  "license": "All rights reserved. Preview only; not covered by the MIT license of the code.",
+  "looks": [
+    {
+      "id": "warm-film",
+      "name": "Warm Film",
+      "nameEs": "Película cálida",
+      "edits": {
+        "exposure": 0.1,
+        "contrast": -10,
+        "highlights": -30,
+        "shadows": 15,
+        "whites": -15,
+        "blacks": 20,
+        "temperature": 14,
+        "tint": 4,
+        "vibrance": -6,
+        "saturation": -8,
+        "grain": 22,
+        "hsl": {
+          "greens": { "hue": 18, "saturation": -25, "luminance": -6 },
+          "blues": { "hue": -8, "saturation": -18, "luminance": 0 }
+        },
+        "colorGrading": {
+          "shadows": { "hue": 30, "saturation": 14, "luminance": 0 },
+          "highlights": { "hue": 45, "saturation": 10, "luminance": 0 }
+        }
+      }
+    },
+    {
+      "id": "nordic-matte",
+      "name": "Nordic Matte",
+      "nameEs": "Mate nórdico",
+      "edits": {
+        "exposure": 0.2,
+        "contrast": -18,
+        "highlights": -20,
+        "shadows": 25,
+        "whites": -10,
+        "blacks": 28,
+        "temperature": -12,
+        "tint": -2,
+        "vibrance": -10,
+        "saturation": -24,
+        "clarity": -6,
+        "colorGrading": {
+          "shadows": { "hue": 210, "saturation": 12, "luminance": 0 }
+        }
+      }
+    },
+    {
+      "id": "teal-dusk",
+      "name": "Teal Dusk",
+      "nameEs": "Crepúsculo turquesa",
+      "edits": {
+        "exposure": -0.1,
+        "contrast": 14,
+        "highlights": -32,
+        "shadows": 18,
+        "blacks": -6,
+        "vibrance": 14,
+        "saturation": -8,
+        "hsl": {
+          "oranges": { "hue": -4, "saturation": 8, "luminance": 6 },
+          "blues": { "hue": -18, "saturation": 6, "luminance": -10 },
+          "greens": { "hue": 35, "saturation": -20, "luminance": 0 }
+        },
+        "colorGrading": {
+          "shadows": { "hue": 185, "saturation": 32, "luminance": 0 },
+          "highlights": { "hue": 34, "saturation": 22, "luminance": 0 }
+        },
+        "vignette": -12
+      }
+    },
+    {
+      "id": "desert-bloom",
+      "name": "Desert Bloom",
+      "nameEs": "Desierto en flor",
+      "edits": {
+        "exposure": 0.15,
+        "contrast": 6,
+        "highlights": -18,
+        "shadows": 12,
+        "whites": 4,
+        "temperature": 24,
+        "tint": 10,
+        "vibrance": 18,
+        "saturation": -2,
+        "hsl": {
+          "oranges": { "hue": 4, "saturation": 12, "luminance": 8 },
+          "yellows": { "hue": -10, "saturation": -10, "luminance": 4 },
+          "magentas": { "hue": -6, "saturation": 10, "luminance": 0 }
+        },
+        "colorGrading": {
+          "midtones": { "hue": 25, "saturation": 10, "luminance": 0 }
+        }
+      }
+    }
+  ]
+}
