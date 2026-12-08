@@ -58,8 +58,8 @@ export const creator = {
         text: 'Lightframes, Lightroom, Camera Raw, DaVinci Resolve, Premiere, Final Cut and any app that opens LUTs.',
       },
       {
-        title: 'Updates included',
-        text: 'New looks added to the pack come to you at no extra cost.',
+        title: 'Personal and commercial use',
+        text: 'Use the looks in your own posts and in client work. The only thing you cannot do is resell or share the files.',
       },
     ],
     tryTitle: 'Try the style today, for free',
@@ -101,7 +101,7 @@ export const creator = {
       },
       {
         q: 'How is it different from the free pack?',
-        a: `The free pack has 8 looks under CC0. The Creator Pack has ${looks}, covers more kinds of light and subjects, and gets new looks over time.`,
+        a: `The free pack has 8 looks under CC0. The Creator Pack has ${looks}, covers more kinds of light and subjects, and you can use it in client work.`,
       },
       {
         q: 'Will my photos be uploaded?',
@@ -144,8 +144,8 @@ export const creator = {
         text: 'Lightframes, Lightroom, Camera Raw, DaVinci Resolve, Premiere, Final Cut y cualquier app que abra LUTs.',
       },
       {
-        title: 'Actualizaciones incluidas',
-        text: 'Los looks nuevos que se añadan al pack te llegan sin pagar más.',
+        title: 'Uso personal y comercial',
+        text: 'Usa los looks en tus publicaciones y en trabajos para clientes. Lo único que no puedes es revender ni compartir los archivos.',
       },
     ],
     tryTitle: 'Prueba el estilo hoy, gratis',
@@ -187,7 +187,7 @@ export const creator = {
       },
       {
         q: '¿En qué se diferencia del pack gratis?',
-        a: `El pack gratis tiene 8 looks con licencia CC0. El Creator Pack tiene ${looks}, cubre más tipos de luz y de temas, y suma looks nuevos con el tiempo.`,
+        a: `El pack gratis tiene 8 looks con licencia CC0. El Creator Pack tiene ${looks}, cubre más tipos de luz y de temas, y puedes usarlo en trabajos para clientes.`,
       },
       {
         q: '¿Se suben mis fotos?',
