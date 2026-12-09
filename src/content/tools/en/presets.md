@@ -2,7 +2,7 @@
 key: presets
 slug: photo-presets
 title: "Free Photo Presets Online — Import Lightroom XMP"
-description: "Apply free photo presets online, including Lightroom and Camera Raw .xmp presets. Save your own, set intensity from 0 to 100% and import .cube LUTs. No upload."
+description: "Apply Lightroom .xmp presets and .cube LUTs to your photos online, free. Save your own looks, set intensity 0-100% and batch-apply them. No uploads."
 h1: "Free photo presets: create, import and apply them in your browser"
 lead: "Lightframes lets you save any edit as a custom preset, apply it to one photo or a whole selection, and dial its intensity from 0 to 100%. You can import Lightroom and Camera Raw .xmp presets, JSON presets and .cube LUTs and back them up as JSON, all free in the browser with nothing uploaded."
 label: "Photo presets"
