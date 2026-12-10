@@ -6,7 +6,7 @@ description: "Adobe lista Lightroom para Windows y macOS, no para Linux. Lightfr
 h1: "Lightroom para Linux"
 lead: "No: los requisitos de escritorio que publica Adobe para Lightroom listan Windows y macOS, no Linux. Abre Lightframes en Firefox o Chrome para presets .xmp, LUTs .cube y una sesión RAW en el navegador, sin subir nada. Instala darktable si quieres una biblioteca nativa, OpenCL y un flujo por módulos."
 order: 3
-updated: 2026-12-10
+updated: 2026-11-24
 faq:
   - q: "¿Hay un Lightroom oficial para Linux?"
     a: "No. Los requisitos de escritorio que publica Adobe para Lightroom listan Windows y macOS, no una build de Linux ([requisitos del sistema](https://helpx.adobe.com/lightroom-cc/system-requirements.html))."
@@ -17,7 +17,7 @@ faq:
   - q: "¿Me conviene instalar darktable?"
     a: "Instálalo si quieres catálogo, disparo conectado y el revelado de escritorio. Es GPL, versión 3 o posterior, y su FAQ dice que los presets de Lightroom no son compatibles. La build Flatpak, a septiembre de 2026, no incluye las funciones de IA de darktable."
   - q: "¿Hay Lightroom de escritorio para Linux?"
-    a: "Los requisitos de Lightroom listan Windows y macOS para la app de escritorio, no Linux. En 2026 hay guías no oficiales de Wine para Lightroom CC y Lightroom Classic; qué funciona, qué falla y el resto de opciones está en [Lightroom en Linux](/es/blog/lightroom-en-linux). Lightroom en la web aparece aparte en la página de acceso web y móvil de Adobe (https://helpx.adobe.com/creative-cloud/policy-pricing/cc-app-web-mobile-access.html)."
+    a: "Los requisitos de Lightroom listan Windows y macOS para la app de escritorio, no Linux. Lightroom en la web aparece aparte en la página de acceso web y móvil de Adobe (https://helpx.adobe.com/creative-cloud/policy-pricing/cc-app-web-mobile-access.html)."
   - q: "¿Puedo exportar por lotes desde el navegador?"
     a: "Sí. Selecciona fotos, pega ajustes o aplica un preset y exporta un ZIP de JPEG, PNG o WebP. No hay un catálogo a largo plazo en el navegador; la sesión es IndexedDB en ese equipo."
 ---
