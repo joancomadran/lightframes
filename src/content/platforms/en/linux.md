@@ -6,7 +6,7 @@ description: "Adobe lists Lightroom desktop for Windows and macOS, not Linux. Li
 h1: "Lightroom for Linux"
 lead: "No: Adobe’s published desktop requirements for Lightroom list Windows and macOS, not Linux. Open Lightframes in Firefox or Chrome for .xmp presets, .cube LUTs and a RAW session in the browser, with nothing uploaded. Install darktable when you want a native library, OpenCL and a module pipeline."
 order: 3
-updated: 2026-11-24
+updated: 2026-12-10
 faq:
   - q: "Is there an official Lightroom for Linux?"
     a: "No. Adobe’s published desktop requirements for Lightroom list Windows and macOS, not a Linux build ([system requirements](https://helpx.adobe.com/lightroom-cc/system-requirements.html))."
@@ -17,7 +17,7 @@ faq:
   - q: "Should I install darktable instead?"
     a: "Install it if you want a catalogue, tethered shooting and the desktop pipeline. It is GPL, version 3 or later, and its FAQ says presets from Lightroom are not compatible. The Flatpak build, as of September 2026, does not include darktable’s AI features."
   - q: "Is there a Lightroom desktop app for Linux?"
-    a: "The Lightroom system requirements list Windows and macOS for the desktop app, not Linux. Lightroom on the web is a separate listing on Adobe’s web and mobile access page (https://helpx.adobe.com/creative-cloud/policy-pricing/cc-app-web-mobile-access.html)."
+    a: "The Lightroom system requirements list Windows and macOS for the desktop app, not Linux. Unofficial community Wine guides for Lightroom CC and Lightroom Classic exist as of 2026; what works, what breaks, and the other options are in [Lightroom on Linux](/blog/lightroom-on-linux). Lightroom on the web is a separate listing on Adobe’s web and mobile access page (https://helpx.adobe.com/creative-cloud/policy-pricing/cc-app-web-mobile-access.html)."
   - q: "Can I batch-export from the browser?"
     a: "Yes. Select photos, paste edits or apply a preset, and export a ZIP of JPEG, PNG or WebP files. There is no long-term catalogue in the browser; the session is IndexedDB on that machine."
 ---
