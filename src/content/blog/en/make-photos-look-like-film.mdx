@@ -4,8 +4,17 @@ slug: make-photos-look-like-film
 title: "Free Film Look in Your Browser — No Upload"
 description: "Make photos look like film for free in your browser. Nothing is uploaded. Lift the blacks, add grain, or start from the free presets and LUTs pack."
 h1: "How to make digital photos look like film"
+faq:
+  - q: "Can I add halation or bloom?"
+    a: "Lightframes has no dedicated halation or bloom control. You can get the rest of the look (fade, colour, grain, vignette) with the steps above."
+  - q: "Can I use film presets I already own?"
+    a: "If they're .xmp presets from Lightroom or Camera Raw, yes: import them in the Presets tab and Lightframes maps their develop settings, including tone curves, colour grading and grain, onto its own sliders. Camera profiles, lens corrections and masks aren't imported, so some looks will differ. Lightroom and Camera Raw are trademarks of Adobe; Lightframes is independent and not affiliated with Adobe. Details in [photo presets](/tools/photo-presets) and [using XMP without Lightroom](/xmp-presets-without-lightroom)."
+  - q: "Does it work on a phone?"
+    a: "Yes, the editor works on phones and tablets, and the film filters and grain work the same way. Large RAW files are more comfortable on a laptop."
+  - q: "Is it free, and is my photo uploaded?"
+    a: "It's free, with no account, and nothing is uploaded: the photo is edited and exported inside your browser. Lightframes is open source under the MIT licence ([GitHub](https://github.com/joancomadran/lightframes))."
 published: 2026-10-22
-updated: 2026-11-11
+updated: 2026-12-10
 author: Lightframes
 tags: ["film", "guides"]
 tools: ["presets", "lut", "raw-editor", "batch"]
@@ -88,20 +97,6 @@ A film look matters most when a series or a feed looks like it was shot on the s
 - **Fading the blacks and then crushing them again.** Raising **Contrast** or lowering **Blacks** after the matte curve undoes the fade. Shape contrast in the midtones of the curve instead.
 - **Over-tinting skin.** Strong colour in **Mids** turns faces green or orange. Check skin with the before/after view.
 - **Using log-to-Rec.709 video LUTs on photos.** LUTs built for flat log footage expect a flat input, so on a normal photo they look far too contrasty.
-
-## Common questions
-
-**Can I add halation or bloom?**
-Lightframes has no dedicated halation or bloom control. You can get the rest of the look (fade, colour, grain, vignette) with the steps above.
-
-**Can I use film presets I already own?**
-If they're `.xmp` presets from Lightroom or Camera Raw, yes: import them in the Presets tab and Lightframes maps their develop settings, including tone curves, colour grading and grain, onto its own sliders. Camera profiles, lens corrections and masks aren't imported, so some looks will differ. Lightroom and Camera Raw are trademarks of Adobe; Lightframes is independent and not affiliated with Adobe. Details in [photo presets](/tools/photo-presets) and [using XMP without Lightroom](/xmp-presets-without-lightroom).
-
-**Does it work on a phone?**
-Yes, the editor works on phones and tablets, and the film filters and grain work the same way. Large RAW files are more comfortable on a laptop.
-
-**Is it free, and is my photo uploaded?**
-It's free, with no account, and nothing is uploaded: the photo is edited and exported inside your browser. Lightframes is open source under the MIT licence ([GitHub](https://github.com/joancomadran/lightframes)).
 
 Ready to try it? [Open the editor](/editor), load a photo and start with the **Matte** curve.
 

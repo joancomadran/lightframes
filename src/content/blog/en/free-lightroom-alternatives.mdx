@@ -4,8 +4,21 @@ slug: free-lightroom-alternatives
 title: "Free Lightroom Alternatives Compared Honestly"
 description: "Free Lightroom alternatives for RAW and XMP presets: Lightframes in your browser, plus darktable, RawTherapee and Photopea. Honest pros, cons and who each fits."
 h1: "Free Lightroom alternatives for RAW editing and presets"
+faq:
+  - q: "What is the best free Lightroom alternative online?"
+    a: "For RAW files, .xmp presets and batch export in the browser without uploading photos, Lightframes is the closest match in this list. For layer compositing, try Photopea. For library management and deep local RAW modules, install darktable or RawTherapee."
+  - q: "Can darktable or RawTherapee open my Lightroom presets?"
+    a: "Not as Lightroom develop presets. darktable’s documentation says styles from other programs are not compatible ([FAQ](https://www.darktable.org/about/faq/)). RawTherapee saves edits in .pp3 files; putting PP3 data into XMP for other apps is a requested feature, not the default workflow ([issue #7315](https://github.com/RawTherapee/RawTherapee/issues/7315)). You can still reuse .cube LUTs with conversion or import paths described above."
+  - q: "Does Photopea upload my RAW files?"
+    a: "Photopea states that processing runs on your device and files do not leave it ([Photopea](https://www.photopea.com/)). That is separate from whether it applies your Lightroom preset pack, which it does not, in the sense Lightroom users expect."
+  - q: "Is Lightframes private?"
+    a: "Photos are not uploaded; processing happens in your browser. AI tools download their models once (object removal from Hugging Face; other models from the Lightframes site). That is on-device processing, not a claim of absolute privacy against browser extensions or local malware: it means there is no Lightframes server receiving your images."
+  - q: "Can I edit RAW for free on my phone without a subscription?"
+    a: "Lightframes works on mobile browsers, but large RAWs are smoother on desktop. Adobe lists RAW editing on phone/tablet under premium Lightroom mobile features ([Adobe help](https://helpx.adobe.com/mobile-apps/help/lightroom-mobile-faq.html))."
+  - q: "Which tool should I choose if I only shoot JPEGs with purchased presets?"
+    a: "Lightframes: import .xmp, adjust intensity, paste across a folder, export. Photopea if you also need layers and PSD. darktable/RawTherapee if you are building a desktop archive and will recreate looks with native styles or LUTs."
 published: 2026-10-29
-updated: 2026-11-10
+updated: 2026-12-10
 author: Lightframes
 tags: ["guides", "presets", "raw"]
 tools: ["raw-editor", "presets", "lut", "batch", "raw-to-jpg", "remove-objects", "carousel", "collage"]
@@ -115,26 +128,6 @@ If your goal is specifically **“use the `.xmp` presets I bought without paying
 5. **Expect small differences.** Without Lightroom **camera profiles, lens corrections or masks**, some purchased presets will need a manual tweak — the same limitation is documented in [make photos look like film](/blog/make-photos-look-like-film) for film-style looks.
 
 For RAW-specific tips (LibRaw, embedded JPEG fallback), read [how to edit RAW photos in your browser](/blog/edit-raw-photos-in-browser).
-
-## Common questions
-
-**What is the best free Lightroom alternative online?**
-For **RAW files, `.xmp` presets and batch export in the browser without uploading photos**, Lightframes is the closest match in this list. For **layer compositing**, try Photopea. For **library management and deep local RAW modules**, install darktable or RawTherapee.
-
-**Can darktable or RawTherapee open my Lightroom presets?**
-**Not as Lightroom develop presets.** darktable’s documentation says styles from other programs are not compatible ([FAQ](https://www.darktable.org/about/faq/)). RawTherapee saves edits in **`.pp3`** files; putting PP3 data into XMP for other apps is a requested feature, not the default workflow ([issue #7315](https://github.com/RawTherapee/RawTherapee/issues/7315)). You can still reuse **`.cube` LUTs** with conversion or import paths described above.
-
-**Does Photopea upload my RAW files?**
-Photopea states that processing runs on your device and files do not leave it ([Photopea](https://www.photopea.com/)). That is separate from whether it applies your Lightroom preset pack — which it does not, in the sense Lightroom users expect.
-
-**Is Lightframes private?**
-Photos are **not uploaded**; processing happens **in your browser**. AI tools download their models once (object removal from **Hugging Face**; other models from the Lightframes site). That is on-device processing, not a claim of absolute privacy against browser extensions or local malware — it means there is no Lightframes server receiving your images.
-
-**Can I edit RAW for free on my phone without a subscription?**
-Lightframes works on mobile browsers, but large RAWs are smoother on desktop. Adobe lists **RAW editing on phone/tablet** under **premium** Lightroom mobile features ([Adobe help](https://helpx.adobe.com/mobile-apps/help/lightroom-mobile-faq.html)).
-
-**Which tool should I choose if I only shoot JPEGs with purchased presets?**
-Lightframes: import `.xmp`, adjust intensity, paste across a folder, export. Photopea if you also need **layers and PSD**. darktable/RawTherapee if you are building a **desktop archive** and will recreate looks with native styles or LUTs.
 
 Ready to try your presets? [Open Lightframes](/editor), import an `.xmp` under **Presets**, and read the [photo presets](/tools/photo-presets) guide for the full import list.
 
