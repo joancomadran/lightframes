@@ -1,0 +1,161 @@
+---
+key: lightroom-on-linux
+slug: lightroom-en-linux
+title: "Lightroom en Linux: Wine y opciones reales"
+description: "Lightroom en Linux: no hay versión oficial. A diciembre de 2026, guías de Wine cubren CC y Classic. Comparamos la web, editores nativos y el navegador."
+h1: "Lightroom en Linux"
+published: 2026-12-10
+author: Lightframes
+tags: ["guias", "linux", "presets"]
+tools: ["raw-editor", "presets", "lut", "raw-to-jpg", "batch"]
+keywords:
+  - lightroom en linux
+  - instalar lightroom en ubuntu
+  - lightroom linux wine
+  - lightroom classic en linux
+  - lightroom en ubuntu
+faq:
+  - q: "¿Se puede usar Lightroom en Linux?"
+    a: "No como programa oficial. Los requisitos de escritorio de Adobe listan solo Windows y macOS ([requisitos del sistema](https://helpx.adobe.com/lightroom-cc/system-requirements.html)). A diciembre de 2026 hay dos guías de la comunidad, no oficiales, para Wine: una para Lightroom CC y otra para Lightroom Classic. Adobe no las soporta."
+  - q: "¿Lightroom Classic funciona en Linux con Wine?"
+    a: "Una guía de la comunidad dice que sí, a 25 de septiembre de 2026, con Lightroom Classic 15.5.1 y Wine 11.18 staging: instalación, arranque, revelado, aceleración por GPU, máscaras con IA y el histograma de color. El HDR no está probado. NVIDIA tampoco. Una actualización de Wine puede deshacer parte del montaje ([problemas conocidos](https://github.com/6im0n/lightroom-classic-on-linux/blob/main/DOCS/KNOWN_ISSUES.md))."
+  - q: "¿Lightroom en la web abre en Chrome en Linux?"
+    a: "Adobe no lo soporta ahí. Los requisitos técnicos de la web, actualizados el 28 de abril de 2026, listan Chrome 139 o posterior, Edge, Firefox y Safari, y como sistema solo Windows 11 (64 bits) o macOS 14 o posterior ([requisitos técnicos](https://helpx.adobe.com/lightroom/web/get-set-up/learn-the-basics/technical-requirements.html)). Linux no aparece. En Chrome puede abrir o no, y hace falta un plan de pago de Adobe."
+  - q: "¿Puedo usar mis presets de Lightroom en Linux sin Wine?"
+    a: "Sí, si tienes el archivo .xmp. Lightframes lo importa en el navegador y traslada los controles de revelado. No entran perfiles de cámara, correcciones de objetivo, calibración ni máscaras, así que el aspecto puede cambiar. La misma lista está en [presets .xmp sin Lightroom](/es/presets-xmp-sin-lightroom). darktable no considera compatibles los presets de Lightroom ([FAQ](https://www.darktable.org/about/faq/))."
+  - q: "¿darktable abre mi catálogo de Lightroom?"
+    a: "No abre el catálogo de Classic. darktable tiene su propia biblioteca. Sí puede leer un sidecar XMP de Lightroom para palabras clave, valoraciones, etiquetas de color y GPS, y convierte algunos pasos de revelado. El manual dice que el resultado nunca será idéntico ([importar sidecars](https://docs.darktable.org/usermanual/5.8/en/overview/sidecar-files/sidecar-import/))."
+  - q: "¿Es seguro seguir esas guías de Wine?"
+    a: "No son una versión de Adobe ni de Wine. Las dos incluyen DLL parcheadas y stubs que nadie ha auditado de forma independiente. El repositorio de Lightroom CC dice que lo produjo un agente de código automático. Usa un ordenador de sobra, un usuario aparte o una máquina virtual, y no apuntes la instalación a la única copia de tu catálogo."
+  - q: "¿Qué uso si solo quiero presets y un revelado RAW rápido?"
+    a: "Abre [Lightframes](/es/editor) en Firefox o Chromium. No instalas nada, las fotos no se suben, y puedes importar presets .xmp y LUTs .cube. No hay catálogo. Para una biblioteca nativa, instala darktable. La página corta del navegador es [Lightroom para Linux](/es/para/linux)."
+---
+
+import EditorCta from '../../../site/components/EditorCta.astro'
+
+## Respuesta corta
+
+**No. Adobe no publica Lightroom para Linux.** Los requisitos de escritorio listan Windows y macOS, y nada más ([requisitos del sistema](https://helpx.adobe.com/lightroom-cc/system-requirements.html), página actualizada el 10 de noviembre de 2026).
+
+A diciembre de 2026 hay dos guías de la comunidad para instalarlo con Wine, sin soporte de Adobe: [Lightroom CC](https://github.com/sander110419/lightroom-cc-on-linux) (la app de la nube) y [Lightroom Classic](https://github.com/6im0n/lightroom-classic-on-linux) (el catálogo en local). Aquí no hemos repetido esas instalaciones. Lo que sigue es lo que dice cada repositorio.
+
+Las otras vías serias son Lightroom en la web (no soportado en Linux), una máquina virtual con Windows, un editor nativo (darktable, RawTherapee o digiKam) o un editor en el navegador, sin instalar nada. [Lightroom para Linux](/es/para/linux) es la página corta de esa última vía. Este texto responde a la pregunta larga: si el programa de Adobe llega a arrancar, y qué merece la pena usar en su lugar.
+
+<EditorCta lang="es" label="Abrir el editor, gratis y sin subir nada" />
+
+Lightroom y Camera Raw son marcas de Adobe. Lightframes es independiente y no está afiliado a Adobe.
+
+## Las opciones, una al lado de otra
+
+| | **Plan de Adobe** | **Montaje** | **Soporte oficial** | **Catálogo** | **Presets XMP** |
+| --- | --- | --- | --- | --- | --- |
+| **Lightroom CC con Wine** | Sí, Creative Cloud | Alto: Wine 11.8 staging, DXVK, DLL parcheadas, unos 10 GB | No | Biblioteca en la nube, si el montaje aguanta | Dentro de la app de Adobe |
+| **Lightroom Classic con Wine** | Sí, licencia de Classic | Alto: Wine 11.8 staging o más nuevo, vkd3d-proton, unos 10 GB | No | Catálogo local, si el montaje aguanta | Dentro de Classic |
+| **Lightroom en la web** | Sí, plan de pago | Bajo, si la página carga | No. Linux no figura como sistema | Biblioteca en la nube, solo si carga | Presets en la cuenta de Adobe, sin vía documentada en Linux |
+| **Máquina virtual con Windows** | Sí, y además Windows | Alto | App oficial de Windows. Linux no es un sistema soportado | Sí | Sí, dentro de Lightroom |
+| **darktable** | No | Instalar | Proyecto nativo, no es Adobe | Sí | Presets: no. Algunos ajustes de sidecar, no idénticos |
+| **RawTherapee** | No | Instalar | Proyecto nativo, no es Adobe | Carpetas, no un catálogo de Lightroom | No. Los perfiles son `.pp3` |
+| **digiKam** | No | Instalar | Proyecto nativo, no es Adobe | Sí, una fototeca | No es un flujo de presets de revelado de Lightroom |
+| **Lightframes en el navegador** | No | Ninguno: Firefox o Chromium | No es un producto de Adobe | No | Importa presets de revelado `.xmp`. Pasa a sus controles, no queda idéntico |
+
+## Lightroom CC con Wine
+
+El estado del README de [lightroom-cc-on-linux](https://github.com/sander110419/lightroom-cc-on-linux) es: funciona a 16 de mayo de 2026, con Wine 11.8 staging y Lightroom CC 9.3.1. Es la app de la nube (a veces llamada Lightroom de escritorio), no Classic.
+
+[GUIDE.md](https://github.com/sander110419/lightroom-cc-on-linux/blob/main/GUIDE.md) dice que el equipo de prueba fue Pop!_OS 22.04 (base Ubuntu) con una GPU NVIDIA y Vulkan. Esa misma guía trae notas de paquetes para Ubuntu, Debian, Fedora y Arch. AMD e Intel no se probaron ahí, aunque DXVK los soporta. [Phoronix lo contó el 17 de mayo de 2026](https://www.phoronix.com/news/Adobe-Lightroom-CC-Linux).
+
+Lo que el README pide:
+
+- Linux de 64 bits, núcleo 6.x o más nuevo
+- Wine 11.8 staging o más nuevo, y winetricks
+- Controladores Vulkan, y DXVK
+- Una suscripción a Creative Cloud que incluya Lightroom CC
+- Unos 10 GB de disco para el prefijo de Wine y la instalación de Adobe
+- `d2d1.dll` y `mfplat.dll` parcheadas, más unas DLL stub pequeñas. El repo incluye copias ya compiladas. mingw solo hace falta si las recompilas
+
+Lo que dice que funciona: el inicio de sesión en Creative Cloud, la biblioteca sincronizada en la nube, los paneles de edición y la herramienta Quitar/Corregir. [KNOWN_ISSUES.md](https://github.com/sander110419/lightroom-cc-on-linux/blob/main/KNOWN_ISSUES.md) describe el recorrido principal como ver las fotos, editar y exportar. Lo que falla: algunos diálogos, entre ellos «Novedades», pueden cerrar el programa, y algunas funciones avanzadas de GPU pueden quedar a medias. El [anuncio](https://github.com/sander110419/lightroom-cc-on-linux/blob/main/ANNOUNCEMENT.md) añade que un doble clic en una miniatura puede tumbar el proceso por un fallo de DXVK. El apaño que dan es un clic y luego Intro.
+
+## Lightroom Classic con Wine
+
+Textos anteriores decían que Classic no funciona. Una guía posterior dice lo contrario. El estado del README de [lightroom-classic-on-linux](https://github.com/6im0n/lightroom-classic-on-linux), a 25 de septiembre de 2026, con Lightroom 15.5.1 y Wine 11.18 staging: instalación, arranque, módulo Revelar, aceleración por GPU, máscaras con IA y el histograma de color. El HDR no está probado.
+
+Lo que el README da por hecho: Biblioteca, Importar, Revelar, ediciones manuales, máscaras con IA (CPU en Intel, GPU en AMD), el denoise con IA en AMD (lo cuenta un usuario del repositorio; en gráficas Intel no se probó), aceleración por GPU mediante vkd3d-proton, y los diálogos Exportar y Copiar ajustes.
+
+Lo que pide:
+
+- Linux de 64 bits con controladores Vulkan que funcionen
+- Wine 11.8 staging o más nuevo
+- winetricks, cabextract y vkd3d-proton
+- Una licencia válida de Lightroom Classic
+- Unos 10 GB de disco
+- DLL auxiliares parcheadas. El README agradece a la guía de CC las de `mfplat`, `d2d1` y `hnetcfg`. El repo incluye copias ya compiladas
+
+Equipos que ese README lista como probados: Arch Linux, GNOME en Wayland, Intel Iris Xe; y Fedora 44, AMD Radeon RX 9060 XT y RX 7900 XTX. NVIDIA no está probado. La tabla de pruebas pone Classic 15.5 en el equipo Intel (Wine 11.18 staging) y 15.3 en el de AMD (Wine 11.17 staging). La línea de estado de arriba es la 15.5.1.
+
+La web de Adobe detecta Linux y no ofrece el instalador de Windows. El README dice que cambies el agente de usuario del navegador a Windows antes de descargar. `start.sh` abre un menú con los pasos. Hay una opción en [AppImage](https://github.com/6im0n/lightroom-classic-on-linux/blob/main/DOCS/APPIMAGE.md) que mete en un solo archivo una versión fija de Wine, DXVK y vkd3d-proton.
+
+[KNOWN_ISSUES.md](https://github.com/6im0n/lightroom-classic-on-linux/blob/main/DOCS/KNOWN_ISSUES.md) explica que una actualización de Wine puede deshacer en silencio parte del montaje, incluido el registro de las máscaras con IA y una copia de `version.dll`. Los scripts del proyecto vuelven a colocar esas piezas. Léelo antes de actualizar Wine.
+
+## DLL parcheadas: mejor en un equipo aparte
+
+Las dos guías dependen de DLL parcheadas y de stubs, no de un Wine sin tocar. El README de CC dice que el repositorio, DLL incluidas, lo investigó y lo escribió Claude Opus 4.7 por su cuenta, con una persona que fijó el objetivo y revisó el resultado. Esos binarios no son una publicación de Adobe, ni una auditoría de seguridad hecha por un tercero.
+
+Trátalo como código en el que no puedes confiar del todo. Usa un ordenador de sobra, un usuario aparte o una máquina virtual. La única copia de tus fotos y del catálogo de Classic, en otro sitio.
+
+## Lightroom en la web
+
+Los [requisitos técnicos de Lightroom en la web](https://helpx.adobe.com/lightroom/web/get-set-up/learn-the-basics/technical-requirements.html), actualizados el 28 de abril de 2026, listan Chrome 139 o superior (64 bits), Edge 139 o superior, Firefox 141 o superior, y Safari 18 o superior. Los sistemas de esa página son Windows 11 (64 bits) o posterior, y macOS 14 o posterior. Linux no sale.
+
+La web, por tanto, no está soportada en Linux. En Chrome puede abrir o no. No montes el flujo de trabajo encima de esa posibilidad. Además hace falta un plan de pago de Adobe. Si llega a cargar, la biblioteca es la de la nube: eso no convierte a tu escritorio en un sistema soportado.
+
+## Una máquina virtual con Windows
+
+Una máquina virtual ejecuta la build de Windows de Adobe. Hace falta una licencia de Windows, además del plan de Lightroom, y disco y memoria suficientes para Windows y para el programa. Esa app de Windows es la oficial. Los requisitos de Adobe no listan Linux como anfitrión: la máquina virtual sirve para usar la app soportada, no es una versión oficial para Linux.
+
+El catálogo, los presets y las herramientas de revelado son los de Lightroom, porque el programa es el de Windows. El coste es el montaje, la licencia y compartir la memoria del equipo con un segundo sistema. Aquí no entramos en la configuración del hipervisor.
+
+## Editores nativos
+
+**darktable** es el revelador RAW que se instala en Linux cuando hace falta catálogo. Es gratis, GPL versión 3 o posterior, con biblioteca y OpenCL ([funciones](https://www.darktable.org/about/features/), [instalación](https://www.darktable.org/install/)). Su [FAQ](https://www.darktable.org/about/faq/) dice que los presets (estilos) de otros programas, Lightroom incluido, no son compatibles. El puente que describe son las LUT en varios formatos.
+
+Eso es distinto de los sidecars de cada foto. El [manual](https://docs.darktable.org/usermanual/5.8/en/overview/sidecar-files/sidecar-import/) dice que darktable lee un sidecar XMP de Lightroom para etiquetas (también las jerárquicas), etiquetas de color, valoraciones y GPS. Al entrar en el cuarto oscuro puede convertir algunos pasos de revelado: recorte, ángulo de enderezado, nivel de negro, exposición, viñeta, claridad, curva de tonos, TSL, virado dividido, grano y eliminación de manchas. La misma página avisa de que la importación nunca igualará al otro programa, porque los motores son distintos. Lee [Lightframes o darktable](/es/comparar/lightframes-vs-darktable) antes de elegir uno para un archivo entero.
+
+**RawTherapee** es un revelador RAW gratis, GPL-3.0, para Linux, macOS y Windows ([rawtherapee.com](https://rawtherapee.com/)). Los ajustes van en perfiles `.pp3`, no en presets de revelado de Lightroom. Encaja si quieres un revelado fino y no necesitas un catálogo al estilo de Lightroom. La comparación más amplia está en [alternativas gratis a Lightroom](/es/blog/alternativas-gratis-a-lightroom).
+
+**digiKam** es un gestor de fotos de código abierto ([digikam.org](https://www.digikam.org/)). El proyecto publica un AppImage para Linux y remite a los paquetes de cada distribución ([descarga](https://www.digikam.org/download/)). Úsalo cuando el trabajo es álbumes, etiquetas y una fototeca en disco. No es la vía para aplicar presets de revelado de Lightroom.
+
+## Lightframes en el navegador
+
+Lightframes es la opción sin instalación para presets y un revelado RAW rápido, no un sustituto completo de Lightroom. Es un editor gratis y open source (MIT) que corre en Firefox o Chromium en Linux. No hay nada que instalar. Las fotos no se suben: se quedan en tu equipo. No hay catálogo. La sesión vive en IndexedDB de ese navegador, y la interfaz del editor está en inglés.
+
+Lo que hace este repositorio, comprobado en el código:
+
+- RAW con LibRaw en WebAssembly: ARW, CR2, CR3, NEF, NRW, DNG, RAF, ORF, RW2, PEF y SRW ([editor RAW](/es/herramientas/editor-fotos-raw), [RAW a JPG](/es/herramientas/convertir-raw-a-jpg)).
+- Importación de presets de revelado `.xmp` de Lightroom y Camera Raw, y de LUTs `.cube` ([aplicar una LUT](/es/herramientas/aplicar-lut-foto)).
+- Copiar y pegar ajustes, y exportar por lotes en un ZIP.
+
+De un `.xmp`, Lightframes traslada exposición, contraste, altas luces, sombras, blancos, negros, temperatura y tinte (valores relativos; el Kelvin se aproxima), intensidad, saturación, textura, claridad, eliminar niebla, la curva de tonos (general y canales rojo, verde y azul), HSL, gradación de color o split toning, enfoque, reducción de ruido de luminancia y de color, viñeta posterior al recorte (cantidad y punto medio) y grano (cantidad y tamaño). No entran perfiles de cámara, correcciones de objetivo, calibración ni máscaras. Los `.lrtemplate` antiguos no se leen. La misma lista está en [presets .xmp sin Lightroom](/es/presets-xmp-sin-lightroom).
+
+[Lightframes o Lightroom](/es/comparar/lightframes-vs-lightroom) es la comparativa de producto. [Lightroom para Linux](/es/para/linux) es la página corta del equipo. Ninguna de las dos es una guía de instalación con Wine.
+
+## Sacar presets y catálogo
+
+Hazlo antes de dejar Lightroom Classic, en un equipo donde Classic todavía abre:
+
+1. Guarda los metadatos en archivos sidecar XMP. El sidecar junto a cada original es lo que se puede llevar. El catálogo de Classic no lo abren darktable, digiKam ni Lightframes.
+2. Copia los originales junto con esos XMP. Deja una segunda copia hasta que hayas abierto los archivos en el programa nuevo.
+3. Exporta un JPEG o un TIFF acabado de las ediciones que te importen. Los ajustes de revelado no se verán igual en otro programa, tampoco en darktable ni en Lightframes.
+
+Lightframes no lee solo un sidecar colocado al lado del RAW. Para reutilizar un preset de revelado, importa el `.xmp` desde Presets. darktable sí puede recoger los metadatos del sidecar y algunos pasos de revelado descritos arriba, y su manual dice que la foto no coincidirá.
+
+Una biblioteca de Lightroom CC vive en la nube de Adobe, no como una carpeta de originales con sidecars. Descarga los originales (y los presets `.xmp` que hayas guardado) antes de depender de un programa local.
+
+## Qué encaja en cada caso
+
+- Quieres el catálogo de verdad de Classic y aceptas una instalación no oficial: la guía de Wine de Classic, en un equipo aparte. Tras actualizar Wine, toca revisar el montaje.
+- Quieres la biblioteca en la nube de Lightroom, con la misma reserva: la guía de Wine de CC. El equipo probado ahí es Pop!_OS 22.04 con NVIDIA, no una promesa para cualquier Ubuntu.
+- Quieres el soporte de Adobe: la app de Windows, en una máquina virtual o en un ordenador con Windows o Mac. No trates Lightroom en la web como una app de Linux soportada.
+- Quieres un catálogo nativo y vas a rehacer los looks: darktable. digiKam si el trabajo es ordenar. RawTherapee si quieres un revelador RAW sin una biblioteca al estilo de Lightroom.
+- Quieres presets `.xmp` y una exportación RAW sin instalar nada: Lightframes en el navegador. No sustituye un catálogo, ni máscaras, ni perfiles de objetivo, ni un render idéntico.
+
+<EditorCta lang="es" label="Abrir el editor, gratis y sin subir nada" />
