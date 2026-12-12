@@ -32,7 +32,7 @@ async function drag(page: Page, bytes: number[], drop: boolean) {
   )
 }
 
-async function exportWith(page: Page, metadataLabel: string) {
+async function exportWith(page: Page, metadataLabel: string, { firstToday = false } = {}) {
   await page.getByRole('button', { name: 'Export', exact: true }).first().click()
   const dialog = page.getByRole('dialog', { name: 'Export options' })
   await dialog.locator('select').nth(1).selectOption({ label: metadataLabel })
@@ -41,10 +41,12 @@ async function exportWith(page: Page, metadataLabel: string) {
     dialog.getByRole('button', { name: 'Export', exact: true }).click(),
   ])
   const path = await download.path()
-  // The thank-you modal opens after every export: close it before the next one.
+  // The thank-you modal opens on the first export of the day only.
   const thanks = page.getByRole('dialog', { name: 'Enjoying Lightframes?' })
-  await expect(thanks).toBeVisible()
-  await page.keyboard.press('Escape')
+  if (firstToday) {
+    await expect(thanks).toBeVisible()
+    await page.keyboard.press('Escape')
+  }
   await expect(thanks).toHaveCount(0)
   return parseSourceExif(new Uint8Array(await readFile(path)))
 }
@@ -69,7 +71,7 @@ test('dropping a photo opens it, and the export keeps its camera data', async ({
   await page.screenshot({ path: test.info().outputPath('export-dialog.png') })
   await page.getByRole('dialog', { name: 'Export options' }).getByRole('button', { name: 'Close' }).last().click()
 
-  const noLocation = await exportWith(page, 'Camera data, no location')
+  const noLocation = await exportWith(page, 'Camera data, no location', { firstToday: true })
   expect(noLocation).not.toBeNull()
   const tags = new Map([...noLocation!.ifd0, ...noLocation!.exif].map((e) => [e.tag, Buffer.from(e.value).toString('latin1')]))
   expect(tags.get(0x010f)).toContain('TestCam')

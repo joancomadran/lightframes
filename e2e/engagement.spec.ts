@@ -16,7 +16,16 @@ async function exportActive(page: Page, spanish: boolean) {
   await expect(dialog).toHaveCount(0)
 }
 
-test('the thank-you modal opens after every export, and Escape closes it', async ({ page }) => {
+/** Pretend the modal last showed on an earlier day, so the next export may show it again. */
+async function moveToNextDay(page: Page) {
+  await page.evaluate(() => {
+    const key = 'lightframes:star-nudge'
+    const state = JSON.parse(localStorage.getItem(key) ?? '{}') as Record<string, unknown>
+    localStorage.setItem(key, JSON.stringify({ ...state, shownOn: '2020-01-01' }))
+  })
+}
+
+test('the thank-you modal opens once a day after an export, and Escape closes it', async ({ page }) => {
   await page.goto('/editor')
   await openSample(page, false)
 
@@ -51,6 +60,14 @@ test('the thank-you modal opens after every export, and Escape closes it', async
     .poll(() => page.evaluate(() => localStorage.getItem('lightframes:star-nudge')))
     .toContain('"outcome":"dismissed"')
 
+  // Same day: the export goes through and the modal stays away.
+  await exportActive(page, false)
+  await expect(modal).toHaveCount(0)
+  await expect
+    .poll(() => page.evaluate(() => JSON.parse(localStorage.getItem('lightframes:star-nudge') ?? '{}').exports))
+    .toBe(2)
+
+  await moveToNextDay(page)
   await exportActive(page, false)
   await expect(modal).toBeVisible()
 })
@@ -71,7 +88,8 @@ test('the Spanish modal records a star click, then a coffee click on the next ex
     .poll(() => page.evaluate(() => localStorage.getItem('lightframes:star-nudge')))
     .toContain('"outcome":"clicked"')
 
-  // The next export shows it again, and the coffee link closes it too.
+  // A click does not stop it for good: on a later day it shows again, and the coffee link closes it too.
+  await moveToNextDay(page)
   await exportActive(page, true)
   await expect(modal).toBeVisible()
   const coffeePopup = context.waitForEvent('page')
@@ -90,6 +108,7 @@ test('Not now and the backdrop both dismiss the modal', async ({ page }) => {
   await modal.getByRole('button', { name: 'Not now' }).click()
   await expect(modal).toHaveCount(0)
 
+  await moveToNextDay(page)
   await exportActive(page, false)
   await expect(modal).toBeVisible()
   await page.mouse.click(5, 5)

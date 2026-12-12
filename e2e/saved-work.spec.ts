@@ -90,6 +90,8 @@ test('the install card appears after two exports where the browser can prompt', 
     await expect(card.getByText('Tap the Share button, then Add to Home Screen.')).toBeVisible()
   } else {
     await expect(card).toHaveCount(0)
+    // The install listener mounts with the editor: an event fired before hydration is lost.
+    await expect(page.getByRole('button', { name: 'Open photos' })).toBeVisible()
     await page.evaluate(() => {
       const event = new Event('beforeinstallprompt', { cancelable: true })
       Object.assign(event, {
@@ -104,6 +106,7 @@ test('the install card appears after two exports where the browser can prompt', 
   await card.getByRole('button', { name: 'Not now' }).click()
   await expect(card).toHaveCount(0)
   await page.reload()
+  await expect(page.getByRole('button', { name: 'Open photos' })).toBeVisible()
   await page.evaluate(() => {
     const event = new Event('beforeinstallprompt', { cancelable: true })
     Object.assign(event, {

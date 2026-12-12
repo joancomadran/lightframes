@@ -1,6 +1,7 @@
 import { trackStarNudgeClicked, trackStarNudgeDonated, trackStarNudgeShown } from './analytics'
+import { localCalendarDay, parseCalendarDay } from './returningVisit'
 
-/** Successful-export count and whether the thank-you modal (GitHub star, coffee) has already been shown. */
+/** Successful-export count, the last outcome, and the local day the thank-you modal (GitHub star, coffee) last showed. */
 export const STAR_NUDGE_STORAGE_KEY = 'lightframes:star-nudge'
 
 const GITHUB_REPO = 'https://github.com/joancomadran/lightframes'
@@ -14,6 +15,8 @@ export type StarNudgeOutcome = 'shown' | 'dismissed' | 'clicked' | 'donated'
 export type StarNudgeState = {
   exports: number
   outcome?: StarNudgeOutcome
+  /** Local calendar day (`YYYY-MM-DD`) the modal last opened. It opens at most once a day. */
+  shownOn?: string
 }
 
 export type KeyValueStore = {
@@ -49,12 +52,13 @@ export function readStarNudge(store: KeyValueStore): StarNudgeState {
   try {
     const raw = store.getItem(STAR_NUDGE_STORAGE_KEY)
     if (!raw) return { exports: 0 }
-    const parsed = JSON.parse(raw) as { exports?: unknown; outcome?: unknown }
+    const parsed = JSON.parse(raw) as { exports?: unknown; outcome?: unknown; shownOn?: unknown }
     const exports =
       typeof parsed.exports === 'number' && Number.isFinite(parsed.exports) && parsed.exports > 0
         ? Math.floor(parsed.exports)
         : 0
     const state: StarNudgeState = { exports }
+    if (typeof parsed.shownOn === 'string' && parseCalendarDay(parsed.shownOn)) state.shownOn = parsed.shownOn
     if (
       parsed.outcome === 'shown' ||
       parsed.outcome === 'dismissed' ||
@@ -72,22 +76,41 @@ export function readStarNudge(store: KeyValueStore): StarNudgeState {
 function writeStarNudge(store: KeyValueStore, state: StarNudgeState): void {
   const payload: StarNudgeState = { exports: state.exports }
   if (state.outcome) payload.outcome = state.outcome
+  if (state.shownOn) payload.shownOn = state.shownOn
   store.setItem(STAR_NUDGE_STORAGE_KEY, JSON.stringify(payload))
 }
 
+/** Where storage cannot be written, the day is kept for this page load instead. */
+let shownOnWithoutStorage: string | null = null
+const unwritable = new WeakSet<KeyValueStore>()
+
 /**
- * Count one successful export and show the thank-you modal. It opens after every export,
- * even when storage is blocked; the stored count and last outcome are only bookkeeping.
+ * Count one successful export and show the thank-you modal, at most once per local calendar day
+ * (the same "visit" the analytics count). A star or coffee click does not change that.
+ * Returns whether the modal opened.
  */
-export function noteSuccessfulExport(store: KeyValueStore | null = browserStore()): boolean {
+export function noteSuccessfulExport(
+  store: KeyValueStore | null = browserStore(),
+  now: Date = new Date(),
+): boolean {
+  const today = localCalendarDay(now)
+  const state: StarNudgeState = store ? readStarNudge(store) : { exports: 0 }
+  const usable = store !== null && !unwritable.has(store)
+  const lastShown = usable ? state.shownOn : shownOnWithoutStorage
+  const show = lastShown !== today
   try {
     if (store) {
-      const state = readStarNudge(store)
-      writeStarNudge(store, { exports: state.exports + 1, outcome: 'shown' })
+      writeStarNudge(
+        store,
+        show ? { exports: state.exports + 1, outcome: 'shown', shownOn: today } : { ...state, exports: state.exports + 1 },
+      )
     }
   } catch {
-    // Storage can be full or blocked. The modal still shows.
+    // Storage can be full or blocked. Fall back to this page load.
+    if (store) unwritable.add(store)
   }
+  if (!show) return false
+  if (!store || unwritable.has(store)) shownOnWithoutStorage = today
   trackStarNudgeShown()
   for (const listener of listeners) {
     try {
@@ -107,7 +130,7 @@ export function markStarNudgeOutcome(
   try {
     if (store) {
       const state = readStarNudge(store)
-      writeStarNudge(store, { exports: state.exports, outcome })
+      writeStarNudge(store, { ...state, outcome })
     }
   } catch {
     // Storage can be full or blocked. Dismiss and the click event still proceed.
