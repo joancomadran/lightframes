@@ -42,15 +42,25 @@ test('the English waitlist shows validation, success and a friendly error', asyn
   expect(article).toContain('No uploads')
   expect(article).not.toContain('100% private')
 
+  await page.getByRole('link', { name: 'Reserve my spot' }).click()
+  await expect(page).toHaveURL(/\/creator#reserve$/)
+
+  // Messages follow the order of the form: plan, email, consent. Focus lands on the field to fix.
   const submit = page.getByRole('button', { name: 'Reserve my spot' })
   await submit.click()
-  await expect(page.getByRole('alert')).toHaveText('Enter a valid email address.')
-
-  await page.getByRole('textbox', { name: 'Email', exact: true }).fill('ada@example.com')
-  await submit.click()
   await expect(page.getByRole('alert')).toHaveText('Choose monthly or yearly.')
+  await expect(page.getByLabel('Monthly, 4.99 EUR')).toBeFocused()
 
   await page.getByLabel('Yearly, 39 EUR').check()
+  await expect(page.getByRole('alert')).toBeHidden()
+  await submit.click()
+  await expect(page.getByRole('alert')).toHaveText('Enter a valid email address.')
+  const email = page.getByRole('textbox', { name: 'Email', exact: true })
+  await expect(email).toBeFocused()
+  await expect(email).toHaveAttribute('aria-invalid', 'true')
+
+  await email.fill('ada@example.com')
+  await expect(email).not.toHaveAttribute('aria-invalid', 'true')
   await submit.click()
   await expect(page.getByRole('alert')).toHaveText('Please agree to the privacy policy to join the list.')
 
