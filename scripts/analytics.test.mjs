@@ -72,7 +72,16 @@ test('coarse reasons stay on the small enum', () => {
   assert.equal(coarseAiReason(new Error('The AI worker crashed')), 'model_load')
   assert.equal(coarseAiReason('onnxruntime failed to fetch'), 'model_load')
   assert.equal(coarseAiReason(new Error('Array buffer allocation failed')), 'out_of_memory')
-  assert.equal(coarseAiReason(new Error('Could not read the photo')), 'unknown')
+  assert.equal(coarseAiReason(new Error('Could not read the photo')), 'image')
+  assert.equal(coarseAiReason(new DOMException('The operation is insecure.', 'SecurityError')), 'image')
+  assert.equal(coarseAiReason(new Error('failed to call OrtRun(). ERROR_CODE: 6, ERROR_MESSAGE: bad input')), 'runtime')
+  assert.equal(coarseAiReason(new Error('RuntimeError: memory access out of bounds')), 'runtime')
+  assert.equal(coarseAiReason("Error: Can't create a session. ERROR_CODE: 7"), 'model_load')
+  assert.equal(
+    coarseAiReason('Error: no available backend found. ERR: [wasm] RuntimeError: Aborted(both async and sync fetching of the wasm failed)'),
+    'model_load',
+  )
+  assert.equal(coarseAiReason(new Error('Something else entirely')), 'unknown')
 
   assert.equal(coarsePhotoLoadReason(new Error('That file type is not supported')), 'unsupported')
   assert.equal(coarsePhotoLoadReason(new DOMException('The operation is not supported.', 'NotSupportedError')), 'unsupported')

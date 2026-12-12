@@ -45,7 +45,11 @@ export type EditorTool = (typeof EDITOR_TOOLS)[number]
 /** On-device model runs. `cutout` is the shared subject model (background and subject masks). */
 export type AiFeature = 'remove_objects' | 'cutout' | 'upscale'
 
-export type AiFailReason = 'model_load' | 'out_of_memory' | 'unknown'
+/**
+ * `runtime`: the AI engine failed while running a loaded model (ORT run errors, WASM traps).
+ * `image`: the photo could not be read into the model's input (no 2D context, getImageData refused).
+ */
+export type AiFailReason = 'model_load' | 'out_of_memory' | 'runtime' | 'image' | 'unknown'
 
 export type PhotoLoadFailReason = 'unsupported' | 'decode_error' | 'too_large' | 'unknown'
 
@@ -159,15 +163,20 @@ export function batchSizeBucket(count: number): BatchSizeBucket {
 }
 
 export function coarseAiReason(error: unknown): AiFailReason {
-  const message = errorText(error)
+  const message = `${errorName(error)} ${errorText(error)}`
   if (isMemoryError(message)) return 'out_of_memory'
+  // Loading first: a failed WASM fetch reads "no available backend ... RuntimeError: Aborted(...)".
   if (
-    /model download|download failed|download is corrupted|corrupted|worker crashed|onnx|webgpu|no available backend|failed to fetch|networkerror|wasm/.test(
+    /model download|download failed|download is corrupted|corrupted|no available backend|failed to fetch|networkerror|create a session|can't create/.test(
       message,
     )
   ) {
     return 'model_load'
   }
+  if (/could not read the photo|getimagedata|tainted|insecure|securityerror/.test(message)) return 'image'
+  // ORT reports a failed run as "failed to call OrtRun(). ERROR_CODE: …"; WASM traps as RuntimeError.
+  if (/ortrun|error_code|runtimeerror|out of bounds|unreachable|aborted\(/.test(message)) return 'runtime'
+  if (/worker crashed|onnx|webgpu|wasm/.test(message)) return 'model_load'
   return 'unknown'
 }
 

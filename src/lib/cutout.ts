@@ -1,4 +1,5 @@
 import { bumpAiVersion, runModel, SEGMENT_SIZE } from './ai'
+import { coarseAiReason, trackAiFeatureFailed } from './analytics'
 import { boxBlurFast, sourceSquare, type RenderSource } from './imageProcessing'
 
 /*
@@ -88,6 +89,27 @@ export function cleanCutout(alpha: Uint8ClampedArray, n: number): Uint8ClampedAr
 
 const inFlight = new Map<object | string, Promise<void>>()
 
+/** Photos whose pixels could not be read for the model. Reported once each: the preview retries on every render. */
+const unreadable = new Set<object | string>()
+
+/** Model failures are reported by runModel. This covers the step before it, which used to fail silently. */
+function readForModel(source: RenderSource, id: object | string): Uint8ClampedArray<ArrayBuffer> {
+  let error: unknown
+  try {
+    const rgba = sourceSquare(source, SEGMENT_SIZE)
+    if (rgba) return rgba
+    error = new Error('Could not read the photo')
+  } catch (err) {
+    error = err
+  }
+  if (!unreadable.has(id)) {
+    unreadable.add(id)
+    const reason = coarseAiReason(error)
+    trackAiFeatureFailed('cutout', reason === 'unknown' ? 'image' : reason)
+  }
+  throw error
+}
+
 /** Find the subject of `source` unless it is already known. */
 export function ensureCutout(source: RenderSource): Promise<void> {
   if (getCutout(source)) return Promise.resolve()
@@ -95,8 +117,7 @@ export function ensureCutout(source: RenderSource): Promise<void> {
   let job = inFlight.get(id)
   if (!job) {
     job = (async () => {
-      const rgba = sourceSquare(source, SEGMENT_SIZE)
-      if (!rgba) throw new Error('Could not read the photo')
+      const rgba = readForModel(source, id)
       storeCutout(source, cleanCutout(await runModel({ kind: 'segment', rgba }), SEGMENT_SIZE))
       bumpAiVersion()
     })().finally(() => inFlight.delete(id))
