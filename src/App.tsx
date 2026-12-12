@@ -1,4 +1,4 @@
-import { lazy, Suspense, useCallback, useEffect, useRef, useState, useSyncExternalStore } from 'react'
+import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react'
 import { AdSlot } from './components/AdSlot'
 import { AdjustmentsPanel } from './components/AdjustmentsPanel'
 import { BackgroundPanel } from './components/BackgroundPanel'
@@ -30,6 +30,8 @@ import type { BrushSettings } from './components/MaskOverlay'
 import { PanelIcon } from './components/PanelIcon'
 import { PasteDialog } from './components/PasteDialog'
 import { HistogramIcon, PhoneDock, PhoneSheetHead } from './components/PhoneDock'
+import { Section, Sections } from './components/PanelSections'
+import { SheetTabsContext } from './hooks/usePhoneSheet'
 import { PresetsPanel } from './components/PresetsPanel'
 import { PreviewCanvas, type PreviewApi } from './components/PreviewCanvas'
 import { ShortcutsDialog } from './components/ShortcutsDialog'
@@ -143,6 +145,9 @@ export default function App() {
   }, [])
   const previewApi = useRef<PreviewApi | null>(null)
   const phone = useMediaQuery(PHONE_QUERY)
+  // Phones: the sheet head holds the open tool's section tabs.
+  const [sheetTabSlot, setSheetTabSlot] = useState<HTMLElement | null>(null)
+  const sheetTabs = useMemo(() => (phone ? { slot: sheetTabSlot } : null), [phone, sheetTabSlot])
   const guidedAllowed = useSyncExternalStore(subscribeGuidedExport, shouldShowGuidedStep, () => true)
   const [guidedSkipped, setGuidedSkipped] = useState(false)
   const [photosTrayOpen, setPhotosTrayOpen] = useState(false)
@@ -732,7 +737,8 @@ export default function App() {
                   : null
               }
               crop={
-                canEdit && !showGuided && !session.exportHandoff
+                // With a tool sheet open the pill only covers the photo; Crop is in the tools list.
+                canEdit && !showGuided && !session.exportHandoff && !sheetOpen
                   ? { label: copy.panels.crop, onSelect: () => selectPanel('crop') }
                   : null
               }
@@ -785,6 +791,7 @@ export default function App() {
                 icon={<PanelIcon id={session.panelFocus} />}
                 title={copy.panels[session.panelFocus]}
                 onClose={() => setSheetCollapsed(true)}
+                tabsRef={setSheetTabSlot}
                 {...swipe}
               />
             )}
@@ -811,6 +818,7 @@ export default function App() {
             </div>
             )}
 
+            <SheetTabsContext.Provider value={sheetTabs}>
             <div className="sidebar__scroll">
               {!phone && histogramPanel}
 
@@ -891,6 +899,12 @@ export default function App() {
               )}
 
               {session.panelFocus === 'heal' && (
+                <Sections name="heal" label={copy.panels.sections.tablist}>
+                <Section
+                  id="background"
+                  label={copy.panels.sections.background}
+                  dot={edits.background.mode !== 'original'}
+                >
                 <BackgroundPanel
                   background={edits.background}
                   disabled={!canEdit}
@@ -900,9 +914,8 @@ export default function App() {
                   refine={refining}
                   onRefineChange={setRefineTool}
                 />
-              )}
-
-              {session.panelFocus === 'heal' && (
+                </Section>
+                <Section id="spots" label={copy.panels.sections.spots} dot={edits.heal.length > 0}>
                 <HealPanel
                   spots={edits.heal}
                   disabled={!canEdit}
@@ -920,6 +933,8 @@ export default function App() {
                   onBegin={begin}
                   onCommit={commit}
                 />
+                </Section>
+                </Sections>
               )}
 
               {session.panelFocus === 'liquify' && (
@@ -992,6 +1007,7 @@ export default function App() {
                 </div>
               )}
             </div>
+            </SheetTabsContext.Provider>
 
             <AdSlot id="sidebar" height={250} />
             <div className="sidebar__github">

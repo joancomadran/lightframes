@@ -5667,25 +5667,32 @@ kbd {
     gap: 0.35rem;
   }
 
-  /* Sliders stack (label · value / full-width track) for finer control on narrow screens. */
+  /* One row per slider (label · track · value), as in mobile photo editors: six fit on one sheet.
+     The label column is fixed so the tracks line up. */
   .cslider {
+    grid-template-columns: 6rem minmax(0, 1fr) 2.9rem;
+    column-gap: 0.6rem;
+    font-size: 0.8rem;
+  }
+
+  /* Beside the grading wheel the row is too narrow: label and value over the track. */
+  .grade-sliders .cslider {
     grid-template-columns: minmax(0, 1fr) auto;
     grid-template-areas:
       'label value'
       'track track';
     row-gap: 0;
-    font-size: 0.82rem;
   }
 
-  .cslider__label {
+  .grade-sliders .cslider__label {
     grid-area: label;
   }
 
-  .cslider__value {
+  .grade-sliders .cslider__value {
     grid-area: value;
   }
 
-  .cslider input[type='range'] {
+  .grade-sliders .cslider input[type='range'] {
     grid-area: track;
   }
 
@@ -5791,6 +5798,279 @@ kbd {
 
   .toast {
     max-width: none;
+  }
+}
+
+/* Larger screens: the second half of Transform sits under the first, as one group. */
+.adjust-group--continued {
+  padding-top: 0;
+  border-top: none;
+}
+
+/* Phone tool sheet: section tabs in the head, one tab of the tool at a time.
+   Most tools now fit the sheet without scrolling; the photo keeps its share of the screen. */
+@media (max-width: 767px) and (min-height: 501px) {
+  /* Vertical swipes on the head still fold the sheet; sideways ones scroll the tabs. */
+  .sheet-head {
+    touch-action: pan-x;
+  }
+
+  .sheet-head__row {
+    justify-content: flex-start;
+    padding: 0.4rem 0.5rem 0.4rem 0.6rem;
+  }
+
+  .sheet-head__close {
+    margin-left: auto;
+  }
+
+  .sheet-head__tabs {
+    display: flex;
+    flex: 1 1 auto;
+    min-width: 0;
+  }
+
+  .sheet-head__tabs:empty {
+    display: none;
+  }
+
+  /* With tabs, the tool's icon names it; the word is still read out. */
+  .sheet-head__row:has(.sheet-tabs) .sheet-head__name {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  .sheet-tabs {
+    display: flex;
+    flex: 1 1 auto;
+    gap: 0.15rem;
+    min-width: 0;
+    padding: 0.15rem;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scrollbar-width: none;
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    background: rgba(0, 0, 0, 0.18);
+  }
+
+  .sheet-tabs::-webkit-scrollbar {
+    display: none;
+  }
+
+  .sheet-tabs__tab {
+    appearance: none;
+    position: relative;
+    flex: 1 0 auto;
+    min-height: 2.1rem;
+    padding: 0 0.7rem;
+    border: none;
+    border-radius: 999px;
+    background: transparent;
+    font: inherit;
+    font-size: 0.8rem;
+    font-weight: 600;
+    white-space: nowrap;
+    color: var(--text-muted);
+    cursor: pointer;
+    transition: background-color 0.15s ease, color 0.15s ease;
+  }
+
+  .sheet-tabs__tab--active {
+    background: rgba(200, 245, 96, 0.14);
+    color: var(--accent);
+  }
+
+  .sheet-tabs__tab:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: -2px;
+  }
+
+  .sheet-tabs__tab:disabled {
+    opacity: 0.45;
+    cursor: default;
+  }
+
+  /* A section with edits gets a dot, so nothing changed is hidden behind another tab. */
+  .sheet-tabs__dot {
+    position: absolute;
+    top: 0.35rem;
+    right: 0.3rem;
+    width: 0.3rem;
+    height: 0.3rem;
+    border-radius: 50%;
+    background: var(--accent);
+  }
+
+  .sidebar__scroll .panel {
+    padding: 0.35rem 1rem 0.6rem;
+  }
+
+  /* The curve shares the sheet with its presets row, so it is sized to the sheet, not the width. */
+  .sidebar__scroll .curve-canvas {
+    max-width: min(100%, 23dvh);
+  }
+
+  .sidebar__scroll .segmented--presets .segmented__btn {
+    min-height: 2.1rem;
+  }
+
+  /* Tighter rows: a 32px track still takes a thumb, and six sliders fit. */
+  .sidebar__scroll .cslider input[type='range'] {
+    height: 2rem;
+  }
+
+  .sidebar__scroll .adjust-group {
+    gap: 0.1rem;
+  }
+
+  /* The sheet head names the tool and the open tab, so a heading with nothing else in it goes. */
+  .sidebar__scroll .panel > .adjust-group__header:first-child:not(:has(button)),
+  .sheet-section > .adjust-group > .adjust-group__header:first-child:not(:has(button)) {
+    display: none;
+  }
+
+  .sheet-section > .adjust-group > .adjust-group__header:first-child > .adjust-group__title,
+  .sheet-section > .adjust-group__header:first-child > .adjust-group__title,
+  .sheet-section > .panel > .adjust-group__header:first-child > .adjust-group__title {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  /* What is left of the heading is its buttons (Auto, Reset): a slim row at the right. */
+  .sheet-section > .adjust-group > .adjust-group__header:first-child,
+  .sheet-section > .adjust-group__header:first-child,
+  .sheet-section > .panel > .adjust-group__header:first-child {
+    justify-content: flex-end;
+    min-height: 0;
+  }
+
+  .sheet-section .adjust-group__header .btn--sm {
+    min-height: 1.75rem;
+    padding-block: 0;
+  }
+
+  /* Geometry's note is about lens distortion, and Lens is one tab of four. */
+  .geometry__hint {
+    display: none;
+  }
+
+  /* Colour grading: wheel beside its three sliders. */
+  .grade-body {
+    flex-direction: row;
+    align-items: center;
+    gap: 0.9rem;
+  }
+
+  .grade-body .color-wheel {
+    flex: none;
+    width: 7.25rem;
+    margin: 0.2rem 0;
+  }
+
+  .grade-sliders {
+    flex: 1;
+    min-width: 0;
+  }
+
+  /* Aspect ratios, mask types and looks: one row that scrolls sideways, not a grid that scrolls down. */
+  .crop-aspects,
+  .mask-add,
+  .sheet-section .preset-grid {
+    display: flex;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scrollbar-width: none;
+    scroll-padding-inline: 1rem;
+  }
+
+  .crop-aspects::-webkit-scrollbar,
+  .mask-add::-webkit-scrollbar,
+  .sheet-section .preset-grid::-webkit-scrollbar {
+    display: none;
+  }
+
+  .crop-aspects .segmented__btn {
+    flex: none;
+    min-height: 2.25rem;
+    padding-inline: 0.85rem;
+  }
+
+  /* Bleed to the sheet's edges so the row reads as more to swipe. */
+  .mask-add,
+  .sheet-section .preset-grid {
+    gap: 0.45rem;
+    margin-inline: -1rem;
+    padding-inline: 1rem;
+  }
+
+  .mask-add__btn {
+    flex: none;
+    flex-direction: row;
+    min-height: 2.5rem;
+    padding: 0 0.8rem;
+    border-radius: 999px;
+    font-size: 0.8rem;
+  }
+
+  /* Presets: each tab is a strip of looks, with the applied one's strength under it. */
+  .panel--presets {
+    flex: none;
+    min-height: 0;
+    overflow: visible;
+  }
+
+  .sheet-section .preset-section {
+    margin-top: 0;
+    padding-top: 0.15rem;
+    border-top: none;
+  }
+
+  .sheet-section .preset-section__head {
+    display: none;
+  }
+
+  .sheet-section .preset-grid {
+    scroll-snap-type: x proximity;
+    padding-block: 0.15rem 0.2rem;
+  }
+
+  .sheet-section .preset-grid__item {
+    flex: 0 0 5.4rem;
+    scroll-snap-align: start;
+  }
+
+  .preset-intensity {
+    margin-top: 0.55rem;
+  }
+
+  /* Small phones: give the tracks the room, and four tabs a better chance of fitting. */
+  @media (max-width: 374px) {
+    .cslider {
+      grid-template-columns: 5.1rem minmax(0, 1fr) 2.6rem;
+      column-gap: 0.45rem;
+    }
+
+    .sheet-tabs__tab {
+      padding-inline: 0.55rem;
+    }
+  }
+
+  .sheet-section .preset-pack {
+    margin-bottom: 0.6rem;
+  }
+
+  .sheet-section > .preset-save {
+    margin-top: 0.25rem;
   }
 }
 

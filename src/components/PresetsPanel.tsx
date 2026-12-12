@@ -1,4 +1,4 @@
-import { useRef, useState, type ReactNode } from 'react'
+import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { usePresetThumbnails, type ThumbGeometry } from '../hooks/usePresetThumbnails'
 import { useEditorLang } from '../hooks/useEditorLang'
 import { trackFreePackDownload } from '../lib/analytics'
@@ -6,6 +6,9 @@ import { BUILTIN_PRESETS, isBuiltinPreset } from '../lib/builtinPresets'
 import { FREE_PACK_PRESETS, freePackPresetLabel, isFreePackPreset } from '../lib/freePackPresets'
 import { freePresetsPackPath, freePresetsPackZipUrl } from '../site/freePresetsPack'
 import type { Preset } from '../types/edits'
+import { usePhoneSheet } from '../hooks/usePhoneSheet'
+import { Section, Sections } from './PanelSections'
+import { Slider } from './Slider'
 
 type PresetTileProps = {
   preset: Preset
@@ -22,6 +25,8 @@ type PresetTileProps = {
   removeLabel: (name: string) => string
   intensityLabel: (name: string) => string
   intensityTitle: string
+  /** Phones show one full-width intensity slider under the strip instead. */
+  showIntensity: boolean
 }
 
 function PresetTile({
@@ -38,6 +43,7 @@ function PresetTile({
   removeLabel,
   intensityLabel,
   intensityTitle,
+  showIntensity,
 }: PresetTileProps) {
   return (
     <li className={selected ? 'preset-grid__item preset-grid__item--active' : 'preset-grid__item'}>
@@ -55,7 +61,7 @@ function PresetTile({
         <span className="preset-grid__name">{preset.name}</span>
       </button>
       {/* Sits over the thumbnail, outside the button, so dragging it doesn't toggle the preset. */}
-      {selected && (
+      {selected && showIntensity && (
         <div className="preset-grid__intensity">
           <label className="preset-grid__intensity-bar" title={intensityTitle}>
             <span className="preset-grid__intensity-value">{intensity}%</span>
@@ -135,15 +141,48 @@ export function PresetsPanel({
   const builtinThumbs = usePresetThumbnails(BUILTIN_PRESETS, previewSrc, previewGeometry)
   const freePackThumbs = usePresetThumbnails(FREE_PACK_PRESETS, previewSrc, previewGeometry)
   const customThumbs = usePresetThumbnails(presets, previewSrc, previewGeometry)
+  const phone = usePhoneSheet()
+  const tabs = copy.panels.sections
   const tileLabels = {
     applyLabel: tx.apply,
     removeLabel: tx.remove,
     intensityLabel: tx.intensity,
     intensityTitle: tx.intensityTitle,
+    showIntensity: !phone,
   }
+  const stripRef = useRef<HTMLDivElement>(null)
+
+  // Phones: bring the applied look into view in its strip when the tab opens.
+  useEffect(() => {
+    if (!phone) return
+    const tile = stripRef.current?.querySelector<HTMLElement>('.preset-grid__item--active')
+    const strip = tile?.parentElement
+    if (!tile || !strip) return
+    strip.scrollLeft = tile.offsetLeft - (strip.clientWidth - tile.offsetWidth) / 2
+  }, [phone, selectedPresetId])
+
+  /** Phones: the applied preset's strength, under the strip it was picked from. */
+  const intensitySlider = (ids: readonly string[]) =>
+    phone && selected && ids.includes(selected.id) ? (
+      <div className="preset-intensity">
+        <Slider
+          label={tx.intensityShort}
+          value={intensity}
+          min={0}
+          max={100}
+          step={1}
+          defaultValue={100}
+          disabled={disabled}
+          format={(v) => `${Math.round(v)}%`}
+          onChange={(v) => onIntensityChange(v)}
+        />
+      </div>
+    ) : null
 
   return (
-    <section className="panel panel--presets" aria-label={copy.panels.presets}>
+    <section className="panel panel--presets" aria-label={copy.panels.presets} ref={stripRef}>
+      <Sections name="presets" label={tabs.tablist} order={['filters', 'pack', 'mine']}>
+      <Section id="mine" label={tabs.mine} dot={Boolean(selected && presets.includes(selected))}>
       <div className="adjust-group__header">
         <h3 className="adjust-group__title">{copy.panels.presets}</h3>
         <div className="btn-group">
@@ -274,7 +313,10 @@ export function PresetsPanel({
           </ul>
         </div>
       )}
+      {intensitySlider(presets.map((preset) => preset.id))}
+      </Section>
 
+      <Section id="filters" label={tabs.filters} dot={Boolean(selected && isBuiltinPreset(selected.id))}>
       <div className="preset-section">
         <SectionHead title={tx.filters} count={BUILTIN_PRESETS.length} />
         <ul className="preset-grid">
@@ -294,7 +336,10 @@ export function PresetsPanel({
           ))}
         </ul>
       </div>
+      {intensitySlider(BUILTIN_PRESETS.map((preset) => preset.id))}
+      </Section>
 
+      <Section id="pack" label={tabs.pack} dot={Boolean(selected && isFreePackPreset(selected.id))}>
       <div className="preset-section">
         <div className="preset-section__head">
           <h4 className="preset-section__title">
@@ -347,6 +392,9 @@ export function PresetsPanel({
           })}
         </ul>
       </div>
+      {intensitySlider(FREE_PACK_PRESETS.map((preset) => preset.id))}
+      </Section>
+      </Sections>
     </section>
   )
 }

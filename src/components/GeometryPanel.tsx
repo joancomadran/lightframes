@@ -6,7 +6,9 @@ import {
   type LensCorrection,
   type PerspectiveTransform,
   type UprightMode,
+  isNeutralLens,
 } from '../types/edits'
+import { Section, Sections } from './PanelSections'
 import { Slider } from './Slider'
 
 type GeometryPanelProps = {
@@ -27,11 +29,17 @@ const UPRIGHT_MODES: UprightMode[] = ['off', 'auto', 'level', 'vertical', 'full'
 type LensKey = keyof LensCorrection
 type TransformKey = 'vertical' | 'horizontal' | 'rotate' | 'aspect' | 'scale' | 'offsetX' | 'offsetY'
 
-const TRANSFORM_SLIDERS: { key: TransformKey; min: number; max: number; step: number }[] = [
+type TransformSlider = { key: TransformKey; min: number; max: number; step: number }
+
+/** Perspective first, then framing: on phones they are two tabs. */
+const PERSPECTIVE_SLIDERS: TransformSlider[] = [
   { key: 'vertical', min: -100, max: 100, step: 1 },
   { key: 'horizontal', min: -100, max: 100, step: 1 },
   { key: 'rotate', min: -10, max: 10, step: 0.1 },
   { key: 'aspect', min: -100, max: 100, step: 1 },
+]
+
+const POSITION_SLIDERS: TransformSlider[] = [
   { key: 'scale', min: 50, max: 150, step: 1 },
   { key: 'offsetX', min: -100, max: 100, step: 1 },
   { key: 'offsetY', min: -100, max: 100, step: 1 },
@@ -59,6 +67,26 @@ export function GeometryPanel({
   const setTransform = (patch: Partial<PerspectiveTransform>, opts?: { commit?: boolean }) =>
     onChange({ transform: { ...transform, ...patch } }, opts)
 
+  const tabs = copy.panels.sections
+  const transformEdited = (sliders: TransformSlider[]) => sliders.some((s) => transform[s.key] !== defaults[s.key])
+
+  const transformSlider = (s: TransformSlider) => (
+    <Slider
+      key={s.key}
+      label={g.sliders[s.key]}
+      value={transform[s.key]}
+      min={s.min}
+      max={s.max}
+      step={s.step}
+      defaultValue={defaults[s.key]}
+      disabled={disabled}
+      format={s.key === 'rotate' ? (v) => `${v > 0 ? '+' : ''}${v.toFixed(1)}°` : undefined}
+      onChange={(v, opts) => setTransform({ [s.key]: v }, opts)}
+      onBegin={onBegin}
+      onCommit={onCommit}
+    />
+  )
+
   const lensSlider = (key: LensKey, label: string) => (
     <Slider
       key={key}
@@ -77,6 +105,8 @@ export function GeometryPanel({
 
   return (
     <section className="panel" aria-label={g.title}>
+      <Sections name="geometry" label={tabs.tablist}>
+      <Section id="lens" label={tabs.lens} dot={!isNeutralLens(edits.lens)}>
       <div className="adjust-group">
         <div className="adjust-group__header">
           <h3 className="adjust-group__title">{g.lens}</h3>
@@ -106,7 +136,9 @@ export function GeometryPanel({
         {lensSlider('caRed', g.caRed)}
         {lensSlider('caBlue', g.caBlue)}
       </div>
+      </Section>
 
+      <Section id="upright" label={tabs.upright} dot={transform.upright !== 'off'}>
       <div className="adjust-group">
         <div className="adjust-group__header">
           <h3 className="adjust-group__title">Upright</h3>
@@ -131,8 +163,10 @@ export function GeometryPanel({
         </div>
         <p className="field-hint">{g.uprightTitle[transform.upright]}</p>
       </div>
+      </Section>
 
-      <div className="adjust-group">
+      <Section id="perspective" label={tabs.perspective} dot={transformEdited(PERSPECTIVE_SLIDERS)}>
+      <div className="adjust-group adjust-group--transform">
         <div className="adjust-group__header">
           <h3 className="adjust-group__title">{g.transform}</h3>
           <button
@@ -144,22 +178,14 @@ export function GeometryPanel({
             {g.reset}
           </button>
         </div>
-        {TRANSFORM_SLIDERS.map((s) => (
-          <Slider
-            key={s.key}
-            label={g.sliders[s.key]}
-            value={transform[s.key]}
-            min={s.min}
-            max={s.max}
-            step={s.step}
-            defaultValue={defaults[s.key]}
-            disabled={disabled}
-            format={s.key === 'rotate' ? (v) => `${v > 0 ? '+' : ''}${v.toFixed(1)}°` : undefined}
-            onChange={(v, opts) => setTransform({ [s.key]: v }, opts)}
-            onBegin={onBegin}
-            onCommit={onCommit}
-          />
-        ))}
+        {PERSPECTIVE_SLIDERS.map(transformSlider)}
+      </div>
+      </Section>
+
+      <Section id="position" label={tabs.position} dot={transformEdited(POSITION_SLIDERS)}>
+      {/* Continues the Transform group above on larger screens. */}
+      <div className="adjust-group adjust-group--continued">
+        {POSITION_SLIDERS.map(transformSlider)}
         <label className="check">
           <input
             type="checkbox"
@@ -170,7 +196,9 @@ export function GeometryPanel({
           <span>{g.constrain}</span>
         </label>
       </div>
-      <p className="field-hint">{g.hint}</p>
+      </Section>
+      </Sections>
+      <p className="field-hint geometry__hint">{g.hint}</p>
     </section>
   )
 }

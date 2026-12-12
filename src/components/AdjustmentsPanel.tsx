@@ -1,5 +1,6 @@
 import { useEditorLang } from '../hooks/useEditorLang'
 import { DEFAULT_EDITS, EDIT_SLIDERS, type BasicEditKey, type EditParams } from '../types/edits'
+import { Section, Sections } from './PanelSections'
 import { Slider } from './Slider'
 
 type EditChange = (patch: Partial<EditParams>, opts?: { commit?: boolean }) => void
@@ -26,6 +27,10 @@ const SLIDER_TRACKS: Partial<Record<BasicEditKey, string>> = {
   dehaze: 'linear-gradient(90deg, #c9ccd0, #7d827e, #3d5d7a)',
   vignette: 'linear-gradient(90deg, #111, #7d827e, #f2f2ee)',
 }
+
+const LIGHT: BasicEditKey[] = ['exposure', 'contrast', 'highlights', 'shadows', 'whites', 'blacks']
+const COLOR: BasicEditKey[] = ['temperature', 'tint', 'vibrance', 'saturation']
+const PRESENCE: BasicEditKey[] = ['texture', 'clarity', 'dehaze']
 
 type SliderGroupProps = {
   keys: BasicEditKey[]
@@ -78,8 +83,12 @@ export function AdjustmentsPanel({
 }: AdjustmentsPanelProps) {
   const { copy } = useEditorLang()
   const sliderProps = { edits, disabled, onChange, onBegin, onCommit }
+  const tabs = copy.panels.sections
+  const edited = (keys: BasicEditKey[]) => keys.some((key) => edits[key] !== DEFAULT_EDITS[key])
   return (
     <section className="panel" aria-label={copy.panels.adjustments}>
+      <Sections name="adjust" label={tabs.tablist}>
+      <Section id="light" label={tabs.light} dot={edited(LIGHT)}>
       <div className="adjust-group">
         <div className="adjust-group__header">
           <h3 className="adjust-group__title">{copy.panels.light}</h3>
@@ -104,9 +113,11 @@ export function AdjustmentsPanel({
             </button>
           </div>
         </div>
-        <SliderGroup keys={['exposure', 'contrast', 'highlights', 'shadows', 'whites', 'blacks']} {...sliderProps} />
+        <SliderGroup keys={LIGHT} {...sliderProps} />
       </div>
+      </Section>
 
+      <Section id="color" label={tabs.color} dot={edited(COLOR)}>
       <div className="adjust-group">
         <div className="adjust-group__header">
           <h3 className="adjust-group__title">{copy.panels.color}</h3>
@@ -142,15 +153,19 @@ export function AdjustmentsPanel({
             </button>
           </div>
         </div>
-        <SliderGroup keys={['temperature', 'tint', 'vibrance', 'saturation']} {...sliderProps} />
+        <SliderGroup keys={COLOR} {...sliderProps} />
       </div>
+      </Section>
 
+      <Section id="presence" label={tabs.presence} dot={edited(PRESENCE)}>
       <div className="adjust-group">
         <div className="adjust-group__header">
           <h3 className="adjust-group__title">{copy.panels.presence}</h3>
         </div>
-        <SliderGroup keys={['texture', 'clarity', 'dehaze']} {...sliderProps} />
+        <SliderGroup keys={PRESENCE} {...sliderProps} />
       </div>
+      </Section>
+      </Sections>
     </section>
   )
 }

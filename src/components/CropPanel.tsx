@@ -2,6 +2,7 @@ import { useRef } from 'react'
 import { useEditorLang } from '../hooks/useEditorLang'
 import { aspectRatioFor, fitCropInImage, restraightenCrop, rotatedBounds, type FrameSize, type Size } from '../lib/crop'
 import { ASPECT_PRESETS, createDefaultCrop, stepRotate, type CropRect, type EditParams } from '../types/edits'
+import { Section, Sections } from './PanelSections'
 import { Slider } from './Slider'
 
 type CropPanelProps = {
@@ -88,6 +89,8 @@ export function CropPanel({
 
   return (
     <section className="panel" aria-label={copy.panels.cropAndRotate}>
+      <Sections name="crop" label={copy.panels.sections.tablist}>
+      <Section id="crop" label={copy.panels.crop}>
       <div className="adjust-group">
         <div className="adjust-group__header">
           <h3 className="adjust-group__title">{copy.panels.crop}</h3>
@@ -123,7 +126,7 @@ export function CropPanel({
           </button>
         </div>
 
-        <div className="segmented segmented--grid" role="group" aria-label="Aspect ratio">
+        <div className="segmented segmented--grid crop-aspects" role="group" aria-label="Aspect ratio">
           {ASPECT_PRESETS.map((preset) => {
             const active = preset.id === aspectId
             const [a, b] = preset.label.split(':')
@@ -159,7 +162,9 @@ export function CropPanel({
           </button>
         </div>
       </div>
+      </Section>
 
+      <Section id="rotate" label={copy.panels.rotate} dot={edits.rotate !== 0 || crop.straighten !== 0}>
       <div className="adjust-group">
         <div className="adjust-group__header">
           <h3 className="adjust-group__title">{copy.panels.rotate}</h3>
@@ -225,6 +230,8 @@ export function CropPanel({
           }}
         />
       </div>
+      </Section>
+      </Sections>
 
       <p className="field-hint">
         {cropMode

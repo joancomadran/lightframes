@@ -3,12 +3,14 @@ import {
   GRADE_ZONES,
   createDefaultColorGrading,
   isNeutralColorGrading,
+  isNeutralHsl,
   type EditParams,
   type GradeZone,
   type GradeZoneId,
 } from '../types/edits'
 import { useEditorLang } from '../hooks/useEditorLang'
 import { HslControls } from './HslPanel'
+import { Section, Sections } from './PanelSections'
 import { Slider } from './Slider'
 
 type EditChange = (patch: Partial<EditParams>, opts?: { commit?: boolean }) => void
@@ -234,8 +236,18 @@ export function ColorPanel(props: ColorPanelProps) {
   const { copy } = useEditorLang()
   return (
     <section className="panel" aria-label={copy.panels.color}>
-      <HslControls {...props} />
-      <ColorGradingControls {...props} />
+      <Sections name="color" label={copy.panels.sections.tablist}>
+        <Section id="mixer" label={copy.panels.sections.mixer} dot={!isNeutralHsl(props.edits.hsl)}>
+          <HslControls {...props} />
+        </Section>
+        <Section
+          id="grading"
+          label={copy.panels.sections.grading}
+          dot={!isNeutralColorGrading(props.edits.colorGrading)}
+        >
+          <ColorGradingControls {...props} />
+        </Section>
+      </Sections>
     </section>
   )
 }

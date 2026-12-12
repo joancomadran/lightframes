@@ -1,5 +1,7 @@
-import { useEffect, useRef, useState, type CSSProperties, type MouseEvent as ReactMouseEvent } from 'react'
+import { useEffect, useId, useRef, useState, type CSSProperties, type MouseEvent as ReactMouseEvent } from 'react'
 import { useEditorLang } from '../hooks/useEditorLang'
+import { usePhoneSheet } from '../hooks/usePhoneSheet'
+import { SheetTabs } from './PanelSections'
 import type { HistogramBins } from '../lib/histogram'
 import { evaluateToneCurve } from '../lib/imageProcessing'
 import {
@@ -212,6 +214,16 @@ export function ToneCurvePanel({
     onChange({ toneCurve: { ...curve, [channelId === 'rgb' ? 'points' : channelId]: next } }, opts)
 
   const active = activeIndex !== null ? points[activeIndex] : undefined
+  const phone = usePhoneSheet()
+  const tabsId = useId()
+  const channelEdited = (id: ChannelId) =>
+    id === 'rgb'
+      ? !samePoints(curve.points, createDefaultToneCurve().points)
+      : Boolean(curve[id]) && !samePoints(curve[id]!, createDefaultToneCurve().points)
+  const pickChannel = (id: ChannelId) => {
+    setChannelId(id)
+    setActiveIndex(null)
+  }
 
   return (
     <section className="panel" aria-label={copy.panels.toneCurve}>
@@ -219,12 +231,20 @@ export function ToneCurvePanel({
         <h3 className="adjust-group__title">{copy.panels.toneCurve}</h3>
       </div>
 
+      {/* Phones: the channels are the sheet's tabs. */}
+      {phone ? (
+        <SheetTabs
+          label={copy.panels.sections.channel}
+          idBase={tabsId}
+          value={channelId}
+          disabled={disabled}
+          tabs={CHANNELS.map((item) => ({ id: item.id, label: item.label, dot: channelEdited(item.id) }))}
+          onChange={(id) => pickChannel(id as ChannelId)}
+        />
+      ) : (
       <div className="segmented segmented--channels" role="tablist" aria-label="Curve channel">
         {CHANNELS.map((item) => {
-          const edited =
-            item.id === 'rgb'
-              ? !samePoints(curve.points, createDefaultToneCurve().points)
-              : Boolean(curve[item.id]) && !samePoints(curve[item.id]!, createDefaultToneCurve().points)
+          const edited = channelEdited(item.id)
           return (
             <button
               key={item.id}
@@ -234,10 +254,7 @@ export function ToneCurvePanel({
               className={item.id === channelId ? 'segmented__btn segmented__btn--active' : 'segmented__btn'}
               style={{ '--channel': item.color } as CSSProperties}
               disabled={disabled}
-              onClick={() => {
-                setChannelId(item.id)
-                setActiveIndex(null)
-              }}
+              onClick={() => pickChannel(item.id)}
             >
               {item.label}
               {edited && <span className="segmented__dot" aria-hidden="true" />}
@@ -245,6 +262,7 @@ export function ToneCurvePanel({
           )
         })}
       </div>
+      )}
 
       <div className="segmented segmented--presets" role="group" aria-label="Curve presets">
         {CURVE_PRESETS.map((preset) => (

@@ -223,16 +223,24 @@ export function PhoneSheetHead({
   icon,
   title,
   onClose,
+  tabsRef,
   ...swipe
-}: { icon: ReactNode; title: ReactNode; onClose: () => void } & HTMLAttributes<HTMLDivElement>) {
+}: {
+  icon: ReactNode
+  title: ReactNode
+  onClose: () => void
+  /** Slot for the open tool's section tabs. With tabs in it, the title is read but not shown. */
+  tabsRef?: (node: HTMLDivElement | null) => void
+} & HTMLAttributes<HTMLDivElement>) {
   const { copy } = useEditorLang()
   return (
     <div className="sheet-head" {...swipe}>
       <div className="sheet-head__row">
         <span className="sheet-head__title">
           <span className="sheet-head__icon">{icon}</span>
-          {title}
+          <span className="sheet-head__name">{title}</span>
         </span>
+        {tabsRef && <div className="sheet-head__tabs" ref={tabsRef} />}
         <button
           type="button"
           className="btn btn--ghost btn--sm btn--icon sheet-head__close"

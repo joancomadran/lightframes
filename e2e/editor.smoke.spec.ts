@@ -205,6 +205,14 @@ async function openPresets(page: Page) {
   await page.getByRole('button', { name: 'Presets', exact: true }).click()
 }
 
+/** Phones show one section of a tool at a time: its tabs sit in the sheet's head. Larger screens stack them. */
+async function openSection(page: Page, name: string) {
+  if (test.info().project.name !== 'mobile-chromium') return
+  const tab = page.getByRole('tab', { name, exact: true })
+  await tab.click()
+  await expect(tab).toHaveAttribute('aria-selected', 'true')
+}
+
 test('loads one sample photo from an empty-state thumbnail', async ({ page }) => {
   await page.goto('/editor')
 
@@ -270,11 +278,15 @@ test('lists the eight free pack looks in the presets panel', async ({ page }) =>
   await expect(page.locator('.toolbar__status')).toHaveText('Loaded 1 image')
 
   await openPresets(page)
+  await openSection(page, 'Pack')
   const panel = page.getByRole('region', { name: 'Presets' })
   for (const name of FREE_PACK_LOOKS) {
-    await expect(panel.getByRole('button', { name, exact: true })).toBeVisible()
+    // A phone shows the looks as a strip that scrolls sideways.
+    await expect(panel.getByRole('button', { name, exact: true })).toBeAttached()
   }
-  await expect(panel.getByRole('heading', { name: 'Lightframes Pack' })).toBeVisible()
+  await expect(panel.getByRole('button', { name: FREE_PACK_LOOKS[0], exact: true })).toBeVisible()
+  // On a phone the Pack tab names the section in place of the heading.
+  await expect(panel.getByRole('heading', { name: 'Lightframes Pack', includeHidden: true })).toBeAttached()
   await expect(panel.getByRole('link', { name: 'Download .xmp + .cube' })).toHaveAttribute(
     'href',
     '/downloads/lightframes-free-presets-luts.zip',
@@ -295,8 +307,9 @@ test('spanish presets panel names the free pack in Spanish', async ({ page }) =>
     await page.getByRole('button', { name: 'Preajustes', exact: true }).click()
   }
 
+  await openSection(page, 'Pack')
   const panel = page.getByRole('region', { name: 'Preajustes' })
-  await expect(panel.getByRole('heading', { name: 'Pack Lightframes' })).toBeVisible()
+  await expect(panel.getByRole('heading', { name: 'Pack Lightframes', includeHidden: true })).toBeAttached()
   await expect(panel.getByRole('button', { name: 'Bruma costera', exact: true })).toBeVisible()
   await expect(panel.getByRole('link', { name: 'Descargar .xmp + .cube' })).toHaveAttribute(
     'href',
@@ -471,7 +484,66 @@ test('geometry panel corrects the lens and levels the photo with Upright', async
     .not.toBe(before)
 
   // Level finds the horizon and turns on.
+  await openSection(page, 'Upright')
   const level = page.getByRole('group', { name: 'Upright' }).getByRole('button', { name: 'Level', exact: true })
   await level.click()
   await expect(level).toHaveAttribute('aria-pressed', 'true', { timeout: 10_000 })
+})
+
+test('phone tools split into tabs that fit the sheet, and reopen on the last tab', async ({ page }) => {
+  test.skip(test.info().project.name !== 'mobile-chromium', 'phone tool sheet')
+  await page.goto('/editor')
+  await page.getByRole('button', { name: 'Open sample photo Pagoda' }).click()
+  await expect(page.locator('.toolbar__status')).toHaveText('Loaded 1 image')
+
+  const openTool = async (name: string) => {
+    await page.getByRole('button', { name: 'Editing tools' }).click()
+    await page.getByRole('list', { name: 'Editing tools' }).getByRole('button', { name, exact: true }).click()
+  }
+  const slider = (label: string) =>
+    page.locator('.cslider', { has: page.locator('.cslider__label', { hasText: new RegExp(`^${label}$`) }) })
+
+  await openTool('Adjust')
+  const tabs = page.getByRole('tablist', { name: 'Sections' })
+  await expect(tabs.getByRole('tab')).toHaveText(['Light', 'Color', 'Presence'])
+  await expect(tabs.getByRole('tab', { name: 'Light' })).toHaveAttribute('aria-selected', 'true')
+
+  // All six Light sliders are inside the sheet without scrolling it.
+  const scroll = page.locator('.sidebar__scroll')
+  const box = await scroll.boundingBox()
+  const blacks = await slider('Blacks').boundingBox()
+  expect(box && blacks && blacks.y + blacks.height <= box.y + box.height + 1).toBe(true)
+  await expect(slider('Dehaze')).toHaveCount(0)
+
+  // An edited section is marked on its tab.
+  await tabs.getByRole('tab', { name: 'Presence' }).click()
+  await expect(slider('Exposure')).toHaveCount(0)
+  await slider('Clarity').locator('.cslider__value').click()
+  await slider('Clarity').locator('.cslider__input').fill('20')
+  await slider('Clarity').locator('.cslider__input').press('Enter')
+  await expect(tabs.getByRole('tab', { name: 'Presence' }).locator('.sheet-tabs__dot')).toHaveCount(1)
+  await expect(tabs.getByRole('tab', { name: 'Light' }).locator('.sheet-tabs__dot')).toHaveCount(0)
+
+  // Another tool, then back: Adjust reopens on Presence.
+  await openTool('Effects')
+  await expect(tabs.getByRole('tab')).toHaveText(['Vignette', 'Grain', 'Detail'])
+  await openTool('Adjust')
+  await expect(tabs.getByRole('tab', { name: 'Presence' })).toHaveAttribute('aria-selected', 'true')
+  await expect(slider('Clarity')).toBeVisible()
+
+  // A tool with no sections keeps its name in the head.
+  await openTool('Liquify')
+  await expect(tabs).toHaveCount(0)
+  await expect(page.locator('.sheet-head__name')).toHaveText('Liquify')
+})
+
+test('larger screens keep every section of a tool stacked, with no section tabs', async ({ page }) => {
+  test.skip(test.info().project.name === 'mobile-chromium', 'desktop sidebar')
+  await page.goto('/editor')
+  await page.getByRole('button', { name: 'Open sample photo Pagoda' }).click()
+  await expect(page.locator('.toolbar__status')).toHaveText('Loaded 1 image')
+  const panel = page.getByRole('region', { name: 'Adjustments' })
+  await expect(panel.locator('.cslider__label', { hasText: /^Exposure$/ })).toBeVisible()
+  await expect(panel.locator('.cslider__label', { hasText: /^Dehaze$/ })).toBeAttached()
+  await expect(page.getByRole('tablist', { name: 'Sections' })).toHaveCount(0)
 })
