@@ -1,12 +1,15 @@
 ---
 import Breadcrumbs from '../components/Breadcrumbs.astro'
 import FaqList from '../components/FaqList.astro'
+import Logo from '../components/Logo.astro'
+import { FREE_PACK_LOOKS } from '../../lib/freePackPresets'
 import { absoluteUrl } from '../config'
 import { pagePath } from '../content'
-import { href, ui, type Lang } from '../i18n'
+import { editorPath, href, ui, type Lang } from '../i18n'
 import Base from '../layouts/Base.astro'
 import { creator, creatorAlternates, creatorPath, creatorUpdated } from '../creator'
 import { breadcrumbs, faqPage, webPage } from '../schema'
+import '../styles/creator.css'
 
 interface Props {
   lang: Lang
@@ -23,6 +26,43 @@ const crumbs = [
   { name: 'Creator', path },
 ]
 const messages = c.messages
+
+/**
+ * The hero scene reuses the stills of the free pack (scripts/build-free-pack.mjs), so every look on
+ * screen is a real Lightframes export. The first four take turns; the last two only fill the panel.
+ */
+const LOOK_IDS = ['golden-hour-glow', 'midnight-city', 'ink-stone', 'rose-fade', 'coastal-mist', 'sage-garden']
+const CYCLING = 4
+const looks = LOOK_IDS.flatMap((id) => {
+  const look = FREE_PACK_LOOKS.find((entry) => entry.id === id)
+  return look
+    ? [
+        {
+          name: lang === 'es' ? look.nameEs : look.name,
+          preview: `/site/looks/free-pack/${id}.jpg`,
+          thumb: `/site/looks/free-pack/${id}-thumb.jpg`,
+        },
+      ]
+    : []
+})
+const cycling = looks.slice(0, CYCLING)
+
+/** What stays on the device and what would sync. File names are the samples and looks in this repo. */
+const photoFiles = [
+  { name: 'twelve-apostles.jpg', thumb: '/samples/thumbs/twelve-apostles.webp' },
+  { name: 'pagoda.jpg', thumb: '/samples/thumbs/pagoda.webp' },
+  { name: 'opera-night.jpg', thumb: '/samples/thumbs/opera-night.webp' },
+]
+const styleFiles = [
+  { name: 'golden-hour-glow.xmp', kind: 'XMP' },
+  { name: 'midnight-city.cube', kind: 'LUT' },
+  { name: c.flow.carouselTemplate, kind: '4:5' },
+]
+
+const plans = [
+  { value: 'monthly', label: c.monthly, ...c.plans.monthly, badge: undefined },
+  { value: 'yearly', label: c.yearly, ...c.plans.yearly },
+] as const
 ---
 
 <Base
@@ -38,84 +78,361 @@ const messages = c.messages
     faqPage(url, c.faq),
   ]}
 >
-  <article class="wrap page page--narrow creator">
-    <Breadcrumbs lang={lang} items={crumbs} />
-    <header class="page-head">
-      <p class="creator-flag">{c.flag}</p>
-      <h1>{c.h1}</h1>
-      <p class="lead">{c.lead}</p>
-    </header>
-
-    <p class="creator-price">{c.price}</p>
-    <p class="fineprint">{c.notCharged}</p>
-
-    <section class="section-block" aria-labelledby="creator-included">
-      <h2 id="creator-included">{c.includedTitle}</h2>
-      <ul class="creator-list">
-        {c.included.map((item) => <li>{item}</li>)}
-      </ul>
-    </section>
-
-    <section class="section-block" aria-labelledby="creator-promises">
-      <h2 id="creator-promises">{c.promisesTitle}</h2>
-      <ul class="creator-list">
-        {c.promises.map((item) => <li>{item}</li>)}
-      </ul>
-    </section>
-
-    <section class="section-block" aria-labelledby="creator-form-title">
-      <h2 id="creator-form-title">{c.formTitle}</h2>
-      <form
-        class="creator-form"
-        data-creator-form
-        data-lang={lang}
-        data-msg-invalid={messages.invalid}
-        data-msg-plan={messages.plan}
-        data-msg-consent={messages.consent}
-        data-msg-unavailable={messages.unavailable}
-        data-msg-failed={messages.failed}
-        data-msg-rate={messages.rate}
-        data-msg-browser={messages.browser}
-        novalidate
-      >
-        <p class="creator-form__success" data-creator-success hidden role="status">{c.success}</p>
-        <p class="creator-form__error" data-creator-error hidden role="alert"></p>
-        <div data-creator-fields>
-          <div class="creator-hp" aria-hidden="true">
-            <label>
-              Company website
-              <input type="text" name="company_website" tabindex="-1" autocomplete="off" />
-            </label>
-          </div>
-          <label class="creator-field">
-            <span>{c.emailLabel}</span>
-            <input type="email" name="email" autocomplete="email" inputmode="email" maxlength="320" required />
-          </label>
-          <fieldset class="creator-plans">
-            <legend>{c.planLegend}</legend>
-            <label>
-              <input type="radio" name="plan" value="monthly" required />
-              <span>{c.monthly}</span>
-            </label>
-            <label>
-              <input type="radio" name="plan" value="yearly" />
-              <span>{c.yearly}</span>
-            </label>
-          </fieldset>
-          <label class="creator-consent">
-            <input type="checkbox" name="consent" required />
-            <span>
-              {c.consentBefore}
-              <a href={privacy}>{c.privacyLabel}</a>
-            </span>
-          </label>
-          <button class="button button--primary button--large" type="submit" data-creator-submit>{c.submit}</button>
+  <article class="creator">
+    <div class="wrap cr-top">
+      <Breadcrumbs lang={lang} items={crumbs} />
+    </div>
+    <div class="wrap cr-hero">
+      <header class="cr-hero__text">
+        <p class="cr-flag"><span class="cr-flag__dot" aria-hidden="true"></span>{c.flag}</p>
+        <h1>{c.h1}</h1>
+        <p class="cr-lead">{c.lead}</p>
+        <div class="cr-hero__actions">
+          <a class="button button--primary button--large" href={`#${c.formAnchor}`}>{c.submit}</a>
+          <p class="cr-hero__price">{c.price}</p>
         </div>
-      </form>
-      <noscript><p class="fineprint">{c.noscript}</p></noscript>
+        <p class="cr-hero__note">{c.notCharged}</p>
+      </header>
+
+      <figure class="cr-stage">
+        <div class="cr-scene" role="img" aria-label={c.visual.label}>
+          <div class="cr-desk">
+            <div class="cr-desk__bar">
+              <Logo />
+              <span class="cr-desk__name">Lightframes</span>
+              <span class="cr-sync"><i></i>{c.visual.synced}</span>
+            </div>
+            <div class="cr-desk__body">
+              <div class="cr-photo">
+                {
+                  cycling.map((look, i) => (
+                    <img
+                      class="cr-look"
+                      style={`--i:${i}`}
+                      src={look.preview}
+                      alt=""
+                      width="960"
+                      height="1439"
+                      loading={i === 0 ? 'eager' : 'lazy'}
+                      fetchpriority={i === 0 ? 'high' : undefined}
+                      decoding="async"
+                    />
+                  ))
+                }
+              </div>
+              <div class="cr-panel">
+                <p class="cr-panel__head">
+                  <span>{c.visual.panel}</span>
+                  <span>{FREE_PACK_LOOKS.length}</span>
+                </p>
+                <ul class="cr-tiles">
+                  {
+                    looks.map((look, i) => (
+                      <li class:list={['cr-tile', i < CYCLING && 'cr-tile--cycling']} style={`--i:${i}`}>
+                        <img src={look.thumb} alt="" width="280" height="350" loading="lazy" decoding="async" />
+                        <span>{look.name}</span>
+                      </li>
+                    ))
+                  }
+                </ul>
+              </div>
+            </div>
+          </div>
+
+          <div class="cr-phone">
+            <div class="cr-phone__screen">
+              <div class="cr-phone__bar">
+                <Logo />
+                <span class="cr-sync cr-sync--late"><i></i>{c.visual.synced}</span>
+              </div>
+              <div class="cr-photo">
+                {
+                  cycling.map((look, i) => (
+                    <img
+                      class="cr-look"
+                      style={`--i:${i}`}
+                      src={look.preview}
+                      alt=""
+                      width="960"
+                      height="1439"
+                      loading="lazy"
+                      decoding="async"
+                    />
+                  ))
+                }
+              </div>
+              <ul class="cr-strip">
+                {
+                  cycling.map((look, i) => (
+                    <li class="cr-tile cr-tile--cycling" style={`--i:${i}`}>
+                      <img src={look.thumb} alt="" width="280" height="350" loading="lazy" decoding="async" />
+                    </li>
+                  ))
+                }
+              </ul>
+            </div>
+          </div>
+        </div>
+        <figcaption>{c.visual.caption}</figcaption>
+      </figure>
+    </div>
+
+    <section class="wrap cr-section" aria-labelledby="creator-included">
+      <h2 id="creator-included">{c.includedTitle}</h2>
+      <ul class="cr-features">
+        {
+          c.included.map((item) => (
+            <li>
+              <span class="cr-features__icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+                  {item.icon === 'sync' && (
+                    <Fragment>
+                      <path d="M4 12a8 8 0 0 1 13.7-5.6L20 8.5" />
+                      <path d="M20 4v4.5h-4.5" />
+                      <path d="M20 12a8 8 0 0 1-13.7 5.6L4 15.5" />
+                      <path d="M4 20v-4.5h4.5" />
+                    </Fragment>
+                  )}
+                  {item.icon === 'library' && (
+                    <Fragment>
+                      <rect x="3.5" y="3.5" width="7" height="7" rx="1.5" />
+                      <rect x="13.5" y="3.5" width="7" height="7" rx="1.5" />
+                      <rect x="3.5" y="13.5" width="7" height="7" rx="1.5" />
+                      <rect x="13.5" y="13.5" width="7" height="7" rx="1.5" />
+                    </Fragment>
+                  )}
+                  {item.icon === 'export' && (
+                    <Fragment>
+                      <path d="M12 3.5v11" />
+                      <path d="m7.5 8 4.5-4.5L16.5 8" />
+                      <path d="M4.5 14v4.5a2 2 0 0 0 2 2h11a2 2 0 0 0 2-2V14" />
+                    </Fragment>
+                  )}
+                  {item.icon === 'carousel' && (
+                    <Fragment>
+                      <rect x="7.5" y="4.5" width="9" height="15" rx="1.5" />
+                      <path d="M4 7v10" />
+                      <path d="M20 7v10" />
+                    </Fragment>
+                  )}
+                  {item.icon === 'brand' && (
+                    <Fragment>
+                      <path d="M3.5 12.5V5a1.5 1.5 0 0 1 1.5-1.5h7.5l8 8a1.5 1.5 0 0 1 0 2.1l-6.4 6.4a1.5 1.5 0 0 1-2.1 0Z" />
+                      <circle cx="8" cy="8" r="1.4" />
+                    </Fragment>
+                  )}
+                  {item.icon === 'updates' && (
+                    <Fragment>
+                      <path d="M12 3.5 13.9 9l5.6 1.9-5.6 1.9L12 18.5l-1.9-5.7-5.6-1.9L10.1 9Z" />
+                      <path d="M19 16.5v4" />
+                      <path d="M17 18.5h4" />
+                    </Fragment>
+                  )}
+                </svg>
+              </span>
+              <h3>{item.text}</h3>
+            </li>
+          ))
+        }
+      </ul>
     </section>
 
-    <section class="section-block" aria-labelledby="creator-faq">
+    <section class="cr-band" aria-labelledby="creator-promises">
+      <div class="wrap">
+        <h2 id="creator-promises">{c.promisesTitle}</h2>
+
+        <div class="cr-flow" aria-hidden="true">
+          <div class="cr-zone">
+            <p class="cr-zone__title">
+              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="3" y="4.5" width="18" height="12" rx="2"></rect>
+                <path d="M8.5 20h7"></path>
+                <path d="M12 16.5V20"></path>
+              </svg>
+              {c.flow.device}
+            </p>
+            <p class="cr-zone__group">
+              <span>{c.flow.photos}</span>
+              <span class="cr-tag cr-tag--stay">
+                <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <rect x="5" y="11" width="14" height="9" rx="2"></rect>
+                  <path d="M8 11V8a4 4 0 0 1 8 0v3"></path>
+                </svg>
+                {c.flow.stay}
+              </span>
+            </p>
+            <ul class="cr-rows">
+              {
+                photoFiles.map((file) => (
+                  <li class="cr-row">
+                    <img src={file.thumb} alt="" width="36" height="36" loading="lazy" decoding="async" />
+                    <span>{file.name}</span>
+                  </li>
+                ))
+              }
+            </ul>
+            <p class="cr-zone__group">
+              <span>{c.flow.styles}</span>
+              <span class="cr-tag">{c.flow.sync}</span>
+            </p>
+            <ul class="cr-rows">
+              {
+                styleFiles.map((file) => (
+                  <li class="cr-row">
+                    <i class="cr-kind">{file.kind}</i>
+                    <span>{file.name}</span>
+                  </li>
+                ))
+              }
+            </ul>
+          </div>
+
+          <div class="cr-gate">
+            <span class="cr-gate__stop"></span>
+            <span class="cr-gate__stop"></span>
+            <span class="cr-gate__stop"></span>
+            <span class="cr-gate__label">{c.flow.only}</span>
+            <span class="cr-gate__lane" style="--i:0"></span>
+            <span class="cr-gate__lane" style="--i:1"></span>
+            <span class="cr-gate__lane" style="--i:2"></span>
+          </div>
+
+          <div class="cr-zone cr-zone--cloud">
+            <p class="cr-zone__title">
+              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M7 18.5a4.5 4.5 0 0 1-.6-8.96 6 6 0 0 1 11.5 1.5A3.75 3.75 0 0 1 17.5 18.5Z"></path>
+              </svg>
+              {c.flow.cloud}
+            </p>
+            <p class="cr-zone__group"><span>{c.flow.photos}</span></p>
+            <p class="cr-empty">{c.flow.none}</p>
+            <p class="cr-zone__group"><span>{c.flow.styles}</span></p>
+            <ul class="cr-rows">
+              {
+                styleFiles.map((file) => (
+                  <li class="cr-row">
+                    <i class="cr-kind">{file.kind}</i>
+                    <span>{file.name}</span>
+                  </li>
+                ))
+              }
+            </ul>
+          </div>
+        </div>
+
+        <ul class="cr-promises">
+          {
+            c.promises.map((item, i) => (
+              <li>
+                <p>{item}</p>
+                {i === 2 && <a href={editorPath(lang)}>{t.openEditor}</a>}
+              </li>
+            ))
+          }
+        </ul>
+      </div>
+    </section>
+
+    <section class="wrap cr-reserve" id={c.formAnchor} aria-labelledby="creator-form-title">
+      <div class="cr-reserve__pitch">
+        <h2 id="creator-form-title">{c.formTitle}</h2>
+        <p class="cr-reserve__price">{c.price}</p>
+        <ol class="cr-steps">
+          {c.steps.map((step) => <li>{step}</li>)}
+        </ol>
+      </div>
+
+      <div class="cr-card">
+        <form
+          class="cr-form"
+          data-creator-form
+          data-lang={lang}
+          data-msg-invalid={messages.invalid}
+          data-msg-plan={messages.plan}
+          data-msg-consent={messages.consent}
+          data-msg-unavailable={messages.unavailable}
+          data-msg-failed={messages.failed}
+          data-msg-rate={messages.rate}
+          data-msg-browser={messages.browser}
+          novalidate
+        >
+          <p class="cr-form__success" data-creator-success hidden role="status">{c.success}</p>
+          <div class="cr-form__fields" data-creator-fields>
+            <div class="creator-hp" aria-hidden="true">
+              <label>
+                Company website
+                <input type="text" name="company_website" tabindex="-1" autocomplete="off" />
+              </label>
+            </div>
+
+            <fieldset class="cr-plans">
+              <legend>{c.planLegend}</legend>
+              <div class="cr-plans__grid">
+                {
+                  plans.map((plan) => (
+                    <label class="cr-plan">
+                      <input
+                        type="radio"
+                        name="plan"
+                        value={plan.value}
+                        aria-label={plan.label}
+                        aria-describedby={`creator-plan-${plan.value}`}
+                        required={plan.value === 'monthly'}
+                      />
+                      <span class="cr-plan__name">
+                        {plan.name}
+                        {plan.badge && <em>{plan.badge}</em>}
+                      </span>
+                      <span class="cr-plan__price">
+                        <b>{plan.amount}</b> {plan.unit}
+                      </span>
+                      <span class="cr-plan__note" id={`creator-plan-${plan.value}`}>
+                        {plan.note}
+                      </span>
+                    </label>
+                  ))
+                }
+              </div>
+            </fieldset>
+
+            <label class="cr-field">
+              <span>{c.emailLabel}</span>
+              <input
+                type="email"
+                name="email"
+                autocomplete="email"
+                inputmode="email"
+                maxlength="320"
+                placeholder={c.emailPlaceholder}
+                required
+              />
+            </label>
+
+            <label class="cr-consent">
+              <input type="checkbox" name="consent" required />
+              <span>
+                {c.consentBefore}
+                <a href={privacy}>{c.privacyLabel}</a>
+              </span>
+            </label>
+
+            <p class="cr-form__error" data-creator-error hidden role="alert"></p>
+            <button
+              class="button button--primary button--large"
+              type="submit"
+              data-creator-submit
+              data-label-pending={c.pending}
+            >
+              {c.submit}
+            </button>
+            <p class="cr-form__note">{c.notCharged}</p>
+          </div>
+        </form>
+        <noscript><p class="cr-form__note">{c.noscript}</p></noscript>
+      </div>
+    </section>
+
+    <section class="wrap cr-faq" aria-labelledby="creator-faq">
       <h2 id="creator-faq">{c.faqTitle}</h2>
       <FaqList items={c.faq} openFirst />
     </section>
