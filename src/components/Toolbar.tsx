@@ -302,7 +302,10 @@ export function Toolbar({
           </>
         )}
 
-        <button type="button" className="btn btn--accent" onClick={onExport} disabled={!canExport}>
+        <button type="button" className="btn btn--accent toolbar__export" onClick={onExport} disabled={!canExport}>
+          <svg className="toolbar__export-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <path d="M12 4v11m0 0-4.5-4.5M12 15l4.5-4.5M5 20h14" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+          </svg>
           {tx.export}
         </button>
         <button

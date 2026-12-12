@@ -1,4 +1,4 @@
-import { coarsePhotoLoadReason, trackPhotoLoadFailed } from './analytics'
+import { coarsePhotoLoadReason, fileExtension, trackPhotoLoadFailed, type PhotoLoadFailReason } from './analytics'
 
 /**
  * One decode per file, and one `photo_load_failed` for that file per page load.
@@ -26,6 +26,39 @@ const failures = new Map<string, unknown>()
 const reported = new Set<string>()
 const inflight = new Map<string, Promise<unknown>>()
 const objectUrls = new Map<string, UrlEntry>()
+
+/**
+ * While a batch is open, identical failures are queued and emitted once per
+ * extension and reason when the batch finishes. A later batch of the same
+ * files does not emit again (`reported` survives `allowAnotherPhotoLoadAttempt`).
+ */
+let batchDepth = 0
+const batchQueue: { name: string; reason: PhotoLoadFailReason }[] = []
+
+function flushPhotoLoadBatch(): void {
+  const groups = new Map<string, { name: string; reason: PhotoLoadFailReason; count: number }>()
+  for (const item of batchQueue) {
+    const key = `${fileExtension(item.name)}\0${item.reason}`
+    const group = groups.get(key)
+    if (group) group.count += 1
+    else groups.set(key, { name: item.name, reason: item.reason, count: 1 })
+  }
+  batchQueue.length = 0
+  for (const group of groups.values()) {
+    trackPhotoLoadFailed(group.name, group.reason, group.count)
+  }
+}
+
+/** Group `photo_load_failed` for every decode this callback starts. Nested calls flush once. */
+export async function coalescePhotoLoadFailures<T>(run: () => Promise<T>): Promise<T> {
+  batchDepth += 1
+  try {
+    return await run()
+  } finally {
+    batchDepth -= 1
+    if (batchDepth === 0) flushPhotoLoadBatch()
+  }
+}
 
 /** Name plus size. `lastModified` is omitted: `new File()` stamps "now", so a retry would look like a new file. */
 export function photoLoadKey(file: LoadableFile): string {
@@ -102,6 +135,8 @@ export function resetPhotoLoadForTests(): void {
   reported.clear()
   inflight.clear()
   objectUrls.clear()
+  batchDepth = 0
+  batchQueue.length = 0
 }
 
 /**
@@ -120,7 +155,9 @@ export function loadPhotoOnce<T>(file: LoadableFile, decode: () => Promise<T>): 
       failures.set(key, error)
       if (!reported.has(key)) {
         reported.add(key)
-        trackPhotoLoadFailed(file.name, coarsePhotoLoadReason(error))
+        const reason = coarsePhotoLoadReason(error)
+        if (batchDepth > 0) batchQueue.push({ name: file.name, reason })
+        else trackPhotoLoadFailed(file.name, reason)
       }
       throw error
     },

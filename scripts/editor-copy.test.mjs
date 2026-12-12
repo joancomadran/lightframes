@@ -47,6 +47,9 @@ test('new editor strings exist in English and Spanish without an em dash', () =>
         confirmMany: copy.xmpDrop.confirmMany,
         cancel: copy.xmpDrop.cancel,
       },
+      batch: copy.status.batchSkipped(3, 2, false),
+      imported: copy.status.importedDrop(1, 1, 'Look', 0),
+      handoff: [copy.export.readyOne, copy.export.readyMany(2), copy.export.share, copy.export.save, copy.export.shareFailed],
     })
     assert.equal(blob.includes('\u2014'), false)
     assert.equal(blob.includes('\u2013'), false)

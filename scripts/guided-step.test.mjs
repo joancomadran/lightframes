@@ -6,9 +6,12 @@ import { GuidedStepBoundary } from '../src/components/GuidedStepBoundary.ts'
 import { BUILTIN_PRESETS } from '../src/lib/builtinPresets.ts'
 import { editorCopy } from '../src/lib/editorCopy.ts'
 import {
+  GUIDED_DISMISS_STORAGE_KEY,
   GUIDED_EXPORT_STORAGE_KEY,
   GUIDED_LOOK_SLUGS,
+  dismissGuidedStep,
   hasCompletedFirstExport,
+  hasDismissedGuidedStep,
   markGuidedExportDone,
   shouldShowGuidedStep,
 } from '../src/lib/guidedStep.ts'
@@ -69,11 +72,24 @@ test('the guide shows until the first successful export, then stays hidden', () 
   assert.equal(blob.includes('@'), false)
 })
 
-test('dismiss is not the export flag, and a broken store does not throw', () => {
-  const store = memory({ 'lightframes:guided-dismiss': '1' })
+test('dismiss is stored apart from the export flag, and a broken store does not throw', () => {
+  const store = memory()
   assert.equal(shouldShowGuidedStep(store), true)
+  dismissGuidedStep(store)
+  assert.equal(store.data[GUIDED_DISMISS_STORAGE_KEY], '1')
+  assert.equal(hasDismissedGuidedStep(store), true)
+  assert.equal(hasCompletedFirstExport(store), false)
+  assert.equal(shouldShowGuidedStep(store), false)
+  assert.equal(store.data[GUIDED_EXPORT_STORAGE_KEY], undefined)
+
+  const reloaded = memory({ [GUIDED_DISMISS_STORAGE_KEY]: '1' })
+  assert.equal(shouldShowGuidedStep(reloaded), false)
+  assert.equal(hasCompletedFirstExport(reloaded), false)
+
   assert.equal(hasCompletedFirstExport(null), false)
+  assert.equal(hasDismissedGuidedStep(null), false)
   assert.doesNotThrow(() => markGuidedExportDone(null))
+  assert.doesNotThrow(() => dismissGuidedStep(null))
 
   const broken = {
     getItem() {
@@ -86,6 +102,7 @@ test('dismiss is not the export flag, and a broken store does not throw', () => 
   assert.equal(shouldShowGuidedStep(broken), true)
   assert.equal(hasCompletedFirstExport(broken), false)
   assert.doesNotThrow(() => markGuidedExportDone(broken))
+  assert.doesNotThrow(() => dismissGuidedStep(broken))
   assert.equal(shouldShowGuidedStep(broken), true)
 })
 

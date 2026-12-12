@@ -211,6 +211,11 @@ const en = {
     opacity: 'Opacity',
     reset: 'Reset defaults',
     exportFiles: (n: number) => `Export ${n} files`,
+    readyOne: 'Photo ready to save',
+    readyMany: (n: number) => `${n} photos ready to save`,
+    share: 'Share',
+    save: 'Save',
+    shareFailed: 'Could not open the share sheet. Try Save.',
   },
   preview: {
     developingRaw: 'Developing RAW…',
@@ -356,6 +361,36 @@ const en = {
     loaded: (n: number, failed: number, append: boolean) => {
       const base = append ? `Added ${images(n, 'image', 'images')}` : `Loaded ${images(n, 'image', 'images')}`
       return failed > 0 ? `${base}; ${failed} failed` : base
+    },
+    batchSkipped: (loaded: number, skipped: number, append: boolean) => {
+      const files =
+        skipped === 1
+          ? "1 file couldn't be read and was skipped."
+          : `${skipped} files couldn't be read and were skipped.`
+      if (loaded <= 0) return files
+      const photos = append
+        ? loaded === 1
+          ? 'Added 1 photo.'
+          : `Added ${loaded} photos.`
+        : loaded === 1
+          ? 'Loaded 1 photo.'
+          : `Loaded ${loaded} photos.`
+      return `${photos} ${files}`
+    },
+    importedDrop: (presets: number, luts: number, name: string | null, failed: number) => {
+      let base: string
+      if (presets === 1 && luts === 0) base = `Imported preset “${name ?? 'preset'}”.`
+      else if (luts === 1 && presets === 0) base = `Imported LUT “${name ?? 'LUT'}”.`
+      else if (luts === 0) base = `Imported ${presets} presets.`
+      else if (presets === 0) base = luts === 1 ? 'Imported 1 LUT.' : `Imported ${luts} LUTs.`
+      else {
+        const presetLabel = presets === 1 ? '1 preset' : `${presets} presets`
+        const lutLabel = luts === 1 ? '1 LUT' : `${luts} LUTs`
+        base = `Imported ${presetLabel} and ${lutLabel}.`
+      }
+      if (failed <= 0) return base
+      const extra = failed === 1 ? '1 file could not be imported.' : `${failed} files could not be imported.`
+      return `${base} ${extra}`
     },
     unsupportedType: "That file type isn't supported. Open a JPEG, PNG, WebP, HEIC, or supported RAW.",
     loadingSamples: 'Loading sample photos…',
@@ -639,6 +674,11 @@ const es: EditorCopy = {
     opacity: 'Opacidad',
     reset: 'Restaurar',
     exportFiles: (n) => `Exportar ${n} archivos`,
+    readyOne: 'Foto lista para guardar',
+    readyMany: (n) => `${n} fotos listas para guardar`,
+    share: 'Compartir',
+    save: 'Guardar',
+    shareFailed: 'No se ha podido abrir la hoja para compartir. Prueba Guardar.',
   },
   preview: {
     developingRaw: 'Revelando RAW…',
@@ -796,6 +836,36 @@ const es: EditorCopy = {
           : `${n} imágenes cargadas`
       if (failed === 0) return base
       return `${base}; ${failed === 1 ? '1 fallida' : `${failed} fallidas`}`
+    },
+    batchSkipped: (loaded, skipped, append) => {
+      const files =
+        skipped === 1
+          ? '1 archivo no se ha podido leer y se ha omitido.'
+          : `${skipped} archivos no se han podido leer y se han omitido.`
+      if (loaded <= 0) return files
+      const photos = append
+        ? loaded === 1
+          ? '1 foto añadida.'
+          : `${loaded} fotos añadidas.`
+        : loaded === 1
+          ? '1 foto cargada.'
+          : `${loaded} fotos cargadas.`
+      return `${photos} ${files}`
+    },
+    importedDrop: (presets, luts, name, failed) => {
+      let base: string
+      if (presets === 1 && luts === 0) base = `Preset «${name ?? 'preset'}» importado.`
+      else if (luts === 1 && presets === 0) base = `LUT «${name ?? 'LUT'}» importada.`
+      else if (luts === 0) base = `${presets} presets importados.`
+      else if (presets === 0) base = luts === 1 ? '1 LUT importada.' : `${luts} LUT importadas.`
+      else {
+        const presetLabel = presets === 1 ? '1 preset' : `${presets} presets`
+        const lutLabel = luts === 1 ? '1 LUT' : `${luts} LUT`
+        base = `${presetLabel} y ${lutLabel} importados.`
+      }
+      if (failed <= 0) return base
+      const extra = failed === 1 ? '1 archivo no se ha podido importar.' : `${failed} archivos no se han podido importar.`
+      return `${base} ${extra}`
     },
     unsupportedType: 'Ese tipo de archivo no es compatible. Abre un JPEG, un PNG, un WebP, un HEIC o un RAW compatible.',
     loadingSamples: 'Cargando fotos de ejemplo…',

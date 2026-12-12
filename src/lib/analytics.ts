@@ -282,8 +282,14 @@ export function trackPhotoLoaded(fileType: 'raw' | 'jpeg' | 'png' | 'webp' | 'he
   emit('photo_loaded', { file_type: fileType, ...visitProp() })
 }
 
-export function trackPhotoLoadFailed(fileName: string, reason: PhotoLoadFailReason): void {
-  emit('photo_load_failed', { file_type: fileExtension(fileName), reason })
+export function trackPhotoLoadFailed(fileName: string, reason: PhotoLoadFailReason, count = 1): void {
+  const file_type = fileExtension(fileName)
+  const safeCount = Number.isFinite(count) ? Math.max(1, Math.floor(count)) : 1
+  // One event per extension and reason. `count` keeps a large batch from becoming a flood of copies.
+  emit(
+    'photo_load_failed',
+    safeCount > 1 ? { file_type, reason, count: String(Math.min(safeCount, 9999)) } : { file_type, reason },
+  )
 }
 
 /** `metadata` is the export's metadata setting (noLocation / all / none), never the metadata itself. */

@@ -21,12 +21,14 @@ import { markGuidedExportDone } from "../lib/guidedStep";
 import { noteExportForInstall, requestSavedNotice } from "../lib/savedWork";
 import { noteSuccessfulExport } from "../lib/starNudge";
 import {
+  canShareFiles,
   downloadBlob,
   fetchSampleImage,
   fetchSampleImages,
   filesFromDrop,
   makeThumbnail,
   openImages,
+  prefersExportHandoff,
   type OpenImagesResult,
   type SamplePhoto,
 } from "../lib/files";
@@ -65,6 +67,7 @@ import { isHeicFile } from "../lib/heicDecode";
 import { imageForSession } from "../lib/imageImport";
 import {
   allowAnotherPhotoLoadAttempt,
+  coalescePhotoLoadFailures,
   decodeObjectUrl,
   loadPhotoOnce,
   releaseDecodedObjectUrl,
@@ -207,6 +210,11 @@ export type Toast = {
   id: number;
   message: string;
   tone: "success" | "error";
+};
+
+/** Files waiting for a fresh tap so a phone can share or save them. */
+export type ExportHandoff = {
+  files: File[];
 };
 
 const TOAST_DURATION_MS = 3500;
@@ -387,7 +395,7 @@ export function useEditorSession({
   const [sessionOffer, setSessionOffer] = useState<ContinueOffer | null>(null);
   const [restoredStudio, setRestoredStudio] = useState<PackedStudio | null>(null);
   const [toast, setToast] = useState<Toast | null>(null);
-  const [presetOffer, setPresetOffer] = useState<File[] | null>(null);
+  const [exportHandoff, setExportHandoff] = useState<ExportHandoff | null>(null);
 
   const photosRef = useRef(photos);
   const sessionOfferRef = useRef<ContinueOffer | null>(null);
@@ -395,6 +403,7 @@ export function useEditorSession({
   const aliveRef = useRef(true);
   const restoreRef = useRef<() => Promise<void>>(async () => {});
   const presetsRef = useRef(presets);
+  const importDroppedRef = useRef<(files: File[]) => Promise<void>>(async () => {});
   const intensityRef = useRef(presetIntensity);
   const activeIdRef = useRef(activeId);
   const selectedIdsRef = useRef(selectedIds);
@@ -828,9 +837,8 @@ export function useEditorSession({
       // Duplicate entries (a directory reader handing the same file back) are one load.
       let heicIndex = 0;
       const heicTotal = heicFiles.length;
-      const { successful: next, failed } = await processBatchIndividually(
-        batch,
-        (file) => {
+      const { successful: next, failed } = await coalescePhotoLoadFailures(() =>
+        processBatchIndividually(batch, (file) => {
           if (isHeicFile(file)) {
             heicIndex += 1;
             setStatus(
@@ -838,20 +846,22 @@ export function useEditorSession({
             );
           }
           return loadPhotoOnce(file, () => makePhoto(file, edits));
-        },
+        }),
       );
       if (failed.length > 0) {
-        showToast(
-          describeLoadFailures(
-            copy,
-            failed.map(({ item, error }) => ({
-              name: item.name,
-              file: item,
-              error,
-            })),
-          ),
-          "error",
-        );
+        const append = photosRef.current.length > 0;
+        const summary =
+          next.length > 0 || failed.length > 1
+            ? copy.status.batchSkipped(next.length, failed.length, append && next.length > 0)
+            : describeLoadFailures(
+                copy,
+                failed.map(({ item, error }) => ({
+                  name: item.name,
+                  file: item,
+                  error,
+                })),
+              );
+        showToast(summary, next.length > 0 ? "success" : "error");
       }
       const failures = failed;
 
@@ -888,7 +898,6 @@ export function useEditorSession({
   const openPicked = useCallback(
     async (picked: Promise<OpenImagesResult>): Promise<PhotoSession[]> => {
       const { files, unsupportedOnly, presetFiles } = await picked;
-      if (presetFiles.length > 0) setPresetOffer(presetFiles);
       if (unsupportedOnly) {
         showToast(copy.status.unsupportedType, "error");
         if (photosRef.current.length === 0) {
@@ -896,11 +905,15 @@ export function useEditorSession({
         }
         return [];
       }
-      if (files.length === 0) return [];
-      // A new choice may be the file that just failed. Automatic restores do not come through here.
-      allowAnotherPhotoLoadAttempt();
-      await takeOverSavedSession();
-      return loadFiles(files);
+      let loaded: PhotoSession[] = [];
+      if (files.length > 0) {
+        // A new choice may be the file that just failed. Automatic restores do not come through here.
+        allowAnotherPhotoLoadAttempt();
+        await takeOverSavedSession();
+        loaded = await loadFiles(files);
+      }
+      if (presetFiles.length > 0) await importDroppedRef.current(presetFiles);
+      return loaded;
     },
     [loadFiles, showToast, takeOverSavedSession],
   );
@@ -1336,7 +1349,8 @@ export function useEditorSession({
     setStatus(copy.status.exportedBackup(all.length));
   }, []);
 
-  const importPreset = useCallback(async (file: File) => {
+  const importPreset = useCallback(async (file: File, opts?: { quiet?: boolean }) => {
+    const empty = { ok: false, presets: 0, luts: 0, name: null as string | null };
     try {
       const sample = await file.slice(0, 8192).text();
       const imported = await readPresetsFromFile(file);
@@ -1346,29 +1360,48 @@ export function useEditorSession({
       const whole = await file.text();
       if (isLightframesPresetBackup(whole)) trackPresetsBackupImported();
       trackToolUsed(presetImportTool(file.name, sample));
+      const luts = /\.cube$/i.test(file.name) ? imported.length : 0;
+      const presets = luts > 0 ? 0 : imported.length;
+      const name = imported.length === 1 ? imported[0]!.name : null;
       if (imported.length === 1) {
         if (activeIdRef.current)
           setAppliedPreset([activeIdRef.current], imported[0]!.id);
-        setStatus(copy.status.importedOne(imported[0]!.name));
+        if (!opts?.quiet) setStatus(copy.status.importedOne(imported[0]!.name));
         trackPresetApplied("imported");
-      } else {
+      } else if (!opts?.quiet) {
         setStatus(
           copy.status.importedMany(fresh.length, imported.length),
         );
       }
+      return { ok: true, presets, luts, name };
     } catch {
-      setStatus(copy.status.importFailed);
+      if (!opts?.quiet) setStatus(copy.status.importFailed);
+      return empty;
     }
   }, [setAppliedPreset]);
 
-  const acceptPresetOffer = useCallback(async () => {
-    const files = presetOffer;
-    setPresetOffer(null);
-    if (!files) return;
-    for (const file of files) await importPreset(file);
-  }, [importPreset, presetOffer]);
-
-  const dismissPresetOffer = useCallback(() => setPresetOffer(null), []);
+  const importDroppedPresets = useCallback(async (files: File[]) => {
+    let presets = 0;
+    let luts = 0;
+    let failed = 0;
+    let name: string | null = null;
+    for (const file of files) {
+      const result = await importPreset(file, { quiet: true });
+      if (!result.ok) {
+        failed += 1;
+        continue;
+      }
+      presets += result.presets;
+      luts += result.luts;
+      if (files.length === 1) name = result.name;
+    }
+    if (presets + luts === 0) {
+      showToast(copy.status.importFailed, "error");
+      return;
+    }
+    showToast(copy.status.importedDrop(presets, luts, name, failed));
+  }, [importPreset, showToast]);
+  importDroppedRef.current = importDroppedPresets;
 
   const runExport = useCallback(
     async (options: ExportOptions) => {
@@ -1424,6 +1457,30 @@ export function useEditorSession({
           written.push({ name: filename, data: blob });
           if (upscaleSkipped) skipped++;
         }
+        const exportedMessage = (saved: string) => {
+          const exported =
+            written.length === 1
+              ? copy.status.exportedOne(saved)
+              : copy.status.exportedZip(written.length, saved);
+          return skipped === 0
+            ? exported
+            : copy.status.notUpscaled(exported, skipped, targets.length);
+        };
+        const files = written.map(
+          (item) => new File([item.data], item.name, { type: item.data.type || "image/jpeg" }),
+        );
+        // Phones: the share sheet needs a tap after rendering. Desktop downloads immediately.
+        if (files.length > 0 && prefersExportHandoff() && canShareFiles(files)) {
+          const message =
+            files.length === 1 ? copy.export.readyOne : copy.export.readyMany(files.length);
+          setExportHandoff({ files });
+          setStatus(message);
+          showToast(message);
+          trackExportCompleted(written.length, options.format, options.metadata);
+          markGuidedExportDone();
+          noteExportForInstall();
+          return;
+        }
         // One photo downloads as itself; several come as one ZIP instead of a burst of downloads.
         let saved = written[0]?.name ?? "";
         if (written.length > 1) {
@@ -1433,18 +1490,7 @@ export function useEditorSession({
         } else if (written[0]) {
           downloadBlob(written[0].data, written[0].name);
         }
-        const exported =
-          written.length === 1
-            ? copy.status.exportedOne(saved)
-            : copy.status.exportedZip(written.length, saved);
-        const message =
-          skipped === 0
-            ? exported
-            : copy.status.notUpscaled(
-                exported,
-                skipped,
-                targets.length,
-              );
+        const message = exportedMessage(saved);
         setStatus(message);
         showToast(message);
         trackExportCompleted(
@@ -1463,6 +1509,42 @@ export function useEditorSession({
     },
     [showToast],
   );
+
+  const completeExportHandoff = useCallback(() => {
+    setExportHandoff(null);
+    noteSuccessfulExport();
+  }, []);
+
+  const shareExportHandoff = useCallback(async () => {
+    const files = exportHandoff?.files;
+    if (!files || files.length === 0) return;
+    try {
+      await navigator.share({ files });
+      completeExportHandoff();
+    } catch (error) {
+      if (error instanceof DOMException && error.name === "AbortError") return;
+      showToast(copy.export.shareFailed, "error");
+    }
+  }, [completeExportHandoff, exportHandoff, showToast]);
+
+  const saveExportHandoff = useCallback(async () => {
+    const files = exportHandoff?.files;
+    if (!files || files.length === 0) return;
+    try {
+      if (files.length === 1) {
+        downloadBlob(files[0]!, files[0]!.name);
+      } else {
+        const saved = `lightframes-${new Date().toISOString().slice(0, 10)}-${files.length}-photos.zip`;
+        downloadBlob(
+          await zipFiles(files.map((file) => ({ name: file.name, data: file }))),
+          saved,
+        );
+      }
+      completeExportHandoff();
+    } catch {
+      showToast(copy.status.exportFailed, "error");
+    }
+  }, [completeExportHandoff, exportHandoff, showToast]);
 
   const addLocal = useCallback(
     (
@@ -1839,9 +1921,10 @@ export function useEditorSession({
     exportPreset,
     exportAllPresets,
     importPreset,
-    presetOffer,
-    acceptPresetOffer,
-    dismissPresetOffer,
+    exportHandoff,
+    shareExportHandoff,
+    saveExportHandoff,
+    dismissExportHandoff: completeExportHandoff,
     setCompareMode,
     toggleSplit,
     setShowClipping: setShowClippingTracked,
