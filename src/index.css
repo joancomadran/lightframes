@@ -6634,6 +6634,24 @@ kbd {
   background: var(--bg-hover);
 }
 
+/* Below 1100px the toolbar is one flex row: give the hint its own full-width row underneath. */
+@media (max-width: 1099px) {
+  .toolbar:has(.creator-hint) {
+    flex-wrap: wrap;
+    row-gap: 0;
+  }
+
+  .creator-hint {
+    order: 99;
+    flex: 1 0 100%;
+    padding: 0;
+  }
+
+  .creator-hint a {
+    padding-block: 0.3rem;
+  }
+}
+
 .stage--resume .preview--empty {
   padding-bottom: 8.5rem;
 }
@@ -6730,6 +6748,11 @@ kbd {
 
   .guided-step:not([hidden]) ~ .saved-notice {
     bottom: calc(var(--fab-inset, 0.75rem) + var(--fab-size, 3.25rem) + 11.75rem);
+  }
+
+  /* The Crop pill sits on the same band, on the right. Stack the line above it. */
+  .workspace:has(.phone-crop) .saved-notice {
+    bottom: calc(var(--fab-inset, 0.75rem) + var(--fab-size, 3.25rem) + 3.75rem);
   }
 
   /* The empty state has no photos button, so the resume card takes the bottom edge.

@@ -399,6 +399,29 @@ test('mobile export stays on screen and crop is reachable', async ({ page }) => 
   expect(esBox!.height).toBeGreaterThanOrEqual(44)
 })
 
+test('after a phone export, the Creator line is a row under the toolbar', async ({ page }) => {
+  test.skip(test.info().project.name !== 'mobile-chromium', 'phone toolbar layout')
+  await page.goto('/editor')
+  await page.getByRole('button', { name: 'Open sample photo Pagoda' }).click()
+  await expect(page.locator('.toolbar__status')).toHaveText('Loaded 1 image')
+  // The one-time saved line waits for the guided strip, so the photo is not buried on first load.
+  await expect(page.getByRole('button', { name: 'Skip, explore editor' })).toBeVisible()
+  await expect(page.locator('.saved-notice')).toHaveCount(0)
+
+  await page.getByRole('banner').getByRole('button', { name: 'Export', exact: true }).click()
+  await page.getByRole('dialog', { name: 'Export options' }).getByRole('button', { name: 'Export', exact: true }).click()
+  await page.getByRole('button', { name: 'Not now' }).click()
+
+  const hint = page.locator('.creator-hint')
+  await expect(hint).toBeVisible()
+  const exportBox = await page.getByRole('banner').getByRole('button', { name: 'Export', exact: true }).boundingBox()
+  const hintBox = await hint.boundingBox()
+  const viewport = page.viewportSize()!
+  // Before: squeezed into a narrow column beside Export, stretching the toolbar to ~150px.
+  expect(hintBox!.y).toBeGreaterThanOrEqual(exportBox!.y + exportBox!.height - 1)
+  expect(hintBox!.width).toBeGreaterThan(viewport.width * 0.8)
+})
+
 test('dropped xmp and cube files import while the photo still opens', async ({ page }) => {
   await page.addInitScript(() => {
     Object.defineProperty(window, 'showOpenFilePicker', {

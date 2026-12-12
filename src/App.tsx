@@ -710,7 +710,8 @@ export default function App() {
               />
             )}
             <PostExportInstall />
-            <SavedNotice hold={session.toast != null} />
+            {/* Phones: the one-time saved line waits until the guided strip is done, so the photo is not buried. */}
+            <SavedNotice hold={session.toast != null || (phone && showGuided)} />
           </main>
 
           {phone && (
