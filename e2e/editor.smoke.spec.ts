@@ -20,17 +20,19 @@ async function visibleH1Text(page: Page): Promise<string[]> {
 /** Header Open on desktop. Phones fold that into the photos button. */
 async function openFiles(page: Page) {
   const headerOpen = page.getByRole('button', { name: 'Open', exact: true })
+  const add = page.getByRole('button', { name: 'Add photos', exact: true })
+  const show = page.getByRole('button', { name: 'Show photos' })
+  await expect(headerOpen.or(add).or(show).first()).toBeVisible()
   if (await headerOpen.isVisible()) {
     await headerOpen.click()
     return
   }
-  const add = page.getByRole('button', { name: 'Add photos', exact: true })
   if (await add.isVisible()) {
     await add.click()
     return
   }
-  await page.getByRole('button', { name: 'Show photos' }).click()
-  await page.getByRole('button', { name: 'Add photos', exact: true }).click()
+  await show.click()
+  await add.click()
 }
 
 test('editor shell mounts with the expected primary controls', async ({ page }) => {
@@ -164,6 +166,9 @@ test('keeps valid images when another image in the same import batch is corrupt'
   await openFiles(page)
 
   await expect(page.locator('.toolbar__status')).toHaveText('Loaded 1 image; 1 failed')
+  await expect(page.locator('.toast__message')).toHaveText(
+    "Loaded 1 photo. 1 file couldn't be read and was skipped.",
+  )
 
   // On phones the filmstrip lives inside the Photos tray, which is closed by default.
   if ((await page.evaluate(() => window.innerWidth)) <= 767) {
@@ -310,6 +315,87 @@ async function openGeometry(page: Page) {
   await page.getByRole('button', { name: 'Editing tools' }).click()
   await page.getByRole('button', { name: 'Geometry', exact: true }).click()
 }
+
+test('mobile export stays on screen and crop is reachable', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 })
+  await page.goto('/editor')
+  await page.getByRole('button', { name: 'Open sample photo Pagoda' }).click()
+  await expect(page.locator('.toolbar__status')).toHaveText('Loaded 1 image')
+
+  const exportBtn = page.getByRole('banner').getByRole('button', { name: 'Export', exact: true })
+  await expect(exportBtn).toBeVisible()
+  const box = await exportBtn.boundingBox()
+  expect(box!.x).toBeGreaterThanOrEqual(0)
+  expect(box!.x + box!.width).toBeLessThanOrEqual(391)
+  expect(box!.height).toBeGreaterThanOrEqual(44)
+
+  await exportBtn.click()
+  const dialog = page.getByRole('dialog', { name: 'Export options' })
+  const action = dialog.getByRole('button', { name: 'Export', exact: true })
+  // The sheet slides up. Measure it after that, or the action is still below the fold.
+  await expect.poll(async () => {
+    const actionBox = await action.boundingBox()
+    return actionBox ? actionBox.y : -1
+  }).toBeGreaterThanOrEqual(0)
+  await expect.poll(async () => {
+    const actionBox = await action.boundingBox()
+    return actionBox ? actionBox.y + actionBox.height : 9999
+  }).toBeLessThanOrEqual(845)
+  const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)
+  expect(overflow).toBeLessThanOrEqual(1)
+  await dialog.getByRole('button', { name: 'Close' }).last().click()
+  await expect(dialog).toHaveCount(0)
+
+  await page.getByRole('button', { name: 'Editing tools' }).click()
+  await expect(page.getByRole('button', { name: 'Crop', exact: true })).toBeVisible()
+  await page.keyboard.press('Escape')
+
+  await page.getByRole('button', { name: 'Skip, explore editor' }).click()
+  const crop = page.getByRole('button', { name: 'Crop', exact: true })
+  await expect(crop).toBeVisible()
+  await crop.click()
+  await expect(page.getByRole('region', { name: 'Crop and rotate' })).toBeVisible()
+
+  await page.setViewportSize({ width: 375, height: 812 })
+  await page.goto('/es/editor')
+  await page.getByRole('button', { name: 'Abrir la foto de ejemplo Pagoda' }).click()
+  await expect(page.locator('.toolbar__status')).toHaveText('1 imagen cargada')
+  const exportar = page.getByRole('banner').getByRole('button', { name: 'Exportar', exact: true })
+  await expect(exportar).toBeVisible()
+  const esBox = await exportar.boundingBox()
+  expect(esBox!.x + esBox!.width).toBeLessThanOrEqual(376)
+  expect(esBox!.height).toBeGreaterThanOrEqual(44)
+})
+
+test('dropped xmp and cube files import while the photo still opens', async ({ page }) => {
+  await page.addInitScript(() => {
+    Object.defineProperty(window, 'showOpenFilePicker', {
+      configurable: true,
+      value: async () => {
+        const files = (window as Window & { __lightframesFiles?: File[] }).__lightframesFiles ?? []
+        return files.map((file) => ({ getFile: async () => file }))
+      },
+    })
+  })
+  await page.goto('/editor')
+  await page.evaluate(async () => {
+    const response = await fetch('/samples/pagoda.jpg')
+    if (!response.ok) throw new Error('Could not load the JPEG fixture')
+    const xmp = `<x:xmpmeta xmlns:crs="http://ns.adobe.com/camera-raw-settings/1.0/"><rdf:Description crs:Name="Warm Drop" crs:Exposure2012="0.4"/></x:xmpmeta>`
+    const cube = ['TITLE "Film Drop"', 'LUT_3D_SIZE 2', '0 0 0', '1 0 0', '0 1 0', '1 1 0', '0 0 1', '1 0 1', '0 1 1', '1 1 1'].join('\n')
+    ;(window as Window & { __lightframesFiles?: File[] }).__lightframesFiles = [
+      new File([await response.blob()], 'valid-photo.jpg', { type: 'image/jpeg' }),
+      new File([xmp], 'Warm Drop.xmp', { type: 'application/octet-stream' }),
+      new File([cube], 'Film Drop.cube', { type: 'application/octet-stream' }),
+      new File(['notes'], 'sidecar.txt', { type: 'text/plain' }),
+    ]
+  })
+  await openFiles(page)
+  await expect(page.locator('.toolbar__status')).toHaveText('Loaded 1 image')
+  await expect(page.locator('.toast__message')).toHaveText('Imported 1 preset and 1 LUT.')
+  await expect(page.getByText("That file type isn't supported")).toHaveCount(0)
+  await expect(page.locator('canvas[aria-label="valid-photo.jpg"]')).toBeVisible()
+})
 
 test('geometry panel corrects the lens and levels the photo with Upright', async ({ page }) => {
   await page.goto('/editor')

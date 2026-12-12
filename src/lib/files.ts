@@ -33,6 +33,10 @@ export function imageInputAccept(): string {
   return [
     ...STANDARD_ACCEPT,
     ...RAW_ACCEPT,
+    '.xmp',
+    '.XMP',
+    '.cube',
+    '.CUBE',
     'image/jpeg',
     'image/png',
     'image/webp',
@@ -51,7 +55,7 @@ export function imagePickerAccept(): Record<string, string[]> {
     'image/webp': ['.webp', '.WEBP'],
     'image/heic': ['.heic', '.HEIC'],
     'image/heif': ['.heif', '.HEIF'],
-    'application/octet-stream': RAW_ACCEPT,
+    'application/octet-stream': [...RAW_ACCEPT, '.xmp', '.XMP', '.cube', '.CUBE'],
     'image/x-sony-arw': ['.arw', '.ARW'],
     'image/x-adobe-dng': ['.dng', '.DNG'],
   }
@@ -91,13 +95,22 @@ export function isXmpPresetFile(file: { name: string }): boolean {
   return /\.xmp$/i.test(file.name)
 }
 
-/** Split a drop or picker selection into images, XMP presets, and everything else. */
+export function isCubeLutFile(file: { name: string }): boolean {
+  return /\.cube$/i.test(file.name)
+}
+
+/** Lightroom presets and 3D LUTs dropped on the photo target. Not photos. */
+export function isPresetImportFile(file: { name: string }): boolean {
+  return isXmpPresetFile(file) || isCubeLutFile(file)
+}
+
+/** Split a drop or picker selection into images, XMP/CUBE looks, and everything else. */
 export function splitImageSelection(all: File[]): { files: File[]; presetFiles: File[]; rejected: string[] } {
   const files: File[] = []
   const presetFiles: File[] = []
   const rejected: string[] = []
   for (const file of all) {
-    if (isXmpPresetFile(file)) presetFiles.push(file)
+    if (isPresetImportFile(file)) presetFiles.push(file)
     else if (isSupportedImage(file)) files.push(file)
     else rejected.push(file.name)
   }
@@ -108,10 +121,10 @@ function emptyOpen(): OpenImagesResult {
   return { files: [], presetFiles: [], unsupportedOnly: false }
 }
 
-function selectionResult(all: File[], sort = false): OpenImagesResult {
+/** Classify a drop or picker list. `.xmp` and `.cube` count as opened, so they do not emit `photo_load_failed`. */
+export function classifyImageDrop(all: File[], sort = false): OpenImagesResult {
   const { files, presetFiles, rejected } = splitImageSelection(all)
   if (sort) files.sort((a, b) => a.name.localeCompare(b.name))
-  // An XMP preset is a successful import path, not an unsupported photo.
   trackUnsupportedSelection(files.length + presetFiles.length, rejected)
   return {
     files,
@@ -152,7 +165,7 @@ async function pickWithOpenFilePicker(): Promise<OpenImagesResult | null> {
     })
     const all: File[] = []
     for (const handle of handles) all.push(await handle.getFile())
-    return selectionResult(all)
+    return classifyImageDrop(all)
   } catch (err) {
     if (err instanceof DOMException && err.name === 'AbortError') return emptyOpen()
     return null
@@ -173,7 +186,7 @@ function pickFromHiddenInput(): Promise<OpenImagesResult> {
       resolve(result)
     }
 
-    const readInput = (): OpenImagesResult => selectionResult(Array.from(input.files ?? []))
+    const readInput = (): OpenImagesResult => classifyImageDrop(Array.from(input.files ?? []))
 
     input.onchange = () => finish(readInput())
     window.addEventListener(
@@ -204,7 +217,7 @@ async function pickImageFolder(): Promise<OpenImagesResult | null> {
       if (entry.kind !== 'file') continue
       all.push(await entry.getFile())
     }
-    return selectionResult(all, true)
+    return classifyImageDrop(all, true)
   } catch (err) {
     if (err instanceof DOMException && err.name === 'AbortError') return emptyOpen()
     return null
@@ -312,7 +325,7 @@ export function filesFromDrop(dataTransfer: DataTransfer): Promise<OpenImagesRes
     } else {
       all = loose
     }
-    return selectionResult(all, entries.some((entry) => entry?.isDirectory))
+    return classifyImageDrop(all, entries.some((entry) => entry?.isDirectory))
   })()
 }
 
@@ -339,13 +352,44 @@ export async function fetchSampleImages(): Promise<File[]> {
   return Promise.all(SAMPLE_PHOTOS.map((name) => fetchSampleFile(name)))
 }
 
+/** True when this browser can hand image or zip files to the system share sheet. */
+export function canShareFiles(files: File[]): boolean {
+  try {
+    return typeof navigator.canShare === 'function' && navigator.canShare({ files })
+  } catch {
+    return false
+  }
+}
+
+/**
+ * Phones need a second tap to open the share sheet after an async export.
+ * Desktop, and any browser that cannot share files, keeps the direct download.
+ */
+export function prefersExportHandoff(): boolean {
+  try {
+    if (typeof matchMedia !== 'function') return false
+    return matchMedia('(pointer: coarse)').matches || matchMedia('(max-width: 767px)').matches
+  } catch {
+    return false
+  }
+}
+
 export function downloadBlob(blob: Blob, filename: string): void {
   const url = URL.createObjectURL(blob)
   const a = document.createElement('a')
   a.href = url
   a.download = filename
+  a.rel = 'noopener'
+  a.style.display = 'none'
+  document.body.append(a)
   a.click()
-  URL.revokeObjectURL(url)
+  // iOS Safari drops the file if the object URL is revoked in the same turn as the click.
+  const release = () => {
+    a.remove()
+    URL.revokeObjectURL(url)
+  }
+  if (typeof window !== 'undefined' && typeof window.setTimeout === 'function') window.setTimeout(release, 1500)
+  else release()
 }
 
 /** Long side of filmstrip thumbnails: sharp at 2× on the strip, a fraction of the photo's memory. */

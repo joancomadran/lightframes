@@ -1,5 +1,6 @@
-import { useEffect, useState, type HTMLAttributes, type ReactNode } from 'react'
+import { useEffect, useRef, useState, type HTMLAttributes, type ReactNode } from 'react'
 import { useEditorLang } from '../hooks/useEditorLang'
+import { PanelIcon } from './PanelIcon'
 
 export type DockItem = {
   id: string
@@ -28,6 +29,8 @@ type PhoneDockProps = {
     | { kind: 'toggle'; label: string; open: boolean; onToggle: () => void }
   /** While a tool is open, a small button over the action one that leaves it. */
   exit?: { label: string; onExit: () => void } | null
+  /** A labeled Crop control above the tools button. Hidden while a tool or the menu is open. */
+  crop?: { label: string; onSelect: () => void } | null
   /** True while the photo tray is unfolded. */
   onPhotosTray?: (open: boolean) => void
 }
@@ -63,11 +66,12 @@ function DockIcon({ size = 22, children }: { size?: number; children: ReactNode 
  * Phone controls floating over the stage: a photos button bottom-left that unfolds the photo list,
  * and an action button bottom-right — the editor's list of tools, or a studio's settings sheet.
  */
-export function PhoneDock({ photoCount, filmstrip, overlay, onAddPhotos, action, exit, onPhotosTray }: PhoneDockProps) {
+export function PhoneDock({ photoCount, filmstrip, overlay, onAddPhotos, action, exit, crop, onPhotosTray }: PhoneDockProps) {
   const { copy } = useEditorLang()
   const dock = copy.dock
   const addDirectly = photoCount < 1 && Boolean(onAddPhotos)
   const [open, setOpen] = useState<'menu' | 'photos' | null>(null)
+  const menuRef = useRef<HTMLUListElement>(null)
 
   useEffect(() => {
     onPhotosTray?.(open === 'photos')
@@ -80,6 +84,14 @@ export function PhoneDock({ photoCount, filmstrip, overlay, onAddPhotos, action,
     }
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
+  }, [open])
+
+  useEffect(() => {
+    if (open !== 'menu') return
+    const menu = menuRef.current
+    if (!menu) return
+    // Keep the tools nearest the button on screen when the list is taller than the photo.
+    menu.scrollTop = menu.scrollHeight
   }, [open])
 
   if (photoCount < 1 && open === 'photos') setOpen(null)
@@ -99,7 +111,7 @@ export function PhoneDock({ photoCount, filmstrip, overlay, onAddPhotos, action,
       {open === 'photos' && <div className="phone-dock__tray">{filmstrip}</div>}
 
       {open === 'menu' && (
-        <ul className="phone-dock__menu" aria-label={dock.editingTools}>
+        <ul className="phone-dock__menu" aria-label={dock.editingTools} ref={menuRef}>
           {items.map((item, index) => (
             <li
               key={item.id}
@@ -147,6 +159,13 @@ export function PhoneDock({ photoCount, filmstrip, overlay, onAddPhotos, action,
       </button>
 
       {/* The tool list unfolds from the same spot, so the exit button steps aside while it is open. */}
+      {crop && !exit && open !== 'menu' && (
+        <button type="button" className="phone-crop" onClick={crop.onSelect}>
+          <PanelIcon id="crop" size={16} />
+          <span>{crop.label}</span>
+        </button>
+      )}
+
       {exit && open !== 'menu' && (
         <button
           type="button"

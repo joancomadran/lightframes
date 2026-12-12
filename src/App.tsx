@@ -10,6 +10,7 @@ import { GeometryPanel } from './components/GeometryPanel'
 import { EffectsPanel } from './components/EffectsPanel'
 import { ConfirmDialog } from './components/ConfirmDialog'
 import { ExportDialog } from './components/ExportDialog'
+import { ExportHandoffBar } from './components/ExportHandoff'
 import { Filmstrip } from './components/Filmstrip'
 import { ContinueCard } from './components/ContinueCard'
 import { GuidedFirstStep } from './components/GuidedFirstStep'
@@ -32,7 +33,6 @@ import { HistogramIcon, PhoneDock, PhoneSheetHead } from './components/PhoneDock
 import { PresetsPanel } from './components/PresetsPanel'
 import { PreviewCanvas, type PreviewApi } from './components/PreviewCanvas'
 import { ShortcutsDialog } from './components/ShortcutsDialog'
-import { PresetDropOffer } from './components/PresetDropOffer'
 import { StarNudge } from './components/StarNudge'
 import { UpdateBanner } from './components/UpdateBanner'
 import { Toast } from './components/Toast'
@@ -47,7 +47,7 @@ import type { StudioApi, StudioFormat } from './hooks/useStudio'
 import { createCarouselDoc, type CarouselDoc } from './lib/carousel'
 import { createCollageDoc, type CollageDoc } from './lib/collage'
 import { trackToolUsed } from './lib/analytics'
-import { hasCompletedFirstExport, subscribeGuidedExport } from './lib/guidedStep'
+import { dismissGuidedStep, shouldShowGuidedStep, subscribeGuidedExport } from './lib/guidedStep'
 import { aspectRatioFor, fitCropInImage, type FrameSize } from './lib/crop'
 import type { ClippingStats, HistogramBins } from './lib/histogram'
 import { dragHasFiles, isSamplePhoto } from './lib/files'
@@ -143,8 +143,8 @@ export default function App() {
   }, [])
   const previewApi = useRef<PreviewApi | null>(null)
   const phone = useMediaQuery(PHONE_QUERY)
-  const guidedExported = useSyncExternalStore(subscribeGuidedExport, hasCompletedFirstExport, () => false)
-  const [guidedDismissed, setGuidedDismissed] = useState(false)
+  const guidedAllowed = useSyncExternalStore(subscribeGuidedExport, shouldShowGuidedStep, () => true)
+  const [guidedSkipped, setGuidedSkipped] = useState(false)
   const [photosTrayOpen, setPhotosTrayOpen] = useState(false)
   // Phones keep the photo full-size until a tool is picked from the floating menu; its panel then
   // opens as a sheet under the photo and can be closed again.
@@ -158,7 +158,7 @@ export default function App() {
     session.panelFocus === 'heal' ||
     session.panelFocus === 'liquify' ||
     session.panelFocus === 'local'
-  const showGuided = mode === 'edit' && canEdit && !guidedExported && !guidedDismissed
+  const showGuided = mode === 'edit' && canEdit && guidedAllowed && !guidedSkipped
   // Any panel change (tab, shortcut, mask added…) unfolds the sheet again.
   const [sheetPanel, setSheetPanel] = useState(session.panelFocus)
   if (sheetPanel !== session.panelFocus) {
@@ -678,6 +678,14 @@ export default function App() {
               }
               apiRef={previewApi}
             />
+            {session.exportHandoff && (
+              <ExportHandoffBar
+                count={session.exportHandoff.files.length}
+                onShare={() => void session.shareExportHandoff()}
+                onSave={() => void session.saveExportHandoff()}
+                onDismiss={session.dismissExportHandoff}
+              />
+            )}
             {showGuided && session.activePhoto && (
               <GuidedFirstStep
                 photoId={session.activePhoto.id}
@@ -687,7 +695,10 @@ export default function App() {
                 concealed={guidedConcealed}
                 onApply={session.applyPreset}
                 onExport={() => session.setExportOpen(true)}
-                onDismiss={() => setGuidedDismissed(true)}
+                onDismiss={() => {
+                  dismissGuidedStep()
+                  setGuidedSkipped(true)
+                }}
               />
             )}
             {session.sessionOffer && (
@@ -718,10 +729,15 @@ export default function App() {
                     }
                   : null
               }
+              crop={
+                canEdit && !showGuided && !session.exportHandoff
+                  ? { label: copy.panels.crop, onSelect: () => selectPanel('crop') }
+                  : null
+              }
               action={canEdit ? {
                 kind: 'menu',
                 items: [
-                  ...PANELS.map(({ id }) => ({
+                  ...PANELS.filter((panel) => panel.id !== 'crop').map(({ id }) => ({
                     id,
                     label: copy.panels[id],
                     icon: <PanelIcon id={id} size={18} />,
@@ -740,6 +756,14 @@ export default function App() {
                         },
                       ]
                     : []),
+                  // Crop is last so it sits next to the tools button. Desktop tabs keep their order.
+                  ...PANELS.filter((panel) => panel.id === 'crop').map(({ id }) => ({
+                    id,
+                    label: copy.panels[id],
+                    icon: <PanelIcon id={id} size={18} />,
+                    active: sheetOpen && id === session.panelFocus,
+                    onSelect: () => selectPanel(id),
+                  })),
                 ],
               } : undefined}
             />
@@ -1049,13 +1073,6 @@ export default function App() {
       )}
 
       <Toast toast={session.toast} onDismiss={session.dismissToast} />
-      {session.presetOffer && session.presetOffer.length > 0 && (
-        <PresetDropOffer
-          count={session.presetOffer.length}
-          onImport={() => void session.acceptPresetOffer()}
-          onDismiss={session.dismissPresetOffer}
-        />
-      )}
       <UpdateBanner />
       <StarNudge />
     </div>

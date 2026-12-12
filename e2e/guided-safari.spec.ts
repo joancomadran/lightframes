@@ -23,3 +23,29 @@ test('the guided strip mounts when requestIdleCallback is missing', async ({ pag
   await expect(page.locator('canvas[aria-label="pagoda.jpg"]')).toBeVisible()
   expect(errors.filter((message) => /idle|requestIdleCallback|cancelIdleCallback/i.test(message))).toEqual([])
 })
+
+test('skipping the guided strip stays skipped after reload', async ({ page }) => {
+  await page.goto('/editor')
+  await page.getByRole('button', { name: 'Open sample photo Pagoda' }).click()
+  const guide = page.getByRole('region', { name: 'Try a look' })
+  await expect(guide).toBeVisible()
+  await guide.getByRole('button', { name: 'Skip, explore editor' }).click()
+  await expect(guide).toHaveCount(0)
+  await expect.poll(() => page.evaluate(() => localStorage.getItem('lightframes:guided-dismiss'))).toBe('1')
+
+  await page.reload()
+  await expect.poll(() => page.evaluate(() => localStorage.getItem('lightframes:guided-dismiss'))).toBe('1')
+  // A saved session may offer Continue. Either way, opening the photo must not bring the strip back.
+  const card = page.getByRole('region', { name: 'Continue where you left off' })
+  const resumed = await card
+    .waitFor({ state: 'visible', timeout: 2500 })
+    .then(() => true)
+    .catch(() => false)
+  if (resumed) {
+    await card.getByRole('button', { name: 'Continue' }).click()
+  } else {
+    await page.getByRole('button', { name: 'Open sample photo Pagoda' }).click()
+  }
+  await expect(page.locator('canvas[aria-label="pagoda.jpg"]')).toBeVisible()
+  await expect(page.getByRole('region', { name: 'Try a look' })).toHaveCount(0)
+})

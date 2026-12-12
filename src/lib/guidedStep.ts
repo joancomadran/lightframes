@@ -6,6 +6,9 @@ import type { KeyValueStore } from './starNudge'
  */
 export const GUIDED_EXPORT_STORAGE_KEY = 'lightframes:exported'
 
+/** Set when the person skips the first-step strip. A flag only, separate from a finished export. */
+export const GUIDED_DISMISS_STORAGE_KEY = 'lightframes:guided-dismiss'
+
 /** Built-in looks on the first-step strip: warm film, clean bright, black and white, moody. */
 export const GUIDED_LOOK_SLUGS = ['warm-film', 'bright-airy', 'bw', 'moody-forest'] as const
 
@@ -37,9 +40,35 @@ export function hasCompletedFirstExport(store: KeyValueStore | null = browserSto
   }
 }
 
-/** The strip is for people who have not exported yet. Dismiss is not stored here. */
+/** True once this device has stored a skip. A blocked store reads as not dismissed. */
+export function hasDismissedGuidedStep(store: KeyValueStore | null = browserStore()): boolean {
+  try {
+    if (!store) return false
+    return store.getItem(GUIDED_DISMISS_STORAGE_KEY) === '1'
+  } catch {
+    return false
+  }
+}
+
+/** The strip is for people who have not exported and have not skipped it. */
 export function shouldShowGuidedStep(store: KeyValueStore | null = browserStore()): boolean {
-  return !hasCompletedFirstExport(store)
+  return !hasCompletedFirstExport(store) && !hasDismissedGuidedStep(store)
+}
+
+/** Call when the skip control is used. Later reads, including after reload, stay hidden. */
+export function dismissGuidedStep(store: KeyValueStore | null = browserStore()): void {
+  try {
+    store?.setItem(GUIDED_DISMISS_STORAGE_KEY, '1')
+  } catch {
+    // Storage blocked: this visit still hides the strip through the caller. The next load can show it.
+  }
+  for (const listener of listeners) {
+    try {
+      listener()
+    } catch {
+      // A subscriber must not break the skip that just happened.
+    }
+  }
 }
 
 /** Call when `export_completed` fires. Later reads, including after reload, stay hidden. */

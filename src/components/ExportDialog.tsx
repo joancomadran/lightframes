@@ -74,7 +74,8 @@ export function ExportDialog({ open, initial, selectionCount, onClose, onExport 
   return (
     <div className="modal" role="dialog" aria-modal="true" aria-label={ex.dialog}>
       <button type="button" className="modal__backdrop" aria-label={ex.close} onClick={onClose} />
-      <div className="modal__card modal__card--wide">
+      <div className="modal__card modal__card--wide export-dialog">
+        <div className="export-dialog__scroll">
         <div className="panel__header">
           <h2 className="panel__title">{selectionCount > 1 ? ex.titleMany(selectionCount) : ex.title}</h2>
           <button type="button" className="btn btn--ghost btn--sm" onClick={onClose}>
@@ -269,6 +270,7 @@ export function ExportDialog({ open, initial, selectionCount, onClose, onExport 
               />
             </>
           )}
+        </div>
         </div>
 
         <div className="modal__actions">
