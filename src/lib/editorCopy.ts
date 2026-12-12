@@ -69,8 +69,11 @@ const en = {
   installTitle:
     'Install Lightframes as an app — editing works offline after it has loaded, in its own window',
   update: {
-    message: 'New version available.',
+    message: 'New version available',
     reload: 'Reload',
+    reloading: 'Saving…',
+    versions: (from: string, to: string) => `From version ${from} to ${to}`,
+    current: (version: string) => `Version ${version}`,
   },
   model: {
     loadFailed: 'Could not load the model.',
@@ -558,8 +561,11 @@ const es: EditorCopy = {
   installTitle:
     'Instala Lightframes como app: la edición funciona sin conexión cuando ya ha cargado, en su propia ventana',
   update: {
-    message: 'Hay una versión nueva.',
+    message: 'Hay una versión nueva',
     reload: 'Recargar',
+    reloading: 'Guardando…',
+    versions: (from, to) => `De la versión ${from} a la ${to}`,
+    current: (version) => `Versión ${version}`,
   },
   model: {
     loadFailed: 'No se ha podido cargar el modelo.',

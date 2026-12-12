@@ -1228,6 +1228,18 @@ a.github-star {
   border-top: 1px solid var(--line);
 }
 
+/* Which build is open, quiet under the support links. */
+.sidebar__version {
+  flex-shrink: 0;
+  margin: -0.25rem 0 0;
+  padding: 0 0.75rem 0.5rem;
+  font-size: 0.68rem;
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+  color: var(--text-muted);
+  user-select: text;
+}
+
 .panel {
   display: flex;
   flex-direction: column;
@@ -5647,7 +5659,8 @@ kbd {
   }
 
   .sidebar > .pick-slot,
-  .sidebar__github {
+  .sidebar__github,
+  .sidebar__version {
     display: none;
   }
 
@@ -6634,12 +6647,82 @@ kbd {
   align-items: center;
   gap: 0.75rem;
   max-width: calc(100% - 1.5rem);
-  padding: 0.45rem 0.5rem 0.45rem 0.9rem;
+  padding: 0.5rem 0.55rem 0.5rem 0.95rem;
   border: 1px solid var(--line-strong);
-  border-radius: 999px;
+  border-radius: 14px;
   background: var(--bg-elevated);
   color: var(--text);
   box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+}
+
+.update-banner__text {
+  display: flex;
+  flex-direction: column;
+  gap: 0.1rem;
+  min-width: 0;
+}
+
+.update-banner__title {
+  font-size: 0.86rem;
+  font-weight: 600;
+}
+
+/* This build → the new one, so it is clear what Reload changes. */
+.update-banner__versions {
+  overflow: hidden;
+  font-size: 0.72rem;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  color: var(--text-muted);
+}
+
+.update-banner__to {
+  color: var(--accent);
+}
+
+.update-banner .btn {
+  flex-shrink: 0;
+  min-height: 2.25rem;
+}
+
+.menu__version {
+  margin: 0;
+  padding: 0 0.75rem 0.45rem;
+  font-size: 0.7rem;
+  font-variant-numeric: tabular-nums;
+  color: var(--text-muted);
+  user-select: text;
+}
+
+/* Phones: under the toolbar, clear of the guided strip, the export button and the floating controls. */
+@media (max-width: 767px) and (min-height: 501px) {
+  .update-banner {
+    top: calc(env(safe-area-inset-top) + 4.1rem);
+    right: 0.75rem;
+    bottom: auto;
+    left: 0.75rem;
+    max-width: none;
+    transform: none;
+    animation: update-banner-in 0.24s cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+
+  .update-banner .btn {
+    min-height: 2.75rem;
+    padding-inline: 1rem;
+  }
+
+  /* The open tools list reaches the top of the screen; the banner waits until it closes. */
+  body:has(.phone-dock__menu) .update-banner {
+    visibility: hidden;
+  }
+}
+
+@keyframes update-banner-in {
+  from {
+    opacity: 0;
+    transform: translateY(-0.5rem);
+  }
 }
 
 .model-error {

@@ -37,6 +37,7 @@ import { PreviewCanvas, type PreviewApi } from './components/PreviewCanvas'
 import { ShortcutsDialog } from './components/ShortcutsDialog'
 import { StarNudge } from './components/StarNudge'
 import { UpdateBanner } from './components/UpdateBanner'
+import { APP_VERSION } from './lib/appUpdate'
 import { Toast } from './components/Toast'
 import { ToneCurvePanel } from './components/ToneCurvePanel'
 import { Toolbar } from './components/Toolbar'
@@ -1014,6 +1015,8 @@ export default function App() {
               <GithubStar />
               <DonateButton compact />
             </div>
+            {/* Phones show it in the toolbar's More menu instead. */}
+            <p className="sidebar__version">{copy.update.current(APP_VERSION)}</p>
           </aside>
           )}
         </div>
@@ -1091,7 +1094,7 @@ export default function App() {
       )}
 
       <Toast toast={session.toast} onDismiss={session.dismissToast} />
-      <UpdateBanner />
+      <UpdateBanner onBeforeReload={session.flushSession} />
       <StarNudge />
     </div>
   )

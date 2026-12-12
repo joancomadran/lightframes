@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { useEditorLang } from '../hooks/useEditorLang'
 import { useInstallPrompt } from '../hooks/useInstallPrompt'
+import { APP_VERSION } from '../lib/appUpdate'
 import { AppLoader } from './AppMark'
 
 type ToolbarProps = {
@@ -296,6 +297,8 @@ export function Toolbar({
                     {tx.clear}
                   </button>
                   <p className="menu__note">{tx.moreNote}</p>
+                  {/* Which build is open: what to quote in a bug report, and what Reload moves past. */}
+                  <p className="menu__version">{copy.update.current(APP_VERSION)}</p>
                 </div>
               )}
             </div>

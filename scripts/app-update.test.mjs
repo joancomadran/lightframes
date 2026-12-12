@@ -2,8 +2,11 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import {
   UPDATE_BUST_PARAM,
+  UPDATE_RESUME_KEY,
   RELOAD_TARGET_KEY,
   cacheBustUrl,
+  consumeUpdateResume,
+  readRemoteBuild,
   clearReloadTarget,
   readReloadTarget,
   readVersionId,
@@ -92,3 +95,38 @@ function memoryStorage() {
     removeItem: (key) => map.delete(key),
   }
 }
+
+test('the remote build carries its readable version when the deploy has one', () => {
+  assert.deepEqual(readRemoteBuild({ id: 'b2', version: '2026.12.12 · 3d0165a' }), {
+    id: 'b2',
+    version: '2026.12.12 · 3d0165a',
+  })
+  // Deploys from before version.json had a version still offer the update.
+  assert.deepEqual(readRemoteBuild({ id: 'b2' }), { id: 'b2', version: null })
+  assert.deepEqual(readRemoteBuild({ id: 'b2', version: '' }), { id: 'b2', version: null })
+  assert.deepEqual(readRemoteBuild({ id: 'b2', version: 7 }), { id: 'b2', version: null })
+  assert.equal(readRemoteBuild({ version: '2026.12.12' }), null)
+  assert.equal(readRemoteBuild(null), null)
+})
+
+test('the resume flag left by Reload is read once', () => {
+  const map = new Map()
+  const storage = {
+    getItem: (key) => (map.has(key) ? map.get(key) : null),
+    setItem: (key, value) => map.set(key, String(value)),
+    removeItem: (key) => map.delete(key),
+  }
+  assert.equal(consumeUpdateResume(storage), false)
+  storage.setItem(UPDATE_RESUME_KEY, '1')
+  assert.equal(consumeUpdateResume(storage), true)
+  assert.equal(consumeUpdateResume(storage), false)
+  assert.equal(consumeUpdateResume(null), false)
+  const broken = {
+    getItem: () => {
+      throw new Error('denied')
+    },
+    setItem: () => {},
+    removeItem: () => {},
+  }
+  assert.equal(consumeUpdateResume(broken), false)
+})

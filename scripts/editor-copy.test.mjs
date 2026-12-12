@@ -54,8 +54,10 @@ test('new editor strings exist in English and Spanish without an em dash', () =>
     assert.equal(blob.includes('\u2014'), false)
     assert.equal(blob.includes('\u2013'), false)
   }
-  assert.equal(editorCopy('en').update.message, 'New version available.')
+  assert.equal(editorCopy('en').update.message, 'New version available')
   assert.equal(editorCopy('en').update.reload, 'Reload')
+  assert.equal(editorCopy('en').update.current('2026.12.12 · 3d0165a'), 'Version 2026.12.12 · 3d0165a')
+  assert.match(editorCopy('es').update.versions('a', 'b'), /^De la versión a a la b$/)
   assert.equal(editorCopy('en').model.retry, 'Retry')
   assert.match(editorCopy('es').update.message, /versión/)
   assert.equal(editorCopy('es').model.retry, 'Reintentar')

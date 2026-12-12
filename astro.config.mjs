@@ -1,6 +1,7 @@
 import mdx from '@astrojs/mdx'
 import react from '@astrojs/react'
 import sitemap from '@astrojs/sitemap'
+import { execFileSync } from 'node:child_process'
 import { randomBytes } from 'node:crypto'
 import { readFileSync } from 'node:fs'
 import { readFile, readdir, writeFile } from 'node:fs/promises'
@@ -15,13 +16,36 @@ const buildId = process.argv.includes('build')
   ? `${Date.now().toString(36)}-${randomBytes(3).toString('hex')}`
   : 'dev'
 
+/** Short commit of this build: Vercel's, else the local checkout's, else none. */
+function buildCommit() {
+  const fromVercel = process.env.VERCEL_GIT_COMMIT_SHA
+  if (fromVercel) return fromVercel.slice(0, 7)
+  try {
+    return execFileSync('git', ['rev-parse', '--short=7', 'HEAD'], { encoding: 'utf8' }).trim()
+  } catch {
+    return ''
+  }
+}
+
+/**
+ * What people see: the build's UTC date and its commit, e.g. `2026.12.12 · 3d0165a`.
+ * The commit tells apart two deploys on one day and says what the build is made of.
+ */
+function versionLabel(date, commit) {
+  const pad = (n) => String(n).padStart(2, '0')
+  const day = `${date.getUTCFullYear()}.${pad(date.getUTCMonth() + 1)}.${pad(date.getUTCDate())}`
+  return commit ? `${day} · ${commit}` : day
+}
+
+const buildVersion = process.argv.includes('build') ? versionLabel(new Date(), buildCommit()) : 'dev'
+
 function writeBuildVersion() {
   return {
     name: 'lightframes-build-version',
     hooks: {
       'astro:build:done': async ({ dir }) => {
         const { writeFile } = await import('node:fs/promises')
-        await writeFile(new URL('version.json', dir), `${JSON.stringify({ id: buildId })}\n`)
+        await writeFile(new URL('version.json', dir), `${JSON.stringify({ id: buildId, version: buildVersion })}\n`)
       },
     },
   }
@@ -174,6 +198,7 @@ export default defineConfig({
     },
     define: {
       __LIGHTFRAMES_BUILD_ID__: JSON.stringify(buildId),
+      __LIGHTFRAMES_VERSION__: JSON.stringify(buildVersion),
     },
     worker: {
       format: 'es',

@@ -18,6 +18,7 @@ import {
   trackToolUsed,
 } from "../lib/analytics";
 import { markGuidedExportDone } from "../lib/guidedStep";
+import { consumeUpdateResume } from "../lib/appUpdate";
 import { noteExportForInstall, requestSavedNotice } from "../lib/savedWork";
 import { noteSuccessfulExport } from "../lib/starNudge";
 import {
@@ -411,6 +412,7 @@ export function useEditorSession({
   const futureRef = useRef<HistoryEntry[]>([]);
   const historyAnchorRef = useRef<EditParams | null>(null);
   const persistTimerRef = useRef(0);
+  const persistNowRef = useRef<(() => Promise<void>) | null>(null);
   const toastTimerRef = useRef(0);
   const studioRef = useRef<PackedStudio | null>(null);
   const [studioTick, setStudioTick] = useState(0);
@@ -644,14 +646,21 @@ export function useEditorSession({
   }, [copy, showToast]);
 
   // Peek only. Photos stay unloaded until Continue, so the card can show first.
+  // Right after Reload for an update the person was mid-edit: their photos open at once.
   useEffect(() => {
     let cancelled = false;
+    const resumeAfterUpdate = consumeUpdateResume();
     (async () => {
       try {
         const offer = await peekSessionOffer();
         if (cancelled) return;
         if (bootTakenRef.current) {
           noteRestore("photos", 0);
+          return;
+        }
+        if (offer && offer.photoCount > 0 && resumeAfterUpdate) {
+          bootTakenRef.current = true;
+          await restoreRef.current();
           return;
         }
         if (offer && offer.photoCount > 0) {
@@ -688,13 +697,12 @@ export function useEditorSession({
     };
   }, []);
 
-  // Persist session (debounced)
+  // Persist session (debounced). persistNowRef writes the latest state at once, for flushSession.
   useEffect(() => {
     if (!sessionReady) return;
-    window.clearTimeout(persistTimerRef.current);
-    persistTimerRef.current = window.setTimeout(() => {
+    const persist = async () => {
       if (photos.length === 0) {
-        void clearSessionSnapshot();
+        await clearSessionSnapshot();
         return;
       }
       const snapshot = {
@@ -705,17 +713,28 @@ export function useEditorSession({
         studio: studioRef.current,
       };
       const files = new Map(photos.map((p) => [p.id, p.file]));
-      void (async () => {
-        const thumb = await activeThumbBlob(photos, activeId);
-        try {
-          await saveSessionSnapshot(snapshot, files, thumb);
-          requestSavedNotice({ photos: true });
-        } catch {
-          // The next edit tries again. IndexedDB failures stay off the canvas.
-        }
-      })();
-    }, 600);
+      const thumb = await activeThumbBlob(photos, activeId);
+      try {
+        await saveSessionSnapshot(snapshot, files, thumb);
+        requestSavedNotice({ photos: true });
+      } catch {
+        // The next edit tries again. IndexedDB failures stay off the canvas.
+      }
+    };
+    persistNowRef.current = persist;
+    window.clearTimeout(persistTimerRef.current);
+    persistTimerRef.current = window.setTimeout(() => void persist(), 600);
   }, [photos, activeId, selectedIds, sessionReady, studioTick]);
+
+  /** Writes the session now instead of after the debounce, e.g. before reloading for an update. */
+  const flushSession = useCallback(async () => {
+    window.clearTimeout(persistTimerRef.current);
+    try {
+      await persistNowRef.current?.();
+    } catch {
+      // Reload goes ahead; the Continue card still has the last saved state.
+    }
+  }, []);
 
   const rememberStudio = useCallback(
     (state: {
@@ -1872,6 +1891,7 @@ export function useEditorSession({
     sessionReady,
     sessionOffer,
     continueSavedSession,
+    flushSession,
     startFreshSession,
     restoredStudio,
     rememberStudio,
