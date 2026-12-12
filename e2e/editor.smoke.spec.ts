@@ -431,10 +431,11 @@ test('mobile export stays on screen and crop is reachable', async ({ page }) => 
   await expect(page.getByRole('button', { name: 'Crop', exact: true })).toBeVisible()
   await page.keyboard.press('Escape')
 
+  // Crop lives in the tools list only; no pill floats over the photo.
   await page.getByRole('button', { name: 'Skip, explore editor' }).click()
-  const crop = page.getByRole('button', { name: 'Crop', exact: true })
-  await expect(crop).toBeVisible()
-  await crop.click()
+  await expect(page.getByRole('button', { name: 'Crop', exact: true })).toHaveCount(0)
+  await page.getByRole('button', { name: 'Editing tools' }).click()
+  await page.getByRole('button', { name: 'Crop', exact: true }).click()
   await expect(page.getByRole('region', { name: 'Crop and rotate' })).toBeVisible()
 
   await page.setViewportSize({ width: 375, height: 812 })
@@ -615,4 +616,71 @@ test('phone Local keeps the masks in one row and the picked mask in tabs', async
   await expect(page.locator('.mask-card')).toHaveCount(1)
   await page.getByRole('button', { name: 'Delete Radial 1' }).click()
   await expect(masks.getByRole('button')).toHaveText(['Brush 1'])
+})
+
+test('every tool resets to where the photo started, and only that tool', async ({ page }) => {
+  await page.goto('/editor')
+  await page.getByRole('button', { name: 'Open sample photo Pagoda' }).click()
+  await expect(page.locator('.toolbar__status')).toHaveText('Loaded 1 image')
+  const phone = test.info().project.name === 'mobile-chromium'
+  if (phone) await page.getByRole('button', { name: 'Skip, explore editor' }).click()
+  const openTool = async (name: string) => {
+    if (!phone) {
+      await page.getByRole('tab', { name, exact: true }).click()
+      return
+    }
+    await page.getByRole('button', { name: 'Editing tools' }).click()
+    await page.getByRole('list', { name: 'Editing tools' }).getByRole('button', { name, exact: true }).click()
+  }
+  const slider = (label: string) =>
+    page.locator('.cslider', { has: page.locator('.cslider__label', { hasText: new RegExp(`^${label}$`) }) })
+  const setSlider = async (label: string, value: string) => {
+    await slider(label).locator('.cslider__value').click()
+    await slider(label).locator('.cslider__input').fill(value)
+    await slider(label).locator('.cslider__input').press('Enter')
+  }
+
+  for (const name of ['Adjust', 'Color', 'Effects', 'Curve', 'Crop', 'Geometry', 'Retouch', 'Liquify', 'Local', 'Presets']) {
+    await openTool(name)
+    await expect(page.getByRole('button', { name: `Reset ${name}`, exact: true })).toBeDisabled()
+  }
+
+  await openTool('Adjust')
+  await setSlider('Exposure', '1')
+  await openTool('Effects')
+  if (phone) await page.getByRole('tab', { name: 'Detail' }).click()
+  await setSlider('Sharpening', '30')
+  const reset = page.getByRole('button', { name: 'Reset Effects', exact: true })
+  await expect(reset).toBeEnabled()
+  await reset.click()
+  await expect(slider('Sharpening').locator('.cslider__value')).toHaveText('0')
+  await expect(reset).toBeDisabled()
+
+  // Adjust kept its exposure.
+  await openTool('Adjust')
+  await expect(slider('Exposure').locator('.cslider__value')).toHaveText('+1.00')
+  await page.getByRole('button', { name: 'Reset Adjust', exact: true }).click()
+  await expect(slider('Exposure').locator('.cslider__value')).toHaveText('0.00')
+})
+
+test('the phone photo tray shows Add and every photo as the same square tile', async ({ page }) => {
+  test.skip(test.info().project.name !== 'mobile-chromium', 'phone photo tray')
+  await page.goto('/editor')
+  await page.getByRole('button', { name: 'Try sample photos' }).click()
+  await expect(page.locator('.toolbar__status')).toHaveText(/^Loaded \d+ images$/)
+  await page.getByRole('button', { name: 'Show photos' }).click()
+  // Measure once the tray has finished unfolding (it scales up from the button).
+  await page.locator('.phone-dock__tray').evaluate((el) => Promise.all(el.getAnimations().map((a) => a.finished)))
+  const add = await page.locator('.phone-dock__tray .filmstrip__add').boundingBox()
+  const items = await page.locator('.phone-dock__tray .filmstrip__item').evaluateAll((nodes) =>
+    nodes.map((n) => n.getBoundingClientRect()).map((r) => ({ w: Math.round(r.width), h: Math.round(r.height), y: Math.round(r.y) })),
+  )
+  expect(items.length).toBeGreaterThan(1)
+  for (const item of items) {
+    expect(item).toEqual({ w: Math.round(add!.width), h: Math.round(add!.height), y: Math.round(add!.y) })
+  }
+  expect(Math.round(add!.width)).toBe(Math.round(add!.height))
+  // No floating Crop pill over the photo.
+  await page.getByRole('button', { name: 'Hide photos' }).click()
+  await expect(page.getByRole('button', { name: 'Crop', exact: true })).toHaveCount(0)
 })

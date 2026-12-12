@@ -2285,6 +2285,29 @@ a.github-star {
   gap: 0.15rem;
 }
 
+/* Desktop: one line over every tool that puts it back to where the photo started. */
+.panel-reset {
+  display: flex;
+  justify-content: flex-end;
+  padding: 0.5rem 1rem 0;
+}
+
+.panel-reset__btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+}
+
+.panel-reset__btn svg {
+  width: 13px;
+  height: 13px;
+}
+
+.panel-reset__btn:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+
 .link-btn {
   appearance: none;
   border: none;
@@ -5328,19 +5351,79 @@ kbd {
     display: flex;
   }
 
-  .phone-dock__tray .filmstrip__add {
-    width: 4.6rem;
+  /* The tray reads top to bottom: which photos and how many, then one row of equal square tiles.
+     Add is a tile of the same size, so the row lines up whether it holds one photo or fifty. */
+  .phone-dock__tray .filmstrip {
+    --tray-tile: 4.5rem;
+    flex-direction: column;
+  }
+
+  .phone-dock__tray .filmstrip__filter {
+    flex-direction: row;
     align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+    padding: 0.5rem 0.6rem;
+    border-right: none;
+    border-bottom: 1px solid var(--line);
+  }
+
+  .phone-dock__tray .filmstrip__filter .field {
+    width: auto;
+    min-width: 8.5rem;
+    max-width: 60%;
+    min-height: 2rem;
+  }
+
+  .phone-dock__tray .filmstrip__count {
+    font-size: 0.75rem;
+  }
+
+  .phone-dock__tray .filmstrip__list {
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.6rem;
+  }
+
+  .phone-dock__tray .filmstrip__item {
+    width: var(--tray-tile);
+    padding: 2px;
+    border-radius: 10px;
+  }
+
+  .phone-dock__tray .filmstrip__thumb {
+    border-radius: 7px;
+  }
+
+  .phone-dock__tray .filmstrip__add {
+    width: var(--tray-tile);
+    height: var(--tray-tile);
+    align-items: center;
+    justify-content: center;
+    gap: 0.2rem;
+    padding: 0;
+    border: 1px dashed var(--line-strong);
+    border-radius: 10px;
+    background: var(--bg-void);
     text-align: center;
   }
 
   .phone-dock__tray .filmstrip__add-tile {
-    aspect-ratio: 1;
+    width: auto;
+    aspect-ratio: auto;
+    border: none;
+    background: none;
+  }
+
+  .phone-dock__tray .filmstrip__add:active,
+  .phone-dock__tray .filmstrip__add:focus-visible {
+    border-color: var(--accent);
+    color: var(--accent);
   }
 
   .phone-dock__tray .filmstrip__add-label {
-    font-size: 0.66rem;
-    line-height: 1.15;
+    font-size: 0.62rem;
+    line-height: 1.1;
   }
 
   .filmstrip__filter {
@@ -5624,6 +5707,20 @@ kbd {
     background: var(--bg-elevated);
   }
 
+  /* Reset sits beside close, the same round button, so both read as the sheet's own controls. */
+  .sheet-head__reset {
+    flex-shrink: 0;
+    width: 2rem;
+    height: 2rem;
+    border: 1px solid var(--line-strong);
+    border-radius: 50%;
+    background: var(--bg-elevated);
+  }
+
+  .sheet-head__reset:disabled {
+    opacity: 0.35;
+  }
+
   /* Swiping the header down closes the sheet; it springs back unless the swipe commits. */
   .sidebar {
     transition: transform 0.22s cubic-bezier(0.2, 0.8, 0.2, 1);
@@ -5835,6 +5932,14 @@ kbd {
 
   .sheet-head__close {
     margin-left: auto;
+  }
+
+  .sheet-head__reset {
+    margin-left: auto;
+  }
+
+  .sheet-head__reset + .sheet-head__close {
+    margin-left: 0;
   }
 
   .sheet-head__tabs {
@@ -6257,28 +6362,6 @@ kbd {
 
   .phone-fab--photos {
     left: var(--fab-inset);
-  }
-
-  .phone-crop {
-    position: absolute;
-    right: var(--fab-inset);
-    bottom: calc(var(--fab-inset) + var(--fab-size) + 0.55rem);
-    display: inline-flex;
-    align-items: center;
-    gap: 0.4rem;
-    min-height: 2.75rem;
-    padding: 0 0.95rem 0 0.75rem;
-    border: 1px solid var(--accent);
-    border-radius: 999px;
-    background: var(--bg-elevated);
-    color: var(--text);
-    font-size: 0.88rem;
-    font-weight: 600;
-    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.45);
-  }
-
-  .phone-crop svg {
-    color: var(--accent);
   }
 
   /* The tools button is the main action: accent, like Export. */
@@ -7203,13 +7286,13 @@ kbd {
     bottom: calc(var(--fab-inset, 0.75rem) + var(--fab-size, 3.25rem) + 8.5rem);
   }
 
-  .guided-step:not([hidden]) ~ .saved-notice {
-    bottom: calc(var(--fab-inset, 0.75rem) + var(--fab-size, 3.25rem) + 11.75rem);
+  /* The photo tray covers the same band; the saved line waits until it closes. */
+  .workspace:has(.phone-dock__tray) .saved-notice {
+    visibility: hidden;
   }
 
-  /* The Crop pill sits on the same band, on the right. Stack the line above it. */
-  .workspace:has(.phone-crop) .saved-notice {
-    bottom: calc(var(--fab-inset, 0.75rem) + var(--fab-size, 3.25rem) + 3.75rem);
+  .guided-step:not([hidden]) ~ .saved-notice {
+    bottom: calc(var(--fab-inset, 0.75rem) + var(--fab-size, 3.25rem) + 11.75rem);
   }
 
   /* The empty state has no photos button, so the resume card takes the bottom edge.

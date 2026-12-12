@@ -1,7 +1,7 @@
 import { useRef } from 'react'
 import { useEditorLang } from '../hooks/useEditorLang'
 import { aspectRatioFor, fitCropInImage, restraightenCrop, rotatedBounds, type FrameSize, type Size } from '../lib/crop'
-import { ASPECT_PRESETS, createDefaultCrop, stepRotate, type CropRect, type EditParams } from '../types/edits'
+import { ASPECT_PRESETS, stepRotate, type CropRect, type EditParams } from '../types/edits'
 import { Section, Sections } from './PanelSections'
 import { Slider } from './Slider'
 
@@ -149,17 +149,6 @@ export function CropPanel({
 
         <div className="crop-info">
           <span>{outW && outH ? `${outW} × ${outH} px` : '—'}</span>
-          <button
-            type="button"
-            className="link-btn"
-            disabled={disabled}
-            onClick={() => {
-              onAspectChange('free', false)
-              onChange({ crop: createDefaultCrop() }, { commit: true })
-            }}
-          >
-            Reset crop
-          </button>
         </div>
       </div>
       </Section>

@@ -1,6 +1,5 @@
 import { useEffect, useRef, useState, type HTMLAttributes, type ReactNode } from 'react'
 import { useEditorLang } from '../hooks/useEditorLang'
-import { PanelIcon } from './PanelIcon'
 
 export type DockItem = {
   id: string
@@ -29,13 +28,19 @@ type PhoneDockProps = {
     | { kind: 'toggle'; label: string; open: boolean; onToggle: () => void }
   /** While a tool is open, a small button over the action one that leaves it. */
   exit?: { label: string; onExit: () => void } | null
-  /** A labeled Crop control above the tools button. Hidden while a tool or the menu is open. */
-  crop?: { label: string; onSelect: () => void } | null
   /** True while the photo tray is unfolded. */
   onPhotosTray?: (open: boolean) => void
 }
 
 const CLOSE_PATH = <path d="M18 6 6 18M6 6l12 12" />
+
+/** Counter-clockwise arrow: back to where the photo started. */
+export const RESET_ICON = (
+  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" />
+    <path d="M3 3v5h5" />
+  </svg>
+)
 
 const BRUSH_ICON = (
   <>
@@ -66,7 +71,7 @@ function DockIcon({ size = 22, children }: { size?: number; children: ReactNode 
  * Phone controls floating over the stage: a photos button bottom-left that unfolds the photo list,
  * and an action button bottom-right — the editor's list of tools, or a studio's settings sheet.
  */
-export function PhoneDock({ photoCount, filmstrip, overlay, onAddPhotos, action, exit, crop, onPhotosTray }: PhoneDockProps) {
+export function PhoneDock({ photoCount, filmstrip, overlay, onAddPhotos, action, exit, onPhotosTray }: PhoneDockProps) {
   const { copy } = useEditorLang()
   const dock = copy.dock
   const addDirectly = photoCount < 1 && Boolean(onAddPhotos)
@@ -159,13 +164,6 @@ export function PhoneDock({ photoCount, filmstrip, overlay, onAddPhotos, action,
       </button>
 
       {/* The tool list unfolds from the same spot, so the exit button steps aside while it is open. */}
-      {crop && !exit && open !== 'menu' && (
-        <button type="button" className="phone-crop" onClick={crop.onSelect}>
-          <PanelIcon id="crop" size={16} />
-          <span>{crop.label}</span>
-        </button>
-      )}
-
       {exit && open !== 'menu' && (
         <button
           type="button"
@@ -224,6 +222,7 @@ export function PhoneSheetHead({
   title,
   onClose,
   tabsRef,
+  reset,
   ...swipe
 }: {
   icon: ReactNode
@@ -231,6 +230,8 @@ export function PhoneSheetHead({
   onClose: () => void
   /** Slot for the open tool's section tabs. With tabs in it, the title is read but not shown. */
   tabsRef?: (node: HTMLDivElement | null) => void
+  /** Puts the open tool back to its starting values. Dimmed while there is nothing to undo. */
+  reset?: { label: string; disabled: boolean; onReset: () => void }
 } & HTMLAttributes<HTMLDivElement>) {
   const { copy } = useEditorLang()
   return (
@@ -241,6 +242,18 @@ export function PhoneSheetHead({
           <span className="sheet-head__name">{title}</span>
         </span>
         {tabsRef && <div className="sheet-head__tabs" ref={tabsRef} />}
+        {reset && (
+          <button
+            type="button"
+            className="btn btn--ghost btn--sm btn--icon sheet-head__reset"
+            aria-label={reset.label}
+            title={reset.label}
+            disabled={reset.disabled}
+            onClick={reset.onReset}
+          >
+            {RESET_ICON}
+          </button>
+        )}
         <button
           type="button"
           className="btn btn--ghost btn--sm btn--icon sheet-head__close"

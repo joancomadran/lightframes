@@ -29,7 +29,8 @@ import { LocalAdjustPanel } from './components/LocalAdjustPanel'
 import type { BrushSettings } from './components/MaskOverlay'
 import { PanelIcon } from './components/PanelIcon'
 import { PasteDialog } from './components/PasteDialog'
-import { HistogramIcon, PhoneDock, PhoneSheetHead } from './components/PhoneDock'
+import { HistogramIcon, PhoneDock, PhoneSheetHead, RESET_ICON } from './components/PhoneDock'
+import { isPanelEdited, panelResetPatch } from './lib/panelReset'
 import { Section, Sections } from './components/PanelSections'
 import { SheetTabsContext } from './hooks/usePhoneSheet'
 import { PresetsPanel } from './components/PresetsPanel'
@@ -228,6 +229,22 @@ export default function App() {
   }, [maskKey])
   const selectedMask = edits.localAdjustments.find((m) => m.id === selectedMaskId) ?? null
   const selectedSpot = edits.heal.some((s) => s.id === selectedSpotId) ? selectedSpotId : null
+
+  // Every tool can go back to where the photo started. Presets touch everything, so theirs removes the look.
+  const focus = session.panelFocus
+  const toolReset = {
+    label: copy.panels.resetTool(copy.panels[focus]),
+    disabled:
+      !canEdit || (focus === 'presets' ? session.selectedPresetId == null : !isPanelEdited(focus, edits)),
+    onReset: () => {
+      if (focus === 'presets') {
+        session.removePreset()
+        return
+      }
+      session.updateEdits(panelResetPatch(focus), { commit: true })
+      if (focus === 'crop') setCropAspect({ id: 'free', flipped: false })
+    },
+  }
 
   const setHeal = (heal: HealSpot[], opts?: { commit?: boolean }) => session.updateEdits({ heal }, opts)
   const updateSpot = (id: string, patch: Partial<HealSpot>, opts?: { commit?: boolean }) => {
@@ -737,12 +754,6 @@ export default function App() {
                     }
                   : null
               }
-              crop={
-                // With a tool sheet open the pill only covers the photo; Crop is in the tools list.
-                canEdit && !showGuided && !session.exportHandoff && !sheetOpen
-                  ? { label: copy.panels.crop, onSelect: () => selectPanel('crop') }
-                  : null
-              }
               action={canEdit ? {
                 kind: 'menu',
                 items: [
@@ -793,6 +804,7 @@ export default function App() {
                 title={copy.panels[session.panelFocus]}
                 onClose={() => setSheetCollapsed(true)}
                 tabsRef={setSheetTabSlot}
+                reset={toolReset}
                 {...swipe}
               />
             )}
@@ -822,6 +834,19 @@ export default function App() {
             <SheetTabsContext.Provider value={sheetTabs}>
             <div className="sidebar__scroll">
               {!phone && histogramPanel}
+              {!phone && (
+                <div className="panel-reset">
+                  <button
+                    type="button"
+                    className="link-btn panel-reset__btn"
+                    disabled={toolReset.disabled}
+                    onClick={toolReset.onReset}
+                  >
+                    {RESET_ICON}
+                    {toolReset.label}
+                  </button>
+                </div>
+              )}
 
               {session.panelFocus === 'adjust' && (
                 <AdjustmentsPanel
