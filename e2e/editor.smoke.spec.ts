@@ -547,3 +547,36 @@ test('larger screens keep every section of a tool stacked, with no section tabs'
   await expect(panel.locator('.cslider__label', { hasText: /^Dehaze$/ })).toBeAttached()
   await expect(page.getByRole('tablist', { name: 'Sections' })).toHaveCount(0)
 })
+
+test('phone Local keeps the masks in one row and the picked mask in tabs', async ({ page }) => {
+  test.skip(test.info().project.name !== 'mobile-chromium', 'phone tool sheet')
+  await page.goto('/editor')
+  await page.getByRole('button', { name: 'Open sample photo Pagoda' }).click()
+  await expect(page.locator('.toolbar__status')).toHaveText('Loaded 1 image')
+  const skip = page.getByRole('button', { name: 'Skip, explore editor' })
+  if (await skip.isVisible()) await skip.click()
+  await page.getByRole('button', { name: 'Editing tools' }).click()
+  await page.getByRole('list', { name: 'Editing tools' }).getByRole('button', { name: 'Local', exact: true }).click()
+
+  const masks = page.getByRole('group', { name: 'Masks' })
+  const tabs = page.getByRole('tablist', { name: 'Sections' })
+  await page.getByRole('button', { name: '+ Radial' }).click()
+  await expect(masks.getByRole('button', { name: 'Radial 1' })).toHaveAttribute('aria-pressed', 'true')
+  await expect(tabs.getByRole('tab')).toHaveText(['Adjust', 'Range'])
+
+  // A brush mask leads with its brush; its settings sit in their own tab.
+  await page.getByRole('button', { name: '+ Brush' }).click()
+  await expect(masks.getByRole('button', { name: 'Brush 1' })).toHaveAttribute('aria-pressed', 'true')
+  await expect(tabs.getByRole('tab')).toHaveText(['Brush', 'Adjust', 'Range'])
+  await expect(page.getByRole('group', { name: 'Brush mode' })).toBeVisible()
+  await tabs.getByRole('tab', { name: 'Adjust' }).click()
+  await expect(page.locator('.cslider__label', { hasText: /^Exposure$/ })).toBeVisible()
+  await expect(page.getByRole('group', { name: 'Brush mode' })).toHaveCount(0)
+
+  // Picking the other chip swaps the card; only one mask is open at a time.
+  await masks.getByRole('button', { name: 'Radial 1' }).click()
+  await expect(tabs.getByRole('tab')).toHaveText(['Adjust', 'Range'])
+  await expect(page.locator('.mask-card')).toHaveCount(1)
+  await page.getByRole('button', { name: 'Delete Radial 1' }).click()
+  await expect(masks.getByRole('button')).toHaveText(['Brush 1'])
+})

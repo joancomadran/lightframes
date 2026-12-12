@@ -169,6 +169,9 @@ const en = {
       pack: 'Pack',
       mine: 'Mine',
       channel: 'Curve channel',
+      maskAdjust: 'Adjust',
+      brush: 'Brush',
+      range: 'Range',
     },
   },
   presets: {
@@ -660,6 +663,9 @@ const es: EditorCopy = {
       pack: 'Pack',
       mine: 'Míos',
       channel: 'Canal de la curva',
+      maskAdjust: 'Ajustes',
+      brush: 'Pincel',
+      range: 'Rango',
     },
   },
   presets: {

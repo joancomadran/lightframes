@@ -6035,6 +6035,100 @@ kbd {
     font-size: 0.8rem;
   }
 
+  /* Local: the masks, then the add buttons, in one row that scrolls sideways. */
+  .mask-strip {
+    display: flex;
+    gap: 0.45rem;
+    margin: 0.15rem -1rem 0.5rem;
+    padding: 0.1rem 1rem;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scrollbar-width: none;
+  }
+
+  .mask-strip::-webkit-scrollbar {
+    display: none;
+  }
+
+  .mask-strip > .mask-strip__masks,
+  .mask-strip > .mask-add {
+    display: contents;
+  }
+
+  /* A gap between the masks there are and the ones to add. */
+  .mask-strip__masks + .mask-add > :first-child {
+    margin-left: 0.5rem;
+  }
+
+  .mask-chip {
+    appearance: none;
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    gap: 0.45rem;
+    min-height: 2.5rem;
+    padding: 0 0.85rem;
+    border: 1px solid var(--line-strong);
+    border-radius: 999px;
+    background: var(--bg-elevated);
+    font: inherit;
+    font-size: 0.8rem;
+    font-weight: 600;
+    white-space: nowrap;
+    color: var(--text);
+    cursor: pointer;
+  }
+
+  .mask-chip--active {
+    border-color: var(--accent);
+    background: rgba(200, 245, 96, 0.14);
+    color: var(--accent);
+  }
+
+  .mask-chip:disabled {
+    opacity: 0.45;
+    cursor: default;
+  }
+
+  /* The picked mask: its name and actions, then its settings. No card around it, it is the only one. */
+  .mask-card--solo {
+    border: none;
+    background: transparent;
+  }
+
+  .mask-card--solo .mask-card__head {
+    gap: 0.5rem;
+    padding: 0 0 0.2rem;
+  }
+
+  .mask-card--solo .mask-card__head .btn--sm:first-of-type {
+    margin-left: auto;
+  }
+
+  .mask-card--solo .mask-card__body {
+    padding: 0;
+  }
+
+  .mask-card--solo .sheet-section > .mask-range {
+    margin-top: 0;
+    padding-top: 0;
+    border-top: none;
+  }
+
+  /* The Range tab names it. */
+  .mask-card--solo .sheet-section > .mask-range > .adjust-group__header {
+    justify-content: flex-end;
+  }
+
+  .mask-card--solo .sheet-section > .mask-range .mask-range__title {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
   /* Presets: each tab is a strip of looks, with the applied one's strength under it. */
   .panel--presets {
     flex: none;
