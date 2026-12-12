@@ -1,7 +1,8 @@
-import { readFileSync } from 'node:fs'
+import { readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { generateSW } from 'workbox-build'
+import { serviceWorkerNavigationSource } from '../src/lib/swNavigation.js'
 
 /**
  * Lazy chunks the first visit should not download: the HEIC decoder, and the
@@ -75,6 +76,9 @@ export function pwa() {
             },
           ],
         })
+        // Before Workbox's fetch listener, so a navigation is not served from a stale HTML precache.
+        const swPath = `${globDirectory}sw.js`
+        writeFileSync(swPath, `${serviceWorkerNavigationSource()}\n${readFileSync(swPath, 'utf8')}`)
         for (const warning of warnings) logger.warn(warning)
         logger.info(`sw.js precaches ${count} files (${(size / 1024 / 1024).toFixed(1)} MB)`)
       },

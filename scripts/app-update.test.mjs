@@ -1,6 +1,19 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { readVersionId, remoteBuildIsNewer, versionUrlForPage } from '../src/lib/appUpdate.ts'
+import {
+  UPDATE_BUST_PARAM,
+  RELOAD_TARGET_KEY,
+  cacheBustUrl,
+  clearReloadTarget,
+  readReloadTarget,
+  readVersionId,
+  rememberReloadTarget,
+  remoteBuildIsNewer,
+  shouldOfferUpdate,
+  urlWithoutUpdateBust,
+  versionRequestUrl,
+  versionUrlForPage,
+} from '../src/lib/appUpdate.ts'
 
 test('the version file is read from the page origin only', () => {
   assert.equal(versionUrlForPage('https://www.lightframes.si/editor'), 'https://www.lightframes.si/version.json')
@@ -20,3 +33,62 @@ test('a different build id is a newer deploy, and empty ids are ignored', () => 
   assert.equal(readVersionId(null), null)
   assert.equal(readVersionId({ name: 'def' }), null)
 })
+
+test('the version request stays on the page origin and skips a cached body', () => {
+  const requestUrl = versionRequestUrl('https://www.lightframes.si/editor?look=film', 1000)
+  assert.ok(requestUrl)
+  const target = new URL(requestUrl)
+  assert.equal(target.origin, 'https://www.lightframes.si')
+  assert.equal(target.pathname, '/version.json')
+  assert.equal(target.searchParams.get('t'), (1000).toString(36))
+  assert.equal(versionRequestUrl('not a url'), null)
+})
+
+test('reload jumps to the latest id and does not nag for that same target again', () => {
+  assert.equal(shouldOfferUpdate('build-a', 'build-c', null), true)
+  assert.equal(shouldOfferUpdate('build-a', 'build-c', 'build-b'), true)
+  assert.equal(shouldOfferUpdate('build-a', 'build-c', 'build-c'), false)
+  assert.equal(shouldOfferUpdate('build-c', 'build-c', 'build-c'), false)
+  assert.equal(shouldOfferUpdate('build-c', 'build-d', 'build-c'), true)
+  assert.equal(shouldOfferUpdate('build-a', '', null), false)
+
+  const storage = memoryStorage()
+  rememberReloadTarget(storage, 'build-c')
+  assert.equal(readReloadTarget(storage), 'build-c')
+  assert.equal(storage.getItem(RELOAD_TARGET_KEY), 'build-c')
+  clearReloadTarget(storage)
+  assert.equal(readReloadTarget(storage), null)
+  rememberReloadTarget(storage, '')
+  assert.equal(readReloadTarget(storage), null)
+  assert.equal(readReloadTarget(null), null)
+})
+
+test('the reload url misses the precache and can be removed again', () => {
+  assert.equal(/^utm_/.test(UPDATE_BUST_PARAM), false)
+  assert.equal(/^fbclid$/.test(UPDATE_BUST_PARAM), false)
+  assert.equal(
+    cacheBustUrl('https://www.lightframes.si/es/editor?look=film#crop', 'build-c'),
+    'https://www.lightframes.si/es/editor?look=film&lfv=build-c#crop',
+  )
+  assert.equal(
+    cacheBustUrl('https://www.lightframes.si/editor?lfv=build-b', 'build-c'),
+    'https://www.lightframes.si/editor?lfv=build-c',
+  )
+  assert.equal(cacheBustUrl('https://www.lightframes.si/editor', ''), null)
+  assert.equal(cacheBustUrl('not a url', 'build-c'), null)
+  assert.equal(
+    urlWithoutUpdateBust('https://www.lightframes.si/editor?look=film&lfv=build-c#crop'),
+    'https://www.lightframes.si/editor?look=film#crop',
+  )
+  assert.equal(urlWithoutUpdateBust('https://www.lightframes.si/editor?look=film'), null)
+  assert.equal(urlWithoutUpdateBust('not a url'), null)
+})
+
+function memoryStorage() {
+  const map = new Map()
+  return {
+    getItem: (key) => (map.has(key) ? map.get(key) : null),
+    setItem: (key, value) => map.set(key, String(value)),
+    removeItem: (key) => map.delete(key),
+  }
+}
