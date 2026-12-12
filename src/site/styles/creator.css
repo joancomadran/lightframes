@@ -1,0 +1,1175 @@
+/* Creator waitlist. Imported by CreatorView only, so no other page carries these rules. */
+
+.creator {
+  overflow-x: clip;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  html:has(.creator) {
+    scroll-behavior: smooth;
+  }
+}
+
+.cr-top {
+  padding-top: 24px;
+}
+
+/* Hero */
+
+.cr-hero {
+  display: grid;
+  gap: 44px;
+  padding-block: 28px 8px;
+}
+
+.cr-flag {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 18px;
+  padding: 5px 12px 5px 10px;
+  border: 1px solid var(--line-strong);
+  border-radius: 999px;
+  color: var(--accent);
+  font-size: 0.78rem;
+  font-weight: 700;
+  line-height: 1.3;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+}
+
+.cr-flag__dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--accent);
+}
+
+.cr-hero h1 {
+  max-width: 15ch;
+  font-size: clamp(2.3rem, 4.9vw, 3.9rem);
+  font-weight: 800;
+  line-height: 1.02;
+  letter-spacing: -0.03em;
+  font-variation-settings: 'opsz' 96;
+}
+
+.cr-lead {
+  margin-top: 22px;
+  max-width: 50ch;
+  font-size: clamp(1.0625rem, 1.5vw, 1.2rem);
+  color: var(--text-muted);
+}
+
+.cr-hero__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 14px 22px;
+  margin-top: 30px;
+}
+
+.cr-hero__price {
+  flex: 1 1 15rem;
+  max-width: 23rem;
+  font-weight: 700;
+  line-height: 1.35;
+}
+
+.cr-hero__note {
+  margin-top: 16px;
+  max-width: 48ch;
+  font-size: 0.9rem;
+  color: var(--text-muted);
+}
+
+@media (min-width: 1000px) {
+  .cr-hero {
+    grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+    align-items: center;
+    gap: 64px;
+    padding-block: 40px 24px;
+  }
+}
+
+/* Hero scene: one library, two screens. Sizes are in cqw so the whole drawing scales as one piece. */
+
+.cr-stage {
+  min-width: 0;
+  margin: 0;
+}
+
+.cr-stage figcaption {
+  margin-top: 14px;
+  font-size: 0.8125rem;
+  color: var(--text-muted);
+}
+
+.cr-scene {
+  position: relative;
+  aspect-ratio: 100 / 66;
+  container-type: inline-size;
+}
+
+.cr-scene::before {
+  content: '';
+  position: absolute;
+  inset: -12% -8% -6%;
+  background: radial-gradient(ellipse 55% 50% at 55% 45%, rgba(200, 245, 96, 0.11), transparent 70%);
+  pointer-events: none;
+}
+
+.cr-desk {
+  position: absolute;
+  top: 0;
+  right: 0;
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  width: 89cqw;
+  height: 58cqw;
+  overflow: hidden;
+  border: 1px solid var(--line-strong);
+  border-radius: 1.9cqw;
+  background: var(--bg-app);
+  box-shadow: 0 5cqw 12cqw -5cqw rgba(0, 0, 0, 0.85);
+}
+
+.cr-desk__bar,
+.cr-phone__bar {
+  display: flex;
+  align-items: center;
+  gap: 1.2cqw;
+  height: 5.8cqw;
+  padding-inline: 2cqw;
+  border-bottom: 1px solid var(--line);
+}
+
+.cr-desk__bar .logo {
+  width: 3.2cqw;
+  height: 3.2cqw;
+}
+
+.cr-desk__name {
+  font: 700 2cqw/1 var(--font-display);
+  letter-spacing: -0.01em;
+}
+
+.cr-sync {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.9cqw;
+  margin-left: auto;
+  padding: 0.6cqw 1.4cqw 0.6cqw 1.1cqw;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  color: var(--text-muted);
+  font-size: 1.65cqw;
+  font-weight: 600;
+  line-height: 1.2;
+  white-space: nowrap;
+}
+
+.cr-sync i {
+  width: 1cqw;
+  height: 1cqw;
+  border-radius: 50%;
+  background: var(--accent);
+}
+
+.cr-desk__body {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 31cqw;
+  min-height: 0;
+}
+
+.cr-photo {
+  position: relative;
+  min-height: 0;
+  overflow: hidden;
+  background: #000;
+}
+
+.cr-look {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  object-fit: cover;
+  object-position: 62% 42%;
+  opacity: 0;
+}
+
+.cr-look:first-child {
+  opacity: 1;
+}
+
+.cr-panel {
+  min-height: 0;
+  padding: 1.9cqw 2cqw;
+  border-left: 1px solid var(--line);
+  background: var(--bg-panel);
+}
+
+.cr-panel__head {
+  display: flex;
+  justify-content: space-between;
+  color: var(--text-muted);
+  font-size: 1.5cqw;
+  font-weight: 600;
+  line-height: 1.2;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.cr-tiles,
+.cr-strip {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.cr-tiles {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1.5cqw 1.4cqw;
+  margin-top: 1.7cqw;
+}
+
+.cr-tile img {
+  width: 100%;
+  aspect-ratio: 5 / 4;
+  object-fit: cover;
+  object-position: 60% 40%;
+  border-radius: 0.9cqw;
+  box-shadow: 0 0 0 2px transparent;
+}
+
+.cr-tile span {
+  display: block;
+  margin-top: 0.7cqw;
+  overflow: hidden;
+  color: var(--text-muted);
+  font-size: 1.55cqw;
+  line-height: 1.25;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.cr-tile--cycling:first-child img {
+  box-shadow: 0 0 0 2px var(--accent);
+}
+
+.cr-phone {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  width: 26cqw;
+  height: 52cqw;
+  padding: 0.9cqw;
+  border: 1px solid var(--line-strong);
+  border-radius: 4.2cqw;
+  background: #070a08;
+  box-shadow:
+    0 4cqw 9cqw -3cqw rgba(0, 0, 0, 0.9),
+    0 0 0 1px rgba(0, 0, 0, 0.6);
+}
+
+.cr-phone__screen {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  height: 100%;
+  overflow: hidden;
+  border-radius: 3.3cqw;
+  background: var(--bg-app);
+}
+
+.cr-phone__bar {
+  height: 5.4cqw;
+  padding-inline: 1.7cqw 1.4cqw;
+}
+
+.cr-phone__bar .logo {
+  width: 2.7cqw;
+  height: 2.7cqw;
+}
+
+.cr-phone .cr-sync {
+  padding: 0.45cqw 1.1cqw 0.45cqw 0.9cqw;
+  font-size: 1.4cqw;
+}
+
+.cr-phone .cr-look {
+  object-position: 68% 40%;
+}
+
+.cr-strip {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0.9cqw;
+  padding: 1.4cqw 1.3cqw 1.9cqw;
+  border-top: 1px solid var(--line);
+  background: var(--bg-panel);
+}
+
+.cr-strip .cr-tile img {
+  aspect-ratio: 1;
+  border-radius: 0.7cqw;
+}
+
+/* Below this width the preset names are too small to read, so the tiles carry the panel alone. */
+@container (max-width: 460px) {
+  .cr-tile span,
+  .cr-desk__name {
+    display: none;
+  }
+
+  .cr-tile img {
+    aspect-ratio: 1;
+  }
+
+  .cr-sync {
+    font-size: 2cqw;
+  }
+
+  .cr-phone .cr-sync {
+    font-size: 1.7cqw;
+  }
+}
+
+/* The computer picks a look; the phone follows a beat later. */
+@media (prefers-reduced-motion: no-preference) {
+  .cr-flag__dot {
+    animation: cr-pulse 2.4s ease-out infinite;
+  }
+
+  .cr-look {
+    animation: cr-look 12s linear infinite;
+    animation-delay: calc((var(--i) - 4) * 3s);
+  }
+
+  .cr-tile--cycling img {
+    animation: cr-pick 12s linear infinite;
+    animation-delay: calc((var(--i) - 4) * 3s);
+  }
+
+  .cr-phone .cr-look,
+  .cr-phone .cr-tile--cycling img {
+    animation-delay: calc((var(--i) - 4) * 3s + 0.8s);
+  }
+
+  .cr-sync i {
+    animation: cr-pulse 3s ease-out infinite;
+  }
+
+  .cr-sync--late i {
+    animation-delay: 0.8s;
+  }
+
+  .cr-gate__lane {
+    animation: cr-run 2.6s linear infinite;
+    animation-delay: calc(var(--i) * -0.9s);
+  }
+}
+
+/* Each look holds until the next one is fully in, so the photo never dips to black between two. */
+@keyframes cr-look {
+  0% {
+    opacity: 0;
+  }
+  3% {
+    opacity: 1;
+  }
+  28% {
+    opacity: 1;
+  }
+  31% {
+    opacity: 0;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+@keyframes cr-pick {
+  0%,
+  25% {
+    box-shadow: 0 0 0 2px var(--accent);
+  }
+  26%,
+  99.9% {
+    box-shadow: 0 0 0 2px transparent;
+  }
+  100% {
+    box-shadow: 0 0 0 2px var(--accent);
+  }
+}
+
+@keyframes cr-pulse {
+  0% {
+    box-shadow: 0 0 0 0 rgba(200, 245, 96, 0.55);
+  }
+  35%,
+  100% {
+    box-shadow: 0 0 0 7px rgba(200, 245, 96, 0);
+  }
+}
+
+@keyframes cr-run {
+  from {
+    background-position: -40px 50%;
+  }
+  to {
+    background-position: calc(100% + 40px) 50%;
+  }
+}
+
+/* What's included: a ruled index, like the tool list */
+
+.cr-section {
+  padding-top: clamp(64px, 9vw, 112px);
+}
+
+.cr-features {
+  display: grid;
+  column-gap: 40px;
+  margin: 32px 0 0;
+  padding: 0;
+  list-style: none;
+  border-bottom: 1px solid var(--line-strong);
+}
+
+.cr-features li {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 18px 0;
+  border-top: 1px solid var(--line-strong);
+}
+
+.cr-features__icon {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--bg-elevated);
+  color: var(--accent);
+}
+
+.cr-features h3 {
+  font: 600 1.0625rem/1.35 var(--font-ui);
+  letter-spacing: 0;
+  text-wrap: pretty;
+}
+
+@media (min-width: 720px) {
+  .cr-features {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 1040px) {
+  .cr-features {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+/* What stays the same: photos stop at the device, styles go through */
+
+.cr-band {
+  margin-top: clamp(64px, 9vw, 112px);
+  padding-block: clamp(56px, 8vw, 96px);
+  background: var(--bg-panel);
+  border-block: 1px solid var(--line);
+}
+
+.cr-flow {
+  --row: 48px;
+  --gap: 8px;
+  display: grid;
+  margin-top: 36px;
+}
+
+.cr-zone {
+  min-width: 0;
+  padding: 20px;
+  border: 1px solid var(--line-strong);
+  border-radius: 14px;
+  background: var(--bg-void);
+}
+
+.cr-zone--cloud {
+  border-style: dashed;
+}
+
+.cr-zone__title {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  height: 28px;
+  font: 700 1.1rem/1.1 var(--font-display);
+}
+
+.cr-zone__title svg {
+  flex: none;
+  color: var(--accent);
+}
+
+.cr-zone__group {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  height: 52px;
+  padding-top: 8px;
+  color: var(--text-muted);
+  font-size: 0.74rem;
+  font-weight: 600;
+  line-height: 1.25;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+}
+
+.cr-tag {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 9px;
+  border-radius: 999px;
+  background: rgba(200, 245, 96, 0.12);
+  color: var(--accent);
+  font-size: 0.72rem;
+  letter-spacing: 0.02em;
+  text-transform: none;
+  white-space: nowrap;
+}
+
+.cr-tag--stay {
+  background: var(--bg-elevated);
+  color: var(--text);
+}
+
+.cr-rows {
+  display: grid;
+  gap: var(--gap);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.cr-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  height: var(--row);
+  padding: 0 14px 0 6px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--bg-panel);
+  font-size: 0.9rem;
+}
+
+.cr-row img,
+.cr-kind {
+  flex: none;
+  width: 36px;
+  height: 36px;
+  border-radius: 6px;
+}
+
+.cr-row img {
+  object-fit: cover;
+}
+
+.cr-kind {
+  display: grid;
+  place-items: center;
+  background: rgba(200, 245, 96, 0.1);
+  color: var(--accent);
+  font: 700 0.64rem/1 var(--font-ui);
+  letter-spacing: 0.04em;
+}
+
+.cr-row span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.cr-empty {
+  display: grid;
+  place-items: center;
+  height: 64px;
+  border: 1px dashed var(--line-strong);
+  border-radius: 10px;
+  color: var(--text-muted);
+  font-size: 0.9rem;
+}
+
+/* Stacked: the gate is the short hop between the two cards. */
+.cr-gate {
+  display: grid;
+  place-items: center;
+  height: 76px;
+}
+
+.cr-gate__stop,
+.cr-gate__lane {
+  display: none;
+}
+
+.cr-gate__label {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--accent);
+  font-size: 0.82rem;
+  font-weight: 600;
+}
+
+.cr-gate__label::before {
+  content: '';
+  width: 1px;
+  height: 44px;
+  background: repeating-linear-gradient(to bottom, var(--accent) 0 4px, transparent 4px 8px);
+}
+
+/* Side by side: every row of the gate lines up with a row of the cards. */
+@media (min-width: 860px) {
+  .cr-flow {
+    grid-template-columns: minmax(0, 1fr) clamp(160px, 17vw, 210px) minmax(0, 1fr);
+  }
+
+  .cr-empty {
+    height: calc(3 * var(--row) + 2 * var(--gap));
+  }
+
+  .cr-gate {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    height: auto;
+    /* card border + padding, its title, then the first group label */
+    padding-top: calc(1px + 20px + 28px + 52px);
+  }
+
+  /* The edge of the device. Photo rows end here; style rows carry on. */
+  .cr-gate::after {
+    content: '';
+    position: absolute;
+    top: 76px;
+    bottom: 12px;
+    left: 42%;
+    border-left: 1px dashed var(--line-strong);
+  }
+
+  .cr-gate__stop,
+  .cr-gate__lane {
+    position: relative;
+    display: block;
+    flex: none;
+    height: var(--row);
+  }
+
+  .cr-gate__stop + .cr-gate__stop,
+  .cr-gate__lane + .cr-gate__lane {
+    margin-top: var(--gap);
+  }
+
+  .cr-gate__stop::before {
+    content: '';
+    position: absolute;
+    top: 50%;
+    left: 0;
+    width: 42%;
+    border-top: 1px dashed var(--line-strong);
+  }
+
+  .cr-gate__stop::after {
+    content: '';
+    position: absolute;
+    top: calc(50% - 7px);
+    left: calc(42% - 1px);
+    width: 3px;
+    height: 15px;
+    border-radius: 2px;
+    background: var(--text-muted);
+  }
+
+  /* Sits on the edge line. Its box is 52px tall with margins, the height of a group label. */
+  .cr-gate__label {
+    position: relative;
+    z-index: 1;
+    align-self: center;
+    display: grid;
+    place-items: center;
+    height: 24px;
+    margin: 18px 0 10px;
+    padding: 0 10px;
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    background: var(--bg-panel);
+    font-size: 0.72rem;
+    line-height: 1;
+    white-space: nowrap;
+  }
+
+  .cr-gate__label::before {
+    content: none;
+  }
+
+  .cr-gate__lane {
+    background: linear-gradient(90deg, transparent, var(--accent), transparent) no-repeat -40px 50% / 40px 3px;
+  }
+
+  .cr-gate__lane::before {
+    content: '';
+    position: absolute;
+    top: 50%;
+    right: 2px;
+    left: 0;
+    border-top: 1px solid rgba(200, 245, 96, 0.45);
+  }
+
+  .cr-gate__lane::after {
+    content: '';
+    position: absolute;
+    top: calc(50% - 4px);
+    right: 2px;
+    width: 8px;
+    height: 8px;
+    border-top: 1.5px solid var(--accent);
+    border-right: 1.5px solid var(--accent);
+    transform: rotate(45deg);
+  }
+}
+
+.cr-promises {
+  display: grid;
+  column-gap: 40px;
+  margin: 40px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.cr-promises li {
+  padding: 18px 0 20px;
+  border-top: 1px solid var(--line-strong);
+}
+
+.cr-promises p {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 12px;
+  font-weight: 600;
+  line-height: 1.4;
+}
+
+/* The same small frame mark the home page uses for its facts */
+.cr-promises p::before {
+  content: '';
+  width: 9px;
+  height: 9px;
+  margin-top: 0.42em;
+  border: 2px solid var(--accent);
+  border-radius: 2px;
+}
+
+.cr-promises a {
+  display: inline-block;
+  margin: 8px 0 0 21px;
+  color: var(--accent);
+  font-size: 0.9375rem;
+  text-underline-offset: 3px;
+}
+
+@media (min-width: 720px) {
+  .cr-promises {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 1040px) {
+  .cr-promises {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+/* Reserve */
+
+.cr-reserve,
+.cr-faq {
+  display: grid;
+  gap: 36px;
+  padding-top: clamp(64px, 9vw, 112px);
+}
+
+/* Stacked, the form comes straight after the price, so the hero button lands on it. */
+@media (max-width: 939px) {
+  .cr-reserve {
+    gap: 0;
+  }
+
+  .cr-reserve__pitch {
+    display: contents;
+  }
+
+  .cr-card {
+    order: 1;
+    margin-top: 28px;
+  }
+
+  .cr-steps {
+    order: 2;
+  }
+}
+
+.cr-reserve__price {
+  max-width: 24ch;
+  margin-top: 18px;
+  font: 700 clamp(1.2rem, 2vw, 1.45rem)/1.3 var(--font-display);
+  letter-spacing: -0.01em;
+}
+
+.cr-steps {
+  margin: 32px 0 0;
+  padding: 0;
+  list-style: none;
+  counter-reset: step;
+}
+
+.cr-steps li {
+  counter-increment: step;
+  display: grid;
+  grid-template-columns: 2.25rem 1fr;
+  align-items: baseline;
+  padding: 16px 0;
+  border-top: 1px solid var(--line-strong);
+  color: var(--text-muted);
+}
+
+.cr-steps li:last-child {
+  border-bottom: 1px solid var(--line-strong);
+}
+
+.cr-steps li::before {
+  content: counter(step);
+  font: 800 1.5rem/1 var(--font-display);
+  color: var(--accent);
+}
+
+.cr-card {
+  padding: clamp(20px, 3.6vw, 32px);
+  border: 1px solid var(--line-strong);
+  border-radius: 16px;
+  background: linear-gradient(180deg, var(--bg-elevated), var(--bg-panel) 60%);
+  box-shadow: 0 40px 80px -48px rgba(0, 0, 0, 0.9);
+}
+
+/* The form script toggles `hidden`; the grids below would otherwise override it. */
+.cr-form [hidden] {
+  display: none;
+}
+
+.cr-form__fields {
+  display: grid;
+  gap: 22px;
+}
+
+.cr-plans {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.cr-plans legend,
+.cr-field > span {
+  padding: 0;
+  font-weight: 600;
+}
+
+.cr-plans legend {
+  margin-bottom: 10px;
+}
+
+.cr-plans__grid {
+  display: grid;
+  gap: 10px;
+}
+
+.cr-plan {
+  position: relative;
+  display: grid;
+  align-content: start;
+  gap: 8px;
+  padding: 16px;
+  border: 1px solid var(--line-strong);
+  border-radius: 12px;
+  background: var(--bg-void);
+  cursor: pointer;
+  transition:
+    border-color 120ms,
+    background-color 120ms,
+    box-shadow 120ms;
+}
+
+.cr-plan:hover {
+  border-color: var(--text-muted);
+}
+
+.cr-plan:has(input:checked) {
+  border-color: var(--accent);
+  background: #151c12;
+  box-shadow: inset 0 0 0 1px var(--accent);
+}
+
+.cr-plans:has(input[aria-invalid='true']) .cr-plan {
+  border-color: #f0a8a0;
+}
+
+.cr-plan:has(input:focus-visible) {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+
+.cr-plan input {
+  position: absolute;
+  top: 16px;
+  right: 16px;
+  width: 20px;
+  height: 20px;
+  margin: 0;
+  border: 1.5px solid var(--text-muted);
+  border-radius: 50%;
+  background: transparent;
+  cursor: pointer;
+  appearance: none;
+  -webkit-appearance: none;
+}
+
+.cr-plan input:focus-visible {
+  outline: none;
+}
+
+.cr-plan input:checked {
+  border-color: var(--accent);
+  background: radial-gradient(circle, var(--accent) 0 5px, transparent 5.5px);
+}
+
+.cr-plan__name {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 8px;
+  min-height: 22px;
+  padding-right: 30px;
+  font-weight: 600;
+  line-height: 1.2;
+}
+
+.cr-plan__name em {
+  padding: 3px 8px;
+  border-radius: 999px;
+  background: var(--accent);
+  color: var(--accent-ink);
+  font: 700 0.72rem/1.25 var(--font-ui);
+  white-space: nowrap;
+}
+
+.cr-plan__price {
+  color: var(--text-muted);
+  font-size: 0.9rem;
+  line-height: 1.1;
+}
+
+.cr-plan__price b {
+  margin-right: 2px;
+  color: var(--text);
+  font: 800 2.1rem/1 var(--font-display);
+  letter-spacing: -0.02em;
+}
+
+.cr-plan__note {
+  color: var(--text-muted);
+  font-size: 0.85rem;
+  line-height: 1.35;
+}
+
+@media (min-width: 480px) {
+  .cr-plans__grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.cr-field {
+  display: grid;
+  gap: 8px;
+}
+
+.cr-field input {
+  width: 100%;
+  min-height: 52px;
+  padding: 0 16px;
+  border: 1px solid var(--line-strong);
+  border-radius: 10px;
+  background: var(--bg-void);
+  color: var(--text);
+  font: 400 1rem/1.4 var(--font-ui);
+}
+
+.cr-field input::placeholder {
+  color: #7b877c;
+}
+
+.cr-field input:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.cr-field input[aria-invalid='true'],
+.cr-consent input[aria-invalid='true'] {
+  border-color: #f0a8a0;
+}
+
+.cr-consent {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 12px;
+  color: var(--text-muted);
+  font-size: 0.9rem;
+  line-height: 1.5;
+  cursor: pointer;
+}
+
+.cr-consent input {
+  display: grid;
+  place-content: center;
+  width: 22px;
+  height: 22px;
+  margin: 0;
+  border: 1.5px solid var(--text-muted);
+  border-radius: 6px;
+  background: var(--bg-void);
+  cursor: pointer;
+  appearance: none;
+  -webkit-appearance: none;
+}
+
+.cr-consent input:checked {
+  border-color: var(--accent);
+  background: var(--accent);
+}
+
+.cr-consent input:checked::before {
+  content: '';
+  width: 11px;
+  height: 6px;
+  border-bottom: 2px solid var(--accent-ink);
+  border-left: 2px solid var(--accent-ink);
+  transform: translateY(-1px) rotate(-45deg);
+}
+
+.cr-consent input:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.cr-consent a {
+  color: var(--text);
+  text-underline-offset: 3px;
+}
+
+.cr-form .button {
+  width: 100%;
+  border: 0;
+  cursor: pointer;
+}
+
+.cr-form .button:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+
+.cr-form .button:disabled {
+  opacity: 0.65;
+  cursor: progress;
+}
+
+.cr-form__error {
+  padding: 12px 14px;
+  border: 1px solid rgba(240, 168, 160, 0.4);
+  border-radius: 10px;
+  background: rgba(240, 168, 160, 0.1);
+  font-size: 0.9375rem;
+}
+
+.cr-form__note {
+  color: var(--text-muted);
+  font-size: 0.85rem;
+  text-align: center;
+  text-wrap: balance;
+}
+
+.cr-form__fields .cr-form__note {
+  margin-top: -6px;
+}
+
+.cr-form__success {
+  display: grid;
+  justify-items: center;
+  gap: 18px;
+  padding: 28px 8px;
+  font-size: 1.15rem;
+  font-weight: 600;
+  line-height: 1.45;
+  text-align: center;
+  text-wrap: balance;
+}
+
+.cr-form__success::before {
+  content: '';
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  background: var(--accent)
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23141a12' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m5.5 12.5 4.2 4.2 8.8-9.4'/%3E%3C/svg%3E")
+    center / 28px no-repeat;
+}
+
+.creator-hp {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* Questions */
+
+.cr-faq {
+  padding-bottom: 32px;
+}
+
+@media (min-width: 940px) {
+  .cr-reserve,
+  .cr-faq {
+    grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+    align-items: start;
+    gap: 72px;
+  }
+
+  .cr-reserve__pitch {
+    position: sticky;
+    top: calc(var(--header-h) + 32px);
+  }
+}
