@@ -217,6 +217,31 @@ test('loads one sample photo from an empty-state thumbnail', async ({ page }) =>
   await expect(page.locator('canvas[aria-label="pagoda.jpg"]')).toBeVisible()
 })
 
+test('a RAW page link asks for RAW files, and the click opens the picker', async ({ page }) => {
+  await page.addInitScript(() => {
+    const w = window as Window & { __pickerCalls?: number }
+    w.__pickerCalls = 0
+    Object.defineProperty(window, 'showOpenFilePicker', {
+      configurable: true,
+      value: async () => {
+        w.__pickerCalls = (w.__pickerCalls ?? 0) + 1
+        return []
+      },
+    })
+  })
+  await page.goto('/editor?intent=raw')
+
+  // Browsers block a file picker without a click, so the link must not try to open one on load.
+  const open = page.getByRole('button', { name: 'Open RAW photos', exact: true })
+  await expect(open).toBeVisible()
+  await expect(page.getByText(/CR3, NEF, ARW, DNG/)).toBeVisible()
+  await expect(page).toHaveURL(/\/editor$/)
+  const pickerCalls = () => page.evaluate(() => (window as Window & { __pickerCalls?: number }).__pickerCalls)
+  expect(await pickerCalls()).toBe(0)
+  await open.click()
+  await expect.poll(pickerCalls).toBe(1)
+})
+
 test('spanish editor localizes the empty state', async ({ page }) => {
   await page.goto('/es/editor')
 

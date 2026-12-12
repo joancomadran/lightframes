@@ -1836,6 +1836,13 @@ export function useEditorSession({
     addLocal,
   ]);
 
+  /**
+   * `?intent=raw` from the RAW-to-JPG pages. A file picker cannot open without a click,
+   * so the empty state asks for RAW files instead and the first click opens it.
+   */
+  const [openIntent] = useState<"raw" | null>(() =>
+    typeof window !== "undefined" && new URLSearchParams(window.location.search).get("intent") === "raw" ? "raw" : null,
+  );
   const deepLinkDone = useRef(false);
   useEffect(() => {
     if (deepLinkDone.current) return;
@@ -1844,8 +1851,6 @@ export function useEditorSession({
     const look = params.get("look");
     if (!intent && !look) return;
     deepLinkDone.current = true;
-
-    if (intent === "raw") void handleOpen();
 
     if (look) {
       const preset = freePackPresetBySlug(look);
@@ -1860,7 +1865,7 @@ export function useEditorSession({
 
     const editorPathname = window.location.pathname.startsWith("/es") ? "/es/editor" : "/editor";
     window.history.replaceState({}, "", editorPathname);
-  }, [handleOpen, openSamples, applyPreset]);
+  }, [openSamples, applyPreset]);
 
   return {
     photos,
@@ -1893,6 +1898,7 @@ export function useEditorSession({
     showToast,
     handleOpen,
     handleDrop,
+    openIntent,
     openSamples,
     openSample,
     clearWorkspace,

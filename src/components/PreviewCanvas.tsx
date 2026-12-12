@@ -120,6 +120,8 @@ type PreviewCanvasProps = {
   onOpenSamples?: () => void
   /** Load one demo photo from its empty-state thumbnail. */
   onOpenSample?: (name: SamplePhoto) => void
+  /** Came from a RAW page: the empty state asks for RAW files. */
+  rawIntent?: boolean
 }
 
 export type Size = { w: number; h: number }
@@ -220,6 +222,7 @@ export function PreviewCanvas({
   onOpen,
   onOpenSamples,
   onOpenSample,
+  rawIntent = false,
 }: PreviewCanvasProps) {
   const { copy } = useEditorLang()
   const coarsePointer = useMediaQuery(COARSE_QUERY)
@@ -915,7 +918,7 @@ export function PreviewCanvas({
           <span className="preview__empty-name">Lightframes</span>
         </div>
         <h1 className="preview__empty-title">{copy.empty.title}</h1>
-        <p className="preview__empty-copy">{copy.empty.copy}</p>
+        <p className="preview__empty-copy">{rawIntent ? copy.empty.rawCopy : copy.empty.copy}</p>
         <ul className="preview__empty-features">
           {copy.empty.features.map((feature) => (
             <li key={feature}>{feature}</li>
@@ -929,7 +932,7 @@ export function PreviewCanvas({
               title={copy.toolbar.openTitle}
               onClick={(e) => onOpen({ folder: e.altKey })}
             >
-              {copy.empty.openPhotos}
+              {rawIntent ? copy.empty.openRaw : copy.empty.openPhotos}
             </button>
           )}
           {/* One row on phones; flows inline with Open on wider screens. */}

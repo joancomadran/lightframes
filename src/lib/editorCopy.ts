@@ -20,6 +20,9 @@ const en = {
     copy: 'Free and open source. Custom presets and copy/paste edits, right in the browser. Your photos are never uploaded — no account needed.',
     features: ['JPEG, PNG, WebP, HEIC & RAW', 'Presets, XMP & .cube LUTs', 'Batch edit & export'],
     openPhotos: 'Open photos',
+    /** Arriving from a RAW-to-JPG page (?intent=raw). */
+    openRaw: 'Open RAW photos',
+    rawCopy: 'Open CR3, NEF, ARW, DNG, RAF and other RAW files right in the browser. They are decoded on this device, never uploaded.',
     trySamples: 'Try sample photos',
     /** Phones put this next to Watch demo on one row. Kept inside trySamples, the accessible name. */
     trySamplesShort: 'Sample photos',
@@ -485,6 +488,8 @@ const es: EditorCopy = {
     copy: 'Gratis y open source. Presets a tu medida y copiar y pegar ajustes, en el navegador. Tus fotos no se suben: sin cuenta.',
     features: ['JPEG, PNG, WebP, HEIC y RAW', 'Presets, XMP y LUT .cube', 'Edición y exportación por lotes'],
     openPhotos: 'Abrir fotos',
+    openRaw: 'Abrir fotos RAW',
+    rawCopy: 'Abre CR3, NEF, ARW, DNG, RAF y otros RAW en el navegador. Se revelan en este dispositivo y no se suben.',
     trySamples: 'Probar fotos de ejemplo',
     trySamplesShort: 'Fotos de ejemplo',
     watchDemo: 'Ver la demo',
