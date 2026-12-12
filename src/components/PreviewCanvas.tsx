@@ -115,7 +115,7 @@ type PreviewCanvasProps = {
   /** Full-resolution size of the uncropped (rotated + straightened) frame. */
   onFrameSize?: (size: FrameSize) => void
   /** Shown as the primary action of the empty state. */
-  onOpen?: () => void
+  onOpen?: (opts?: { folder?: boolean }) => void
   /** Secondary empty-state action: load the demo photos. */
   onOpenSamples?: () => void
   /** Load one demo photo from its empty-state thumbnail. */
@@ -923,22 +923,31 @@ export function PreviewCanvas({
         </ul>
         <div className="preview__empty-actions">
           {onOpen && (
-            <button type="button" className="btn btn--accent btn--lg" onClick={onOpen}>
+            <button
+              type="button"
+              className="btn btn--accent btn--lg"
+              title={copy.toolbar.openTitle}
+              onClick={(e) => onOpen({ folder: e.altKey })}
+            >
               {copy.empty.openPhotos}
             </button>
           )}
-          {onOpenSamples && (
-            <button type="button" className="btn btn--lg" onClick={onOpenSamples}>
-              {copy.empty.trySamples}
+          {/* One row on phones; flows inline with Open on wider screens. */}
+          <div className="preview__empty-secondary">
+            {onOpenSamples && (
+              <button type="button" className="btn btn--lg" aria-label={copy.empty.trySamples} onClick={onOpenSamples}>
+                <span className="preview__label-long">{copy.empty.trySamples}</span>
+                <span className="preview__label-short">{copy.empty.trySamplesShort}</span>
+              </button>
+            )}
+            <button
+              type="button"
+              className="btn btn--ghost btn--lg preview__empty-demo"
+              onClick={() => setDemoOpen(true)}
+            >
+              <span aria-hidden="true" className="preview__empty-play">▶</span> {copy.empty.watchDemo}
             </button>
-          )}
-          <button
-            type="button"
-            className="btn btn--ghost btn--lg preview__empty-demo"
-            onClick={() => setDemoOpen(true)}
-          >
-            <span aria-hidden="true">▶</span> {copy.empty.watchDemo}
-          </button>
+          </div>
         </div>
         {onOpen && <p className="preview__empty-drop">{copy.empty.dropHint}</p>}
         {onOpenSample && (

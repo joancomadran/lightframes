@@ -7,20 +7,28 @@ const fixtureDir = join(dirname(fileURLToPath(import.meta.url)), 'fixtures')
 const tinyHeic = [...readFileSync(join(fixtureDir, 'tiny.heic'))]
 const tinyHeif = [...readFileSync(join(fixtureDir, 'tiny.heif'))]
 
-/** Header Open on desktop. On a phone with photos loaded, Add photos lives in the tray. */
+/** Header Open on desktop. A phone uses Open photos while empty; with photos loaded, Add photos lives in the tray. */
 async function openFiles(page: Page) {
   const headerOpen = page.getByRole('button', { name: 'Open', exact: true })
+  const openPhotos = page.getByRole('button', { name: 'Open photos', exact: true })
+  const add = page.getByRole('button', { name: 'Add photos', exact: true })
+  const show = page.getByRole('button', { name: 'Show photos' })
+  // isVisible() does not wait: let the editor mount first.
+  await expect(headerOpen.or(openPhotos).or(add).or(show).first()).toBeVisible()
   if (await headerOpen.isVisible()) {
     await headerOpen.click()
     return
   }
-  const add = page.getByRole('button', { name: 'Add photos', exact: true })
+  if (await openPhotos.isVisible()) {
+    await openPhotos.click()
+    return
+  }
   if (await add.isVisible()) {
     await add.click()
     return
   }
-  await page.getByRole('button', { name: 'Show photos' }).click()
-  await page.getByRole('button', { name: 'Add photos', exact: true }).click()
+  await show.click()
+  await add.click()
 }
 
 function installPicker(page: Page) {
@@ -61,8 +69,8 @@ test('opens a webp without loading the heic decoder', async ({ page }) => {
   await page.goto('/editor')
   await expect(page.getByRole('button', { name: 'Open photos' })).toBeVisible()
   const headerOpen = page.getByRole('button', { name: 'Open', exact: true })
-  const addPhotos = page.getByRole('button', { name: 'Add photos', exact: true })
-  const openControl = (await headerOpen.isVisible()) ? headerOpen : addPhotos
+  const openPhotos = page.getByRole('button', { name: 'Open photos', exact: true })
+  const openControl = (await headerOpen.isVisible()) ? headerOpen : openPhotos
   await expect(openControl).toHaveAttribute(
     'title',
     'Open JPEG, PNG, WebP, HEIC or RAW. Hold Option/Alt to open a folder.',

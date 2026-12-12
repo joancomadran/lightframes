@@ -21,6 +21,8 @@ const en = {
     features: ['JPEG, PNG, WebP, HEIC & RAW', 'Presets, XMP & .cube LUTs', 'Batch edit & export'],
     openPhotos: 'Open photos',
     trySamples: 'Try sample photos',
+    /** Phones put this next to Watch demo on one row. Kept inside trySamples, the accessible name. */
+    trySamplesShort: 'Sample photos',
     watchDemo: 'Watch demo',
     samplesLabel: 'Sample photos',
     openSample: (name: string) => `Open sample photo ${name}`,
@@ -484,6 +486,7 @@ const es: EditorCopy = {
     features: ['JPEG, PNG, WebP, HEIC y RAW', 'Presets, XMP y LUT .cube', 'Edición y exportación por lotes'],
     openPhotos: 'Abrir fotos',
     trySamples: 'Probar fotos de ejemplo',
+    trySamplesShort: 'Fotos de ejemplo',
     watchDemo: 'Ver la demo',
     samplesLabel: 'Fotos de ejemplo',
     openSample: (name) => `Abrir la foto de ejemplo ${name}`,

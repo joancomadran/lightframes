@@ -65,7 +65,7 @@ export function InstallButton() {
           <path d="M12 3v12m0 0-4.5-4.5M12 15l4.5-4.5" />
           <path d="M5 21h14" />
         </svg>
-        {copy.install}
+        <span className="pill__label">{copy.install}</span>
       </button>
       {manual && (
         <span id={tipId} role="tooltip" className="privacy__tip">

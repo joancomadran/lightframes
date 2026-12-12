@@ -23,7 +23,7 @@ export function DonateButton({ compact = false }: { compact?: boolean }) {
       title={copy.donateTitle}
     >
       <CoffeeIcon />
-      {compact ? copy.donateCompact : copy.donate}
+      <span className="pill__label">{compact ? copy.donateCompact : copy.donate}</span>
     </a>
   )
 }

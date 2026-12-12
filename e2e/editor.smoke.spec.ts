@@ -17,14 +17,19 @@ async function visibleH1Text(page: Page): Promise<string[]> {
   )
 }
 
-/** Header Open on desktop. Phones fold that into the photos button. */
+/** Header Open on desktop. Phones use Open photos while empty, then the photos button. */
 async function openFiles(page: Page) {
   const headerOpen = page.getByRole('button', { name: 'Open', exact: true })
+  const openPhotos = page.getByRole('button', { name: 'Open photos', exact: true })
   const add = page.getByRole('button', { name: 'Add photos', exact: true })
   const show = page.getByRole('button', { name: 'Show photos' })
-  await expect(headerOpen.or(add).or(show).first()).toBeVisible()
+  await expect(headerOpen.or(openPhotos).or(add).or(show).first()).toBeVisible()
   if (await headerOpen.isVisible()) {
     await headerOpen.click()
+    return
+  }
+  if (await openPhotos.isVisible()) {
+    await openPhotos.click()
     return
   }
   if (await add.isVisible()) {
@@ -45,8 +50,10 @@ test('editor shell mounts with the expected primary controls', async ({ page }) 
   await expect(page.getByRole('tab', { name: 'Collage' })).toBeVisible()
   const headerOpen = page.getByRole('button', { name: 'Open', exact: true })
   if (test.info().project.name === 'mobile-chromium') {
+    // Open photos is the one way in while empty: no header Open, no duplicate photos button.
     await expect(headerOpen).toBeHidden()
-    await expect(page.getByRole('button', { name: 'Add photos', exact: true })).toBeVisible()
+    await expect(page.getByRole('button', { name: 'Add photos', exact: true })).toBeHidden()
+    await expect(page.getByRole('button', { name: 'Open photos', exact: true })).toBeVisible()
   } else {
     await expect(headerOpen).toBeVisible()
   }
@@ -226,7 +233,7 @@ test('spanish editor localizes the empty state', async ({ page }) => {
   const abrir = page.getByRole('button', { name: 'Abrir', exact: true })
   if (test.info().project.name === 'mobile-chromium') {
     await expect(abrir).toBeHidden()
-    await expect(page.getByRole('button', { name: 'Añadir fotos', exact: true })).toBeVisible()
+    await expect(page.getByRole('button', { name: 'Añadir fotos', exact: true })).toBeHidden()
   } else {
     await expect(abrir).toBeVisible()
   }

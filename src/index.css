@@ -1025,6 +1025,15 @@ a.menu__item {
   margin-top: 1.5rem;
 }
 
+/* Wide screens: the secondary buttons flow inline with Open. Phones lay them out as one row. */
+.preview__empty-secondary {
+  display: contents;
+}
+
+.preview__label-short {
+  display: none;
+}
+
 .preview__empty-drop {
   margin: 0.7rem 0 0;
   color: var(--text-muted);
@@ -1067,6 +1076,8 @@ a.menu__item {
 .preview__sample img {
   display: block;
   width: 100%;
+  /* The width/height attributes reserve space; auto lets the 4:3 ratio set the height. */
+  height: auto;
   aspect-ratio: 4 / 3;
   object-fit: cover;
   background: var(--bg-elevated);
@@ -5247,6 +5258,10 @@ kbd {
     flex-shrink: 0;
   }
 
+  .toolbar--empty .btn.toolbar__export {
+    display: none;
+  }
+
   .toolbar__export-icon {
     display: block;
     flex-shrink: 0;
@@ -5337,55 +5352,190 @@ kbd {
     display: none;
   }
 
+  /* Welcome screen: one centred column that fits the screen without scrolling.
+     Vertical rhythm scales with the height; auto margins centre it and still keep the top reachable. */
   .preview--empty {
-    /* Clear the photos button, which opens files when the workspace is empty. */
-    padding: 1.5rem 1.25rem calc(5.75rem + env(safe-area-inset-bottom));
+    --empty-gap: clamp(0.9rem, 3dvh, 1.6rem);
+    --empty-width: 22rem;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 1rem 1.25rem max(1rem, env(safe-area-inset-bottom));
   }
 
-  /* The photos button sits on the lower left. Keep the sample row out from under it. */
-  .preview__samples {
-    width: 100%;
-    padding-left: 3.4rem;
-    box-sizing: border-box;
+  /* Equal spacers centre the column; they shrink to nothing before anything is cut off. */
+  .preview--empty::before,
+  .preview--empty::after {
+    content: '';
+    flex: 1 1 0;
   }
 
-  .preview__empty-title {
-    font-size: 1.6rem;
-  }
-
-  .preview__empty-copy {
-    font-size: 0.92rem;
+  /* The empty state's Open photos already does what the photos button does with nothing loaded. */
+  .workspace:has(.preview--empty) .phone-fab--photos {
+    display: none;
   }
 
   .preview__empty-brand {
-    --app-mark-size: 56px;
+    --app-mark-size: 52px;
+    flex: none;
     gap: 0.45rem;
-    margin-bottom: 1.25rem;
+    margin-bottom: var(--empty-gap);
   }
 
   .preview__empty-name {
     font-size: 0.95rem;
   }
 
+  .preview--empty .preview__empty-title,
+  .preview--empty .preview__empty-copy {
+    max-width: var(--empty-width);
+  }
+
+  .preview__empty-title {
+    flex: none;
+    margin-bottom: 0.6rem;
+    font-size: clamp(1.45rem, 6.4vw, 1.7rem);
+    line-height: 1.1;
+  }
+
+  .preview__empty-copy {
+    flex: none;
+    font-size: 0.9rem;
+    line-height: 1.5;
+    text-wrap: pretty;
+  }
+
   .preview__empty-features {
     display: none;
   }
 
-  /* Stacked, full-width CTAs in the thumb zone. */
+  /* Primary CTA full width in the thumb zone; the two secondary actions share the row below. */
   .preview__empty-actions {
+    flex: none;
+    display: flex;
     flex-direction: column;
-    align-items: stretch;
+    gap: 0.5rem;
     width: 100%;
-    max-width: 20rem;
-    margin: 1.75rem auto 0;
+    max-width: var(--empty-width);
+    margin: calc(var(--empty-gap) * 1.15) 0 0;
   }
 
   .preview__empty-actions .btn--lg {
     min-height: 3rem;
   }
 
+  .preview__empty-secondary {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(0, 1fr));
+    gap: 0.5rem;
+  }
+
+  .preview__empty-secondary .btn--lg {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.45rem;
+    min-width: 0;
+    min-height: 2.75rem;
+    padding: 0 0.75rem;
+    border: 1px solid var(--line-strong);
+    border-radius: 999px;
+    background: var(--bg-elevated);
+    color: var(--text);
+    font-size: 0.9rem;
+    white-space: nowrap;
+  }
+
+  .preview__empty-play {
+    color: var(--accent);
+    font-size: 0.7rem;
+  }
+
+  .preview__label-long {
+    display: none;
+  }
+
+  .preview__label-short {
+    display: inline;
+  }
+
+  /* Three equal 4:3 thumbs, edge to edge with the buttons; the name sits on the photo. */
+  .preview__samples {
+    flex: none;
+    gap: 0.5rem;
+    width: 100%;
+    max-width: var(--empty-width);
+    margin-top: var(--empty-gap);
+  }
+
+  .preview__sample {
+    position: relative;
+    display: block;
+    border-radius: 14px;
+  }
+
+  .preview__sample span {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    padding: 1.1rem 0.5rem 0.4rem;
+    background: linear-gradient(to top, rgba(8, 11, 10, 0.85), rgba(8, 11, 10, 0));
+    color: #f2f6ef;
+    font-size: 0.7rem;
+    font-weight: 500;
+    line-height: 1.2;
+    text-align: center;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .preview__sample:active {
+    transform: scale(0.97);
+  }
+
+  /* Trust row: one line of equal-height pills. GitHub and donate keep their names for screen readers. */
   .preview__empty-note {
-    margin-top: 1.25rem;
+    flex: none;
+    flex-wrap: nowrap;
+    gap: 0.4rem;
+    margin-top: var(--empty-gap);
+    max-width: 100%;
+  }
+
+  .preview__empty-note .privacy__pill,
+  .preview__empty-note .install__btn,
+  .preview__empty-note a.github-star {
+    box-sizing: border-box;
+    height: 2.25rem;
+    min-height: 2.25rem;
+    padding-block: 0;
+    white-space: nowrap;
+  }
+
+  .preview__empty-note .privacy__pill,
+  .preview__empty-note .install__btn {
+    padding-inline: 0.7rem 0.8rem;
+  }
+
+  .preview__empty-note a.github-star {
+    justify-content: center;
+    min-width: 2.25rem;
+    padding-inline: 0.65rem;
+  }
+
+  .preview__empty-note svg {
+    flex-shrink: 0;
+  }
+
+  .preview__empty-note .github-star .pill__label {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
   }
 
   /* Centred between the two floating buttons, on their line. */
@@ -6081,14 +6231,56 @@ kbd {
   }
 }
 
-/* Short phones (iPhone SE and similar): drop the brand tile so the welcome screen fits without scrolling. */
-@media (max-width: 767px) and (min-height: 501px) and (max-height: 700px) {
+/* Most phones in a browser: the brand becomes a one-line lockup so the welcome screen fits without scrolling. */
+@media (max-width: 767px) and (min-height: 501px) and (max-height: 760px) {
+  .preview__empty-brand {
+    --app-mark-size: 30px;
+    flex-direction: row;
+    gap: 0.55rem;
+  }
+
+  .preview__empty-brand .app-mark__body {
+    border-radius: 9px;
+  }
+}
+
+/* Narrow phones: Install joins GitHub and donate as an icon (its name stays for screen readers),
+   and the sample names get the whole card width. */
+@media (max-width: 389px) and (min-height: 501px) {
+  .preview__empty-note .install__btn {
+    justify-content: center;
+    min-width: 2.25rem;
+    padding-inline: 0.6rem;
+  }
+
+  .preview__empty-note .install__btn .pill__label {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  .preview__sample span {
+    padding-inline: 0.2rem;
+    font-size: 0.64rem;
+  }
+}
+
+/* Short phones (iPhone SE and similar): drop the lockup and tighten the type. */
+@media (max-width: 767px) and (min-height: 501px) and (max-height: 600px) {
   .preview__empty-brand {
     display: none;
   }
 
-  .preview__empty-actions {
-    margin-top: 1.25rem;
+  .preview__empty-title {
+    font-size: 1.35rem;
+  }
+
+  .preview__empty-copy {
+    font-size: 0.85rem;
+    line-height: 1.45;
   }
 }
 
@@ -6540,7 +6732,17 @@ kbd {
     bottom: calc(var(--fab-inset, 0.75rem) + var(--fab-size, 3.25rem) + 11.75rem);
   }
 
+  /* The empty state has no photos button, so the resume card takes the bottom edge.
+     The trust row would sit under it; the card is the next step, so it gives way. */
+  .stage--resume .continue-card {
+    bottom: calc(var(--fab-inset, 0.75rem) + env(safe-area-inset-bottom));
+  }
+
   .stage--resume .preview--empty {
-    padding-bottom: calc(9rem + var(--fab-size, 3.25rem) + env(safe-area-inset-bottom));
+    padding-bottom: calc(var(--fab-inset, 0.75rem) + 7.25rem + env(safe-area-inset-bottom));
+  }
+
+  .stage--resume .preview__empty-note {
+    display: none;
   }
 }
