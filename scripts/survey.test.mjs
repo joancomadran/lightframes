@@ -9,6 +9,7 @@ import {
   SURVEY_USES,
   afterSurveyCloses,
   answerSurvey,
+  dropAfterSurvey,
   neverSurvey,
   noteExportDone,
   readSurvey,
@@ -68,6 +69,22 @@ test('the first export brings the question, then the thank-you once the question
   } finally {
     offSurvey()
     offThanks()
+  }
+})
+
+test('when the question shows the star and coffee itself, the waiting thank-you is dropped', () => {
+  resetSurveyForTests()
+  capture()
+  let thanks = 0
+  const off = subscribeStarNudge(() => afterSurveyCloses(() => (thanks += 1)))
+  try {
+    noteExportDone(memory(), day)
+    dropAfterSurvey()
+    surveyClosed()
+    assert.equal(thanks, 0)
+    assert.equal(surveyActive(), false)
+  } finally {
+    off()
   }
 })
 

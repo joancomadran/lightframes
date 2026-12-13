@@ -121,6 +121,11 @@ export function afterSurveyCloses(listener: () => void): void {
   closeListeners.add(listener)
 }
 
+/** The question showed the star and coffee itself: the thank-you modal waiting for it is not needed. */
+export function dropAfterSurvey(): void {
+  closeListeners.clear()
+}
+
 /** The dialog calls this however it closes: answered, "Not now", "Don't ask again", ×. */
 export function surveyClosed(): void {
   if (!active) return

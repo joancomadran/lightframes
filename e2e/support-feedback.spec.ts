@@ -99,20 +99,22 @@ test('after an export, one tap says what Lightframes is for, then "What\'s missi
   await expect(thanks).toContainText("And what's missing in Lightframes?")
   await thanks.getByLabel('Your answer').fill('Batch watermark')
   await thanks.getByRole('button', { name: 'Send' }).click()
-  await expect(thanks.getByRole('status')).toHaveText('Thank you! I read every answer.')
-  expect(posts).toHaveLength(1)
-  expect(posts[0]).toMatchObject({ message: 'Batch watermark', source: 'export', use: 'pro' })
-  await expect(page.getByRole('dialog', { name: 'Enjoying Lightframes?' })).toHaveCount(0)
-  await thanks.getByRole('button', { name: 'Close' }).last().click()
-  await expect(thanks).toHaveCount(0)
   expect(await page.evaluate(() => localStorage.getItem('lightframes:survey'))).toBe('{"status":"answered","use":"pro"}')
 
-  // The same first export brings the thank-you next, and the Creator line.
-  const star = page.getByRole('dialog', { name: 'Enjoying Lightframes?' })
-  await expect(star).toBeVisible()
+  // Sent: the same card ends with the star and the coffee, and no second modal follows.
+  const sent = page.getByRole('dialog', { name: 'Thanks, I read every answer!' })
+  await expect(sent.getByRole('link', { name: 'Star on GitHub' })).toBeVisible()
+  await expect(sent.getByRole('link', { name: 'Buy me a coffee' })).toHaveAttribute('href', 'https://buymeacoffee.com/devcoma')
+  expect(posts).toHaveLength(1)
+  expect(posts[0]).toMatchObject({ message: 'Batch watermark', source: 'export', use: 'pro' })
   await expect(page.locator('.creator-hint')).toBeVisible()
-  await page.keyboard.press('Escape')
-  await expect(star).toHaveCount(0)
+  await page.screenshot({ path: test.info().outputPath('survey-sent.png') })
+  await sent.getByRole('button', { name: 'Not now' }).click()
+  await expect(sent).toHaveCount(0)
+  await expect(page.getByRole('dialog', { name: 'Enjoying Lightframes?' })).toHaveCount(0)
+  await expect
+    .poll(() => page.evaluate(() => localStorage.getItem('lightframes:star-nudge')))
+    .toContain('"outcome":"dismissed"')
 
   // Answered: never again.
   await page.reload()
@@ -120,6 +122,18 @@ test('after an export, one tap says what Lightframes is for, then "What\'s missi
   await exportSample(page)
   await expect.poll(() => page.evaluate(() => JSON.parse(localStorage.getItem('lightframes:star-nudge') ?? '{}').exports)).toBe(2)
   await expect(ask).toHaveCount(0)
+})
+
+test('answered but closed without writing, the thank-you follows on its own', async ({ page }) => {
+  await page.goto('/editor')
+  await page.getByRole('button', { name: 'Open sample photo Pagoda' }).click()
+  await expect(page.locator('.toolbar__status')).toHaveText('Loaded 1 image')
+  await exportSample(page)
+  await page.getByRole('dialog', { name: 'One quick question' }).getByRole('button', { name: 'My own photos, as a hobby' }).click()
+  const thanks = page.getByRole('dialog', { name: 'Thank you!' })
+  await thanks.getByRole('button', { name: 'Close' }).last().click()
+  await expect(thanks).toHaveCount(0)
+  await expect(page.getByRole('dialog', { name: 'Enjoying Lightframes?' })).toBeVisible()
 })
 
 test('"Not now" waits a week, "Don\'t ask again" ends it, and each asks once per visit', async ({ page }) => {

@@ -1,8 +1,10 @@
 import { useCallback, useEffect, useId, useRef, useState } from 'react'
 import { useEditorLang } from '../hooks/useEditorLang'
 import { useEscapeToClose } from '../hooks/useEscapeToClose'
+import { markStarNudgeOutcome } from '../lib/starNudge'
 import {
   answerSurvey,
+  dropAfterSurvey,
   neverSurvey,
   snoozeSurvey,
   subscribeSurvey,
@@ -12,11 +14,13 @@ import {
 } from '../lib/survey'
 import { ChatIcon } from './FeedbackDialog'
 import { FeedbackForm } from './FeedbackForm'
+import { StarIcon, StarNudgeActions } from './StarNudge'
 
 /**
  * After an export: "What do you use Lightframes for?" with one tap, then an optional "What's missing?".
  * Closing before answering (×, Escape, backdrop, "Not now") waits a week; "Don't ask again" ends it.
- * However it closes, the export's thank-you (if due today) opens next.
+ * Once an answer is sent, the same card ends with the star and the coffee; otherwise, however it
+ * closes, the export's thank-you (if due today) opens next.
  */
 export function SurveyDialog() {
   const { copy } = useEditorLang()
@@ -24,7 +28,7 @@ export function SurveyDialog() {
   const titleId = useId()
   const messageId = useId()
   const ref = useRef<HTMLDivElement>(null)
-  const [step, setStep] = useState<'closed' | 'ask' | 'thanks'>('closed')
+  const [step, setStep] = useState<'closed' | 'ask' | 'thanks' | 'sent'>('closed')
 
   useEffect(() => subscribeSurvey(() => setStep('ask')), [])
   useEffect(() => {
@@ -33,6 +37,7 @@ export function SurveyDialog() {
 
   const close = useCallback(() => {
     if (step === 'ask') snoozeSurvey()
+    if (step === 'sent') markStarNudgeOutcome('dismissed')
     setStep('closed')
     surveyClosed()
   }, [step])
@@ -45,6 +50,17 @@ export function SurveyDialog() {
     setStep('thanks')
   }
 
+  const sent = () => {
+    dropAfterSurvey()
+    setStep('sent')
+  }
+
+  const picked = (outcome: 'clicked' | 'donated') => {
+    markStarNudgeOutcome(outcome)
+    setStep('closed')
+    surveyClosed()
+  }
+
   return (
     <div className="modal star-nudge survey" role="dialog" aria-modal="true" aria-labelledby={titleId} aria-describedby={messageId}>
       <button type="button" className="modal__backdrop" aria-label={text.close} tabIndex={-1} onClick={close} />
@@ -53,9 +69,22 @@ export function SurveyDialog() {
           ×
         </button>
         <span className="star-nudge__badge" aria-hidden="true">
-          <ChatIcon size={22} />
+          {step === 'sent' ? <StarIcon size={22} /> : <ChatIcon size={22} />}
         </span>
-        {step === 'ask' ? (
+        {step === 'sent' ? (
+          <>
+            <h2 id={titleId} className="star-nudge__title">
+              {text.sentTitle}
+            </h2>
+            <p id={messageId} className="star-nudge__copy">
+              {copy.starNudge.message}
+            </p>
+            <StarNudgeActions onPick={picked} />
+            <button type="button" className="btn btn--ghost btn--sm star-nudge__later" onClick={close}>
+              {copy.starNudge.dismiss}
+            </button>
+          </>
+        ) : step === 'ask' ? (
           <>
             <h2 id={titleId} className="star-nudge__title">
               {text.title}
@@ -95,7 +124,7 @@ export function SurveyDialog() {
             <p id={messageId} className="star-nudge__copy">
               {text.thanksMessage}
             </p>
-            <FeedbackForm source="export" />
+            <FeedbackForm source="export" onSent={sent} />
             <button type="button" className="btn btn--ghost btn--sm star-nudge__later" onClick={close}>
               {text.close}
             </button>

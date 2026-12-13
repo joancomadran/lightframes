@@ -17,7 +17,16 @@ function device(): 'phone' | 'desktop' {
 }
 
 /** One answer box and an optional email. Sends text only: never a photo, file name or metadata. */
-export function FeedbackForm({ source, placeholder }: { source: FeedbackSource; placeholder?: string }) {
+export function FeedbackForm({
+  source,
+  placeholder,
+  onSent,
+}: {
+  source: FeedbackSource
+  placeholder?: string
+  /** Called once the answer is sent, instead of showing the thank-you line here. */
+  onSent?: () => void
+}) {
   const { lang, copy } = useEditorLang()
   const text = copy.feedback
   const messageId = useId()
@@ -55,6 +64,7 @@ export function FeedbackForm({ source, placeholder }: { source: FeedbackSource; 
       ...(use ? { use } : {}),
     })
     setStatus(result === 'ok' ? 'sent' : result)
+    if (result === 'ok') onSent?.()
   }
 
   const error = status !== 'idle' && status !== 'sending' ? text.errors[status] : null

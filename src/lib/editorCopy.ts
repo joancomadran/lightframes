@@ -558,6 +558,7 @@ const en = {
     close: 'Close',
     thanksTitle: 'Thank you!',
     thanksMessage: "And what's missing in Lightframes? Optional: tell me what you still open another app for.",
+    sentTitle: 'Thanks, I read every answer!',
   },
 }
 
@@ -1113,6 +1114,7 @@ const es: EditorCopy = {
     close: 'Cerrar',
     thanksTitle: '¡Gracias!',
     thanksMessage: '¿Y qué echas en falta en Lightframes? Opcional: cuéntame para qué sigues abriendo otra app.',
+    sentTitle: '¡Gracias, leo todas las respuestas!',
   },
 }
 
