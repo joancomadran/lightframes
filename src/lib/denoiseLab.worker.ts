@@ -14,6 +14,8 @@ import {
 /*
  * Denoise lab worker: downloads a model (verified, cached), runs it on 256 px tiles
  * on WebGPU or the CPU (WASM), and stitches the middles of the tiles back together.
+ * The page runs one worker per model and ends it before starting the other: WASM memory
+ * only goes back to the system when its worker ends, and phones have little to spare.
  */
 
 ort.env.wasm.numThreads = 1
@@ -29,42 +31,61 @@ async function sha256(bytes: ArrayBuffer): Promise<string> {
   return [...new Uint8Array(digest)].map((b) => b.toString(16).padStart(2, '0')).join('')
 }
 
-/** One file of a model: from Cache Storage when it verifies, else downloaded with progress and cached. */
+/**
+ * One file of a model, verified. The download streams straight into Cache Storage and is read
+ * back once, so a 100 MB model is held in memory once, not as chunks plus a joined copy.
+ * Without Cache Storage it is read into one buffer of the known size.
+ */
 async function fetchVerified(
   file: LabFile,
   model: LabModelId,
   onBytes: (loaded: number) => void,
 ): Promise<Uint8Array> {
   const cache = await caches.open(CACHE_NAME).catch(() => null)
-  const cached = await cache?.match(file.url)
-  if (cached) {
-    const bytes = await cached.arrayBuffer()
-    if ((await sha256(bytes)) === file.sha256) {
-      onBytes(bytes.byteLength)
-      return new Uint8Array(bytes)
+  if (cache) {
+    let cached = await cache.match(file.url)
+    if (!cached) {
+      const response = await fetch(file.url)
+      if (!response.ok || !response.body) throw new Error(`${model}: download failed (${response.status})`)
+      let loaded = 0
+      const counted = response.body.pipeThrough(
+        new TransformStream<Uint8Array, Uint8Array>({
+          transform(chunk, controller) {
+            loaded += chunk.length
+            onBytes(loaded)
+            controller.enqueue(chunk)
+          },
+        }),
+      )
+      await cache.put(file.url, new Response(counted, { headers: { 'content-type': 'application/octet-stream' } }))
+      cached = await cache.match(file.url)
+      if (!cached) throw new Error(`${model}: the browser did not keep the download`)
     }
-    await cache?.delete(file.url)
+    const bytes = await cached.arrayBuffer()
+    if ((await sha256(bytes)) !== file.sha256) {
+      await cache.delete(file.url)
+      throw new Error(`${model}: the download is corrupted, try again`)
+    }
+    onBytes(bytes.byteLength)
+    return new Uint8Array(bytes)
   }
+
   const response = await fetch(file.url)
   if (!response.ok || !response.body) throw new Error(`${model}: download failed (${response.status})`)
+  const bytes = new Uint8Array(file.bytes)
   const reader = response.body.getReader()
-  const chunks: Uint8Array[] = []
   let loaded = 0
   for (;;) {
     const { done, value } = await reader.read()
     if (done) break
-    chunks.push(value)
+    if (loaded + value.length > bytes.length) throw new Error(`${model}: the download is larger than expected`)
+    bytes.set(value, loaded)
     loaded += value.length
     onBytes(loaded)
   }
-  const bytes = new Uint8Array(loaded)
-  let offset = 0
-  for (const chunk of chunks) {
-    bytes.set(chunk, offset)
-    offset += chunk.length
+  if (loaded !== bytes.length || (await sha256(bytes.buffer)) !== file.sha256) {
+    throw new Error(`${model}: the download is corrupted, try again`)
   }
-  if ((await sha256(bytes.buffer)) !== file.sha256) throw new Error(`${model}: the download is corrupted`)
-  await cache?.put(file.url, new Response(bytes.slice().buffer)).catch(() => {})
   return bytes
 }
 

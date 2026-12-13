@@ -135,7 +135,7 @@ function Pixels({ rgba, width, height, zoom, label }: { rgba: Uint8ClampedArray;
 }
 
 export default function DenoiseLab() {
-  const workerRef = useRef<Worker | null>(null)
+  const workerRef = useRef<{ worker: Worker; model: LabModelId; backend: LabBackend } | null>(null)
   const pending = useRef(new Map<number, Pending>())
   const nextId = useRef(1)
   const overviewRef = useRef<HTMLCanvasElement>(null)
@@ -161,11 +161,15 @@ export default function DenoiseLab() {
   const [error, setError] = useState<string | null>(null)
   const [download, setDownload] = useState<{ url: string; name: string } | null>(null)
   const [copied, setCopied] = useState(false)
+  const [which, setWhich] = useState<'both' | LabModelId>('both')
 
   const backend: LabBackend = backendChoice === 'auto' ? (gpu.available ? 'webgpu' : 'wasm') : backendChoice
 
   useEffect(() => {
-    if (window.innerWidth < 700) setCropSize(256)
+    if (window.innerWidth < 700) {
+      setCropSize(256)
+      setWhich('nafnet')
+    }
     const gpuApi = (navigator as Navigator & { gpu?: { requestAdapter(): Promise<{ info?: { vendor?: string; architecture?: string; description?: string } } | null> } }).gpu
     if (!gpuApi) {
       setGpu({ available: false, adapter: 'sin WebGPU en este navegador' })
@@ -182,30 +186,46 @@ export default function DenoiseLab() {
       .catch(() => setGpu({ available: false, adapter: 'WebGPU no disponible' }))
   }, [])
 
-  useEffect(() => {
-    const worker = new Worker(new URL('../lib/denoiseLab.worker.ts', import.meta.url), { type: 'module' })
-    workerRef.current = worker
-    worker.onmessage = (event: MessageEvent<LabReply>) => {
-      const reply = event.data
-      if (reply.kind === 'progress') {
-        setModels((m) => ({ ...m, [reply.model]: { status: 'loading', loaded: reply.loaded, total: reply.total } }))
-      } else if (reply.kind === 'ready') {
-        setModels((m) => ({ ...m, [reply.model]: { status: 'ready', backend: reply.backend, loadMs: reply.loadMs } }))
-      } else if (reply.kind === 'step') {
-        pending.current.get(reply.id)?.onStep?.(reply.done, reply.total)
-      } else if (reply.kind === 'result') {
-        pending.current.get(reply.id)?.resolve(reply)
+  const handleReply = useCallback((event: MessageEvent<LabReply>) => {
+    const reply = event.data
+    if (reply.kind === 'progress') {
+      setModels((m) => ({ ...m, [reply.model]: { status: 'loading', loaded: reply.loaded, total: reply.total } }))
+    } else if (reply.kind === 'ready') {
+      setModels((m) => ({ ...m, [reply.model]: { status: 'ready', backend: reply.backend, loadMs: reply.loadMs } }))
+    } else if (reply.kind === 'step') {
+      pending.current.get(reply.id)?.onStep?.(reply.done, reply.total)
+    } else if (reply.kind === 'result') {
+      pending.current.get(reply.id)?.resolve(reply)
+      pending.current.delete(reply.id)
+    } else if (reply.kind === 'error') {
+      setModels((m) => ({ ...m, [reply.model]: { status: 'error', message: reply.message } }))
+      if (reply.id !== null) {
+        pending.current.get(reply.id)?.reject(new Error(reply.message))
         pending.current.delete(reply.id)
-      } else if (reply.kind === 'error') {
-        setModels((m) => ({ ...m, [reply.model]: { status: 'error', message: reply.message } }))
-        if (reply.id !== null) {
-          pending.current.get(reply.id)?.reject(new Error(reply.message))
-          pending.current.delete(reply.id)
-        }
       }
     }
-    return () => worker.terminate()
   }, [])
+
+  /** One model in memory at a time: switching model ends the other model's worker. */
+  const workerFor = useCallback(
+    (model: LabModelId): Worker => {
+      const current = workerRef.current
+      if (current && current.model === model && current.backend === backend) return current.worker
+      if (current) {
+        current.worker.terminate()
+        const ended = current.model
+        setModels((m) => (m[ended].status === 'ready' ? { ...m, [ended]: { status: 'idle' } } : m))
+      }
+      const worker = new Worker(new URL('../lib/denoiseLab.worker.ts', import.meta.url), { type: 'module' })
+      worker.onmessage = handleReply
+      worker.onerror = () => setError('El navegador ha cerrado el proceso del modelo, seguramente por falta de memoria.')
+      workerRef.current = { worker, model, backend }
+      return worker
+    },
+    [backend, handleReply],
+  )
+
+  useEffect(() => () => workerRef.current?.worker.terminate(), [])
 
   const run = useCallback(
     (model: LabModelId, rgba: Uint8ClampedArray<ArrayBuffer>, width: number, height: number, onStep?: Pending['onStep']) => {
@@ -213,10 +233,10 @@ export default function DenoiseLab() {
       return new Promise<Extract<LabReply, { kind: 'result' }>>((resolve, reject) => {
         pending.current.set(id, { resolve, reject, onStep })
         const request: LabRequest = { kind: 'run', id, model, backend, rgba, width, height }
-        workerRef.current!.postMessage(request, [rgba.buffer])
+        workerFor(model).postMessage(request, [rgba.buffer])
       })
     },
-    [backend],
+    [backend, workerFor],
   )
 
   // The overview: the photo scaled to the page, with the crop's square on it.
@@ -296,7 +316,7 @@ export default function DenoiseLab() {
     if (!crop) return
     setError(null)
     setResults({})
-    for (const model of MODEL_IDS) {
+    for (const model of which === 'both' ? MODEL_IDS : [which]) {
       setBusy({ label: `${LAB_MODELS[model].name}: recorte`, model })
       setProgress(null)
       try {
@@ -377,6 +397,10 @@ export default function DenoiseLab() {
         <h2>1. Equipo y modelos</h2>
         <p>
           WebGPU: <strong>{gpu.adapter}</strong>
+        </p>
+        <p className="lab__note">
+          Solo hay un modelo en memoria a la vez. En el móvil, prueba un modelo cada vez: son modelos grandes (fp32) y el
+          navegador puede cerrar la pestaña si se queda sin memoria.
         </p>
         <label className="lab__row">
           Ejecutar en{' '}
@@ -493,8 +517,16 @@ export default function DenoiseLab() {
               </select>
             </label>
             <button type="button" className="lab__button" disabled={busy !== null} onClick={() => void compareCrop()}>
-              Comparar recorte con los dos
+              Comparar recorte
             </button>
+            <label>
+              Modelos{' '}
+              <select value={which} onChange={(e) => setWhich(e.target.value as 'both' | LabModelId)}>
+                <option value="both">Los dos, uno tras otro</option>
+                <option value="nafnet">Solo NAFNet</option>
+                <option value="scunet">Solo SCUNet</option>
+              </select>
+            </label>
             <label>
               Intensidad {strength} %{' '}
               <input type="range" min={0} max={100} value={strength} onChange={(e) => setStrength(Number(e.target.value))} />
