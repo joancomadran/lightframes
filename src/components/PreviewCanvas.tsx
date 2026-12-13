@@ -47,7 +47,7 @@ import {
 } from '../types/edits'
 import { analyzeChromaticAberration, analyzeUpright } from '../lib/geometryAnalysis'
 import type { Angles } from '../lib/upright'
-import { COARSE_QUERY, useMediaQuery } from '../hooks/useMediaQuery'
+import { COARSE_QUERY, PHONE_QUERY, useMediaQuery } from '../hooks/useMediaQuery'
 import { useEditorLang } from '../hooks/useEditorLang'
 import type { SamplePhoto } from '../lib/files'
 import { sampleThumb } from '../lib/sampleThumbs'
@@ -61,7 +61,6 @@ import { InstallButton } from './InstallButton'
 import { LiquifyOverlay, type LiquifyOverlayConfig } from './LiquifyOverlay'
 import { MaskOverlay, type MaskOverlayConfig } from './MaskOverlay'
 import { DonateButton } from './DonateButton'
-import { FeedbackLink } from './FeedbackDialog'
 import { GithubStar } from './GithubStar'
 import { PrivacyBadge } from './PrivacyBadge'
 
@@ -227,6 +226,7 @@ export function PreviewCanvas({
 }: PreviewCanvasProps) {
   const { copy } = useEditorLang()
   const coarsePointer = useMediaQuery(COARSE_QUERY)
+  const phone = useMediaQuery(PHONE_QUERY)
   const rootRef = useRef<HTMLDivElement>(null)
   const viewportRef = useRef<HTMLDivElement>(null)
   const canvasRef = useRef<HTMLCanvasElement>(null)
@@ -982,9 +982,13 @@ export function PreviewCanvas({
         <p className="preview__empty-note">
           <PrivacyBadge label={copy.empty.nothingUploaded} align="center" />
           <InstallButton />
-          <GithubStar />
-          <DonateButton />
-          <FeedbackLink />
+          {/* Larger screens have these at the foot of the right column. */}
+          {phone && (
+            <>
+              <GithubStar />
+              <DonateButton />
+            </>
+          )}
           <button type="button" className="gear-pill" onClick={() => setGearOpen(true)}>
             {copy.empty.recommendedGear}
           </button>

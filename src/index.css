@@ -1183,6 +1183,87 @@ a.github-star {
   }
 }
 
+/* Creator teaser at the foot of the filmstrip, right above the ad. */
+.filmstrip > .creator-card {
+  position: relative;
+  flex-shrink: 0;
+  margin: auto 0.55rem 0;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius);
+  background: var(--bg-elevated);
+}
+
+.filmstrip > .creator-card + .pick-slot {
+  margin-top: 0.45rem;
+}
+
+.creator-card__link {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+  padding: 0.6rem 1.9rem 0.65rem 0.7rem;
+  color: var(--text);
+  text-decoration: none;
+}
+
+.creator-card__tag {
+  color: var(--accent);
+  font-size: 0.66rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.creator-card__text {
+  font-size: 0.78rem;
+  line-height: 1.35;
+}
+
+.creator-card__cta {
+  margin-top: 0.15rem;
+  color: var(--accent);
+  font-size: 0.76rem;
+  font-weight: 600;
+}
+
+.creator-card__close {
+  position: absolute;
+  top: 0.2rem;
+  right: 0.2rem;
+  width: 1.6rem;
+  height: 1.6rem;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--text-muted);
+  font: 600 0.95rem/1 var(--font-ui);
+  cursor: pointer;
+}
+
+@media (hover: hover) {
+  .creator-card__link:hover .creator-card__cta {
+    text-decoration: underline;
+    text-underline-offset: 0.15em;
+  }
+
+  .creator-card__close:hover {
+    color: var(--text);
+    background: var(--bg-hover);
+  }
+}
+
+.creator-card__close:focus-visible {
+  color: var(--text);
+  background: var(--bg-hover);
+}
+
+/* Short windows keep the room for photos. */
+@media (max-height: 640px) {
+  .filmstrip > .creator-card {
+    display: none;
+  }
+}
+
 /* ——— Sidebar panels ——— */
 
 .sidebar {
@@ -5224,6 +5305,7 @@ kbd {
   .filmstrip--sparse,
   .filmstrip__header,
   .filmstrip > .pick-slot,
+  .filmstrip > .creator-card,
   .filmstrip__name {
     display: none;
   }
@@ -5782,11 +5864,6 @@ kbd {
 
   .preview__empty-note svg {
     flex-shrink: 0;
-  }
-
-  /* The one-line trust row has no room left; phones reach "What's missing?" at the end of each tool sheet. */
-  .preview__empty-note .feedback-pill {
-    display: none;
   }
 
   .preview__empty-note .github-star .pill__label {

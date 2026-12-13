@@ -546,12 +546,12 @@ export function trackSavedNoticeShown(): void {
   emit('saved_notice_shown', visitOnly())
 }
 
-export type CreatorSource = 'export' | 'footer' | 'direct'
+export type CreatorSource = 'export' | 'footer' | 'filmstrip' | 'direct'
 export type CreatorPlan = 'monthly' | 'yearly'
 
 /** Unknown values become `direct`, so a query string cannot add a new property. */
 export function creatorSource(value: string | null | undefined): CreatorSource {
-  return value === 'export' || value === 'footer' || value === 'direct' ? value : 'direct'
+  return value === 'export' || value === 'footer' || value === 'filmstrip' || value === 'direct' ? value : 'direct'
 }
 
 export function trackCreatorView(source: string): void {

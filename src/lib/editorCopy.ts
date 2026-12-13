@@ -509,6 +509,13 @@ const en = {
   creator: {
     hint: 'Creator is in development. Reserve a spot to sync presets across your devices.',
     dismiss: 'Dismiss',
+    card: {
+      label: 'Lightframes Creator',
+      tag: 'Creator',
+      text: 'Coming soon: your presets and templates on every device.',
+      cta: 'Reserve a spot',
+      dismiss: 'Hide Creator',
+    },
   },
   support: {
     removeAds: 'Hide ads by supporting Lightframes',
@@ -1065,6 +1072,13 @@ const es: EditorCopy = {
   creator: {
     hint: 'Creator está en desarrollo. Reserva tu plaza para sincronizar presets entre dispositivos.',
     dismiss: 'Cerrar',
+    card: {
+      label: 'Lightframes Creator',
+      tag: 'Creator',
+      text: 'Próximamente: tus presets y plantillas en todos tus dispositivos.',
+      cta: 'Reservar plaza',
+      dismiss: 'Ocultar Creator',
+    },
   },
   support: {
     removeAds: 'Oculta los anuncios apoyando Lightframes',

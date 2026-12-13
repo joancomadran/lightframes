@@ -3,6 +3,7 @@ import { useEditorLang } from '../hooks/useEditorLang'
 import type { FilmstripFilter } from '../hooks/useEditorSession'
 import type { PhotoSession } from '../types/edits'
 import { AdSlot } from './AdSlot'
+import { CreatorCard } from './CreatorCard'
 
 type FilmstripProps = {
   photos: PhotoSession[]
@@ -292,6 +293,7 @@ export function Filmstrip({
         })}
       </ul>
 
+      <CreatorCard />
       <AdSlot id="filmstrip" height={90} />
     </aside>
   )

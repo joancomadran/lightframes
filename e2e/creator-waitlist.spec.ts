@@ -154,3 +154,39 @@ test('a successful export offers a dismissible creator link', async ({ page }) =
   await page.keyboard.press('Escape')
   await expect(page.locator('.creator-hint')).toHaveCount(0)
 })
+
+test('the filmstrip shows Creator above the ad, and its × hides it for good', async ({ page }) => {
+  test.skip(test.info().project.name === 'mobile-chromium', 'phones have no filmstrip column')
+  await page.goto('/es/editor')
+  const card = page.getByRole('complementary', { name: 'Lightframes Creator' })
+  await expect(card).toBeVisible()
+  await expect(card.getByRole('link')).toHaveAttribute('href', '/es/creator?source=filmstrip')
+  await expect(card).toContainText('Próximamente: tus presets y plantillas en todos tus dispositivos.')
+
+  // Right above the filmstrip ad.
+  const ad = page.locator('.filmstrip > .pick-slot')
+  const cardBox = (await card.boundingBox())!
+  const adBox = (await ad.boundingBox())!
+  expect(cardBox.y + cardBox.height).toBeLessThanOrEqual(adBox.y)
+  expect(adBox.y - (cardBox.y + cardBox.height)).toBeLessThan(12)
+  await page.screenshot({ path: test.info().outputPath('filmstrip-creator.png') })
+
+  await card.getByRole('button', { name: 'Ocultar Creator' }).click()
+  await expect(card).toHaveCount(0)
+  await page.reload()
+  await expect(page.getByRole('button', { name: 'Abrir fotos', exact: true })).toBeVisible()
+  await expect(page.getByRole('complementary', { name: 'Lightframes Creator' })).toHaveCount(0)
+})
+
+test('on larger screens the start page leaves GitHub, coffee and feedback to the right column', async ({ page }) => {
+  test.skip(test.info().project.name === 'mobile-chromium', 'phones keep them in the centre')
+  await page.goto('/editor')
+  const note = page.locator('.preview__empty-note')
+  await expect(note).toBeVisible()
+  await expect(note.locator('.github-star, .feedback-pill')).toHaveCount(0)
+  await expect(note.getByRole('link', { name: /coffee|Donate/i })).toHaveCount(0)
+  const footer = page.locator('.sidebar__github')
+  await expect(footer.getByRole('link', { name: 'Star on GitHub' })).toBeVisible()
+  await expect(footer.getByRole('link', { name: 'Donate' })).toBeVisible()
+  await expect(footer.getByRole('button', { name: "What's missing?" })).toBeVisible()
+})
