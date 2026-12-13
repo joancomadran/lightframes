@@ -37,7 +37,6 @@ export const creator = {
       { icon: 'carousel', text: 'Instagram carousel templates' },
       { icon: 'brand', text: 'Brand settings' },
       { icon: 'updates', text: 'New templates and updates' },
-      { icon: 'noads', text: 'An ad-free editor' },
     ],
     promisesTitle: 'What stays the same',
     promises: [
@@ -131,7 +130,6 @@ export const creator = {
       { icon: 'carousel', text: 'Plantillas de carrusel para Instagram' },
       { icon: 'brand', text: 'Ajustes de marca' },
       { icon: 'updates', text: 'Plantillas nuevas y actualizaciones' },
-      { icon: 'noads', text: 'Editor sin anuncios' },
     ],
     promisesTitle: 'Qué no cambia',
     promises: [

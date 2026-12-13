@@ -2793,6 +2793,90 @@ a.github-star {
   color: var(--text-muted);
 }
 
+/* "What's missing?": the pill next to GitHub and the coffee, and the answer form in its dialogs. */
+.feedback-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.2rem 0.6rem 0.2rem 0.5rem;
+  border: 1px solid var(--line-strong);
+  border-radius: 999px;
+  background: none;
+  font-size: 0.78rem;
+  color: var(--text);
+  transition: border-color 0.15s ease, background 0.15s ease;
+}
+
+@media (hover: hover) {
+  .feedback-pill:hover {
+    border-color: rgba(232, 239, 228, 0.35);
+    background: var(--bg-elevated);
+  }
+}
+
+.feedback-pill > svg {
+  color: var(--accent);
+}
+
+.feedback-form {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  width: 100%;
+  margin-top: 0.3rem;
+  text-align: left;
+}
+
+.feedback-form__label {
+  font-size: 0.75rem;
+  color: var(--text-muted);
+}
+
+.feedback-form__message {
+  min-height: 4.5rem;
+  resize: vertical;
+  font: inherit;
+  line-height: 1.4;
+}
+
+.feedback-form__label + .field {
+  margin-bottom: 0.25rem;
+}
+
+/* Honeypot: off-screen for people, still filled in by naive bots. */
+.feedback-form__trap {
+  position: absolute;
+  left: -9999px;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+}
+
+.feedback-form__error {
+  margin: 0;
+  font-size: 0.78rem;
+  color: #ff9b8a;
+}
+
+.feedback-form__send {
+  width: 100%;
+  margin-top: 0.2rem;
+}
+
+.feedback-form__privacy {
+  margin: 0.1rem 0 0;
+  font-size: 0.68rem;
+  line-height: 1.4;
+  color: var(--text-muted);
+  text-align: center;
+}
+
+.feedback-form__thanks {
+  margin: 0.4rem 0 0;
+  font-weight: 600;
+  color: var(--accent);
+}
+
 /* ——— Ad slots ——— */
 
 .pick-slot {
@@ -2913,7 +2997,7 @@ a.github-star {
   font-weight: 600;
 }
 
-/* Corner X on every ad: says removing ads comes with Creator and links there. */
+/* Corner X on every ad: opens "support Lightframes to hide the ads". */
 .pick-slot--affiliate {
   position: relative;
 }
@@ -2930,6 +3014,7 @@ a.github-star {
   height: 1.35rem;
   padding: 0 0.35rem;
   justify-content: center;
+  border: none;
   border-radius: 999px;
   background: rgba(0, 0, 0, 0.55);
   color: var(--text-muted);
@@ -5674,6 +5759,11 @@ kbd {
 
   .preview__empty-note svg {
     flex-shrink: 0;
+  }
+
+  /* The one-line trust row has no room left; phones reach "What's missing?" at the end of each tool sheet. */
+  .preview__empty-note .feedback-pill {
+    display: none;
   }
 
   .preview__empty-note .github-star .pill__label {

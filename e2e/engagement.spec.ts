@@ -67,6 +67,15 @@ test('the thank-you modal opens once a day after an export, and Escape closes it
     .poll(() => page.evaluate(() => JSON.parse(localStorage.getItem('lightframes:star-nudge') ?? '{}').exports))
     .toBe(2)
 
+  // The third export, on a later day: the feedback question takes the modal's place, once.
+  await moveToNextDay(page)
+  await exportActive(page, false)
+  const ask = page.getByRole('dialog', { name: 'One quick question' })
+  await expect(ask).toBeVisible()
+  await expect(modal).toHaveCount(0)
+  await page.keyboard.press('Escape')
+  await expect(ask).toHaveCount(0)
+
   await moveToNextDay(page)
   await exportActive(page, false)
   await expect(modal).toBeVisible()

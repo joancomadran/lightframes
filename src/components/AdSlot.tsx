@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type CSSProperties } from 'react'
+import { useEffect, useRef, useState, useSyncExternalStore, type CSSProperties } from 'react'
 import {
   AD_CONTACT_URL,
   AD_ROTATE_MS,
@@ -10,7 +10,7 @@ import {
   type SlotAd,
 } from '../lib/affiliate'
 import { useEditorLang } from '../hooks/useEditorLang'
-import { trackCreatorCtaClick } from '../lib/analytics'
+import { adsHidden, openSupport, subscribeAdsHidden } from '../lib/supporter'
 
 type AdSlotProps = {
   id: string
@@ -38,29 +38,15 @@ function useRotationStep(enabled: boolean, paused: () => boolean): number {
   return step
 }
 
-/** The corner X: removing ads is a Creator perk, so it leads to the Creator page and counts the click. */
-function RemoveAdsLink() {
-  const { lang, copy } = useEditorLang()
-  const label = copy.creator.removeAds
+/** The corner X: opens "support Lightframes to hide the ads". */
+function RemoveAdsButton() {
+  const { copy } = useEditorLang()
+  const label = copy.support.removeAds
   return (
-    <a
-      className="pick-slot__remove"
-      href={lang === 'es' ? '/es/creator?source=ad' : '/creator?source=ad'}
-      target="_blank"
-      rel="noopener"
-      aria-label={label}
-      title={label}
-      onClick={() => {
-        try {
-          trackCreatorCtaClick('ad')
-        } catch {
-          // The link still navigates if analytics throws.
-        }
-      }}
-    >
+    <button type="button" className="pick-slot__remove" aria-label={label} title={label} onClick={openSupport}>
       <span className="pick-slot__remove-text">{label}</span>
       <span aria-hidden="true">×</span>
-    </a>
+    </button>
   )
 }
 
@@ -71,8 +57,10 @@ export function AdSlot({ id, height, label = 'Sponsored' }: AdSlotProps) {
   const count = slot?.entries.length ?? 0
   const engaged = useRef(false)
   const [isPaused] = useState(() => () => engaged.current)
-  const step = useRotationStep(count > 1, isPaused)
+  const hidden = useSyncExternalStore(subscribeAdsHidden, adsHidden, () => false)
+  const step = useRotationStep(count > 1 && !hidden, isPaused)
   const style = { '--ad-height': `${height}px` } as CSSProperties
+  if (hidden) return null
 
   if (slot && count > 0) {
     const entry = slot.entries[adIndex(rotationSeed, slot.offset, step, count)]
@@ -100,7 +88,7 @@ export function AdSlot({ id, height, label = 'Sponsored' }: AdSlotProps) {
               <span className="pick-card__cta">{house.cta} ↗</span>
             </span>
           </a>
-          <RemoveAdsLink />
+          <RemoveAdsButton />
         </aside>
       )
     }
@@ -124,7 +112,7 @@ export function AdSlot({ id, height, label = 'Sponsored' }: AdSlotProps) {
             <span className="pick-card__cta">{entry.cta} ↗</span>
           </span>
         </a>
-        <RemoveAdsLink />
+        <RemoveAdsButton />
       </aside>
     )
   }

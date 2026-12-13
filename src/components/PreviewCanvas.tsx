@@ -61,6 +61,7 @@ import { InstallButton } from './InstallButton'
 import { LiquifyOverlay, type LiquifyOverlayConfig } from './LiquifyOverlay'
 import { MaskOverlay, type MaskOverlayConfig } from './MaskOverlay'
 import { DonateButton } from './DonateButton'
+import { FeedbackLink } from './FeedbackDialog'
 import { GithubStar } from './GithubStar'
 import { PrivacyBadge } from './PrivacyBadge'
 
@@ -983,6 +984,7 @@ export function PreviewCanvas({
           <InstallButton />
           <GithubStar />
           <DonateButton />
+          <FeedbackLink />
           <button type="button" className="gear-pill" onClick={() => setGearOpen(true)}>
             {copy.empty.recommendedGear}
           </button>

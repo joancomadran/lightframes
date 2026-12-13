@@ -389,6 +389,31 @@ export function trackStarNudgeDonated(): void {
   emit('star_nudge_donate_clicked')
 }
 
+/** The ad's corner X opened the "support to hide ads" dialog. */
+export function trackSupportOpened(): void {
+  emit('support_opened', { source: 'ad' })
+}
+
+export function trackSupportDonateClicked(): void {
+  emit('support_donate_clicked', { source: 'ad' })
+}
+
+/** "I've supported, hide ads". An honour system: nothing is checked. */
+export function trackAdsHidden(): void {
+  emit('ads_hidden')
+}
+
+export type FeedbackSource = 'link' | 'export'
+
+export function trackFeedbackOpened(source: FeedbackSource): void {
+  emit('feedback_opened', { source })
+}
+
+/** Only that an answer was sent and from where. Never its text or the email. */
+export function trackFeedbackSent(source: FeedbackSource): void {
+  emit('feedback_sent', { source })
+}
+
 export function trackExportFailed(format: string, reason: ExportFailReason): void {
   emit('export_failed', { format, reason })
 }
@@ -508,12 +533,12 @@ export function trackSavedNoticeShown(): void {
   emit('saved_notice_shown', visitOnly())
 }
 
-export type CreatorSource = 'export' | 'footer' | 'ad' | 'direct'
+export type CreatorSource = 'export' | 'footer' | 'direct'
 export type CreatorPlan = 'monthly' | 'yearly'
 
 /** Unknown values become `direct`, so a query string cannot add a new property. */
 export function creatorSource(value: string | null | undefined): CreatorSource {
-  return value === 'export' || value === 'footer' || value === 'ad' || value === 'direct' ? value : 'direct'
+  return value === 'export' || value === 'footer' || value === 'direct' ? value : 'direct'
 }
 
 export function trackCreatorView(source: string): void {

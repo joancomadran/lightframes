@@ -18,6 +18,7 @@ import { CreatorHint } from './components/CreatorHint'
 import { PostExportInstall } from './components/PostExportInstall'
 import { SavedNotice } from './components/SavedNotice'
 import { DonateButton } from './components/DonateButton'
+import { FeedbackDialog, FeedbackLink } from './components/FeedbackDialog'
 import { GithubStar } from './components/GithubStar'
 import type { HealTool } from './components/HealOverlay'
 import type { RefineTool } from './components/RefineOverlay'
@@ -37,6 +38,7 @@ import { PresetsPanel } from './components/PresetsPanel'
 import { PreviewCanvas, type PreviewApi } from './components/PreviewCanvas'
 import { ShortcutsDialog } from './components/ShortcutsDialog'
 import { StarNudge } from './components/StarNudge'
+import { SupportDialog } from './components/SupportDialog'
 import { UpdateBanner } from './components/UpdateBanner'
 import { APP_VERSION } from './lib/appUpdate'
 import { Toast } from './components/Toast'
@@ -1029,6 +1031,7 @@ export default function App() {
                   <div className="sheet-extras__links">
                     <GithubStar />
                     <DonateButton />
+                    <FeedbackLink />
                   </div>
                 </div>
               )}
@@ -1039,6 +1042,7 @@ export default function App() {
             <div className="sidebar__github">
               <GithubStar />
               <DonateButton compact />
+              <FeedbackLink />
             </div>
             {/* Phones show it in the toolbar's More menu instead. */}
             <p className="sidebar__version">{copy.update.current(APP_VERSION)}</p>
@@ -1121,6 +1125,8 @@ export default function App() {
       <Toast toast={session.toast} onDismiss={session.dismissToast} />
       <UpdateBanner onBeforeReload={session.flushSession} />
       <StarNudge />
+      <FeedbackDialog />
+      <SupportDialog />
     </div>
   )
 }
