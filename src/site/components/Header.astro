@@ -1,5 +1,6 @@
 ---
 import { pagePath } from '../content'
+import { creatorPath } from '../creator'
 import { editorPath, href, sectionAlternates, ui, type Lang } from '../i18n'
 import Logo from './Logo.astro'
 import StarLink from './StarLink.astro'
@@ -15,11 +16,13 @@ const other: Lang = lang === 'en' ? 'es' : 'en'
 // Pages without a translation send the switch to the other language's home
 const switchTo = alternates[other] ?? sectionAlternates('home')[other]
 const current = Astro.url.pathname.replace(/\.html$/, '')
-const nav = [
+const nav: { label: string; path: string; query?: string; cta?: string }[] = [
   { label: t.nav.tools, path: href('tools', lang) },
   { label: t.nav.blog, path: href('blog', lang) },
   { label: t.nav.faq, path: href('faq', lang) },
   { label: t.nav.about, path: await pagePath('about', lang) },
+  // The click is counted by the footer's data-creator-cta listener.
+  { label: t.nav.creator, path: creatorPath[lang], query: '?source=header', cta: 'header' },
 ]
 ---
 
@@ -32,7 +35,11 @@ const nav = [
     <nav class="site-nav" aria-label={lang === 'es' ? 'Principal' : 'Main'}>
       {
         nav.map((item) => (
-          <a href={item.path} aria-current={current.startsWith(item.path) ? 'page' : undefined}>
+          <a
+            href={`${item.path}${item.query ?? ''}`}
+            aria-current={current.startsWith(item.path) ? 'page' : undefined}
+            data-creator-cta={item.cta}
+          >
             {item.label}
           </a>
         ))

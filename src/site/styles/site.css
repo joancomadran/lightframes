@@ -225,6 +225,24 @@ a {
   white-space: nowrap;
 }
 
+/* Phones: tighter links so every item, Creator included, fits without scrolling. */
+@media (max-width: 480px) {
+  .site-nav {
+    gap: 0;
+  }
+
+  .site-nav a {
+    padding-inline: 8px;
+    font-size: 0.94rem;
+  }
+}
+
+@media (max-width: 374px) {
+  .site-nav a {
+    padding-inline: 6px;
+  }
+}
+
 .site-nav a:hover,
 .site-nav a[aria-current='page'] {
   color: var(--text);
@@ -313,7 +331,8 @@ a {
   color: var(--text);
 }
 
-@media (min-width: 820px) {
+/* One header row once the five links (Creator included) fit beside the actions; below, they get their own row. */
+@media (min-width: 900px) {
   .site-header__inner {
     grid-template-columns: auto 1fr auto;
     grid-template-areas: 'brand nav actions';
@@ -326,7 +345,9 @@ a {
   .site-nav a {
     padding: 8px 10px;
   }
+}
 
+@media (min-width: 820px) {
   .site-header__star {
     display: inline-flex;
   }

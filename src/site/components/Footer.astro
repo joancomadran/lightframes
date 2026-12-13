@@ -83,7 +83,7 @@ const year = new Date().getFullYear()
       const link = target.closest('a[data-creator-cta]')
       if (!link) return
       const source = link.getAttribute('data-creator-cta')
-      if (source === 'footer' || source === 'export' || source === 'filmstrip' || source === 'direct') trackCreatorCtaClick(source)
+      if (source) trackCreatorCtaClick(source)
     } catch {
       // The link still navigates.
     }

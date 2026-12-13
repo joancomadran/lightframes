@@ -190,3 +190,24 @@ test('on larger screens the start page leaves GitHub, coffee and feedback to the
   await expect(footer.getByRole('link', { name: 'Donate' })).toBeVisible()
   await expect(footer.getByRole('button', { name: "What's missing?" })).toBeVisible()
 })
+
+test('the site header links to Creator, and the page lists an ad-free editor', async ({ page }) => {
+  await page.goto('/es/blog')
+  const nav = page.getByRole('navigation', { name: 'Principal' })
+  const link = nav.getByRole('link', { name: 'Creator' })
+  await expect(link).toHaveAttribute('href', '/es/creator?source=header')
+  await link.click()
+  await expect(page).toHaveURL(/\/es\/creator(\.html)?\?source=header$/)
+  await expect(page.getByRole('navigation', { name: 'Principal' }).getByRole('link', { name: 'Creator' })).toHaveAttribute(
+    'aria-current',
+    'page',
+  )
+  await expect(page.getByRole('heading', { name: 'Editor sin anuncios, en todos tus dispositivos' })).toBeVisible()
+  await page.screenshot({ path: test.info().outputPath('creator-page.png'), fullPage: true })
+
+  await page.goto('/blog')
+  await expect(page.getByRole('navigation', { name: 'Main' }).getByRole('link', { name: 'Creator' })).toHaveAttribute(
+    'href',
+    '/creator?source=header',
+  )
+})
