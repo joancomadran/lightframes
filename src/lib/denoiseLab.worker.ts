@@ -1,0 +1,197 @@
+import * as ort from 'onnxruntime-web/webgpu'
+import {
+  LAB_MODELS,
+  LAB_PAD,
+  LAB_TILE,
+  labTileStarts,
+  type LabBackend,
+  type LabFile,
+  type LabModelId,
+  type LabReply,
+  type LabRequest,
+} from './denoiseLab'
+
+/*
+ * Denoise lab worker: downloads a model (verified, cached), runs it on 256 px tiles
+ * on WebGPU or the CPU (WASM), and stitches the middles of the tiles back together.
+ */
+
+ort.env.wasm.numThreads = 1
+
+const CACHE_NAME = 'lightframes-lab-models'
+
+function post(reply: LabReply, transfer: Transferable[] = []) {
+  ;(self as unknown as Worker).postMessage(reply, transfer)
+}
+
+async function sha256(bytes: ArrayBuffer): Promise<string> {
+  const digest = await crypto.subtle.digest('SHA-256', bytes)
+  return [...new Uint8Array(digest)].map((b) => b.toString(16).padStart(2, '0')).join('')
+}
+
+/** One file of a model: from Cache Storage when it verifies, else downloaded with progress and cached. */
+async function fetchVerified(
+  file: LabFile,
+  model: LabModelId,
+  onBytes: (loaded: number) => void,
+): Promise<Uint8Array> {
+  const cache = await caches.open(CACHE_NAME).catch(() => null)
+  const cached = await cache?.match(file.url)
+  if (cached) {
+    const bytes = await cached.arrayBuffer()
+    if ((await sha256(bytes)) === file.sha256) {
+      onBytes(bytes.byteLength)
+      return new Uint8Array(bytes)
+    }
+    await cache?.delete(file.url)
+  }
+  const response = await fetch(file.url)
+  if (!response.ok || !response.body) throw new Error(`${model}: download failed (${response.status})`)
+  const reader = response.body.getReader()
+  const chunks: Uint8Array[] = []
+  let loaded = 0
+  for (;;) {
+    const { done, value } = await reader.read()
+    if (done) break
+    chunks.push(value)
+    loaded += value.length
+    onBytes(loaded)
+  }
+  const bytes = new Uint8Array(loaded)
+  let offset = 0
+  for (const chunk of chunks) {
+    bytes.set(chunk, offset)
+    offset += chunk.length
+  }
+  if ((await sha256(bytes.buffer)) !== file.sha256) throw new Error(`${model}: the download is corrupted`)
+  await cache?.put(file.url, new Response(bytes.slice().buffer)).catch(() => {})
+  return bytes
+}
+
+const sessions = new Map<string, Promise<ort.InferenceSession>>()
+
+function getSession(model: LabModelId, backend: LabBackend): Promise<ort.InferenceSession> {
+  const key = `${model}:${backend}`
+  let session = sessions.get(key)
+  if (!session) {
+    session = (async () => {
+      const spec = LAB_MODELS[model]
+      const total = spec.model.bytes + (spec.data?.bytes ?? 0)
+      let graphBytes = 0
+      let dataBytes = 0
+      const report = () => post({ kind: 'progress', model, loaded: graphBytes + dataBytes, total })
+      const started = performance.now()
+      const [graph, data] = await Promise.all([
+        fetchVerified(spec.model, model, (n) => {
+          graphBytes = n
+          report()
+        }),
+        spec.data
+          ? fetchVerified(spec.data, model, (n) => {
+              dataBytes = n
+              report()
+            })
+          : Promise.resolve(null),
+      ])
+      const options: ort.InferenceSession.SessionOptions = { executionProviders: [backend] }
+      if (spec.data && data) options.externalData = [{ path: spec.data.path, data }]
+      const created = await ort.InferenceSession.create(graph, options)
+      post({ kind: 'ready', model, backend, loadMs: Math.round(performance.now() - started) })
+      return created
+    })().catch((err: unknown) => {
+      sessions.delete(key)
+      throw err
+    })
+    sessions.set(key, session)
+  }
+  return session
+}
+
+async function denoise(
+  id: number,
+  model: LabModelId,
+  backend: LabBackend,
+  rgba: Uint8ClampedArray,
+  width: number,
+  height: number,
+): Promise<{ data: Uint8ClampedArray<ArrayBuffer>; ms: number; tiles: number }> {
+  const spec = LAB_MODELS[model]
+  const session = await getSession(model, backend)
+  const out = new Uint8ClampedArray(rgba.length)
+  const xs = labTileStarts(width)
+  const ys = labTileStarts(height)
+  const total = xs.length * ys.length
+  const plane = LAB_TILE * LAB_TILE
+  const input = new Float32Array(3 * plane)
+  const started = performance.now()
+  let done = 0
+  for (const ty of ys) {
+    for (const tx of xs) {
+      // Tiles past a small image's edge repeat its last row or column.
+      for (let y = 0; y < LAB_TILE; y++) {
+        const sy = Math.min(height - 1, ty + y)
+        for (let x = 0; x < LAB_TILE; x++) {
+          const sx = Math.min(width - 1, tx + x)
+          const i = (sy * width + sx) * 4
+          const o = y * LAB_TILE + x
+          input[o] = rgba[i]! / 255
+          input[plane + o] = rgba[i + 1]! / 255
+          input[2 * plane + o] = rgba[i + 2]! / 255
+        }
+      }
+      const feeds = { [spec.input]: new ort.Tensor('float32', input, [1, 3, LAB_TILE, LAB_TILE]) }
+      const results = await session.run(feeds)
+      const result = results[spec.output]!
+      const values = (await result.getData()) as Float32Array
+      // Keep the tile's middle; at the image's own edges, keep the tile's edge too.
+      // Neighbours start TILE − 2·PAD apart, so the kept parts meet without a gap.
+      const x0 = tx === 0 ? 0 : LAB_PAD
+      const y0 = ty === 0 ? 0 : LAB_PAD
+      const x1 = (tx + LAB_TILE >= width ? width : tx + LAB_TILE - LAB_PAD) - tx
+      const y1 = (ty + LAB_TILE >= height ? height : ty + LAB_TILE - LAB_PAD) - ty
+      for (let y = y0; y < y1; y++) {
+        for (let x = x0; x < x1; x++) {
+          const o = y * LAB_TILE + x
+          const i = ((ty + y) * width + tx + x) * 4
+          out[i] = values[o]! * 255
+          out[i + 1] = values[plane + o]! * 255
+          out[i + 2] = values[2 * plane + o]! * 255
+          out[i + 3] = rgba[i + 3]!
+        }
+      }
+      result.dispose()
+      done += 1
+      post({ kind: 'step', id, done, total })
+    }
+  }
+  return { data: out, ms: Math.round(performance.now() - started), tiles: total }
+}
+
+self.onmessage = async (event: MessageEvent<LabRequest>) => {
+  const request = event.data
+  try {
+    if (request.kind === 'load') {
+      await getSession(request.model, request.backend)
+      return
+    }
+    const { data, ms, tiles } = await denoise(
+      request.id,
+      request.model,
+      request.backend,
+      request.rgba,
+      request.width,
+      request.height,
+    )
+    post(
+      { kind: 'result', id: request.id, model: request.model, backend: request.backend, data, ms, tiles },
+      [data.buffer],
+    )
+  } catch (err) {
+    post({
+      kind: 'error',
+      id: request.kind === 'run' ? request.id : null,
+      model: request.model,
+      message: err instanceof Error ? err.message : String(err),
+    })
+  }
+}
