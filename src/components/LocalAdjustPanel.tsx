@@ -80,6 +80,8 @@ function hueName(hue: number): string {
   return HUE_NAMES.find(([limit]) => hue < limit)?.[1] ?? 'Red'
 }
 
+type Translate = (text: string) => string
+
 const TYPES: { id: LocalAdjustmentType; label: string; key: string; hint: string }[] = [
   { id: 'radial', label: 'Radial', key: '⇧M', hint: 'Elliptical area: a face, a subject' },
   { id: 'linear', label: 'Linear', key: 'M', hint: 'Graduated filter: skies, foregrounds' },
@@ -94,17 +96,17 @@ const TYPE_LABEL: Record<LocalAdjustmentType, string> = {
   subject: 'Subject',
 }
 
-function summary(adj: LocalAdjustment): string {
+function summary(adj: LocalAdjustment, t: Translate): string {
   const parts: string[] = []
   const signed = (v: number, digits = 0) => `${v > 0 ? '+' : ''}${v.toFixed(digits)}`
-  if (adj.exposure !== 0) parts.push(`Exp ${signed(adj.exposure, 2)}`)
-  if (adj.contrast !== 0) parts.push(`Con ${signed(adj.contrast)}`)
-  if (adj.saturation !== 0) parts.push(`Sat ${signed(adj.saturation)}`)
-  if (adj.temperature !== 0) parts.push(`Temp ${signed(adj.temperature)}`)
-  if (adj.whiten > 0) parts.push(`Whiten ${Math.round(adj.whiten)}`)
-  if (adj.invert) parts.push('Inverted')
-  if (isRangeActive(adj.range)) parts.push('Range')
-  return parts.length > 0 ? parts.join(' · ') : 'No changes yet'
+  if (adj.exposure !== 0) parts.push(`${t('Exp')} ${signed(adj.exposure, 2)}`)
+  if (adj.contrast !== 0) parts.push(`${t('Con')} ${signed(adj.contrast)}`)
+  if (adj.saturation !== 0) parts.push(`${t('Sat')} ${signed(adj.saturation)}`)
+  if (adj.temperature !== 0) parts.push(`${t('Temp')} ${signed(adj.temperature)}`)
+  if (adj.whiten > 0) parts.push(`${t('Whiten')} ${Math.round(adj.whiten)}`)
+  if (adj.invert) parts.push(t('Inverted'))
+  if (isRangeActive(adj.range)) parts.push(t('Range'))
+  return parts.length > 0 ? parts.join(' · ') : t('No changes yet')
 }
 
 function MaskIcon({ type }: { type: LocalAdjustmentType }) {
@@ -128,7 +130,7 @@ export function LocalAdjustPanel({
   onBegin,
   onCommit,
 }: LocalAdjustPanelProps) {
-  const { copy } = useEditorLang()
+  const { copy, t } = useEditorLang()
   const items = edits.localAdjustments
   // updateLocal opens the history step; a reset closes it once state has landed.
   const commitSoon = () => window.setTimeout(() => onCommit?.(), 0)
@@ -140,7 +142,7 @@ export function LocalAdjustPanel({
   const names = new Map<string, string>()
   for (const adj of items) {
     typeCounts[adj.type] += 1
-    names.set(adj.id, adj.name ?? `${TYPE_LABEL[adj.type]} ${typeCounts[adj.type]}`)
+    names.set(adj.id, adj.name ? t(adj.name) : `${t(TYPE_LABEL[adj.type])} ${typeCounts[adj.type]}`)
   }
   const selectedAdj = items.find((adj) => adj.id === selectedId) ?? null
 
@@ -156,10 +158,10 @@ export function LocalAdjustPanel({
           if (type.id === 'subject') preloadModel('segment')
           onAdd(type.id)
         }}
-        title={`${type.hint} (${type.key})`}
+        title={`${t(type.hint)} (${type.key})`}
       >
         <MaskIcon type={type.id} />
-        <span>+ {type.label}</span>
+        <span>+ {t(type.label)}</span>
       </button>
     ))}
     <button
@@ -167,10 +169,12 @@ export function LocalAdjustPanel({
       className="mask-add__btn"
       disabled={disabled}
       onClick={onAddTeeth}
-      title="Brush set up to whiten teeth: only light, yellowish pixels change, so lips and skin stay as they are"
+      title={t(
+        'Brush set up to whiten teeth: only light, yellowish pixels change, so lips and skin stay as they are',
+      )}
     >
       <span className="mask-card__icon mask-card__icon--teeth" aria-hidden="true" />
-      <span>+ Teeth</span>
+      <span>+ {t('Teeth')}</span>
     </button>
     <button
       type="button"
@@ -180,10 +184,10 @@ export function LocalAdjustPanel({
         preloadModel('segment')
         onAddBackground()
       }}
-      title="Everything except the main subject (AI, on your device)"
+      title={t('Everything except the main subject (AI, on your device)')}
     >
       <span className="mask-card__icon mask-card__icon--background" aria-hidden="true" />
-      <span>+ Background</span>
+      <span>+ {t('Background')}</span>
     </button>
     </>
   )
@@ -198,7 +202,7 @@ export function LocalAdjustPanel({
       {adj.type === 'brush' && (
         <Section id="brush" label={tabs.brush}>
         <div className="brush-tools">
-          <div className="segmented" role="group" aria-label="Brush mode">
+          <div className="segmented" role="group" aria-label={t('Brush mode')}>
             <button
               type="button"
               className={!brush.erase ? 'segmented__btn segmented__btn--active' : 'segmented__btn'}
@@ -206,7 +210,7 @@ export function LocalAdjustPanel({
               disabled={disabled}
               onClick={() => onBrushChange({ ...brush, erase: false })}
             >
-              Paint
+              {t('Paint')}
             </button>
             <button
               type="button"
@@ -214,13 +218,13 @@ export function LocalAdjustPanel({
               aria-pressed={brush.erase}
               disabled={disabled}
               onClick={() => onBrushChange({ ...brush, erase: true })}
-              title="Or hold Alt while painting"
+              title={t('Or hold Alt while painting')}
             >
-              Erase
+              {t('Erase')}
             </button>
           </div>
           <Slider
-            label="Size"
+            label={t('Size')}
             value={brush.size * 100}
             min={0.5}
             max={25}
@@ -230,7 +234,7 @@ export function LocalAdjustPanel({
             onChange={(v) => onBrushChange({ ...brush, size: v / 100 })}
           />
           <Slider
-            label="Feather"
+            label={t('Feather')}
             value={brush.feather * 100}
             min={0}
             max={100}
@@ -240,7 +244,7 @@ export function LocalAdjustPanel({
             onChange={(v) => onBrushChange({ ...brush, feather: v / 100 })}
           />
           <Slider
-            label="Flow"
+            label={t('Flow')}
             value={brush.flow * 100}
             min={5}
             max={100}
@@ -250,7 +254,7 @@ export function LocalAdjustPanel({
             onChange={(v) => onBrushChange({ ...brush, flow: v / 100 })}
           />
           {adj.strokes.length === 0 && (
-            <p className="field-hint">Paint on the image to build the mask.</p>
+            <p className="field-hint">{t('Paint on the image to build the mask.')}</p>
           )}
         </div>
         </Section>
@@ -264,7 +268,7 @@ export function LocalAdjustPanel({
       {ADJUST_SLIDERS.map((slider) => (
         <Slider
           key={slider.key}
-          label={slider.label}
+          label={t(slider.label)}
           value={adj[slider.key]}
           min={slider.min}
           max={slider.max}
@@ -282,7 +286,7 @@ export function LocalAdjustPanel({
       ))}
       {adj.type === 'radial' && (
         <Slider
-          label="Feather"
+          label={t('Feather')}
           value={adj.feather * 100}
           min={0}
           max={100}
@@ -325,7 +329,7 @@ export function LocalAdjustPanel({
               commitSoon()
             }}
           />
-          <span>Invert mask</span>
+          <span>{t('Invert mask')}</span>
         </label>
         {adj.type === 'brush' && adj.strokes.length > 0 && (
           <button
@@ -337,7 +341,7 @@ export function LocalAdjustPanel({
               commitSoon()
             }}
           >
-            Clear strokes
+            {t('Clear strokes')}
           </button>
         )}
       </div>
@@ -350,8 +354,11 @@ export function LocalAdjustPanel({
     {hasSubject && (segment.phase === 'downloading' || segment.phase === 'working') && (
       <p className="field-hint heal-status" role="status">
         {segment.phase === 'downloading'
-          ? `Downloading the subject model (45 MB, once)… ${Math.round(segment.progress * 100)}%`
-          : 'Finding the subject…'}
+          ? t('Downloading the subject model (45 MB, once)… {pct}%').replace(
+              '{pct}',
+              String(Math.round(segment.progress * 100)),
+            )
+          : t('Finding the subject…')}
       </p>
     )}
     </>
@@ -364,9 +371,9 @@ export function LocalAdjustPanel({
       disabled={disabled}
       onClick={onToggleOverlay}
       aria-pressed={showOverlay}
-      title="Tint the selected mask in red (O)"
+      title={t('Tint the selected mask in red (O)')}
     >
-      Show mask
+      {t('Show mask')}
     </button>
   )
 
@@ -396,7 +403,7 @@ export function LocalAdjustPanel({
               })}
             </div>
           )}
-          <div className="mask-add" role="group" aria-label="Add mask">
+          <div className="mask-add" role="group" aria-label={t('Add mask')}>
             {addButtons}
           </div>
         </div>
@@ -414,8 +421,8 @@ export function LocalAdjustPanel({
                 className="btn btn--ghost btn--sm btn--icon"
                 disabled={disabled}
                 onClick={() => onRemove(selectedAdj.id)}
-                title="Delete mask"
-                aria-label={`Delete ${names.get(selectedAdj.id)}`}
+                title={t('Delete mask')}
+                aria-label={t('Delete {name}').replace('{name}', names.get(selectedAdj.id) ?? '')}
               >
                 ×
               </button>
@@ -425,8 +432,10 @@ export function LocalAdjustPanel({
         ) : (
           <p className="field-hint">
             {items.length === 0
-              ? 'Add a mask, then use its sliders to change only that area. Masks can be inverted to affect everything else.'
-              : 'Pick a mask above to change it.'}
+              ? t(
+                  'Add a mask, then use its sliders to change only that area. Masks can be inverted to affect everything else.',
+                )
+              : t('Pick a mask above to change it.')}
           </p>
         )}
       </section>
@@ -440,7 +449,7 @@ export function LocalAdjustPanel({
         {items.length > 0 && showMaskButton}
       </div>
 
-      <div className="mask-add" role="group" aria-label="Add mask">
+      <div className="mask-add" role="group" aria-label={t('Add mask')}>
         {addButtons}
       </div>
 
@@ -448,12 +457,14 @@ export function LocalAdjustPanel({
 
       {items.length === 0 ? (
         <p className="field-hint">
-          Add a mask, then use its sliders to change only that area. Masks can be inverted to affect everything else.
+          {t(
+            'Add a mask, then use its sliders to change only that area. Masks can be inverted to affect everything else.',
+          )}
         </p>
       ) : (
         <ul className="mask-list">
           {items.map((adj) => {
-            const name = names.get(adj.id) ?? TYPE_LABEL[adj.type]
+            const name = names.get(adj.id) ?? t(TYPE_LABEL[adj.type])
             const selected = adj.id === selectedId
             return (
               <li key={adj.id} className={selected ? 'mask-card mask-card--selected' : 'mask-card'}>
@@ -467,15 +478,15 @@ export function LocalAdjustPanel({
                   >
                     <MaskIcon type={adj.type} />
                     <span className="mask-card__name">{name}</span>
-                    {!selected && <span className="mask-card__summary">{summary(adj)}</span>}
+                    {!selected && <span className="mask-card__summary">{summary(adj, t)}</span>}
                   </button>
                   <button
                     type="button"
                     className="btn btn--ghost btn--sm btn--icon"
                     disabled={disabled}
                     onClick={() => onRemove(adj.id)}
-                    title="Delete mask"
-                    aria-label={`Delete ${name}`}
+                    title={t('Delete mask')}
+                    aria-label={t('Delete {name}').replace('{name}', name)}
                   >
                     ×
                   </button>
@@ -490,8 +501,9 @@ export function LocalAdjustPanel({
 
       {items.length > 0 && (
         <p className="field-hint">
-          Radial: drag the pin to move, side handles to resize. Linear: drag either end; full effect starts at the
-          solid dot.
+          {t(
+            'Radial: drag the pin to move, side handles to resize. Linear: drag either end; full effect starts at the solid dot.',
+          )}
         </p>
       )}
     </section>
@@ -508,6 +520,7 @@ type RangeControlsProps = {
 
 /** Luminance and colour range: narrows any mask to some tones or one colour. */
 function RangeControls({ range, disabled, onChange, onBegin, onCommit }: RangeControlsProps) {
+  const { t } = useEditorLang()
   const current = range ?? DEFAULT_MASK_RANGE
   const active = isRangeActive(range)
   const set = (patch: Partial<MaskRange>, commit = false) => onChange({ ...current, ...patch }, commit)
@@ -515,7 +528,7 @@ function RangeControls({ range, disabled, onChange, onBegin, onCommit }: RangeCo
   return (
     <div className="mask-range">
       <div className="adjust-group__header">
-        <h4 className="mask-range__title">Refine by range</h4>
+        <h4 className="mask-range__title">{t('Refine by range')}</h4>
         {active && (
           <button
             type="button"
@@ -523,12 +536,12 @@ function RangeControls({ range, disabled, onChange, onBegin, onCommit }: RangeCo
             disabled={disabled}
             onClick={() => set({ ...DEFAULT_MASK_RANGE }, true)}
           >
-            Reset
+            {t('Reset')}
           </button>
         )}
       </div>
       <Slider
-        label="Darkest"
+        label={t('Darkest')}
         value={current.lumMin}
         min={0}
         max={100}
@@ -541,7 +554,7 @@ function RangeControls({ range, disabled, onChange, onBegin, onCommit }: RangeCo
         onCommit={onCommit}
       />
       <Slider
-        label="Brightest"
+        label={t('Brightest')}
         value={current.lumMax}
         min={0}
         max={100}
@@ -560,25 +573,25 @@ function RangeControls({ range, disabled, onChange, onBegin, onCommit }: RangeCo
           disabled={disabled}
           onChange={(e) => set({ hue: e.target.checked ? 220 : null }, true)}
         />
-        <span>Only one colour</span>
+        <span>{t('Only one colour')}</span>
       </label>
       {current.hue !== null && (
         <>
           <Slider
-            label="Colour"
+            label={t('Colour')}
             value={current.hue}
             min={0}
             max={359}
             step={1}
             track={HUE_TRACK}
             disabled={disabled}
-            format={(v) => hueName(v)}
+            format={(v) => t(hueName(v))}
             onChange={(v, opts) => set({ hue: v }, opts?.commit)}
             onBegin={onBegin}
             onCommit={onCommit}
           />
           <Slider
-            label="Colour range"
+            label={t('Colour range')}
             value={current.hueWidth}
             min={0}
             max={100}
@@ -593,7 +606,7 @@ function RangeControls({ range, disabled, onChange, onBegin, onCommit }: RangeCo
       )}
       {active && (
         <Slider
-          label="Smoothness"
+          label={t('Smoothness')}
           value={current.smoothness}
           min={0}
           max={100}

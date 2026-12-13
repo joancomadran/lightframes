@@ -56,7 +56,7 @@ export function GeometryPanel({
   onBegin,
   onCommit,
 }: GeometryPanelProps) {
-  const { copy } = useEditorLang()
+  const { copy, t } = useEditorLang()
   const g = copy.geometry
   const lens = edits.lens ?? createDefaultLens()
   const transform = edits.transform ?? createDefaultTransform()
@@ -130,7 +130,7 @@ export function GeometryPanel({
             onClick={onAutoChromaticAberration}
             title={g.chromaticAutoTitle}
           >
-            {caBusy ? g.working : 'Auto'}
+            {caBusy ? g.working : t('Auto')}
           </button>
         </div>
         {lensSlider('caRed', g.caRed)}
@@ -141,9 +141,9 @@ export function GeometryPanel({
       <Section id="upright" label={tabs.upright} dot={transform.upright !== 'off'}>
       <div className="adjust-group">
         <div className="adjust-group__header">
-          <h3 className="adjust-group__title">Upright</h3>
+          <h3 className="adjust-group__title">{tabs.upright}</h3>
         </div>
-        <div className="segmented segmented--grid geometry__upright" role="group" aria-label="Upright">
+        <div className="segmented segmented--grid geometry__upright" role="group" aria-label={tabs.upright}>
           {UPRIGHT_MODES.map((mode) => {
             const active = transform.upright === mode
             return (

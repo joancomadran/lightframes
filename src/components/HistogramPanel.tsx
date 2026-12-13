@@ -18,7 +18,7 @@ export function HistogramPanel({
   onToggleClipping,
   onHide,
 }: HistogramPanelProps) {
-  const { copy } = useEditorLang()
+  const { copy, t } = useEditorLang()
   const canvasRef = useRef<HTMLCanvasElement>(null)
 
   useEffect(() => {
@@ -41,17 +41,17 @@ export function HistogramPanel({
     >
       <div className="histogram-frame">
         {onHide && (
-          <button type="button" className="histogram-hide" onClick={onHide} aria-label="Hide histogram" title="Hide histogram">
+          <button type="button" className="histogram-hide" onClick={onHide} aria-label={t('Hide histogram')} title={t('Hide histogram')}>
             <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.25" strokeLinecap="round" aria-hidden="true">
               <path d="M18 6 6 18M6 6l12 12" />
             </svg>
           </button>
         )}
         <canvas ref={canvasRef} className="histogram-canvas" aria-hidden="true" />
-        <span className="histogram-stat histogram-stat--shadows" title="Pixels clipped to black">
+        <span className="histogram-stat histogram-stat--shadows" title={t('Pixels clipped to black')}>
           ◀ {shadowPct}%
         </span>
-        <span className="histogram-stat histogram-stat--highlights" title="Pixels clipped to white">
+        <span className="histogram-stat histogram-stat--highlights" title={t('Pixels clipped to white')}>
           {hiPct}% ▶
         </span>
         <button
@@ -63,12 +63,13 @@ export function HistogramPanel({
           aria-pressed={showClipping}
           aria-describedby="histogram-clip-tip"
         >
-          Clipping
+          {t('Clipping')}
         </button>
         <span id="histogram-clip-tip" role="tooltip" className="histogram-clip__tip">
-          Highlights the parts of the photo that have lost detail: <strong className="histogram-clip__hi">red</strong>{' '}
-          for highlights blown to pure white, <strong className="histogram-clip__lo">blue</strong> for shadows
-          crushed to pure black. <kbd>J</kbd> toggles it.
+          {t('Highlights the parts of the photo that have lost detail:')}{' '}
+          <strong className="histogram-clip__hi">{t('red')}</strong> {t('for highlights blown to pure white,')}{' '}
+          <strong className="histogram-clip__lo">{t('blue')}</strong> {t('for shadows crushed to pure black.')}{' '}
+          <kbd>J</kbd> {t('toggles it.')}
         </span>
       </div>
     </section>

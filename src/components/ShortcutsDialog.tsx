@@ -1,4 +1,5 @@
 import { useEffect } from 'react'
+import { useEditorLang } from '../hooks/useEditorLang'
 
 type ShortcutsDialogProps = {
   open: boolean
@@ -63,6 +64,7 @@ const SECTIONS: { title: string; items: [string, string][] }[] = [
 ]
 
 export function ShortcutsDialog({ open, onClose }: ShortcutsDialogProps) {
+  const { t } = useEditorLang()
   useEffect(() => {
     if (!open) return
     const onKey = (e: KeyboardEvent) => {
@@ -74,26 +76,26 @@ export function ShortcutsDialog({ open, onClose }: ShortcutsDialogProps) {
 
   if (!open) return null
   return (
-    <div className="modal" role="dialog" aria-modal="true" aria-label="Keyboard shortcuts">
-      <button type="button" className="modal__backdrop" aria-label="Close" onClick={onClose} />
+    <div className="modal" role="dialog" aria-modal="true" aria-label={t('Keyboard shortcuts')}>
+      <button type="button" className="modal__backdrop" aria-label={t('Close')} onClick={onClose} />
       <div className="modal__card modal__card--wide">
         <div className="panel__header">
-          <h2 className="panel__title">Keyboard shortcuts</h2>
+          <h2 className="panel__title">{t('Keyboard shortcuts')}</h2>
           <button type="button" className="btn btn--ghost btn--sm" onClick={onClose}>
-            Close
+            {t('Close')}
           </button>
         </div>
         <div className="shortcuts">
           {SECTIONS.map((section) => (
             <section key={section.title} className="shortcuts__section">
-              <h3 className="adjust-group__title">{section.title}</h3>
+              <h3 className="adjust-group__title">{t(section.title)}</h3>
               <dl className="shortcuts__list">
                 {section.items.map(([keys, label]) => (
                   <div key={keys} className="shortcuts__row">
                     <dt>
-                      <kbd>{keys}</kbd>
+                      <kbd>{t(keys)}</kbd>
                     </dt>
-                    <dd>{label}</dd>
+                    <dd>{t(label)}</dd>
                   </div>
                 ))}
               </dl>

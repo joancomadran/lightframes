@@ -224,7 +224,7 @@ export function PreviewCanvas({
   onOpenSample,
   rawIntent = false,
 }: PreviewCanvasProps) {
-  const { copy } = useEditorLang()
+  const { copy, t } = useEditorLang()
   const coarsePointer = useMediaQuery(COARSE_QUERY)
   const phone = useMediaQuery(PHONE_QUERY)
   const rootRef = useRef<HTMLDivElement>(null)
@@ -1067,7 +1067,7 @@ export function PreviewCanvas({
                 ? 'preview__canvas preview__canvas--cutout'
                 : 'preview__canvas'
             }
-            aria-label={name ?? 'Preview'}
+            aria-label={name ?? t('Preview')}
             style={
               holdingBefore
                 ? { opacity: 0 }
@@ -1140,14 +1140,14 @@ export function PreviewCanvas({
         )}
       </div>
 
-      <div className="preview__controls" role="toolbar" aria-label="View and rotate">
+      <div className="preview__controls" role="toolbar" aria-label={t('View and rotate')}>
         <button
           type="button"
           className="btn btn--ghost btn--sm btn--icon preview__ctl--secondary"
           disabled={!onRotate}
           onClick={() => onRotate?.(stepRotate(edits.rotate ?? 0, -90))}
-          title="Rotate left"
-          aria-label="Rotate left"
+          title={t('Rotate left')}
+          aria-label={t('Rotate left')}
         >
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true">
             <path
@@ -1170,8 +1170,8 @@ export function PreviewCanvas({
           className="btn btn--ghost btn--sm btn--icon preview__ctl--secondary"
           disabled={!onRotate}
           onClick={() => onRotate?.(stepRotate(edits.rotate ?? 0, 90))}
-          title="Rotate right"
-          aria-label="Rotate right"
+          title={t('Rotate right')}
+          aria-label={t('Rotate right')}
         >
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true">
             <path
@@ -1194,7 +1194,7 @@ export function PreviewCanvas({
           type="button"
           className="btn btn--ghost btn--sm preview__ctl--secondary"
           onClick={() => zoomBy(1 / ZOOM_STEP)}
-          aria-label="Zoom out"
+          aria-label={t('Zoom out')}
         >
           −
         </button>
@@ -1202,7 +1202,7 @@ export function PreviewCanvas({
           type="button"
           className="btn btn--ghost btn--sm preview__zoom-label"
           onClick={resetView}
-          title="Fit to view"
+          title={t('Fit to view')}
         >
           {zoomPercent}%
         </button>
@@ -1210,7 +1210,7 @@ export function PreviewCanvas({
           type="button"
           className="btn btn--ghost btn--sm preview__ctl--secondary"
           onClick={() => zoomBy(ZOOM_STEP)}
-          aria-label="Zoom in"
+          aria-label={t('Zoom in')}
         >
           +
         </button>
@@ -1218,9 +1218,9 @@ export function PreviewCanvas({
           type="button"
           className="btn btn--ghost btn--sm preview__ctl--secondary"
           onClick={resetView}
-          title="Fit entire image"
+          title={t('Fit entire image')}
         >
-          Fit
+          {t('Fit')}
         </button>
         <span className="preview__controls-sep" aria-hidden="true" />
         <button
@@ -1228,8 +1228,8 @@ export function PreviewCanvas({
           className={splitActive ? 'btn btn--ghost btn--sm btn--icon btn--on' : 'btn btn--ghost btn--sm btn--icon'}
           onClick={onToggleSplit}
           disabled={!onToggleSplit || cropActive}
-          title="Before / after split (Y)"
-          aria-label="Before / after split"
+          title={t('Before / after split (Y)')}
+          aria-label={t('Before / after split')}
           aria-pressed={splitActive}
         >
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true">
@@ -1242,8 +1242,8 @@ export function PreviewCanvas({
           type="button"
           className="btn btn--ghost btn--sm btn--icon"
           onClick={toggleBackground}
-          title={`Background: ${background} (B)`}
-          aria-label={`Switch to ${background === 'black' ? 'white' : 'black'} background`}
+          title={t('Background: {color} (B)').replace('{color}', background === 'black' ? t('black') : t('white'))}
+          aria-label={background === 'black' ? t('Switch to white background') : t('Switch to black background')}
         >
           <span
             className={`preview__bg-swatch preview__bg-swatch--${background}`}
@@ -1255,8 +1255,8 @@ export function PreviewCanvas({
             type="button"
             className="btn btn--ghost btn--sm btn--icon"
             onClick={toggleFullscreen}
-            title={fullscreen ? 'Exit full screen (F / Esc)' : 'Full screen (F)'}
-            aria-label={fullscreen ? 'Exit full screen' : 'Full screen'}
+            title={fullscreen ? t('Exit full screen (F / Esc)') : t('Full screen (F)')}
+            aria-label={fullscreen ? t('Exit full screen') : t('Full screen')}
             aria-pressed={fullscreen}
           >
             {fullscreen ? (

@@ -1,4 +1,5 @@
 import { useState, type CSSProperties, type KeyboardEvent } from 'react'
+import { useEditorLang } from '../hooks/useEditorLang'
 
 type SliderProps = {
   label: string
@@ -44,6 +45,7 @@ export function Slider({
   onBegin,
   onCommit,
 }: SliderProps) {
+  const { t } = useEditorLang()
   /** Text being typed into the value, or null when not editing. */
   const [draft, setDraft] = useState<string | null>(null)
   const canReset = defaultValue !== undefined && !disabled && value !== defaultValue
@@ -93,7 +95,7 @@ export function Slider({
         step={step}
         value={value}
         disabled={disabled}
-        title={defaultValue !== undefined ? 'Double-click to reset' : undefined}
+        title={defaultValue !== undefined ? t('Double-click to reset') : undefined}
         style={track ? ({ '--track': track } as CSSProperties) : undefined}
         onPointerDown={() => onBegin?.()}
         onPointerUp={() => onCommit?.()}
@@ -118,7 +120,7 @@ export function Slider({
           type="button"
           className="cslider__value"
           disabled={disabled}
-          title="Click to type a value"
+          title={t('Click to type a value')}
           onClick={(e) => {
             // A click inside the label would otherwise also go to the range input.
             e.preventDefault()

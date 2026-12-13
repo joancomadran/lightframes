@@ -31,7 +31,7 @@ const HINTS: Record<LiquifyMode, string> = {
 }
 
 export function LiquifyPanel({ strokeCount, disabled, tool, onToolChange, onClear, onSizePreview }: LiquifyPanelProps) {
-  const { copy } = useEditorLang()
+  const { copy, t } = useEditorLang()
   const change = (patch: Partial<LiquifyTool>) => onToolChange({ ...tool, ...patch })
 
   return (
@@ -40,13 +40,13 @@ export function LiquifyPanel({ strokeCount, disabled, tool, onToolChange, onClea
         <h3 className="adjust-group__title">{copy.panels.liquify}</h3>
         {strokeCount > 0 && (
           <button type="button" className="btn btn--ghost btn--sm" disabled={disabled} onClick={onClear}>
-            Reset all
+            {t('Reset all')}
           </button>
         )}
       </div>
 
       <div className="brush-tools">
-        <div className="segmented" role="group" aria-label="Liquify brush">
+        <div className="segmented" role="group" aria-label={t('Liquify brush')}>
           {MODES.map((mode) => {
             const active = tool.mode === mode.id || (mode.id === 'twirl' && tool.mode === 'twirlLeft')
             return (
@@ -56,16 +56,16 @@ export function LiquifyPanel({ strokeCount, disabled, tool, onToolChange, onClea
                 className={active ? 'segmented__btn segmented__btn--active' : 'segmented__btn'}
                 aria-pressed={active}
                 disabled={disabled}
-                title={mode.hint}
+                title={t(mode.hint)}
                 onClick={() => change({ mode: mode.id })}
               >
-                {mode.label}
+                {t(mode.label)}
               </button>
             )
           })}
         </div>
         <Slider
-          label="Size"
+          label={t('Size')}
           value={tool.size * 100}
           min={1}
           max={40}
@@ -79,7 +79,7 @@ export function LiquifyPanel({ strokeCount, disabled, tool, onToolChange, onClea
           }}
         />
         <Slider
-          label="Strength"
+          label={t('Strength')}
           value={tool.strength * 100}
           min={5}
           max={100}
@@ -91,11 +91,14 @@ export function LiquifyPanel({ strokeCount, disabled, tool, onToolChange, onClea
         />
       </div>
 
-      <p className="field-hint">{HINTS[tool.mode]}</p>
+      <p className="field-hint">{t(HINTS[tool.mode])}</p>
       <p className="field-hint">
         {strokeCount === 0
-          ? 'A big, soft brush gives the most natural result. Each stroke is one undo step.'
-          : `${strokeCount} stroke${strokeCount === 1 ? '' : 's'}. Undo removes the last one; Reset all brings back the original shape.`}
+          ? t('A big, soft brush gives the most natural result. Each stroke is one undo step.')
+          : t('{strokes}. Undo removes the last one; Reset all brings back the original shape.').replace(
+              '{strokes}',
+              strokeCount === 1 ? t('1 stroke') : t('{n} strokes').replace('{n}', String(strokeCount)),
+            )}
       </p>
     </section>
   )

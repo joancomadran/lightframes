@@ -31,11 +31,14 @@ const MODES: { id: HealMode; label: string; hint: string }[] = [
   { id: 'remove', label: 'Remove', hint: 'AI fill, best for objects. Runs on your device' },
 ]
 
-function statusText(status: AiStatus): string | null {
+function statusText(status: AiStatus, t: (text: string) => string): string | null {
   if (status.phase === 'downloading') {
-    return `Downloading the removal model (28 MB, once)… ${Math.round(status.progress * 100)}%`
+    return t('Downloading the removal model (28 MB, once)… {pct}%').replace(
+      '{pct}',
+      String(Math.round(status.progress * 100)),
+    )
   }
-  if (status.phase === 'working') return 'Removing…'
+  if (status.phase === 'working') return t('Removing…')
   return null
 }
 
@@ -56,10 +59,10 @@ export function HealPanel({
   onBegin,
   onCommit,
 }: HealPanelProps) {
-  const { copy } = useEditorLang()
+  const { copy, t } = useEditorLang()
   const selected = spots.find((s) => s.id === selectedId) ?? null
   const inpaint = useSyncExternalStore(subscribeAi, () => getAiStatus('inpaint'))
-  const inpaintText = statusText(inpaint)
+  const inpaintText = statusText(inpaint, t)
   // The sliders show (and edit) the selected spot; new spots use the same settings.
   const shown = selected ?? tool
   // onUpdate opens the history step; a reset closes it once state has landed.
@@ -119,19 +122,19 @@ export function HealPanel({
               disabled={disabled}
               onClick={onToggleOutlines}
               aria-pressed={showOutlines}
-              title="Show or hide the spot outlines to judge the result (H)"
+              title={t('Show or hide the spot outlines to judge the result (H)')}
             >
-              Show spots
+              {t('Show spots')}
             </button>
             <button type="button" className="btn btn--ghost btn--sm" disabled={disabled} onClick={onClear}>
-              Clear all
+              {t('Clear all')}
             </button>
           </div>
         )}
       </div>
 
       <div className="brush-tools">
-        <div className="segmented" role="group" aria-label="Spot mode">
+        <div className="segmented" role="group" aria-label={t('Spot mode')}>
           {MODES.map((mode) => (
             <button
               key={mode.id}
@@ -139,15 +142,15 @@ export function HealPanel({
               className={shown.mode === mode.id ? 'segmented__btn segmented__btn--active' : 'segmented__btn'}
               aria-pressed={shown.mode === mode.id}
               disabled={disabled}
-              title={mode.hint}
+              title={t(mode.hint)}
               onClick={() => change({ mode: mode.id }, { commit: true })}
             >
-              {mode.label}
+              {t(mode.label)}
             </button>
           ))}
         </div>
         <Slider
-          label="Size"
+          label={t('Size')}
           value={shown.size * 100}
           min={0.2}
           max={10}
@@ -163,7 +166,7 @@ export function HealPanel({
           onCommit={onCommit}
         />
         <Slider
-          label="Feather"
+          label={t('Feather')}
           value={shown.feather * 100}
           min={0}
           max={100}
@@ -179,7 +182,7 @@ export function HealPanel({
           onCommit={onCommit}
         />
         <Slider
-          label="Opacity"
+          label={t('Opacity')}
           value={shown.opacity * 100}
           min={5}
           max={100}
@@ -206,9 +209,9 @@ export function HealPanel({
               className="btn btn--sm"
               disabled={disabled}
               onClick={() => onNewSource(selected.id)}
-              title="Try another place to copy from (/)"
+              title={t('Try another place to copy from (/)')}
             >
-              New source
+              {t('New source')}
             </button>
           )}
           <button
@@ -216,9 +219,9 @@ export function HealPanel({
             className="link-btn"
             disabled={disabled}
             onClick={() => onRemove(selected.id)}
-            title="Delete spot (Delete)"
+            title={t('Delete spot (Delete)')}
           >
-            Delete spot
+            {t('Delete spot')}
           </button>
         </div>
       ) : null}
@@ -235,20 +238,24 @@ export function HealPanel({
 
       <p className="field-hint">
         {spots.length === 0
-          ? 'Paint over a blemish, dust spot or small object to remove it. Click for a dot, drag for a stroke.'
-          : showOutlines
-            ? `${spots.length} spot${spots.length === 1 ? '' : 's'}. Click a spot to select it, then drag its green outline to change where the fix comes from. H hides the outlines.`
-            : `${spots.length} spot${spots.length === 1 ? '' : 's'}, outlines hidden. Press H to show them again.`}
+          ? t('Paint over a blemish, dust spot or small object to remove it. Click for a dot, drag for a stroke.')
+          : (showOutlines
+              ? t(
+                  '{spots}. Click a spot to select it, then drag its green outline to change where the fix comes from. H hides the outlines.',
+                )
+              : t('{spots}, outlines hidden. Press H to show them again.')
+            ).replace('{spots}', spots.length === 1 ? t('1 spot') : t('{n} spots').replace('{n}', String(spots.length)))}
       </p>
 
       {shown.mode === 'remove' && (
         <p className="field-hint heal-credit">
-          Remove uses{' '}
+          {t('Remove uses')}{' '}
           <a href="https://github.com/Picsart-AI-Research/MI-GAN" target="_blank" rel="noreferrer">
             MI-GAN
           </a>{' '}
-          by Picsart AI Research (MIT). The model is downloaded from Hugging Face the first time you use it
-          and then runs on your device; your photo is never uploaded.
+          {t(
+            'by Picsart AI Research (MIT). The model is downloaded from Hugging Face the first time you use it and then runs on your device; your photo is never uploaded.',
+          )}
         </p>
       )}
     </section>

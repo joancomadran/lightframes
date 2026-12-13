@@ -49,6 +49,7 @@ function ColorWheel({
   onCommit?: () => void
   onReset: () => void
 }) {
+  const { t } = useEditorLang()
   const dragging = useRef(false)
 
   const pick = (e: ReactPointerEvent<HTMLDivElement>) => {
@@ -70,9 +71,11 @@ function ColorWheel({
     <div
       className={disabled ? 'color-wheel color-wheel--disabled' : 'color-wheel'}
       role="slider"
-      aria-label="Hue and saturation"
-      aria-valuetext={`Hue ${zone.hue}°, saturation ${zone.saturation}`}
-      title="Drag to pick a tint · double-click to reset"
+      aria-label={t('Hue and saturation')}
+      aria-valuetext={t('Hue {hue}°, saturation {saturation}')
+        .replace('{hue}', String(zone.hue))
+        .replace('{saturation}', String(zone.saturation))}
+      title={t('Drag to pick a tint · double-click to reset')}
       onPointerDown={(e) => {
         if (disabled || e.button !== 0) return
         dragging.current = true
@@ -105,7 +108,7 @@ function ColorWheel({
 }
 
 function ColorGradingControls({ edits, disabled, onChange, onBegin, onCommit }: ColorPanelProps) {
-  const { copy } = useEditorLang()
+  const { copy, t } = useEditorLang()
   const [zoneId, setZoneId] = useState<GradeZoneId>('midtones')
   const grading = edits.colorGrading
   const zone = grading[zoneId]
@@ -121,13 +124,13 @@ function ColorGradingControls({ edits, disabled, onChange, onBegin, onCommit }: 
           className="btn btn--ghost btn--sm"
           disabled={disabled || isNeutralColorGrading(grading)}
           onClick={() => onChange({ colorGrading: createDefaultColorGrading() }, { commit: true })}
-          title="Reset every wheel"
+          title={t('Reset every wheel')}
         >
-          Reset
+          {t('Reset')}
         </button>
       </div>
 
-      <div className="segmented segmented--zones" role="tablist" aria-label="Tonal range">
+      <div className="segmented segmented--zones" role="tablist" aria-label={t('Tonal range')}>
         {GRADE_ZONES.map((item) => {
           const z = grading[item.id]
           const active = item.id === zoneId
@@ -137,7 +140,7 @@ function ColorGradingControls({ edits, disabled, onChange, onBegin, onCommit }: 
               type="button"
               role="tab"
               aria-selected={active}
-              aria-label={item.label}
+              aria-label={t(item.label)}
               className={active ? 'segmented__btn segmented__btn--active' : 'segmented__btn'}
               disabled={disabled}
               onClick={() => setZoneId(item.id)}
@@ -145,7 +148,7 @@ function ColorGradingControls({ edits, disabled, onChange, onBegin, onCommit }: 
               {z.saturation > 0 && (
                 <span className="grade-dot" style={{ background: `hsl(${z.hue} 75% 55%)` }} aria-hidden="true" />
               )}
-              {ZONE_LABELS[item.id]}
+              {t(ZONE_LABELS[item.id])}
             </button>
           )
         })}
@@ -162,7 +165,7 @@ function ColorGradingControls({ edits, disabled, onChange, onBegin, onCommit }: 
         />
         <div className="grade-sliders">
           <Slider
-            label="Hue"
+            label={t('Hue')}
             value={zone.hue}
             min={0}
             max={360}
@@ -176,7 +179,7 @@ function ColorGradingControls({ edits, disabled, onChange, onBegin, onCommit }: 
             onCommit={onCommit}
           />
           <Slider
-            label="Saturation"
+            label={t('Saturation')}
             value={zone.saturation}
             min={0}
             max={100}
@@ -189,7 +192,7 @@ function ColorGradingControls({ edits, disabled, onChange, onBegin, onCommit }: 
             onCommit={onCommit}
           />
           <Slider
-            label="Luminance"
+            label={t('Luminance')}
             value={zone.luminance}
             min={-100}
             max={100}
@@ -205,7 +208,7 @@ function ColorGradingControls({ edits, disabled, onChange, onBegin, onCommit }: 
       </div>
 
       <Slider
-        label="Blending"
+        label={t('Blending')}
         value={grading.blending}
         min={0}
         max={100}
@@ -217,7 +220,7 @@ function ColorGradingControls({ edits, disabled, onChange, onBegin, onCommit }: 
         onCommit={onCommit}
       />
       <Slider
-        label="Balance"
+        label={t('Balance')}
         value={grading.balance}
         min={-100}
         max={100}

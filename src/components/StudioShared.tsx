@@ -41,12 +41,13 @@ export function ExportStatus({
 }
 
 export function FormatSwitch({ format, onChange }: { format: StudioFormat; onChange: (format: StudioFormat) => void }) {
+  const { t } = useEditorLang()
   return (
     <div className="adjust-group">
       <div className="adjust-group__header">
-        <h3 className="adjust-group__title">Format</h3>
+        <h3 className="adjust-group__title">{t('Format')}</h3>
       </div>
-      <div className="segmented" role="group" aria-label="Format">
+      <div className="segmented" role="group" aria-label={t('Format')}>
         {(
           [
             ['collage', 'Collage', 'Grids of photos, one or more slides'],
@@ -58,10 +59,10 @@ export function FormatSwitch({ format, onChange }: { format: StudioFormat; onCha
             type="button"
             className={format === id ? 'segmented__btn segmented__btn--active' : 'segmented__btn'}
             aria-pressed={format === id}
-            title={title}
+            title={t(title)}
             onClick={() => onChange(id)}
           >
-            {label}
+            {t(label)}
           </button>
         ))}
       </div>
@@ -78,6 +79,7 @@ export function ColorSwatches({
   label: string
   onChange: (color: string) => void
 }) {
+  const { t } = useEditorLang()
   return (
     <span className="collage-swatches">
       {SWATCH_COLORS.map((color) => (
@@ -95,7 +97,7 @@ export function ColorSwatches({
         type="color"
         className="collage-swatch collage-swatch--custom"
         value={value}
-        aria-label={`Custom ${label.toLowerCase()}`}
+        aria-label={t('Custom {label}').replace('{label}', label.toLowerCase())}
         onChange={(e) => onChange(e.target.value)}
       />
     </span>
@@ -116,7 +118,7 @@ export function PhotoTray({
   onOpen: () => void
   pickTitle: string
 }) {
-  const { copy } = useEditorLang()
+  const { copy, t } = useEditorLang()
   return (
     <aside className="filmstrip collage-tray" aria-label={copy.filmstrip.photos}>
       <div className="filmstrip__header">
@@ -145,7 +147,7 @@ export function PhotoTray({
                 <span className="filmstrip__thumb-wrap">
                   <img src={photo.thumbnailUrl} alt="" className="filmstrip__thumb" draggable={false} />
                   {used && (
-                    <span className="collage-tray__badge" aria-label="In use">
+                    <span className="collage-tray__badge" aria-label={t('In use')}>
                       ✓
                     </span>
                   )}

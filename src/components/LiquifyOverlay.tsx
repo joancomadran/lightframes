@@ -6,6 +6,7 @@ import {
   type MouseEvent as ReactMouseEvent,
   type PointerEvent as ReactPointerEvent,
 } from 'react'
+import { useEditorLang } from '../hooks/useEditorLang'
 import { frameToSource, framedSize, sourceToFrame, type HealGeometry } from '../lib/heal'
 import type { LiquifyMode, LiquifyStroke } from '../types/edits'
 import type { OverlayFrame } from './CropOverlay'
@@ -64,6 +65,7 @@ export function LiquifyOverlay({
   config: LiquifyOverlayConfig
 }) {
   const { tool, sizePreview } = config
+  const { t } = useEditorLang()
   const [cursor, setCursor] = useState<{ x: number; y: number } | null>(null)
   const [painting, setPainting] = useState(false)
   /** "Drag to push", shown where a push tapped without moving. */
@@ -194,7 +196,7 @@ export function LiquifyOverlay({
       )}
       {hint && (
         <span className="liquify-hint" style={{ left: hint.x, top: hint.y }} role="status">
-          Drag to push
+          {t('Drag to push')}
         </span>
       )}
       {cursor && !sizePreview && (

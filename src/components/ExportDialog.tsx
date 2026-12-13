@@ -53,7 +53,7 @@ function presetFor(options: ExportOptions, presets: SizePreset[]): string {
 }
 
 export function ExportDialog({ open, initial, selectionCount, onClose, onExport }: ExportDialogProps) {
-  const { copy } = useEditorLang()
+  const { copy, t } = useEditorLang()
   const ex = copy.export
   const sizePresets: SizePreset[] = [
     { ...SIZE_PRESETS[0]!, label: ex.original, detail: ex.originalDetail },
@@ -230,7 +230,7 @@ export function ExportDialog({ open, initial, selectionCount, onClose, onExport 
                 className="field"
                 value={mark.text}
                 onChange={(e) => patchMark({ text: e.target.value })}
-                placeholder="© Your name"
+                placeholder={t('© Your name')}
                 aria-label={ex.watermarkText}
               />
               <div className="field-row">

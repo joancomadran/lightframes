@@ -37,7 +37,7 @@ export function BackgroundPanel({
   refine,
   onRefineChange,
 }: BackgroundPanelProps) {
-  const { copy } = useEditorLang()
+  const { copy, t } = useEditorLang()
   const status = useSyncExternalStore(subscribeAi, () => getAiStatus('segment'))
   const active = background.mode !== 'original'
 
@@ -53,7 +53,7 @@ export function BackgroundPanel({
         <h3 className="adjust-group__title">{copy.panels.background}</h3>
       </div>
 
-      <div className="segmented" role="group" aria-label="Background">
+      <div className="segmented" role="group" aria-label={t('Background')}>
         {MODES.map((mode) => (
           <button
             key={mode.id}
@@ -61,16 +61,16 @@ export function BackgroundPanel({
             className={background.mode === mode.id ? 'segmented__btn segmented__btn--active' : 'segmented__btn'}
             aria-pressed={background.mode === mode.id}
             disabled={disabled}
-            title={mode.hint}
+            title={t(mode.hint)}
             onClick={() => setMode(mode.id)}
           >
-            {mode.label}
+            {t(mode.label)}
           </button>
         ))}
       </div>
 
       {background.mode === 'color' && (
-        <div className="bg-swatches" role="group" aria-label="Background colour">
+        <div className="bg-swatches" role="group" aria-label={t('Background colour')}>
           {SWATCHES.map((color) => (
             <button
               key={color}
@@ -83,7 +83,7 @@ export function BackgroundPanel({
               onClick={() => onChange({ ...background, color }, { commit: true })}
             />
           ))}
-          <label className="bg-swatch bg-swatch--custom" title="Custom colour">
+          <label className="bg-swatch bg-swatch--custom" title={t('Custom colour')}>
             <input
               type="color"
               value={background.color}
@@ -97,7 +97,7 @@ export function BackgroundPanel({
       {background.mode === 'blur' && (
         <div className="bg-blur">
           <Slider
-            label="Amount"
+            label={t('Amount')}
             value={background.blur}
             min={0}
             max={100}
@@ -114,7 +114,7 @@ export function BackgroundPanel({
       {active && (
         <div className="bg-refine">
           <div className="field-row">
-            <span>Fix the cutout</span>
+            <span>{t('Fix the cutout')}</span>
             <span className="btn-group">
               {background.refine.length > 0 && (
                 <button
@@ -123,7 +123,7 @@ export function BackgroundPanel({
                   disabled={disabled}
                   onClick={() => onChange({ ...background, refine: [] }, { commit: true })}
                 >
-                  Reset
+                  {t('Reset')}
                 </button>
               )}
               <button
@@ -133,13 +133,13 @@ export function BackgroundPanel({
                 aria-pressed={Boolean(refine)}
                 onClick={() => onRefineChange(refine ? null : { keep: true, size: 0.03 })}
               >
-                Brush
+                {t('Brush')}
               </button>
             </span>
           </div>
           {refine && (
             <>
-              <div className="segmented" role="group" aria-label="Refine brush">
+              <div className="segmented" role="group" aria-label={t('Refine brush')}>
                 {[
                   { keep: true, label: 'Keep', hint: 'Paint back parts of the subject the cutout missed' },
                   { keep: false, label: 'Erase', hint: 'Paint away background the cutout kept' },
@@ -149,16 +149,16 @@ export function BackgroundPanel({
                     type="button"
                     className={refine.keep === option.keep ? 'segmented__btn segmented__btn--active' : 'segmented__btn'}
                     aria-pressed={refine.keep === option.keep}
-                    title={option.hint}
+                    title={t(option.hint)}
                     disabled={disabled}
                     onClick={() => onRefineChange({ ...refine, keep: option.keep })}
                   >
-                    {option.label}
+                    {t(option.label)}
                   </button>
                 ))}
               </div>
               <Slider
-                label="Size"
+                label={t('Size')}
                 value={refine.size * 100}
                 min={0.5}
                 max={15}
@@ -167,7 +167,7 @@ export function BackgroundPanel({
                 format={(v) => v.toFixed(1)}
                 onChange={(v) => onRefineChange({ ...refine, size: v / 100 })}
               />
-              <p className="field-hint">Paint on the photo: Keep adds to the subject, Erase removes from it.</p>
+              <p className="field-hint">{t('Paint on the photo: Keep adds to the subject, Erase removes from it.')}</p>
             </>
           )}
         </div>
@@ -177,15 +177,18 @@ export function BackgroundPanel({
       {active && (status.phase === 'downloading' || status.phase === 'working') && (
         <p className="field-hint heal-status" role="status">
           {status.phase === 'downloading'
-            ? `Downloading the background model (45 MB, once)… ${Math.round(status.progress * 100)}%`
-            : 'Finding the subject…'}
+            ? t('Downloading the background model (45 MB, once)… {pct}%').replace(
+                '{pct}',
+                String(Math.round(status.progress * 100)),
+              )
+            : t('Finding the subject…')}
         </p>
       )}
 
       <p className="field-hint heal-credit">
         {active
-          ? 'Works best with one clear subject. Uses '
-          : 'Cut the subject out in one click. Runs on your device; your photo is never uploaded. Uses '}
+          ? t('Works best with one clear subject. Uses')
+          : t('Cut the subject out in one click. Runs on your device; your photo is never uploaded. Uses')}{' '}
         <a href="https://github.com/xuebinqin/DIS" target="_blank" rel="noreferrer">
           IS-Net
         </a>{' '}

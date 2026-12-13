@@ -51,8 +51,9 @@ function RemoveAdsButton() {
 }
 
 /** Reserved monetization region: rotates through the slot's affiliate picks, else a placeholder. No network. */
-export function AdSlot({ id, height, label = 'Sponsored' }: AdSlotProps) {
-  const { copy } = useEditorLang()
+export function AdSlot({ id, height, label: labelProp }: AdSlotProps) {
+  const { copy, t } = useEditorLang()
+  const label = labelProp ?? t('Sponsored')
   const slot = SLOT_ADS[id]
   const count = slot?.entries.length ?? 0
   const engaged = useRef(false)
@@ -102,14 +103,14 @@ export function AdSlot({ id, height, label = 'Sponsored' }: AdSlotProps) {
           rel="sponsored noopener noreferrer"
           title={AMAZON_DISCLOSURE}
         >
-          <span className="pick-card__badge">Ad</span>
+          <span className="pick-card__badge">{t('Ad')}</span>
           <span className="pick-card__media">
             {entry.image ? <img src={entry.image} alt="" loading="lazy" /> : <ProductArt art={entry.art} />}
           </span>
           <span className="pick-card__body">
-            <span className="pick-card__title">{entry.title}</span>
-            <span className="pick-card__detail">{entry.detail}</span>
-            <span className="pick-card__cta">{entry.cta} ↗</span>
+            <span className="pick-card__title">{t(entry.title)}</span>
+            <span className="pick-card__detail">{t(entry.detail)}</span>
+            <span className="pick-card__cta">{t(entry.cta)} ↗</span>
           </span>
         </a>
         <RemoveAdsButton />
@@ -121,7 +122,7 @@ export function AdSlot({ id, height, label = 'Sponsored' }: AdSlotProps) {
   return (
     <aside className="pick-slot" data-pick={id} style={style} aria-label={label}>
       <span className="pick-slot__label">{label}</span>
-      <span className="pick-slot__hint">Ad slot reserved</span>
+      <span className="pick-slot__hint">{t('Ad slot reserved')}</span>
     </aside>
   )
 }

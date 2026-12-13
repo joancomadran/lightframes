@@ -43,6 +43,7 @@ type SliderGroupProps = {
 
 /** A run of basic sliders, looked up in EDIT_SLIDERS. Shared by Adjust and Effects. */
 export function SliderGroup({ keys, edits, disabled, onChange, onBegin, onCommit }: SliderGroupProps) {
+  const { t } = useEditorLang()
   return (
     <>
       {keys.map((key) => {
@@ -51,7 +52,7 @@ export function SliderGroup({ keys, edits, disabled, onChange, onBegin, onCommit
         return (
           <Slider
             key={key}
-            label={slider.label}
+            label={t(slider.label)}
             value={edits[key]}
             min={slider.min}
             max={slider.max}
@@ -81,7 +82,7 @@ export function AdjustmentsPanel({
   onBegin,
   onCommit,
 }: AdjustmentsPanelProps) {
-  const { copy } = useEditorLang()
+  const { copy, t } = useEditorLang()
   const sliderProps = { edits, disabled, onChange, onBegin, onCommit }
   const tabs = copy.panels.sections
   const edited = (keys: BasicEditKey[]) => keys.some((key) => edits[key] !== DEFAULT_EDITS[key])
@@ -98,9 +99,9 @@ export function AdjustmentsPanel({
               className="btn btn--ghost btn--sm"
               onClick={onAutoTone}
               disabled={disabled}
-              title="Set exposure, contrast and tone from the histogram"
+              title={t('Set exposure, contrast and tone from the histogram')}
             >
-              Auto
+              {t('Auto')}
             </button>
             <button
               type="button"
@@ -128,8 +129,8 @@ export function AdjustmentsPanel({
               onClick={onTogglePicker}
               disabled={disabled}
               aria-pressed={pickingWhiteBalance}
-              title="White balance picker (W): click something neutral"
-              aria-label="White balance picker"
+              title={t('White balance picker (W): click something neutral')}
+              aria-label={t('White balance picker')}
             >
               <svg width="15" height="15" viewBox="0 0 24 24" fill="none" aria-hidden="true">
                 <path
@@ -147,9 +148,9 @@ export function AdjustmentsPanel({
               className="btn btn--ghost btn--sm"
               onClick={onAutoWhiteBalance}
               disabled={disabled}
-              title="Neutralise the overall colour cast"
+              title={t('Neutralise the overall colour cast')}
             >
-              Auto
+              {t('Auto')}
             </button>
           </div>
         </div>
