@@ -65,27 +65,84 @@ test('"What\'s missing?" sends the answer and an optional email, never more', as
   expect(sent).toMatchObject({ message: 'Retoque de piel, lo hago en otra app', email: 'ada@example.com', source: 'link', language: 'es' })
 })
 
-test('the thank-you after the third export asks one question instead, only once', async ({ page }) => {
-  await page.route('**/api/feedback', (route) =>
-    route.fulfill({ status: 200, contentType: 'application/json', body: '{"ok":true}' }),
-  )
-  // Two exports on an earlier day: today's export is the third and the modal may open.
-  await page.addInitScript(() => {
-    if (!localStorage.getItem('lightframes:star-nudge')) {
-      localStorage.setItem('lightframes:star-nudge', JSON.stringify({ exports: 2, outcome: 'dismissed', shownOn: '2026-01-01' }))
-    }
+async function exportSample(page: Page) {
+  await page.getByRole('banner').getByRole('button', { name: 'Export', exact: true }).click()
+  await page.getByRole('dialog', { name: 'Export options' }).getByRole('button', { name: 'Export', exact: true }).click()
+  await expect(page.locator('.toolbar__status')).toContainText('Exported')
+}
+
+test('after an export, one tap says what Lightframes is for, then "What\'s missing?" carries it', async ({ page }) => {
+  const posts: Record<string, unknown>[] = []
+  await page.route('**/api/feedback', async (route) => {
+    posts.push(route.request().postDataJSON())
+    await route.fulfill({ status: 200, contentType: 'application/json', body: '{"ok":true}' })
   })
   await page.goto('/editor')
   await page.getByRole('button', { name: 'Open sample photo Pagoda' }).click()
   await expect(page.locator('.toolbar__status')).toHaveText('Loaded 1 image')
-  await page.getByRole('banner').getByRole('button', { name: 'Export', exact: true }).click()
-  await page.getByRole('dialog', { name: 'Export options' }).getByRole('button', { name: 'Export', exact: true }).click()
+  await exportSample(page)
 
   const ask = page.getByRole('dialog', { name: 'One quick question' })
   await expect(ask).toBeVisible()
-  await expect(ask).toContainText('What other app do you use besides Lightframes, and what for?')
-  await ask.getByLabel('Your answer').fill('Snapseed, for quick phone edits')
-  await ask.getByRole('button', { name: 'Send' }).click()
-  await expect(ask.getByRole('status')).toHaveText('Thank you! I read every answer.')
-  expect(await page.evaluate(() => localStorage.getItem('lightframes:feedback-asked'))).toBe('1')
+  await expect(page.getByRole('dialog', { name: 'Enjoying Lightframes?' })).toHaveCount(0)
+  await expect(ask).toContainText('What do you use Lightframes for?')
+  await expect(ask.getByRole('button')).toContainText([
+    'My own photos, as a hobby',
+    'Photography work (shoots, clients)',
+    'Content for social media or my brand',
+    "I'm learning photography",
+  ])
+  await page.screenshot({ path: test.info().outputPath('survey.png') })
+  await ask.getByRole('button', { name: 'Photography work (shoots, clients)' }).click()
+
+  const thanks = page.getByRole('dialog', { name: 'Thank you!' })
+  await expect(thanks).toContainText("And what's missing in Lightframes?")
+  await thanks.getByLabel('Your answer').fill('Batch watermark')
+  await thanks.getByRole('button', { name: 'Send' }).click()
+  await expect(thanks.getByRole('status')).toHaveText('Thank you! I read every answer.')
+  expect(posts).toHaveLength(1)
+  expect(posts[0]).toMatchObject({ message: 'Batch watermark', source: 'export', use: 'pro' })
+  await thanks.getByRole('button', { name: 'Close' }).last().click()
+  await expect(thanks).toHaveCount(0)
+  expect(await page.evaluate(() => localStorage.getItem('lightframes:survey'))).toBe('{"status":"answered","use":"pro"}')
+
+  // Answered: never again, and the next export brings the thank-you instead.
+  await exportSample(page)
+  await expect(page.getByRole('dialog', { name: 'Enjoying Lightframes?' })).toBeVisible()
+  await page.keyboard.press('Escape')
+  await page.reload()
+  await page.getByRole('button', { name: 'Open sample photo Pagoda' }).click()
+  await exportSample(page)
+  await expect(page.locator('.toolbar__status')).toContainText('Exported')
+  await expect(ask).toHaveCount(0)
+})
+
+test('"Not now" waits a week, "Don\'t ask again" ends it, and each asks once per visit', async ({ page }) => {
+  await page.goto('/es/editor')
+  await page.getByRole('button', { name: 'Abrir la foto de ejemplo Pagoda' }).click()
+  await expect(page.locator('.toolbar__status')).toHaveText('1 imagen cargada')
+  const exportEs = async () => {
+    await page.getByRole('banner').getByRole('button', { name: 'Exportar', exact: true }).click()
+    await page.getByRole('dialog', { name: 'Opciones de exportación' }).getByRole('button', { name: 'Exportar', exact: true }).click()
+    await expect(page.locator('.toolbar__status')).toContainText('Exportado')
+  }
+  const ask = page.getByRole('dialog', { name: 'Una pregunta rápida' })
+
+  await exportEs()
+  await expect(ask).toContainText('¿Para qué usas Lightframes?')
+  await ask.getByRole('button', { name: 'Ahora no' }).click()
+  await expect(ask).toHaveCount(0)
+  const later = JSON.parse((await page.evaluate(() => localStorage.getItem('lightframes:survey'))) ?? '{}')
+  expect(later.status).toBe('later')
+  expect(later.until - Date.now()).toBeGreaterThan(6.9 * 24 * 3600 * 1000)
+
+  // A week later, on a new visit, it asks again; this time for good.
+  await page.evaluate(() => localStorage.setItem('lightframes:survey', JSON.stringify({ status: 'later', until: 0 })))
+  await page.reload()
+  await page.getByRole('button', { name: 'Abrir la foto de ejemplo Pagoda' }).click()
+  await exportEs()
+  await expect(ask).toBeVisible()
+  await ask.getByRole('button', { name: 'No volver a preguntar' }).click()
+  await expect(ask).toHaveCount(0)
+  expect(await page.evaluate(() => localStorage.getItem('lightframes:survey'))).toBe('{"status":"never"}')
 })

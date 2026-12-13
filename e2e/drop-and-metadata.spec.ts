@@ -3,6 +3,11 @@ import { expect, test, type Page } from '@playwright/test'
 import sharp from 'sharp'
 import { parseSourceExif } from '../src/lib/exifMeta'
 
+/** The "what for" question has its own spec (support-feedback); here an export brings the thank-you. */
+test.beforeEach(async ({ page }) => {
+  await page.addInitScript(() => localStorage.setItem('lightframes:survey', '{"status":"never"}'))
+})
+
 test.skip(({ isMobile }) => isMobile, 'Dragging files in from the desktop is a desktop gesture')
 
 async function cameraJpeg(): Promise<number[]> {

@@ -23,7 +23,17 @@ export type Feedback = {
   language: 'en' | 'es'
   device: 'phone' | 'desktop'
   version: string
+  /** What the visitor uses Lightframes for, from the post-export question. */
+  use?: Use
 }
+
+const USES = {
+  hobby: 'own photos, as a hobby',
+  pro: 'photography work (shoots, clients)',
+  social: 'content for social media or a brand',
+  learning: 'learning photography',
+} as const
+type Use = keyof typeof USES
 
 export function resetFeedbackForTests(): void {
   limiter.reset()
@@ -66,6 +76,7 @@ export function readFeedback(value: unknown): Feedback | null {
     typeof record.version === 'string' && /^[\w.+· -]{1,40}$/.test(record.version) ? record.version : 'unknown'
   const feedback: Feedback = { message, source, language, device, version }
   if (rawEmail) feedback.email = rawEmail
+  if (typeof record.use === 'string' && Object.hasOwn(USES, record.use)) feedback.use = record.use as Use
   return feedback
 }
 
@@ -80,6 +91,7 @@ export function feedbackEmail(feedback: Feedback): { subject: string; text: stri
       '',
       '—',
       `Where: ${where}`,
+      `Uses Lightframes for: ${feedback.use ? USES[feedback.use] : 'not answered'}`,
       `Language: ${feedback.language}`,
       `Device: ${feedback.device}`,
       `Version: ${feedback.version}`,

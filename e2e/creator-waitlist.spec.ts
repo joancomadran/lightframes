@@ -1,5 +1,10 @@
 import { expect, test, type Page } from '@playwright/test'
 
+/** The "what for" question has its own spec (support-feedback); here an export brings the thank-you. */
+test.beforeEach(async ({ page }) => {
+  await page.addInitScript(() => localStorage.setItem('lightframes:survey', '{"status":"never"}'))
+})
+
 async function mockWaitlist(page: Page) {
   await page.route('**/api/waitlist', async (route) => {
     const body = route.request().postDataJSON() as { email?: string }

@@ -1,5 +1,10 @@
 import { expect, test, type Page } from '@playwright/test'
 
+/** The "what for" question has its own spec (support-feedback); here an export brings the thank-you. */
+test.beforeEach(async ({ page }) => {
+  await page.addInitScript(() => localStorage.setItem('lightframes:survey', '{"status":"never"}'))
+})
+
 async function openSample(page: Page, spanish: boolean) {
   await page.goto(spanish ? '/es/editor' : '/editor')
   await page.getByRole('button', { name: spanish ? 'Abrir la foto de ejemplo Pagoda' : 'Open sample photo Pagoda' }).click()
@@ -67,15 +72,7 @@ test('the thank-you modal opens once a day after an export, and Escape closes it
     .poll(() => page.evaluate(() => JSON.parse(localStorage.getItem('lightframes:star-nudge') ?? '{}').exports))
     .toBe(2)
 
-  // The third export, on a later day: the feedback question takes the modal's place, once.
-  await moveToNextDay(page)
-  await exportActive(page, false)
-  const ask = page.getByRole('dialog', { name: 'One quick question' })
-  await expect(ask).toBeVisible()
-  await expect(modal).toHaveCount(0)
-  await page.keyboard.press('Escape')
-  await expect(ask).toHaveCount(0)
-
+  // A later day: it shows again.
   await moveToNextDay(page)
   await exportActive(page, false)
   await expect(modal).toBeVisible()

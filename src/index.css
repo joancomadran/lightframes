@@ -2725,7 +2725,8 @@ a.github-star {
   animation: toast-in 0.22s ease-out;
 }
 
-.modal.star-nudge .star-nudge__card > .star-nudge__later {
+.modal.star-nudge .star-nudge__card > .star-nudge__later,
+.modal.star-nudge .star-nudge__card > .survey__later {
   margin-bottom: 0;
 }
 
@@ -2791,6 +2792,28 @@ a.github-star {
 
 .star-nudge__later {
   color: var(--text-muted);
+}
+
+/* "What do you use Lightframes for?": one tap per answer, then two quiet ways out. */
+.survey__options {
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+  width: 100%;
+  margin-top: 0.3rem;
+}
+
+.survey__option {
+  width: 100%;
+  justify-content: center;
+  white-space: normal;
+}
+
+.survey__later {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.25rem;
 }
 
 /* "What's missing?": the pill next to GitHub and the coffee, and the answer form in its dialogs. */

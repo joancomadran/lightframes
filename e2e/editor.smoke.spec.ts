@@ -451,6 +451,8 @@ test('mobile export stays on screen and crop is reachable', async ({ page }) => 
 
 test('after a phone export, the Creator line is a row under the toolbar', async ({ page }) => {
   test.skip(test.info().project.name !== 'mobile-chromium', 'phone toolbar layout')
+  // The Creator line comes with the thank-you, which the "what for" question would take on this export.
+  await page.addInitScript(() => localStorage.setItem('lightframes:survey', '{"status":"never"}'))
   await page.goto('/editor')
   await page.getByRole('button', { name: 'Open sample photo Pagoda' }).click()
   await expect(page.locator('.toolbar__status')).toHaveText('Loaded 1 image')

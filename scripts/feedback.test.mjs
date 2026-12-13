@@ -2,13 +2,7 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import { feedbackConfig, handleFeedback, readFeedback, resetFeedbackForTests } from '../api/_lib/feedback.ts'
 import { setAnalyticsTransportForTests } from '../src/lib/analytics.ts'
-import {
-  FEEDBACK_ASKED_KEY,
-  markFeedbackAsked,
-  resetFeedbackForTests as resetAskedForTests,
-  sendFeedback,
-  shouldAskFeedback,
-} from '../src/lib/feedback.ts'
+import { sendFeedback } from '../src/lib/feedback.ts'
 import { editorCopy } from '../src/lib/editorCopy.ts'
 
 const env = { RESEND_API_KEY: 're_test', FEEDBACK_TO: 'owner@example.com' }
@@ -38,17 +32,6 @@ function recorder(status = 200) {
     fetchImpl: async (url, init) => {
       calls.push({ url, init, body: JSON.parse(init.body) })
       return new Response(JSON.stringify({ id: 'email_1' }), { status })
-    },
-  }
-}
-
-function memory() {
-  const data = {}
-  return {
-    data,
-    getItem: (key) => (key in data ? data[key] : null),
-    setItem: (key, value) => {
-      data[key] = value
     },
   }
 }
@@ -134,16 +117,14 @@ test('an odd version string is replaced, not forwarded', () => {
   assert.equal(readFeedback({ ...valid, device: 'toaster' }).device, 'desktop')
 })
 
-test('the post-export question waits for the third export and is asked once', () => {
-  resetAskedForTests()
-  const store = memory()
-  assert.equal(shouldAskFeedback(2, store), false)
-  assert.equal(shouldAskFeedback(3, store), true)
-  markFeedbackAsked(store)
-  assert.equal(store.data[FEEDBACK_ASKED_KEY], '1')
-  assert.equal(shouldAskFeedback(7, store), false)
-  resetAskedForTests()
-  assert.equal(shouldAskFeedback(7, store), false)
+test('the "what for" answer rides along in the email, and only a known one', async () => {
+  resetFeedbackForTests()
+  const { calls, fetchImpl } = recorder()
+  await handleFeedback(request({ ...valid, use: 'pro' }), { fetchImpl, env })
+  assert.match(calls[0].body.text, /Uses Lightframes for: photography work \(shoots, clients\)/)
+  await handleFeedback(request({ ...valid, use: 'toString' }), { fetchImpl, env })
+  assert.match(calls[1].body.text, /Uses Lightframes for: not answered/)
+  assert.equal(readFeedback({ ...valid, use: '<b>' }).use, undefined)
 })
 
 test('sending reports the outcome and analytics never see the text or email', async () => {

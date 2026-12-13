@@ -20,7 +20,7 @@ import {
 import { markGuidedExportDone } from "../lib/guidedStep";
 import { consumeUpdateResume } from "../lib/appUpdate";
 import { noteExportForInstall, requestSavedNotice } from "../lib/savedWork";
-import { noteSuccessfulExport } from "../lib/starNudge";
+import { noteExportDone } from "../lib/survey";
 import {
   canShareFiles,
   downloadBlob,
@@ -1518,7 +1518,7 @@ export function useEditorSession({
           options.metadata,
         );
         markGuidedExportDone();
-        noteSuccessfulExport();
+        noteExportDone();
         noteExportForInstall();
       } catch (error) {
         trackExportFailed(options.format, coarseExportReason(error));
@@ -1531,7 +1531,7 @@ export function useEditorSession({
 
   const completeExportHandoff = useCallback(() => {
     setExportHandoff(null);
-    noteSuccessfulExport();
+    noteExportDone();
   }, []);
 
   const shareExportHandoff = useCallback(async () => {

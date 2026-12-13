@@ -403,6 +403,19 @@ export function trackAdsHidden(): void {
   emit('ads_hidden')
 }
 
+/** "What do you use Lightframes for?" after an export. Only the chosen option is sent. */
+export function trackSurveyShown(): void {
+  emit('survey_shown')
+}
+
+export function trackSurveyAnswered(use: 'hobby' | 'pro' | 'social' | 'learning'): void {
+  emit('survey_answered', { use })
+}
+
+export function trackSurveyDismissed(choice: 'later' | 'never'): void {
+  emit('survey_dismissed', { choice })
+}
+
 export type FeedbackSource = 'link' | 'export'
 
 export function trackFeedbackOpened(source: FeedbackSource): void {

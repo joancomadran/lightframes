@@ -39,6 +39,7 @@ import { PreviewCanvas, type PreviewApi } from './components/PreviewCanvas'
 import { ShortcutsDialog } from './components/ShortcutsDialog'
 import { StarNudge } from './components/StarNudge'
 import { SupportDialog } from './components/SupportDialog'
+import { SurveyDialog } from './components/SurveyDialog'
 import { UpdateBanner } from './components/UpdateBanner'
 import { APP_VERSION } from './lib/appUpdate'
 import { Toast } from './components/Toast'
@@ -1125,6 +1126,7 @@ export default function App() {
       <Toast toast={session.toast} onDismiss={session.dismissToast} />
       <UpdateBanner onBeforeReload={session.flushSession} />
       <StarNudge />
+      <SurveyDialog />
       <FeedbackDialog />
       <SupportDialog />
     </div>
