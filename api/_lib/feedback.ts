@@ -1,5 +1,5 @@
 /**
- * "What's missing?" answers from the editor, sent to the maintainer as a plain-text email through Resend.
+ * "What's missing?" answers from the editor, emailed to the maintainer through Resend (HTML and plain text).
  * Env: RESEND_API_KEY and FEEDBACK_TO. FEEDBACK_FROM is optional: without a verified domain,
  * Resend's onboarding sender only delivers to the Resend account's own address.
  * Nothing is stored here. The IP used for rate limiting stays in memory for this process.
@@ -27,11 +27,12 @@ export type Feedback = {
   use?: Use
 }
 
+/** Spanish labels: the email goes to the maintainer. `short` heads the subject line. */
 const USES = {
-  hobby: 'own photos, as a hobby',
-  pro: 'photography work (shoots, clients)',
-  social: 'content for social media or a brand',
-  learning: 'learning photography',
+  hobby: { long: 'Sus fotos, por afición', short: 'Afición' },
+  pro: { long: 'Trabajo de fotógrafo (encargos, clientes)', short: 'Profesional' },
+  social: { long: 'Contenido para redes o su marca', short: 'Redes' },
+  learning: { long: 'Aprendiendo fotografía', short: 'Aprendiendo' },
 } as const
 type Use = keyof typeof USES
 
@@ -80,24 +81,115 @@ export function readFeedback(value: unknown): Feedback | null {
   return feedback
 }
 
-/** Plain text only, so nothing the visitor typed is ever read as HTML. */
-export function feedbackEmail(feedback: Feedback): { subject: string; text: string } {
-  const where = feedback.source === 'export' ? 'after export' : 'editor link'
-  const firstLine = feedback.message.split('\n')[0].slice(0, 60)
-  return {
-    subject: `Lightframes feedback (${where}, ${feedback.language}): ${firstLine}`,
-    text: [
-      feedback.message,
-      '',
-      '—',
-      `Where: ${where}`,
-      `Uses Lightframes for: ${feedback.use ? USES[feedback.use] : 'not answered'}`,
-      `Language: ${feedback.language}`,
-      `Device: ${feedback.device}`,
-      `Version: ${feedback.version}`,
-      `Reply to: ${feedback.email ?? 'no email left'}`,
-    ].join('\n'),
-  }
+function escapeHtml(value: string): string {
+  return value
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;')
+}
+
+function mailtoHref(email: string): string {
+  const at = email.lastIndexOf('@')
+  return `mailto:${encodeURIComponent(email.slice(0, at))}@${email.slice(at + 1)}`
+}
+
+function details(feedback: Feedback): [string, string][] {
+  return [
+    ['Para qué lo usa', feedback.use ? USES[feedback.use].long : 'No ha respondido'],
+    ['Desde', feedback.source === 'export' ? 'Pregunta tras exportar' : 'Enlace «¿Qué echas en falta?»'],
+    ['Idioma', feedback.language === 'es' ? 'Español' : 'Inglés'],
+    ['Dispositivo', feedback.device === 'phone' ? 'Móvil' : 'Ordenador'],
+    ['Versión', feedback.version],
+    ['Correo', feedback.email ?? 'No ha dejado correo'],
+  ]
+}
+
+/**
+ * HTML with a plain-text twin. Everything the visitor typed is escaped, so it is only ever shown as text.
+ * Labels are in Spanish: the email goes to the maintainer, whatever language the visitor used.
+ */
+export function feedbackEmail(feedback: Feedback): { subject: string; text: string; html: string } {
+  const firstLine = feedback.message.split('\n')[0].trim()
+  const preview = firstLine.length > 60 ? `${firstLine.slice(0, 59)}…` : firstLine
+  const tag = feedback.use ? `${USES[feedback.use].short} · ` : ''
+  const rows = details(feedback)
+
+  const text = [
+    'Nuevo mensaje en Lightframes',
+    '',
+    feedback.message,
+    '',
+    '—',
+    ...rows.map(([label, value]) => `${label}: ${value}`),
+    '',
+    feedback.email ? 'Responde a este correo para contestarle.' : 'No ha dejado correo: no se le puede contestar.',
+  ].join('\n')
+
+  const font = "-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif"
+  const rowHtml = rows
+    .map(
+      ([label, value], index) => `
+            <tr>
+              <td style="padding:10px 0;${index ? 'border-top:1px solid #edf0ea;' : ''}color:#6b7568;font-size:13px;width:140px;vertical-align:top;">${escapeHtml(label)}</td>
+              <td style="padding:10px 0;${index ? 'border-top:1px solid #edf0ea;' : ''}color:#141a12;font-size:14px;vertical-align:top;">${escapeHtml(value)}</td>
+            </tr>`,
+    )
+    .join('')
+  const reply = feedback.email
+    ? `
+          <tr>
+            <td style="padding:8px 32px 28px;">
+              <a href="${escapeHtml(mailtoHref(feedback.email))}" style="display:inline-block;padding:12px 20px;border-radius:8px;background:#c8f560;color:#141a12;font-weight:600;font-size:14px;text-decoration:none;">Responder a ${escapeHtml(feedback.email)}</a>
+              <p style="margin:10px 0 0;color:#6b7568;font-size:12px;">También puedes responder directamente a este correo.</p>
+            </td>
+          </tr>`
+    : `
+          <tr>
+            <td style="padding:8px 32px 28px;color:#6b7568;font-size:13px;">No ha dejado correo, así que no se le puede contestar.</td>
+          </tr>`
+
+  const html = `<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="color-scheme" content="light">
+    <title>Nuevo mensaje en Lightframes</title>
+  </head>
+  <body style="margin:0;padding:0;background:#f1f3ee;font-family:${font};">
+    <div style="display:none;max-height:0;overflow:hidden;">${escapeHtml(preview)}</div>
+    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#f1f3ee;padding:24px 12px;">
+      <tr>
+        <td align="center">
+          <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:560px;background:#ffffff;border-radius:14px;overflow:hidden;border:1px solid #e3e7df;">
+            <tr>
+              <td style="background:#141a12;padding:20px 32px;">
+                <span style="color:#c8f560;font-size:18px;font-weight:700;letter-spacing:-0.01em;">Lightframes</span>
+                <span style="color:#8f9c90;font-size:13px;padding-left:8px;">Nuevo mensaje</span>
+              </td>
+            </tr>
+            <tr>
+              <td style="padding:28px 32px 8px;">
+                <div style="border-left:4px solid #c8f560;background:#f7f9f4;border-radius:0 10px 10px 0;padding:16px 18px;color:#141a12;font-size:16px;line-height:1.55;white-space:pre-wrap;word-break:break-word;">${escapeHtml(feedback.message)}</div>
+              </td>
+            </tr>
+            <tr>
+              <td style="padding:16px 32px 8px;">
+                <table role="presentation" width="100%" cellpadding="0" cellspacing="0">${rowHtml}
+                </table>
+              </td>
+            </tr>${reply}
+          </table>
+          <p style="margin:16px 0 0;color:#8f9c90;font-size:12px;">Enviado desde el editor de lightframes.si. No se guarda nada: este correo es la única copia.</p>
+        </td>
+      </tr>
+    </table>
+  </body>
+</html>`
+
+  return { subject: `Lightframes · ${tag}«${preview}»`, text, html }
 }
 
 export async function handleFeedback(
@@ -134,7 +226,7 @@ export async function handleFeedback(
   const config = feedbackConfig(deps.env)
   if (!config) return json(503, { ok: false, error: 'unavailable' })
 
-  const { subject, text: body } = feedbackEmail(feedback)
+  const { subject, text: body, html } = feedbackEmail(feedback)
   try {
     const response = await (deps.fetchImpl ?? fetch)('https://api.resend.com/emails', {
       method: 'POST',
@@ -148,6 +240,7 @@ export async function handleFeedback(
         to: [config.to],
         subject,
         text: body,
+        html,
         ...(feedback.email ? { reply_to: feedback.email } : {}),
       }),
       signal: AbortSignal.timeout(12_000),

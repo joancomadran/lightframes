@@ -36,7 +36,7 @@ function recorder(status = 200) {
   }
 }
 
-test('an answer is emailed as plain text with a reply-to and no IP', async () => {
+test('an answer is emailed as HTML and plain text, with a reply-to and no IP', async () => {
   resetFeedbackForTests()
   const { calls, fetchImpl } = recorder()
   const response = await handleFeedback(request(valid), { fetchImpl, env })
@@ -49,11 +49,14 @@ test('an answer is emailed as plain text with a reply-to and no IP', async () =>
   assert.deepEqual(sent.to, ['owner@example.com'])
   assert.equal(sent.from, 'Lightframes <onboarding@resend.dev>')
   assert.equal(sent.reply_to, 'ada@example.com')
-  assert.equal(sent.html, undefined)
-  assert.match(sent.subject, /^Lightframes feedback \(after export, en\): I still open another app/)
-  assert.match(sent.text, /^I still open another app for skin retouch\.\n/)
-  assert.match(sent.text, /Device: phone/)
-  assert.match(sent.text, /Version: 2026\.12\.13 · a6a3912/)
+  assert.equal(sent.subject, 'Lightframes · «I still open another app for skin retouch.»')
+  assert.match(sent.text, /\nI still open another app for skin retouch\.\n/)
+  assert.match(sent.text, /Dispositivo: Móvil/)
+  assert.match(sent.text, /Versión: 2026\.12\.13 · a6a3912/)
+  assert.match(sent.text, /Desde: Pregunta tras exportar/)
+  assert.match(sent.html, /I still open another app for skin retouch\./)
+  assert.match(sent.html, /href="mailto:ada@example\.com"/)
+  assert.match(sent.html, /Responder a ada@example\.com/)
   assert.doesNotMatch(JSON.stringify(sent), /203\.0\.113\.20/)
 })
 
@@ -67,8 +70,9 @@ test('the email is optional and FEEDBACK_FROM overrides the sender', async () =>
   assert.equal(response.status, 200)
   assert.equal(calls[0].body.reply_to, undefined)
   assert.equal(calls[0].body.from, 'Lightframes <hello@lightframes.si>')
-  assert.match(calls[0].body.text, /Reply to: no email left/)
-  assert.match(calls[0].body.subject, /editor link/)
+  assert.match(calls[0].body.text, /Correo: No ha dejado correo/)
+  assert.match(calls[0].body.text, /Desde: Enlace «¿Qué echas en falta\?»/)
+  assert.doesNotMatch(calls[0].body.html, /mailto:/)
 })
 
 test('bad input, other sites and bots are refused before Resend is called', async () => {
@@ -112,6 +116,18 @@ test('missing configuration or a Resend failure is reported, not thrown', async 
   assert.equal((await handleFeedback(request(valid, { ip: 'c' }), { fetchImpl: thrown, env })).status, 502)
 })
 
+test('whatever the visitor typed is shown as text, never as HTML', async () => {
+  resetFeedbackForTests()
+  const { calls, fetchImpl } = recorder()
+  const message = '<img src=x onerror=alert(1)> & "quotes"\n<script>alert(2)</script>'
+  await handleFeedback(request({ ...valid, message, email: "o'brien&co@example.com" }), { fetchImpl, env })
+  const { html, text } = calls[0].body
+  assert.doesNotMatch(html, /<img|<script|onerror=alert\(1\)>/)
+  assert.match(html, /&lt;img src=x onerror=alert\(1\)&gt; &amp; &quot;quotes&quot;/)
+  assert.match(html, /href="mailto:o&#39;brien%26co@example\.com"/)
+  assert.match(text, /<img src=x onerror=alert\(1\)>/)
+})
+
 test('an odd version string is replaced, not forwarded', () => {
   assert.equal(readFeedback({ ...valid, version: '<script>' }).version, 'unknown')
   assert.equal(readFeedback({ ...valid, device: 'toaster' }).device, 'desktop')
@@ -121,9 +137,10 @@ test('the "what for" answer rides along in the email, and only a known one', asy
   resetFeedbackForTests()
   const { calls, fetchImpl } = recorder()
   await handleFeedback(request({ ...valid, use: 'pro' }), { fetchImpl, env })
-  assert.match(calls[0].body.text, /Uses Lightframes for: photography work \(shoots, clients\)/)
+  assert.match(calls[0].body.text, /Para qué lo usa: Trabajo de fotógrafo \(encargos, clientes\)/)
+  assert.match(calls[0].body.subject, /^Lightframes · Profesional · «/)
   await handleFeedback(request({ ...valid, use: 'toString' }), { fetchImpl, env })
-  assert.match(calls[1].body.text, /Uses Lightframes for: not answered/)
+  assert.match(calls[1].body.text, /Para qué lo usa: No ha respondido/)
   assert.equal(readFeedback({ ...valid, use: '<b>' }).use, undefined)
 })
 
