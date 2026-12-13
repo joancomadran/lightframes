@@ -10,6 +10,7 @@ import {
   type SlotAd,
 } from '../lib/affiliate'
 import { useEditorLang } from '../hooks/useEditorLang'
+import { trackCreatorCtaClick } from '../lib/analytics'
 
 type AdSlotProps = {
   id: string
@@ -35,6 +36,32 @@ function useRotationStep(enabled: boolean, paused: () => boolean): number {
     return () => window.clearInterval(timer)
   }, [enabled, paused])
   return step
+}
+
+/** The corner X: removing ads is a Creator perk, so it leads to the Creator page and counts the click. */
+function RemoveAdsLink() {
+  const { lang, copy } = useEditorLang()
+  const label = copy.creator.removeAds
+  return (
+    <a
+      className="pick-slot__remove"
+      href={lang === 'es' ? '/es/creator?source=ad' : '/creator?source=ad'}
+      target="_blank"
+      rel="noopener"
+      aria-label={label}
+      title={label}
+      onClick={() => {
+        try {
+          trackCreatorCtaClick('ad')
+        } catch {
+          // The link still navigates if analytics throws.
+        }
+      }}
+    >
+      <span className="pick-slot__remove-text">{label}</span>
+      <span aria-hidden="true">×</span>
+    </a>
+  )
 }
 
 /** Reserved monetization region: rotates through the slot's affiliate picks, else a placeholder. No network. */
@@ -73,6 +100,7 @@ export function AdSlot({ id, height, label = 'Sponsored' }: AdSlotProps) {
               <span className="pick-card__cta">{house.cta} ↗</span>
             </span>
           </a>
+          <RemoveAdsLink />
         </aside>
       )
     }
@@ -96,6 +124,7 @@ export function AdSlot({ id, height, label = 'Sponsored' }: AdSlotProps) {
             <span className="pick-card__cta">{entry.cta} ↗</span>
           </span>
         </a>
+        <RemoveAdsLink />
       </aside>
     )
   }

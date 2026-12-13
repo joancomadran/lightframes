@@ -149,3 +149,29 @@ test('a successful export offers a dismissible creator link', async ({ page }) =
   await page.keyboard.press('Escape')
   await expect(page.locator('.creator-hint')).toHaveCount(0)
 })
+
+test('every ad has an X that says removing ads needs Creator and opens the Creator page', async ({ page }) => {
+  await page.goto('/editor')
+  if (test.info().project.name === 'mobile-chromium') {
+    // Phones show the ad at the end of each tool sheet.
+    await page.getByRole('button', { name: 'Open sample photo Pagoda' }).click()
+    await expect(page.locator('.toolbar__status')).toHaveText('Loaded 1 image')
+    await page.getByRole('button', { name: 'Editing tools' }).click()
+    await page.getByRole('list', { name: 'Editing tools' }).getByRole('button', { name: 'Adjust', exact: true }).click()
+  }
+  const slots = page.locator('.pick-slot--affiliate').filter({ visible: true })
+  await slots.first().scrollIntoViewIfNeeded()
+  await expect(slots.first()).toBeVisible()
+  const count = await slots.count()
+  for (let i = 0; i < count; i += 1) {
+    const remove = slots.nth(i).getByRole('link', { name: 'Remove ads with Creator' })
+    await expect(remove).toHaveAttribute('href', '/creator?source=ad')
+    await expect(remove).toHaveAttribute('target', '_blank')
+  }
+
+  const popup = page.waitForEvent('popup')
+  await slots.first().getByRole('link', { name: 'Remove ads with Creator' }).click()
+  const creator = await popup
+  await expect(creator.getByRole('heading', { level: 1 })).toHaveText('Your creative workflow, everywhere')
+  await expect(creator.getByRole('heading', { name: 'An ad-free editor' })).toBeVisible()
+})

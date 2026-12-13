@@ -163,6 +163,7 @@ test('creator events keep only the source or the plan', () => {
   trackCreatorView('footer')
   trackCreatorView('ada@example.com')
   trackCreatorCtaClick('export')
+  trackCreatorCtaClick('ad')
   trackCreatorCtaClick('direct')
   trackCreatorReserveSubmit('monthly')
   trackCreatorReserveSubmit('yearly')
@@ -172,6 +173,7 @@ test('creator events keep only the source or the plan', () => {
     { name: 'creator_view', props: { source: 'footer' } },
     { name: 'creator_view', props: { source: 'direct' } },
     { name: 'creator_cta_click', props: { source: 'export' } },
+    { name: 'creator_cta_click', props: { source: 'ad' } },
     { name: 'creator_cta_click', props: { source: 'direct' } },
     { name: 'creator_reserve_submit', props: { plan: 'monthly' } },
     { name: 'creator_reserve_submit', props: { plan: 'yearly' } },

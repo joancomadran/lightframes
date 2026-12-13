@@ -2913,6 +2913,58 @@ a.github-star {
   font-weight: 600;
 }
 
+/* Corner X on every ad: says removing ads comes with Creator and links there. */
+.pick-slot--affiliate {
+  position: relative;
+}
+
+.pick-slot__remove {
+  position: absolute;
+  top: 0.3rem;
+  right: 0.3rem;
+  z-index: 1;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  min-width: 1.35rem;
+  height: 1.35rem;
+  padding: 0 0.35rem;
+  justify-content: center;
+  border-radius: 999px;
+  background: rgba(0, 0, 0, 0.55);
+  color: var(--text-muted);
+  font-size: 0.85rem;
+  line-height: 1;
+  text-decoration: none;
+  transition: color 0.15s ease, background 0.15s ease;
+}
+
+.pick-slot__remove-text {
+  display: none;
+  font-size: 0.66rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.pick-slot__remove:hover,
+.pick-slot__remove:focus-visible {
+  background: rgba(0, 0, 0, 0.8);
+  color: var(--accent);
+}
+
+.pick-slot__remove:hover .pick-slot__remove-text,
+.pick-slot__remove:focus-visible .pick-slot__remove-text {
+  display: inline;
+}
+
+/* Narrow slots (the filmstrip) have no room for the sentence: the X keeps it in its tooltip and label. */
+@container (max-width: 240px) {
+  .pick-slot__remove:hover .pick-slot__remove-text,
+  .pick-slot__remove:focus-visible .pick-slot__remove-text {
+    display: none;
+  }
+}
+
 /* House ad: a deliberately blank card inviting advertisers, so it must not look like a product. */
 .pick-slot--house,
 .sidebar > .pick-slot--house {

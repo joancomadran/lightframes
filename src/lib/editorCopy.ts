@@ -509,6 +509,7 @@ const en = {
   creator: {
     hint: 'Creator is in development. Reserve a spot to sync presets across your devices.',
     dismiss: 'Dismiss',
+    removeAds: 'Remove ads with Creator',
   },
 }
 
@@ -1015,6 +1016,7 @@ const es: EditorCopy = {
   creator: {
     hint: 'Creator está en desarrollo. Reserva tu plaza para sincronizar presets entre dispositivos.',
     dismiss: 'Cerrar',
+    removeAds: 'Quita los anuncios con Creator',
   },
 }
 
