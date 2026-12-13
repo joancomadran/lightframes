@@ -104,9 +104,41 @@ export function subscribeSurvey(listener: () => void): () => void {
   return () => listeners.delete(listener)
 }
 
+/** True while the question is on screen: the thank-you waits for it to close. */
+let active = false
+const closeListeners = new Set<() => void>()
+
+export function surveyActive(): boolean {
+  return active
+}
+
+/** Runs once, when the question closes (or now, if it is not open). */
+export function afterSurveyCloses(listener: () => void): void {
+  if (!active) {
+    listener()
+    return
+  }
+  closeListeners.add(listener)
+}
+
+/** The dialog calls this however it closes: answered, "Not now", "Don't ask again", ×. */
+export function surveyClosed(): void {
+  if (!active) return
+  active = false
+  const pending = [...closeListeners]
+  closeListeners.clear()
+  for (const listener of pending) {
+    try {
+      listener()
+    } catch {
+      // One subscriber must not stop the others.
+    }
+  }
+}
+
 /**
- * Call once per finished export (a batch counts once). Shows the question when it is due;
- * otherwise the export may bring the thank-you modal, so the two never open together.
+ * Call once per finished export (a batch counts once). When due, the question opens first;
+ * the thank-you modal of the same export (if today's is still due) follows once it closes.
  * Returns whether the question opened.
  */
 export function noteExportDone(store: KeyValueStore | null = browserStore(), now: Date = new Date()): boolean {
@@ -116,9 +148,12 @@ export function noteExportDone(store: KeyValueStore | null = browserStore(), now
   } catch {
     ask = false
   }
-  noteSuccessfulExport(store, now, { quiet: ask })
+  if (ask) {
+    shownThisSession = true
+    active = true
+  }
+  noteSuccessfulExport(store, now)
   if (!ask) return false
-  shownThisSession = true
   trackSurveyShown()
   for (const listener of listeners) {
     try {
@@ -134,4 +169,6 @@ export function noteExportDone(store: KeyValueStore | null = browserStore(), now
 export function resetSurveyForTests(): void {
   memoryState = null
   shownThisSession = false
+  active = false
+  closeListeners.clear()
 }

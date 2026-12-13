@@ -1,6 +1,7 @@
 import { useEffect, useId, useRef, useState } from 'react'
 import { useEditorLang } from '../hooks/useEditorLang'
 import { donateHref, markStarNudgeOutcome, starNudgeHref, subscribeStarNudge } from '../lib/starNudge'
+import { afterSurveyCloses } from '../lib/survey'
 import { CoffeeIcon } from './DonateButton'
 
 const STAR_PATH =
@@ -8,7 +9,7 @@ const STAR_PATH =
 
 /**
  * Thank-you modal after a successful export (at most once a day): a GitHub star or a coffee.
- * The "What do you use Lightframes for?" question takes other exports, never the same one.
+ * When the "What do you use Lightframes for?" question opens on the same export, this waits for it to close.
  * Escape, the backdrop, "Not now", × and either link close it until the next export.
  */
 export function StarNudge() {
@@ -19,7 +20,7 @@ export function StarNudge() {
   const ref = useRef<HTMLDivElement>(null)
   const [open, setOpen] = useState(false)
 
-  useEffect(() => subscribeStarNudge(() => setOpen(true)), [])
+  useEffect(() => subscribeStarNudge(() => afterSurveyCloses(() => setOpen(true))), [])
 
   const close = (outcome: 'dismissed' | 'clicked' | 'donated') => {
     setOpen(false)

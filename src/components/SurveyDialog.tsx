@@ -1,13 +1,22 @@
 import { useCallback, useEffect, useId, useRef, useState } from 'react'
 import { useEditorLang } from '../hooks/useEditorLang'
 import { useEscapeToClose } from '../hooks/useEscapeToClose'
-import { answerSurvey, neverSurvey, snoozeSurvey, subscribeSurvey, SURVEY_USES, type SurveyUse } from '../lib/survey'
+import {
+  answerSurvey,
+  neverSurvey,
+  snoozeSurvey,
+  subscribeSurvey,
+  surveyClosed,
+  SURVEY_USES,
+  type SurveyUse,
+} from '../lib/survey'
 import { ChatIcon } from './FeedbackDialog'
 import { FeedbackForm } from './FeedbackForm'
 
 /**
  * After an export: "What do you use Lightframes for?" with one tap, then an optional "What's missing?".
  * Closing before answering (×, Escape, backdrop, "Not now") waits a week; "Don't ask again" ends it.
+ * However it closes, the export's thank-you (if due today) opens next.
  */
 export function SurveyDialog() {
   const { copy } = useEditorLang()
@@ -25,6 +34,7 @@ export function SurveyDialog() {
   const close = useCallback(() => {
     if (step === 'ask') snoozeSurvey()
     setStep('closed')
+    surveyClosed()
   }, [step])
   useEscapeToClose(step !== 'closed', close)
 
@@ -70,6 +80,7 @@ export function SurveyDialog() {
                 onClick={() => {
                   neverSurvey()
                   setStep('closed')
+                  surveyClosed()
                 }}
               >
                 {text.never}

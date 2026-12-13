@@ -7,6 +7,7 @@ import {
   SURVEY_SNOOZE_MS,
   SURVEY_STORAGE_KEY,
   SURVEY_USES,
+  afterSurveyCloses,
   answerSurvey,
   neverSurvey,
   noteExportDone,
@@ -15,6 +16,8 @@ import {
   shouldShowSurvey,
   snoozeSurvey,
   subscribeSurvey,
+  surveyActive,
+  surveyClosed,
   surveyUse,
 } from '../src/lib/survey.ts'
 
@@ -37,33 +40,48 @@ function capture() {
 
 const day = new Date('2026-12-13T12:00:00')
 
-test('the first export asks, and the thank-you waits for a later export that day', () => {
+test('the first export brings the question, then the thank-you once the question closes', () => {
   resetSurveyForTests()
   const events = capture()
   const store = memory()
-  let surveys = 0
-  let thanks = 0
-  const offSurvey = subscribeSurvey(() => (surveys += 1))
-  const offThanks = subscribeStarNudge(() => (thanks += 1))
+  const order = []
+  const offSurvey = subscribeSurvey(() => order.push('survey'))
+  const offThanks = subscribeStarNudge(() => afterSurveyCloses(() => order.push('thanks')))
   try {
     assert.equal(noteExportDone(store, day), true)
-    assert.deepEqual([surveys, thanks], [1, 0])
+    assert.equal(surveyActive(), true)
+    assert.deepEqual(order, ['survey'])
+    surveyClosed()
+    assert.equal(surveyActive(), false)
+    assert.deepEqual(order, ['survey', 'thanks'])
     assert.equal(JSON.parse(store.data[STAR_NUDGE_STORAGE_KEY]).exports, 1)
-    assert.equal(JSON.parse(store.data[STAR_NUDGE_STORAGE_KEY]).shownOn, undefined)
 
-    // Same page load, not answered: no second ask; the thank-you gets this one.
+    // Same page load: no second question, and the thank-you already had its day.
     assert.equal(noteExportDone(store, day), false)
-    assert.deepEqual([surveys, thanks], [1, 1])
-    assert.equal(noteExportDone(store, day), false)
-    assert.deepEqual([surveys, thanks], [1, 1])
-    assert.equal(JSON.parse(store.data[STAR_NUDGE_STORAGE_KEY]).exports, 3)
+    surveyClosed()
+    assert.deepEqual(order, ['survey', 'thanks'])
+    assert.equal(JSON.parse(store.data[STAR_NUDGE_STORAGE_KEY]).exports, 2)
     assert.deepEqual(
       events.map((event) => event.name),
-      ['survey_shown', 'star_nudge_shown'],
+      ['star_nudge_shown', 'survey_shown'],
     )
   } finally {
     offSurvey()
     offThanks()
+  }
+})
+
+test('without the question, the thank-you opens straight away', () => {
+  resetSurveyForTests()
+  capture()
+  const store = memory({ [SURVEY_STORAGE_KEY]: '{"status":"never"}' })
+  let thanks = 0
+  const off = subscribeStarNudge(() => afterSurveyCloses(() => (thanks += 1)))
+  try {
+    assert.equal(noteExportDone(store, day), false)
+    assert.equal(thanks, 1)
+  } finally {
+    off()
   }
 })
 

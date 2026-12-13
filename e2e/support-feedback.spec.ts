@@ -102,18 +102,23 @@ test('after an export, one tap says what Lightframes is for, then "What\'s missi
   await expect(thanks.getByRole('status')).toHaveText('Thank you! I read every answer.')
   expect(posts).toHaveLength(1)
   expect(posts[0]).toMatchObject({ message: 'Batch watermark', source: 'export', use: 'pro' })
+  await expect(page.getByRole('dialog', { name: 'Enjoying Lightframes?' })).toHaveCount(0)
   await thanks.getByRole('button', { name: 'Close' }).last().click()
   await expect(thanks).toHaveCount(0)
   expect(await page.evaluate(() => localStorage.getItem('lightframes:survey'))).toBe('{"status":"answered","use":"pro"}')
 
-  // Answered: never again, and the next export brings the thank-you instead.
-  await exportSample(page)
-  await expect(page.getByRole('dialog', { name: 'Enjoying Lightframes?' })).toBeVisible()
+  // The same first export brings the thank-you next, and the Creator line.
+  const star = page.getByRole('dialog', { name: 'Enjoying Lightframes?' })
+  await expect(star).toBeVisible()
+  await expect(page.locator('.creator-hint')).toBeVisible()
   await page.keyboard.press('Escape')
+  await expect(star).toHaveCount(0)
+
+  // Answered: never again.
   await page.reload()
   await page.getByRole('button', { name: 'Open sample photo Pagoda' }).click()
   await exportSample(page)
-  await expect(page.locator('.toolbar__status')).toContainText('Exported')
+  await expect.poll(() => page.evaluate(() => JSON.parse(localStorage.getItem('lightframes:star-nudge') ?? '{}').exports)).toBe(2)
   await expect(ask).toHaveCount(0)
 })
 
@@ -132,6 +137,10 @@ test('"Not now" waits a week, "Don\'t ask again" ends it, and each asks once per
   await expect(ask).toContainText('¿Para qué usas Lightframes?')
   await ask.getByRole('button', { name: 'Ahora no' }).click()
   await expect(ask).toHaveCount(0)
+  // Then the thank-you of the same export.
+  const star = page.getByRole('dialog', { name: '¿Te gusta Lightframes?' })
+  await expect(star).toBeVisible()
+  await star.getByRole('button', { name: 'Ahora no' }).click()
   const later = JSON.parse((await page.evaluate(() => localStorage.getItem('lightframes:survey'))) ?? '{}')
   expect(later.status).toBe('later')
   expect(later.until - Date.now()).toBeGreaterThan(6.9 * 24 * 3600 * 1000)

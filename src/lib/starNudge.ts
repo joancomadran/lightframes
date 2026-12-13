@@ -87,19 +87,17 @@ const unwritable = new WeakSet<KeyValueStore>()
 /**
  * Count one successful export and show the thank-you modal, at most once per local calendar day
  * (the same "visit" the analytics count). A star or coffee click does not change that.
- * `quiet`: another question took this export, so only count it and keep today's slot free.
  * Returns whether the modal opened.
  */
 export function noteSuccessfulExport(
   store: KeyValueStore | null = browserStore(),
   now: Date = new Date(),
-  { quiet = false }: { quiet?: boolean } = {},
 ): boolean {
   const today = localCalendarDay(now)
   const state: StarNudgeState = store ? readStarNudge(store) : { exports: 0 }
   const usable = store !== null && !unwritable.has(store)
   const lastShown = usable ? state.shownOn : shownOnWithoutStorage
-  const show = !quiet && lastShown !== today
+  const show = lastShown !== today
   try {
     if (store) {
       writeStarNudge(
