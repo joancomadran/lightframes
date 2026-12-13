@@ -26,6 +26,10 @@ function post(reply: LabReply, transfer: Transferable[] = []) {
   ;(self as unknown as Worker).postMessage(reply, transfer)
 }
 
+function trace(model: LabModelId, step: string) {
+  post({ kind: 'trace', model, step })
+}
+
 async function sha256(bytes: ArrayBuffer): Promise<string> {
   const digest = await crypto.subtle.digest('SHA-256', bytes)
   return [...new Uint8Array(digest)].map((b) => b.toString(16).padStart(2, '0')).join('')
@@ -43,8 +47,21 @@ async function fetchVerified(
 ): Promise<Uint8Array> {
   const cache = await caches.open(CACHE_NAME).catch(() => null)
   if (cache) {
+    // A small marker entry records that the cached copy already matched its SHA-256,
+    // so later loads skip hashing 100 MB again (Safari copies the buffer to hash it).
+    const marker = `${file.url}#sha256=${file.sha256}`
     let cached = await cache.match(file.url)
+    if (cached && (await cache.match(marker))) {
+      trace(model, 'leyendo de la caché')
+      const bytes = await cached.arrayBuffer()
+      if (bytes.byteLength === file.bytes) {
+        onBytes(bytes.byteLength)
+        return new Uint8Array(bytes)
+      }
+      await cache.delete(marker)
+    }
     if (!cached) {
+      trace(model, 'descargando')
       const response = await fetch(file.url)
       if (!response.ok || !response.body) throw new Error(`${model}: download failed (${response.status})`)
       let loaded = 0
@@ -61,11 +78,13 @@ async function fetchVerified(
       cached = await cache.match(file.url)
       if (!cached) throw new Error(`${model}: the browser did not keep the download`)
     }
+    trace(model, 'comprobando SHA-256')
     const bytes = await cached.arrayBuffer()
     if ((await sha256(bytes)) !== file.sha256) {
       await cache.delete(file.url)
       throw new Error(`${model}: the download is corrupted, try again`)
     }
+    await cache.put(marker, new Response('ok')).catch(() => {})
     onBytes(bytes.byteLength)
     return new Uint8Array(bytes)
   }
@@ -114,9 +133,17 @@ function getSession(model: LabModelId, backend: LabBackend): Promise<ort.Inferen
             })
           : Promise.resolve(null),
       ])
-      const options: ort.InferenceSession.SessionOptions = { executionProviders: [backend] }
+      // No memory arena or memory pattern: they keep the largest buffers ever used reserved,
+      // which phones cannot spare. A little slower, much less held.
+      const options: ort.InferenceSession.SessionOptions = {
+        executionProviders: [backend],
+        enableCpuMemArena: false,
+        enableMemPattern: false,
+      }
       if (spec.data && data) options.externalData = [{ path: spec.data.path, data }]
+      trace(model, `creando la sesión (${backend})`)
       const created = await ort.InferenceSession.create(graph, options)
+      trace(model, `sesión lista (${backend})`)
       post({ kind: 'ready', model, backend, loadMs: Math.round(performance.now() - started) })
       return created
     })().catch((err: unknown) => {
@@ -161,8 +188,10 @@ async function denoise(
         }
       }
       const feeds = { [spec.input]: new ort.Tensor('float32', input, [1, 3, LAB_TILE, LAB_TILE]) }
+      trace(model, `ejecutando bloque ${done + 1} de ${total}`)
       const results = await session.run(feeds)
       const result = results[spec.output]!
+      trace(model, `leyendo el resultado del bloque ${done + 1}`)
       const values = (await result.getData()) as Float32Array
       // Keep the tile's middle; at the image's own edges, keep the tile's edge too.
       // Neighbours start TILE − 2·PAD apart, so the kept parts meet without a gap.
@@ -203,6 +232,7 @@ self.onmessage = async (event: MessageEvent<LabRequest>) => {
       request.width,
       request.height,
     )
+    trace(request.model, 'enviando el resultado a la página')
     post(
       { kind: 'result', id: request.id, model: request.model, backend: request.backend, data, ms, tiles },
       [data.buffer],

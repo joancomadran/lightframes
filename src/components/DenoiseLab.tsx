@@ -48,6 +48,33 @@ type Pending = {
   onStep?: (done: number, total: number) => void
 }
 
+const TRACE_KEY = 'lightframes:denoise-lab-trace'
+
+type TraceEntry = { at: string; model: LabModelId | ''; step: string }
+
+/** Written synchronously on every step, so it survives the tab being closed for lack of memory. */
+function writeTrace(entry: Omit<TraceEntry, 'at'>, reset = false) {
+  try {
+    const list: TraceEntry[] = reset ? [] : (JSON.parse(localStorage.getItem(TRACE_KEY) ?? '[]') as TraceEntry[])
+    list.push({ ...entry, at: new Date().toLocaleTimeString() })
+    localStorage.setItem(TRACE_KEY, JSON.stringify(list.slice(-40)))
+  } catch {
+    // Storage blocked: the lab still works, without the crash report.
+  }
+}
+
+function readTrace(): TraceEntry[] {
+  try {
+    return JSON.parse(localStorage.getItem(TRACE_KEY) ?? '[]') as TraceEntry[]
+  } catch {
+    return []
+  }
+}
+
+function isPhone(): boolean {
+  return window.matchMedia('(max-width: 767px), (pointer: coarse)').matches
+}
+
 function formatMB(bytes: number): string {
   return `${(bytes / 1_000_000).toFixed(1)} MB`
 }
@@ -162,6 +189,7 @@ export default function DenoiseLab() {
   const [download, setDownload] = useState<{ url: string; name: string } | null>(null)
   const [copied, setCopied] = useState(false)
   const [which, setWhich] = useState<'both' | LabModelId>('both')
+  const [crashed, setCrashed] = useState<TraceEntry[] | null>(null)
 
   const backend: LabBackend = backendChoice === 'auto' ? (gpu.available ? 'webgpu' : 'wasm') : backendChoice
 
@@ -170,6 +198,8 @@ export default function DenoiseLab() {
       setCropSize(256)
       setWhich('nafnet')
     }
+    const last = readTrace()
+    if (last.length && last[last.length - 1]!.step !== 'terminado') setCrashed(last)
     const gpuApi = (navigator as Navigator & { gpu?: { requestAdapter(): Promise<{ info?: { vendor?: string; architecture?: string; description?: string } } | null> } }).gpu
     if (!gpuApi) {
       setGpu({ available: false, adapter: 'sin WebGPU en este navegador' })
@@ -188,7 +218,9 @@ export default function DenoiseLab() {
 
   const handleReply = useCallback((event: MessageEvent<LabReply>) => {
     const reply = event.data
-    if (reply.kind === 'progress') {
+    if (reply.kind === 'trace') {
+      writeTrace({ model: reply.model, step: reply.step })
+    } else if (reply.kind === 'progress') {
       setModels((m) => ({ ...m, [reply.model]: { status: 'loading', loaded: reply.loaded, total: reply.total } }))
     } else if (reply.kind === 'ready') {
       setModels((m) => ({ ...m, [reply.model]: { status: 'ready', backend: reply.backend, loadMs: reply.loadMs } }))
@@ -224,6 +256,18 @@ export default function DenoiseLab() {
     },
     [backend, handleReply],
   )
+
+  /** On phones, end the model's worker as soon as its result arrives, before the page draws it. */
+  const releaseOnPhone = useCallback(() => {
+    if (!isPhone()) return
+    const current = workerRef.current
+    if (!current) return
+    current.worker.terminate()
+    workerRef.current = null
+    const ended = current.model
+    setModels((m) => ({ ...m, [ended]: { status: 'idle' } }))
+    writeTrace({ model: ended, step: 'memoria del modelo liberada' })
+  }, [])
 
   useEffect(() => () => workerRef.current?.worker.terminate(), [])
 
@@ -320,7 +364,10 @@ export default function DenoiseLab() {
       setBusy({ label: `${LAB_MODELS[model].name}: recorte`, model })
       setProgress(null)
       try {
+        writeTrace({ model, step: `inicio: recorte ${crop.width}×${crop.height}, ${backend}` }, true)
         const reply = await run(model, crop.rgba.slice(), crop.width, crop.height, (done, total) => setProgress({ done, total }))
+        writeTrace({ model, step: 'resultado recibido' })
+        releaseOnPhone()
         setResults((r) => ({ ...r, [model]: { data: reply.data, ms: reply.ms, backend: reply.backend } }))
         setRuns((r) => [...r, { model, backend: reply.backend, what: 'recorte', width: crop.width, height: crop.height, ms: reply.ms, tiles: reply.tiles }])
       } catch (err) {
@@ -339,7 +386,10 @@ export default function DenoiseLab() {
     if (download) URL.revokeObjectURL(download.url)
     setDownload(null)
     try {
+      writeTrace({ model, step: `inicio: foto completa ${source.width}×${source.height}, ${backend}` }, true)
       const reply = await run(model, source.rgba.slice(), source.width, source.height, (done, total) => setProgress({ done, total }))
+      writeTrace({ model, step: 'resultado recibido' })
+      releaseOnPhone()
       setRuns((r) => [...r, { model, backend: reply.backend, what: 'foto completa', width: source.width, height: source.height, ms: reply.ms, tiles: reply.tiles }])
       const canvas = new OffscreenCanvas(source.width, source.height)
       canvas.getContext('2d')!.putImageData(new ImageData(reply.data, source.width, source.height), 0, 0)
@@ -351,6 +401,11 @@ export default function DenoiseLab() {
     setBusy(null)
     setProgress(null)
   }
+
+  // The page drew the result without being closed: the run is over.
+  useEffect(() => {
+    if (runs.length) writeTrace({ model: runs[runs.length - 1]!.model, step: 'terminado' })
+  }, [runs])
 
   const report = () => {
     const lines = [
@@ -392,6 +447,33 @@ export default function DenoiseLab() {
           Hugging Face y tu foto no se sube.
         </p>
       </header>
+
+      {crashed && (
+        <section className="lab__panel lab__crash" role="alert">
+          <h2>La última prueba no terminó</h2>
+          <p>Seguramente el navegador cerró la pestaña por falta de memoria. Estos fueron los últimos pasos:</p>
+          <ol>
+            {crashed.slice(-8).map((entry, i) => (
+              <li key={i}>
+                {entry.at} · {entry.model && `${LAB_MODELS[entry.model].name}: `}
+                {entry.step}
+              </li>
+            ))}
+          </ol>
+          <div className="lab__row">
+            <button
+              type="button"
+              className="lab__button lab__button--quiet"
+              onClick={() => void navigator.clipboard.writeText(crashed.map((e) => `${e.at} ${e.model} ${e.step}`).join('\n') + `\n${navigator.userAgent}`)}
+            >
+              Copiar estos pasos
+            </button>
+            <button type="button" className="lab__button lab__button--quiet" onClick={() => setCrashed(null)}>
+              Cerrar
+            </button>
+          </div>
+        </section>
+      )}
 
       <section className="lab__panel">
         <h2>1. Equipo y modelos</h2>

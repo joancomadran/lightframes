@@ -107,6 +107,8 @@ export type LabRequest =
 
 export type LabReply =
   | { kind: 'progress'; model: LabModelId; loaded: number; total: number }
+  /** Where the worker is. The page stores it, so a crash shows the last step after the reload. */
+  | { kind: 'trace'; model: LabModelId; step: string }
   | { kind: 'ready'; model: LabModelId; backend: LabBackend; loadMs: number }
   | { kind: 'step'; id: number; done: number; total: number }
   | {
