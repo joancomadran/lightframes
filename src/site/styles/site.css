@@ -319,6 +319,18 @@ a {
   }
 }
 
+/* "Creator" in the nav: lime into mint, sky and a hint of lilac. */
+.creator-text {
+  background: linear-gradient(100deg, #c8f560 0%, #7fe8b0 45%, #8fd3ff 80%, #c4b5fd 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.site-nav a:hover .creator-text {
+  filter: brightness(1.15) saturate(1.1);
+}
+
 .lang-switch {
   padding: 6px 8px;
   color: var(--text-muted);

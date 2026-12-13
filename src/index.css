@@ -1188,9 +1188,24 @@ a.github-star {
   position: relative;
   flex-shrink: 0;
   margin: auto 0.55rem 0;
-  border: 1px solid var(--line-strong);
+  /* Gradient border: the card colour fills the padding box, the gradient shows through the transparent border. */
+  border: 1px solid transparent;
   border-radius: var(--radius);
-  background: var(--bg-elevated);
+  background:
+    linear-gradient(var(--bg-elevated), var(--bg-elevated)) padding-box,
+    linear-gradient(135deg, rgba(200, 245, 96, 0.75), rgba(127, 232, 176, 0.35) 45%, rgba(143, 211, 255, 0.55) 80%, rgba(196, 181, 253, 0.6)) border-box;
+  box-shadow:
+    0 0 14px -4px rgba(160, 240, 160, 0.28),
+    0 0 26px -10px rgba(143, 211, 255, 0.3);
+  transition: box-shadow 0.2s ease;
+}
+
+@media (hover: hover) {
+  .filmstrip > .creator-card:hover {
+    box-shadow:
+      0 0 18px -4px rgba(160, 240, 160, 0.4),
+      0 0 32px -10px rgba(143, 211, 255, 0.45);
+  }
 }
 
 .filmstrip > .creator-card + .pick-slot {
@@ -1207,7 +1222,11 @@ a.github-star {
 }
 
 .creator-card__tag {
-  color: var(--accent);
+  align-self: flex-start;
+  background: linear-gradient(100deg, #c8f560 0%, #7fe8b0 45%, #8fd3ff 80%, #c4b5fd 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
   font-size: 0.66rem;
   font-weight: 600;
   letter-spacing: 0.04em;

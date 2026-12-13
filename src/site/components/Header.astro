@@ -40,7 +40,7 @@ const nav: { label: string; path: string; query?: string; cta?: string }[] = [
             aria-current={current.startsWith(item.path) ? 'page' : undefined}
             data-creator-cta={item.cta}
           >
-            {item.label}
+            {item.cta ? <span class="creator-text">{item.label}</span> : item.label}
           </a>
         ))
       }
