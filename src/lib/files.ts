@@ -149,7 +149,8 @@ type OpenFilePickerWindow = Window & {
   }>
 }
 
-async function pickWithOpenFilePicker(): Promise<OpenImagesResult | null> {
+/** `description` names the file type in the system picker ("Images"); callers pass it in the editor's language. */
+async function pickWithOpenFilePicker(description = 'Images'): Promise<OpenImagesResult | null> {
   const w = window as OpenFilePickerWindow
   if (typeof w.showOpenFilePicker !== 'function') return null
 
@@ -158,7 +159,7 @@ async function pickWithOpenFilePicker(): Promise<OpenImagesResult | null> {
       multiple: true,
       types: [
         {
-          description: 'Images',
+          description,
           accept: imagePickerAccept(),
         },
       ],
@@ -200,8 +201,8 @@ function pickFromHiddenInput(): Promise<OpenImagesResult> {
   })
 }
 
-export async function pickImageFiles(): Promise<OpenImagesResult> {
-  const fromPicker = await pickWithOpenFilePicker()
+export async function pickImageFiles(description?: string): Promise<OpenImagesResult> {
+  const fromPicker = await pickWithOpenFilePicker(description)
   if (fromPicker !== null) return fromPicker
   return pickFromHiddenInput()
 }
@@ -228,12 +229,12 @@ async function pickImageFolder(): Promise<OpenImagesResult | null> {
  * Open images via multi-file picker (RAW-friendly).
  * Hold Alt/Option while clicking to open a folder instead.
  */
-export async function openImages(opts?: { folder?: boolean }): Promise<OpenImagesResult> {
+export async function openImages(opts?: { folder?: boolean; description?: string }): Promise<OpenImagesResult> {
   if (opts?.folder) {
     const folderFiles = await pickImageFolder()
     if (folderFiles !== null) return folderFiles
   }
-  return pickImageFiles()
+  return pickImageFiles(opts?.description)
 }
 
 /** True when a drag carries files from the desktop (not text, links or a filmstrip photo). */

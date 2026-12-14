@@ -1,4 +1,5 @@
 import { useEffect, type ReactNode } from 'react'
+import { useEditorLang } from '../hooks/useEditorLang'
 
 type ConfirmDialogProps = {
   open: boolean
@@ -11,6 +12,7 @@ type ConfirmDialogProps = {
 
 /** Destructive-action confirmation; Cancel holds focus so Enter never confirms by accident. */
 export function ConfirmDialog({ open, title, children, confirmLabel, onConfirm, onCancel }: ConfirmDialogProps) {
+  const { t } = useEditorLang()
   useEffect(() => {
     if (!open) return
     const onKey = (e: KeyboardEvent) => {
@@ -23,13 +25,13 @@ export function ConfirmDialog({ open, title, children, confirmLabel, onConfirm, 
   if (!open) return null
   return (
     <div className="modal" role="alertdialog" aria-modal="true" aria-label={title}>
-      <button type="button" className="modal__backdrop" aria-label="Cancel" onClick={onCancel} />
+      <button type="button" className="modal__backdrop" aria-label={t('Cancel')} onClick={onCancel} />
       <div className="modal__card">
         <h2 className="panel__title">{title}</h2>
         <div className="confirm__body">{children}</div>
         <div className="modal__actions">
           <button type="button" className="btn" autoFocus onClick={onCancel}>
-            Cancel
+            {t('Cancel')}
           </button>
           <button type="button" className="btn btn--danger" onClick={onConfirm}>
             {confirmLabel}

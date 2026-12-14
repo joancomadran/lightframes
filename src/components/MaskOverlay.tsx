@@ -12,6 +12,7 @@ import type {
   LocalAdjustmentPatch,
   RadialAdjustment,
 } from '../types/edits'
+import { useEditorLang } from '../hooks/useEditorLang'
 import type { OverlayFrame } from './CropOverlay'
 
 export type BrushSettings = {
@@ -162,6 +163,7 @@ type HandleProps<T> = {
 }
 
 function RadialHandles({ item, selected, frame, beginDrag, dragProps }: HandleProps<RadialAdjustment>) {
+  const { t } = useEditorLang()
   const cx = frame.left + item.cx * frame.width
   const cy = frame.top + item.cy * frame.height
   const rx = item.radiusX * frame.width
@@ -182,7 +184,7 @@ function RadialHandles({ item, selected, frame, beginDrag, dragProps }: HandlePr
       <span
         className="mask-overlay__pin"
         style={{ left: cx, top: cy }}
-        title="Drag to move"
+        title={t('Drag to move')}
         onPointerDown={beginDrag(item, 'move')}
         {...dragProps}
       />
@@ -191,14 +193,14 @@ function RadialHandles({ item, selected, frame, beginDrag, dragProps }: HandlePr
           <span
             className="mask-overlay__handle mask-overlay__handle--ew"
             style={{ left: cx + rx, top: cy }}
-            title="Drag to resize width"
+            title={t('Drag to resize width')}
             onPointerDown={beginDrag(item, 'rx')}
             {...dragProps}
           />
           <span
             className="mask-overlay__handle mask-overlay__handle--ns"
             style={{ left: cx, top: cy + ry }}
-            title="Drag to resize height"
+            title={t('Drag to resize height')}
             onPointerDown={beginDrag(item, 'ry')}
             {...dragProps}
           />
@@ -217,6 +219,7 @@ function perpendicular(x: number, y: number, dx: number, dy: number) {
 }
 
 function LinearHandles({ item, selected, frame, beginDrag, dragProps }: HandleProps<LinearAdjustment>) {
+  const { t } = useEditorLang()
   const ax = frame.left + item.x1 * frame.width
   const ay = frame.top + item.y1 * frame.height
   const bx = frame.left + item.x2 * frame.width
@@ -243,7 +246,7 @@ function LinearHandles({ item, selected, frame, beginDrag, dragProps }: HandlePr
       <span
         className="mask-overlay__pin"
         style={{ left: (ax + bx) / 2, top: (ay + by) / 2 }}
-        title="Drag to move"
+        title={t('Drag to move')}
         onPointerDown={beginDrag(item, 'move')}
         {...dragProps}
       />
@@ -252,14 +255,14 @@ function LinearHandles({ item, selected, frame, beginDrag, dragProps }: HandlePr
           <span
             className="mask-overlay__handle mask-overlay__handle--start"
             style={{ left: ax, top: ay }}
-            title="Full effect starts here"
+            title={t('Full effect starts here')}
             onPointerDown={beginDrag(item, 'p1')}
             {...dragProps}
           />
           <span
             className="mask-overlay__handle"
             style={{ left: bx, top: by }}
-            title="Effect fades out here"
+            title={t('Effect fades out here')}
             onPointerDown={beginDrag(item, 'p2')}
             {...dragProps}
           />

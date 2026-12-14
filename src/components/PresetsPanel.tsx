@@ -129,7 +129,7 @@ export function PresetsPanel({
   onExportAll,
   onImport,
 }: PresetsPanelProps) {
-  const { lang, copy } = useEditorLang()
+  const { lang, copy, t } = useEditorLang()
   const tx = copy.presets
   const [name, setName] = useState('')
   const fileRef = useRef<HTMLInputElement>(null)
@@ -323,12 +323,12 @@ export function PresetsPanel({
           {BUILTIN_PRESETS.map((preset) => (
             <PresetTile
               key={preset.id}
-              preset={preset}
+              preset={{ ...preset, name: t(preset.name) }}
               thumb={builtinThumbs[preset.id]}
               selected={preset.id === selectedPresetId}
               intensity={intensity}
               disabled={disabled}
-              onApply={onApply}
+              onApply={() => onApply(preset)}
               onRemove={onRemove}
               onIntensityChange={onIntensityChange}
               {...tileLabels}

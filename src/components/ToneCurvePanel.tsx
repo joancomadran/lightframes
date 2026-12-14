@@ -86,7 +86,7 @@ export function ToneCurvePanel({
   onBegin,
   onCommit,
 }: ToneCurvePanelProps) {
-  const { copy } = useEditorLang()
+  const { copy, t } = useEditorLang()
   const canvasRef = useRef<HTMLCanvasElement>(null)
   const dragIndex = useRef<number | null>(null)
   const [size, setSize] = useState(0)
@@ -238,11 +238,11 @@ export function ToneCurvePanel({
           idBase={tabsId}
           value={channelId}
           disabled={disabled}
-          tabs={CHANNELS.map((item) => ({ id: item.id, label: item.label, dot: channelEdited(item.id) }))}
+          tabs={CHANNELS.map((item) => ({ id: item.id, label: t(item.label), dot: channelEdited(item.id) }))}
           onChange={(id) => pickChannel(id as ChannelId)}
         />
       ) : (
-      <div className="segmented segmented--channels" role="tablist" aria-label="Curve channel">
+      <div className="segmented segmented--channels" role="tablist" aria-label={t('Curve channel')}>
         {CHANNELS.map((item) => {
           const edited = channelEdited(item.id)
           return (
@@ -256,7 +256,7 @@ export function ToneCurvePanel({
               disabled={disabled}
               onClick={() => pickChannel(item.id)}
             >
-              {item.label}
+              {t(item.label)}
               {edited && <span className="segmented__dot" aria-hidden="true" />}
             </button>
           )
@@ -264,7 +264,7 @@ export function ToneCurvePanel({
       </div>
       )}
 
-      <div className="segmented segmented--presets" role="group" aria-label="Curve presets">
+      <div className="segmented segmented--presets" role="group" aria-label={t('Curve presets')}>
         {CURVE_PRESETS.map((preset) => (
           <button
             key={preset.id}
@@ -278,7 +278,7 @@ export function ToneCurvePanel({
               setPoints(preset.points.map((p) => ({ ...p })), { commit: true })
             }
           >
-            {preset.label}
+            {t(preset.label)}
           </button>
         ))}
       </div>
@@ -286,7 +286,7 @@ export function ToneCurvePanel({
       <canvas
         ref={canvasRef}
         className={disabled ? 'curve-canvas curve-canvas--disabled' : 'curve-canvas'}
-        aria-label="Master tone curve"
+        aria-label={t('Master tone curve')}
         onPointerDown={(e) => {
           if (disabled) return
           onBegin?.()
@@ -346,14 +346,14 @@ export function ToneCurvePanel({
         {active ? (
           <>
             <span>
-              In <strong>{Math.round(active.x * 255)}</strong>
+              {t('In')} <strong>{Math.round(active.x * 255)}</strong>
             </span>
             <span>
-              Out <strong>{Math.round(active.y * 255)}</strong>
+              {t('Out')} <strong>{Math.round(active.y * 255)}</strong>
             </span>
           </>
         ) : (
-          <span>Click to add · drag to shape · double-click a point to remove</span>
+          <span>{t('Click to add · drag to shape · double-click a point to remove')}</span>
         )}
       </div>
     </section>

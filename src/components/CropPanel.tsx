@@ -56,7 +56,7 @@ export function CropPanel({
   onBegin,
   onCommit,
 }: CropPanelProps) {
-  const { copy } = useEditorLang()
+  const { copy, t } = useEditorLang()
   const crop = edits.crop
   const image = frameSize?.image ?? null
   const canFlip = aspectId !== 'free' && aspectId !== '1:1'
@@ -99,21 +99,21 @@ export function CropPanel({
             className={cropMode ? 'btn btn--sm btn--accent' : 'btn btn--sm'}
             disabled={disabled}
             onClick={onToggleCropMode}
-            title={cropMode ? 'Apply and show the cropped result' : 'Show the crop box on the image'}
+            title={cropMode ? t('Apply and show the cropped result') : t('Show the crop box on the image')}
           >
-            {cropMode ? 'Done' : 'Edit crop'}
+            {cropMode ? t('Done') : t('Edit crop')}
           </button>
         </div>
 
         <div className="field-row">
-          <span className="field-row__label">Aspect</span>
+          <span className="field-row__label">{t('Aspect')}</span>
           <button
             type="button"
             className="btn btn--ghost btn--sm btn--icon"
             disabled={disabled || !canFlip}
             onClick={() => selectAspect(aspectId, !aspectFlipped)}
-            title={aspectFlipped ? 'Switch to landscape' : 'Switch to portrait'}
-            aria-label="Swap orientation"
+            title={aspectFlipped ? t('Switch to landscape') : t('Switch to portrait')}
+            aria-label={t('Swap orientation')}
             aria-pressed={aspectFlipped}
           >
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true">
@@ -126,7 +126,7 @@ export function CropPanel({
           </button>
         </div>
 
-        <div className="segmented segmented--grid crop-aspects" role="group" aria-label="Aspect ratio">
+        <div className="segmented segmented--grid crop-aspects" role="group" aria-label={t('Aspect ratio')}>
           {ASPECT_PRESETS.map((preset) => {
             const active = preset.id === aspectId
             const [a, b] = preset.label.split(':')
@@ -141,7 +141,7 @@ export function CropPanel({
                 disabled={disabled}
                 onClick={() => selectAspect(preset.id, preset.id === '1:1' ? false : aspectFlipped)}
               >
-                {label}
+                {t(label)}
               </button>
             )
           })}
@@ -163,8 +163,8 @@ export function CropPanel({
               className="btn btn--ghost btn--sm btn--icon"
               disabled={disabled}
               onClick={() => rotate(-90)}
-              title="Rotate left"
-              aria-label="Rotate left"
+              title={t('Rotate left')}
+              aria-label={t('Rotate left')}
             >
               <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true">
                 <path d="M2.5 12a9.5 9.5 0 1 0 3.2-7.1" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
@@ -182,8 +182,8 @@ export function CropPanel({
               className="btn btn--ghost btn--sm btn--icon"
               disabled={disabled}
               onClick={() => rotate(90)}
-              title="Rotate right"
-              aria-label="Rotate right"
+              title={t('Rotate right')}
+              aria-label={t('Rotate right')}
             >
               <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true">
                 <path d="M21.5 12a9.5 9.5 0 1 1-3.2-7.1" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
@@ -200,7 +200,7 @@ export function CropPanel({
         </div>
 
         <Slider
-          label="Straighten"
+          label={t('Straighten')}
           value={crop.straighten}
           min={-45}
           max={45}
@@ -224,8 +224,8 @@ export function CropPanel({
 
       <p className="field-hint">
         {cropMode
-          ? 'Drag the box to move it, or the handles to resize.'
-          : 'Press Edit crop (or R) to adjust the frame on the image.'}
+          ? t('Drag the box to move it, or the handles to resize.')
+          : t('Press Edit crop (or R) to adjust the frame on the image.')}
       </p>
     </section>
   )

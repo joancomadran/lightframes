@@ -322,9 +322,9 @@ function revokeAll(photos: PhotoSession[]) {
 export function useEditorSession({
   keyboard = true,
 }: { keyboard?: boolean } = {}) {
-  const { copy, lang } = useEditorLang();
+  const { copy, lang, t } = useEditorLang();
   const presetLabel = (preset: { id: string; name: string }) =>
-    freePackPresetLabel(preset, lang);
+    isBuiltinPreset(preset.id) ? t(preset.name) : freePackPresetLabel(preset, lang);
   // Other modes (the collage studio) turn the editor's shortcuts off.
   const keyboardRef = useRef(keyboard);
   useEffect(() => {
@@ -938,8 +938,9 @@ export function useEditorSession({
   );
 
   const handleOpen = useCallback(
-    (opts?: { folder?: boolean }) => openPicked(openImages(opts)),
-    [openPicked],
+    (opts?: { folder?: boolean }) =>
+      openPicked(openImages({ ...opts, description: t("Images") })),
+    [openPicked, t],
   );
 
   /** Run from the drop event itself: see filesFromDrop. */
@@ -1595,10 +1596,13 @@ export function useEditorSession({
       trackLocalTool(type);
       setPanelFocus("local");
       setStatus(
-        copy.status.addedMask(preset?.name?.toLowerCase() ?? type),
+        // Through t() so /es/editor names the mask in Spanish; English stays "teeth", "radial"…
+        copy.status.addedMask(
+          t(preset?.name ?? type.charAt(0).toUpperCase() + type.slice(1)).toLowerCase(),
+        ),
       );
     },
-    [pushHistory],
+    [pushHistory, t],
   );
 
   const updateLocal = useCallback(

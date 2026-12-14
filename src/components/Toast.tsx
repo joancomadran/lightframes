@@ -1,3 +1,4 @@
+import { useEditorLang } from '../hooks/useEditorLang'
 import type { Toast as ToastData } from '../hooks/useEditorSession'
 
 type ToastProps = {
@@ -6,6 +7,7 @@ type ToastProps = {
 }
 
 export function Toast({ toast, onDismiss }: ToastProps) {
+  const { t } = useEditorLang()
   return (
     <div className="toast-region" role="status" aria-live="polite">
       {toast && (
@@ -18,7 +20,7 @@ export function Toast({ toast, onDismiss }: ToastProps) {
           <button
             type="button"
             className="toast__close"
-            aria-label="Dismiss notification"
+            aria-label={t('Dismiss notification')}
             onClick={onDismiss}
           >
             ×

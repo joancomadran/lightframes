@@ -7,6 +7,7 @@ import {
   type HslBand,
   type HslChannel,
 } from '../types/edits'
+import { useEditorLang } from '../hooks/useEditorLang'
 import { Slider } from './Slider'
 
 type HslMode = keyof HslBand
@@ -47,6 +48,7 @@ type HslControlsProps = {
 
 /** Color mixer: pick a color, then tune its hue, saturation and luminance. */
 export function HslControls({ edits, disabled, onChange, onBegin, onCommit }: HslControlsProps) {
+  const { t } = useEditorLang()
   const [channelId, setChannelId] = useState<HslChannel>('reds')
   const channel = HSL_CHANNELS.find((c) => c.id === channelId) ?? HSL_CHANNELS[0]
   const band = edits.hsl[channel.id]
@@ -59,20 +61,20 @@ export function HslControls({ edits, disabled, onChange, onBegin, onCommit }: Hs
     <div className="adjust-group">
       <div className="adjust-group__header">
         <h3 className="adjust-group__title">
-          Color mixer <span className="adjust-group__sub">· {channel.label}</span>
+          {t('Color mixer')} <span className="adjust-group__sub">· {t(channel.label)}</span>
         </h3>
         <button
           type="button"
           className="btn btn--ghost btn--sm"
           onClick={() => onChange({ hsl: createDefaultHsl() }, { commit: true })}
           disabled={disabled || isNeutralHsl(edits.hsl)}
-          title="Reset every color"
+          title={t('Reset every color')}
         >
-          Reset
+          {t('Reset')}
         </button>
       </div>
 
-      <div className="hsl-colors" role="tablist" aria-label="Color">
+      <div className="hsl-colors" role="tablist" aria-label={t('Color')}>
         {HSL_CHANNELS.map((item) => {
           const active = item.id === channel.id
           const edited = !isNeutralBand(edits.hsl[item.id])
@@ -82,8 +84,8 @@ export function HslControls({ edits, disabled, onChange, onBegin, onCommit }: Hs
               type="button"
               role="tab"
               aria-selected={active}
-              aria-label={item.label}
-              title={item.label}
+              aria-label={t(item.label)}
+              title={t(item.label)}
               className={active ? 'hsl-colors__btn hsl-colors__btn--active' : 'hsl-colors__btn'}
               style={{ background: item.swatch }}
               disabled={disabled}
@@ -98,7 +100,7 @@ export function HslControls({ edits, disabled, onChange, onBegin, onCommit }: Hs
       {MODES.map((mode) => (
         <Slider
           key={mode.id}
-          label={mode.label}
+          label={t(mode.label)}
           value={band[mode.id]}
           min={-100}
           max={100}

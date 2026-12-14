@@ -18,7 +18,7 @@ const GROUPS: { id: 'vignette' | 'grain' | 'detail'; keys: BasicEditKey[] }[] = 
 ]
 
 export function EffectsPanel(props: EffectsPanelProps) {
-  const { copy } = useEditorLang()
+  const { copy, t } = useEditorLang()
   return (
     <section className="panel" aria-label={copy.panels.effects}>
       <Sections name="effects" label={copy.panels.sections.tablist}>
@@ -36,7 +36,7 @@ export function EffectsPanel(props: EffectsPanelProps) {
               <SliderGroup keys={group.keys} {...props} />
             </div>
             {group.id === 'detail' && (
-              <p className="field-hint">Sharpening and noise reduction are easiest to judge at 100% zoom.</p>
+              <p className="field-hint">{t('Sharpening and noise reduction are easiest to judge at 100% zoom.')}</p>
             )}
           </Section>
         ))}

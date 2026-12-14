@@ -4,6 +4,7 @@ import {
   type MouseEvent as ReactMouseEvent,
   type PointerEvent as ReactPointerEvent,
 } from 'react'
+import { useEditorLang } from '../hooks/useEditorLang'
 import { frameToSource, framedSize, sourceToFrame, type HealGeometry } from '../lib/heal'
 import type { HealMode, HealSpot } from '../types/edits'
 import type { OverlayFrame } from './CropOverlay'
@@ -86,6 +87,7 @@ export function HealOverlay({
   pickSource: (spot: HealSpot) => { dx: number; dy: number } | null
 }) {
   const { spots, selectedId, tool, showOutlines, sizePreview, onSelect, onAdd, onChange, onBegin, onCommit } = config
+  const { t } = useEditorLang()
   const [cursor, setCursor] = useState<Point | null>(null)
   const [draft, setDraft] = useState<{ pointerId: number; points: number[] } | null>(null)
   const dragRef = useRef<{ id: string; pointerId: number; startX: number; startY: number; spot: HealSpot } | null>(null)
@@ -246,7 +248,7 @@ export function HealOverlay({
                     onPointerUp={endSourceDrag}
                     onPointerCancel={endSourceDrag}
                   >
-                    <title>Drag to choose where the fix comes from</title>
+                    <title>{t('Drag to choose where the fix comes from')}</title>
                   </path>
                 </>
               )}

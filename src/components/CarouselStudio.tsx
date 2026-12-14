@@ -206,6 +206,7 @@ function SwipePreview({
   previews: Map<string, Preview>
   onClose: () => void
 }) {
+  const { t } = useEditorLang()
   const aspect = aspectById(doc.aspect)
   const ratio = aspect.width / aspect.height
   const [index, setIndex] = useState(0)
@@ -235,14 +236,14 @@ function SwipePreview({
   const go = (k: number) => trackRef.current?.scrollTo({ left: k * slideW, behavior: 'smooth' })
 
   return (
-    <div className="modal carousel-preview" role="dialog" aria-modal="true" aria-label="Carousel preview" onClick={onClose}>
+    <div className="modal carousel-preview" role="dialog" aria-modal="true" aria-label={t('Carousel preview')} onClick={onClose}>
       <div className="carousel-preview__card" onClick={(e) => e.stopPropagation()}>
         <div className="carousel-preview__header">
-          <span className="carousel-preview__title">Preview</span>
+          <span className="carousel-preview__title">{t('Preview')}</span>
           <span className="field-row__count">
             {index + 1}/{doc.slideCount}
           </span>
-          <button type="button" className="btn btn--ghost btn--sm btn--icon" onClick={onClose} aria-label="Close preview">
+          <button type="button" className="btn btn--ghost btn--sm btn--icon" onClick={onClose} aria-label={t('Close preview')}>
             ✕
           </button>
         </div>
@@ -253,7 +254,7 @@ function SwipePreview({
           onScroll={(e) => slideW > 0 && setIndex(Math.round(e.currentTarget.scrollLeft / slideW))}
         >
           {Array.from({ length: doc.slideCount }, (_, k) => (
-            <div key={k} className="carousel-preview__slide" aria-label={`Slide ${k + 1}`}>
+            <div key={k} className="carousel-preview__slide" aria-label={t('Slide {n}').replace('{n}', String(k + 1))}>
               {slideW > 0 && (
                 <div style={{ transform: `translateX(${-k * slideW}px)` }}>
                   <StripView doc={doc} slideW={slideW} slideH={slideW / ratio} photoById={photoById} previews={previews} />
@@ -268,7 +269,7 @@ function SwipePreview({
             className="btn btn--ghost btn--sm btn--icon"
             onClick={() => go(index - 1)}
             disabled={index === 0}
-            aria-label="Previous slide"
+            aria-label={t('Previous slide')}
           >
             ‹
           </button>
@@ -282,7 +283,7 @@ function SwipePreview({
             className="btn btn--ghost btn--sm btn--icon"
             onClick={() => go(index + 1)}
             disabled={index >= doc.slideCount - 1}
-            aria-label="Next slide"
+            aria-label={t('Next slide')}
           >
             ›
           </button>
@@ -307,7 +308,7 @@ export function CarouselStudio({ photos, doc, onChange, onFormatChange, onOpen, 
   const stripRef = useRef<HTMLDivElement>(null)
   const dragRef = useRef<Drag | null>(null)
   const [stageSize, setStageSize] = useState({ w: 0, h: 0 })
-  const { strings: tx } = useEditorLang()
+  const { strings: tx, t } = useEditorLang()
   const exportMessages = useMemo(
     () => ({
       exportedOne: tx.exportedOne,
@@ -411,7 +412,7 @@ export function CarouselStudio({ photos, doc, onChange, onFormatChange, onOpen, 
     const inUse = carouselPhotos(doc).filter((id) => photoById.has(id))
     const ids = inUse.length > 0 ? inUse : photos.map((p) => p.id)
     if (ids.length === 0) {
-      onNotify('Add photos first', 'error')
+      onNotify(t('Add photos first'), 'error')
       return
     }
     if (id === 'panorama' || id === 'framed') trackToolUsed('panorama')
@@ -620,7 +621,7 @@ export function CarouselStudio({ photos, doc, onChange, onFormatChange, onOpen, 
       usedIds={usedSet}
       onPick={(id) => addFrame(id)}
       onOpen={onOpen}
-      pickTitle="Add to the slide in view"
+      pickTitle={t('Add to the slide in view')}
     />
   )
 
@@ -727,7 +728,7 @@ export function CarouselStudio({ photos, doc, onChange, onFormatChange, onOpen, 
 
               {frames.length === 0 && (
                 <p className="carousel-empty">
-                  {coarsePointer ? 'Tap photos below to place them' : 'Drop photos here, or click them in the list'}
+                  {coarsePointer ? t('Tap photos below to place them') : t('Drop photos here, or click them in the list')}
                 </p>
               )}
             </div>
@@ -742,7 +743,7 @@ export function CarouselStudio({ photos, doc, onChange, onFormatChange, onOpen, 
             filmstrip={tray}
             action={{
               kind: 'toggle',
-              label: settingsOpen ? 'Close settings' : 'Carousel settings',
+              label: settingsOpen ? t('Close settings') : t('Carousel settings'),
               open: settingsOpen,
               onToggle: () => setSettingsOpen((v) => !v),
             }}
@@ -754,23 +755,23 @@ export function CarouselStudio({ photos, doc, onChange, onFormatChange, onOpen, 
       <aside
         className={settingsSwipe.offset !== 0 ? 'sidebar sidebar--dragging' : 'sidebar'}
         style={settingsSwipe.offset ? { transform: `translateY(${settingsSwipe.offset}px)` } : undefined}
-        aria-label="Carousel settings"
+        aria-label={t('Carousel settings')}
       >
         {phone && (
           <PhoneSheetHead
             icon={<SettingsIcon />}
-            title="Carousel"
+            title={t('Carousel')}
             onClose={() => setSettingsOpen(false)}
             {...settingsSwipe.handlers}
           />
         )}
         <div className="sidebar__scroll">
-          <section className="panel" aria-label="Carousel settings">
+          <section className="panel" aria-label={t('Carousel settings')}>
             <FormatSwitch format="carousel" onChange={onFormatChange} />
 
             <div className="adjust-group">
               <div className="adjust-group__header">
-                <h3 className="adjust-group__title">Size</h3>
+                <h3 className="adjust-group__title">{t('Size')}</h3>
                 <span className="field-row__count">
                   {n} × {aspect.width} × {aspect.height}
                 </span>
@@ -781,7 +782,7 @@ export function CarouselStudio({ photos, doc, onChange, onFormatChange, onOpen, 
                 onChange={(aspect) => onChange((d) => ({ ...d, aspect }))}
               />
               <Slider
-                label="Slides"
+                label={t('Slides')}
                 value={n}
                 min={MIN_CAROUSEL_SLIDES}
                 max={MAX_CAROUSEL_SLIDES}
@@ -792,34 +793,34 @@ export function CarouselStudio({ photos, doc, onChange, onFormatChange, onOpen, 
 
             <div className="adjust-group">
               <div className="adjust-group__header">
-                <h3 className="adjust-group__title">Layout</h3>
+                <h3 className="adjust-group__title">{t('Layout')}</h3>
               </div>
-              <div className="carousel-templates" role="group" aria-label="Start from a layout">
-                {CAROUSEL_TEMPLATES.map((t) => (
+              <div className="carousel-templates" role="group" aria-label={t('Start from a layout')}>
+                {CAROUSEL_TEMPLATES.map((tpl) => (
                   <button
-                    key={t.id}
+                    key={tpl.id}
                     type="button"
                     className="collage-layouts__btn"
-                    title={t.hint}
-                    onClick={() => applyTemplate(t.id)}
+                    title={t(tpl.hint)}
+                    onClick={() => applyTemplate(tpl.id)}
                   >
-                    <TemplateIcon id={t.id} ratio={ratio} />
-                    <span>{t.label}</span>
+                    <TemplateIcon id={tpl.id} ratio={ratio} />
+                    <span>{t(tpl.label)}</span>
                   </button>
                 ))}
               </div>
-              <p className="field-hint">Rearranges the carousel's photos.</p>
+              <p className="field-hint">{t("Rearranges the carousel's photos.")}</p>
             </div>
 
             <div className="adjust-group">
               <div className="adjust-group__header">
-                <h3 className="adjust-group__title">Background</h3>
+                <h3 className="adjust-group__title">{t('Background')}</h3>
               </div>
               <div className="field-row">
-                <span>Color</span>
+                <span>{t('Color')}</span>
                 <ColorSwatches
                   value={doc.background}
-                  label="Background colour"
+                  label={t('Background colour')}
                   onChange={(background) => onChange((d) => ({ ...d, background }))}
                 />
               </div>
@@ -827,17 +828,17 @@ export function CarouselStudio({ photos, doc, onChange, onFormatChange, onOpen, 
 
             <div className="adjust-group">
               <div className="adjust-group__header">
-                <h3 className="adjust-group__title">Photo</h3>
+                <h3 className="adjust-group__title">{t('Photo')}</h3>
                 {selected && (
                   <button type="button" className="link-btn" onClick={() => removeFrame(selected.id)}>
-                    Remove
+                    {t('Remove')}
                   </button>
                 )}
               </div>
               {selected ? (
                 <>
                   <Slider
-                    label="Zoom"
+                    label={t('Zoom')}
                     value={Math.round(selected.zoom * 100)}
                     min={MIN_ZOOM * 100}
                     max={MAX_ZOOM * 100}
@@ -846,13 +847,13 @@ export function CarouselStudio({ photos, doc, onChange, onFormatChange, onOpen, 
                     format={(v) => `${v}%`}
                     onChange={(v) => updateFrame(selected.id, { zoom: v / 100 })}
                   />
-                  <div className="btn-group collage-cell-rotate" role="group" aria-label="Rotate photo">
+                  <div className="btn-group collage-cell-rotate" role="group" aria-label={t('Rotate photo')}>
                     <button
                       type="button"
                       className="btn btn--ghost btn--sm btn--icon"
                       onClick={() => updateFrame(selected.id, { rotate: stepRotate(selected.rotate ?? 0, -90) })}
-                      title="Rotate left"
-                      aria-label="Rotate left"
+                      title={t('Rotate left')}
+                      aria-label={t('Rotate left')}
                     >
                       <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true">
                         <path
@@ -874,8 +875,8 @@ export function CarouselStudio({ photos, doc, onChange, onFormatChange, onOpen, 
                       type="button"
                       className="btn btn--ghost btn--sm btn--icon"
                       onClick={() => updateFrame(selected.id, { rotate: stepRotate(selected.rotate ?? 0, 90) })}
-                      title="Rotate right"
-                      aria-label="Rotate right"
+                      title={t('Rotate right')}
+                      aria-label={t('Rotate right')}
                     >
                       <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true">
                         <path
@@ -903,19 +904,19 @@ export function CarouselStudio({ photos, doc, onChange, onFormatChange, onOpen, 
                       className={reframe ? 'btn btn--sm btn--accent' : 'btn btn--sm'}
                       onClick={() => setReframe((v) => !v)}
                       aria-pressed={reframe}
-                      title="Drag the photo inside its frame (double-click a photo)"
+                      title={t('Drag the photo inside its frame (double-click a photo)')}
                     >
-                      {reframe ? 'Done' : 'Reframe'}
+                      {reframe ? t('Done') : t('Reframe')}
                     </button>
-                    <button type="button" className="btn btn--sm" onClick={fillSlide} title="Fill the slide it sits on">
-                      Fill slide
+                    <button type="button" className="btn btn--sm" onClick={fillSlide} title={t('Fill the slide it sits on')}>
+                      {t('Fill slide')}
                     </button>
                     <button
                       type="button"
                       className="btn btn--sm btn--icon"
                       onClick={() => restack(true)}
-                      title="Bring to front"
-                      aria-label="Bring to front"
+                      title={t('Bring to front')}
+                      aria-label={t('Bring to front')}
                     >
                       <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
                         <rect x="8" y="3" width="13" height="13" rx="2" fill="currentColor" />
@@ -926,8 +927,8 @@ export function CarouselStudio({ photos, doc, onChange, onFormatChange, onOpen, 
                       type="button"
                       className="btn btn--sm btn--icon"
                       onClick={() => restack(false)}
-                      title="Send to back"
-                      aria-label="Send to back"
+                      title={t('Send to back')}
+                      aria-label={t('Send to back')}
                     >
                       <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
                         <rect x="8" y="3" width="13" height="13" rx="2" />
@@ -938,12 +939,14 @@ export function CarouselStudio({ photos, doc, onChange, onFormatChange, onOpen, 
                   <p className="field-hint collage-photo-name">{photoById.get(selected.photoId)?.name}</p>
                 </>
               ) : (
-                <p className="field-hint">Select a photo on the strip to rotate, size, reframe or remove it.</p>
+                <p className="field-hint">{t('Select a photo on the strip to rotate, size, reframe or remove it.')}</p>
               )}
               <p className="field-hint">
                 {coarsePointer
-                  ? 'Drag to move, corners to resize. Edges snap to the slide cuts.'
-                  : 'Drag to move, corners to resize; edges snap to the slide cuts (hold Alt to place freely). Delete removes.'}
+                  ? t('Drag to move, corners to resize. Edges snap to the slide cuts.')
+                  : t(
+                      'Drag to move, corners to resize; edges snap to the slide cuts (hold Alt to place freely). Delete removes.',
+                    )}
               </p>
             </div>
 

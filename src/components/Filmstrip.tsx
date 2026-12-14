@@ -62,7 +62,7 @@ export function Filmstrip({
   onClear,
   onRemove,
 }: FilmstripProps) {
-  const { copy } = useEditorLang()
+  const { copy, t } = useEditorLang()
   const strip = copy.filmstrip
   const filterLabel: Record<FilmstripFilter, string> = {
     all: strip.all,
@@ -260,7 +260,7 @@ export function Filmstrip({
                   {photo.flag && (
                     <span
                       className={`filmstrip__flag filmstrip__flag--${photo.flag}`}
-                      title={photo.flag === 'pick' ? 'Pick' : 'Rejected'}
+                      title={photo.flag === 'pick' ? t('Pick') : t('Rejected')}
                     >
                       {photo.flag === 'pick' ? '✓' : '✕'}
                     </span>
@@ -269,7 +269,7 @@ export function Filmstrip({
                 <span className="filmstrip__meta">
                   <span className="filmstrip__name">{photo.name}</span>
                   {photo.rating > 0 && (
-                    <span className="filmstrip__stars" aria-label={`${photo.rating} stars`}>
+                    <span className="filmstrip__stars" aria-label={t('{n} stars').replace('{n}', String(photo.rating))}>
                       {'★'.repeat(photo.rating)}
                     </span>
                   )}

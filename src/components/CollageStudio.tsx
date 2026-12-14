@@ -212,7 +212,7 @@ export function CollageStudio({ photos, doc, onChange, onFormatChange, onOpen, o
   const [activeSlideId, setActiveSlideId] = useState(doc.slides[0]?.id ?? '')
   const [selectedCell, setSelectedCell] = useState<number | null>(null)
   const [dropTarget, setDropTarget] = useState<number | null>(null)
-  const { strings: tx } = useEditorLang()
+  const { strings: tx, t } = useEditorLang()
   const exportMessages = useMemo(
     () => ({
       exportedOne: tx.exportedOne,
@@ -285,7 +285,7 @@ export function CollageStudio({ photos, doc, onChange, onFormatChange, onOpen, o
   const placePhoto = (photoId: string, index?: number) => {
     const target = index ?? selectedCell ?? cells.findIndex((c) => !c.photoId || !photoById.has(c.photoId))
     if (target < 0) {
-      onNotify('Every cell is full — select one to replace its photo', 'error')
+      onNotify(t('Every cell is full — select one to replace its photo'), 'error')
       return
     }
     updateCell(slide.id, target, emptyCell(photoId))
@@ -497,7 +497,11 @@ export function CollageStudio({ photos, doc, onChange, onFormatChange, onOpen, o
       usedIds={usedSet}
       onPick={(id) => placePhoto(id)}
       onOpen={onOpen}
-      pickTitle={selectedCell !== null ? `Place in cell ${selectedCell + 1}` : 'Add to the next empty cell'}
+      pickTitle={
+        selectedCell !== null
+          ? t('Place in cell {n}').replace('{n}', String(selectedCell + 1))
+          : t('Add to the next empty cell')
+      }
     />
   )
 
@@ -577,7 +581,7 @@ export function CollageStudio({ photos, doc, onChange, onFormatChange, onOpen, o
                     e.preventDefault()
                     setDropTarget(i)
                   }}
-                  onDragLeave={() => setDropTarget((t) => (t === i ? null : t))}
+                  onDragLeave={() => setDropTarget((cur) => (cur === i ? null : cur))}
                   onDrop={(e) => {
                     const id = e.dataTransfer.getData(PHOTO_MIME)
                     setDropTarget(null)
@@ -609,13 +613,13 @@ export function CollageStudio({ photos, doc, onChange, onFormatChange, onOpen, o
                       <button
                         type="button"
                         className="collage-cell__add"
-                        title="Open photos into this cell"
-                        aria-label={`Open photos into cell ${i + 1}`}
+                        title={t('Open photos into this cell')}
+                        aria-label={t('Open photos into cell {n}').replace('{n}', String(i + 1))}
                         onClick={() => void openIntoCell(i)}
                       >
                         +
                       </button>
-                      {r.w > 90 && <span>{coarsePointer ? 'Tap a photo' : 'Drop or pick a photo'}</span>}
+                      {r.w > 90 && <span>{coarsePointer ? t('Tap a photo') : t('Drop or pick a photo')}</span>}
                     </span>
                   )}
                 </div>
@@ -624,7 +628,7 @@ export function CollageStudio({ photos, doc, onChange, onFormatChange, onOpen, o
           </div>
         </div>
 
-        <div className="collage-slides" role="toolbar" aria-label="Slides">
+        <div className="collage-slides" role="toolbar" aria-label={t('Slides')}>
           <ol className="collage-slides__list">
             {doc.slides.map((s, i) => (
               <li key={s.id}>
@@ -635,7 +639,7 @@ export function CollageStudio({ photos, doc, onChange, onFormatChange, onOpen, o
                     setActiveSlideId(s.id)
                     setSelectedCell(null)
                   }}
-                  aria-label={`Slide ${i + 1}`}
+                  aria-label={t('Slide {n}').replace('{n}', String(i + 1))}
                   aria-current={s.id === slide.id}
                 >
                   <SlideThumb slide={s} doc={doc} ratio={ratio} photoById={photoById} previews={previews} />
@@ -649,8 +653,8 @@ export function CollageStudio({ photos, doc, onChange, onFormatChange, onOpen, o
                 className="collage-slides__add"
                 onClick={addSlide}
                 disabled={doc.slides.length >= MAX_SLIDES}
-                title="Add slide"
-                aria-label="Add slide"
+                title={t('Add slide')}
+                aria-label={t('Add slide')}
                 style={{ aspectRatio: `${ratio}` } as CSSProperties}
               >
                 +
@@ -663,8 +667,8 @@ export function CollageStudio({ photos, doc, onChange, onFormatChange, onOpen, o
               className="btn btn--ghost btn--sm btn--icon"
               onClick={() => moveSlide(-1)}
               disabled={slideIndex === 0}
-              title="Move slide left"
-              aria-label="Move slide left"
+              title={t('Move slide left')}
+              aria-label={t('Move slide left')}
             >
               ‹
             </button>
@@ -673,8 +677,8 @@ export function CollageStudio({ photos, doc, onChange, onFormatChange, onOpen, o
               className="btn btn--ghost btn--sm btn--icon"
               onClick={() => moveSlide(1)}
               disabled={slideIndex === doc.slides.length - 1}
-              title="Move slide right"
-              aria-label="Move slide right"
+              title={t('Move slide right')}
+              aria-label={t('Move slide right')}
             >
               ›
             </button>
@@ -683,8 +687,8 @@ export function CollageStudio({ photos, doc, onChange, onFormatChange, onOpen, o
               className="btn btn--ghost btn--sm btn--icon"
               onClick={duplicateSlide}
               disabled={doc.slides.length >= MAX_SLIDES}
-              title="Duplicate slide"
-              aria-label="Duplicate slide"
+              title={t('Duplicate slide')}
+              aria-label={t('Duplicate slide')}
             >
               <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
                 <rect x="8" y="8" width="13" height="13" rx="2" />
@@ -695,8 +699,8 @@ export function CollageStudio({ photos, doc, onChange, onFormatChange, onOpen, o
               type="button"
               className="btn btn--ghost btn--sm btn--icon"
               onClick={removeSlide}
-              title={doc.slides.length > 1 ? 'Delete slide' : 'Clear slide'}
-              aria-label={doc.slides.length > 1 ? 'Delete slide' : 'Clear slide'}
+              title={doc.slides.length > 1 ? t('Delete slide') : t('Clear slide')}
+              aria-label={doc.slides.length > 1 ? t('Delete slide') : t('Clear slide')}
             >
               <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
                 <path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3" />
@@ -713,7 +717,7 @@ export function CollageStudio({ photos, doc, onChange, onFormatChange, onOpen, o
             filmstrip={tray}
             action={{
               kind: 'toggle',
-              label: settingsOpen ? 'Close settings' : 'Collage settings',
+              label: settingsOpen ? t('Close settings') : t('Collage settings'),
               open: settingsOpen,
               onToggle: () => setSettingsOpen((v) => !v),
             }}
@@ -725,23 +729,23 @@ export function CollageStudio({ photos, doc, onChange, onFormatChange, onOpen, o
       <aside
         className={settingsSwipe.offset !== 0 ? 'sidebar sidebar--dragging' : 'sidebar'}
         style={settingsSwipe.offset ? { transform: `translateY(${settingsSwipe.offset}px)` } : undefined}
-        aria-label="Collage settings"
+        aria-label={t('Collage settings')}
       >
         {phone && (
           <PhoneSheetHead
             icon={<SettingsIcon />}
-            title="Collage"
+            title={t('Collage')}
             onClose={() => setSettingsOpen(false)}
             {...settingsSwipe.handlers}
           />
         )}
         <div className="sidebar__scroll">
-          <section className="panel" aria-label="Collage settings">
+          <section className="panel" aria-label={t('Collage settings')}>
             <FormatSwitch format="collage" onChange={onFormatChange} />
 
             <div className="adjust-group">
               <div className="adjust-group__header">
-                <h3 className="adjust-group__title">Size</h3>
+                <h3 className="adjust-group__title">{t('Size')}</h3>
                 <span className="field-row__count">
                   {aspect.width} × {aspect.height}
                 </span>
@@ -756,13 +760,14 @@ export function CollageStudio({ photos, doc, onChange, onFormatChange, onOpen, o
             <div className="adjust-group">
               <div className="adjust-group__header">
                 <h3 className="adjust-group__title">
-                  Layout <span className="adjust-group__sub">· slide {slideIndex + 1}</span>
+                  {t('Layout')}{' '}
+                  <span className="adjust-group__sub">· {t('slide {n}').replace('{n}', String(slideIndex + 1))}</span>
                 </h3>
               </div>
               <div className="field-row">
-                <span>Photos</span>
+                <span>{t('Photos')}</span>
               </div>
-              <div className="segmented" role="group" aria-label="Photos per slide">
+              <div className="segmented" role="group" aria-label={t('Photos per slide')}>
                 {Array.from({ length: MAX_COLLAGE_PHOTOS }, (_, i) => i + 1).map((n) => (
                   <button
                     key={n}
@@ -776,15 +781,15 @@ export function CollageStudio({ photos, doc, onChange, onFormatChange, onOpen, o
                 ))}
               </div>
               {COLLAGE_LAYOUTS[count]!.length > 1 && (
-                <div className="collage-layouts" role="group" aria-label="Layout">
+                <div className="collage-layouts" role="group" aria-label={t('Layout')}>
                   {COLLAGE_LAYOUTS[count]!.map((l) => (
                     <button
                       key={l.id}
                       type="button"
                       className={l.id === layout.id ? 'collage-layouts__btn collage-layouts__btn--active' : 'collage-layouts__btn'}
                       aria-pressed={l.id === layout.id}
-                      title={l.label}
-                      aria-label={l.label}
+                      title={t(l.label)}
+                      aria-label={t(l.label)}
                       onClick={() => setLayout(l.id)}
                     >
                       <LayoutIcon layout={l} ratio={ratio} />
@@ -794,37 +799,37 @@ export function CollageStudio({ photos, doc, onChange, onFormatChange, onOpen, o
               )}
               <div className="crop-info">
                 <span>
-                  {filledCount} photo{filledCount === 1 ? '' : 's'} · {doc.slides.length} slide
-                  {doc.slides.length === 1 ? '' : 's'}
+                  {filledCount === 1 ? t('1 photo') : t('{n} photos').replace('{n}', String(filledCount))} ·{' '}
+                  {doc.slides.length === 1 ? t('1 slide') : t('{n} slides').replace('{n}', String(doc.slides.length))}
                 </span>
                 <button
                   type="button"
                   className="link-btn"
                   onClick={fillEmpty}
                   disabled={photos.every((p) => usedSet.has(p.id))}
-                  title="Fill empty cells with photos not in the collage yet"
+                  title={t('Fill empty cells with photos not in the collage yet')}
                 >
-                  Fill empty
+                  {t('Fill empty')}
                 </button>
               </div>
             </div>
 
             <div className="adjust-group">
               <div className="adjust-group__header">
-                <h3 className="adjust-group__title">Border</h3>
+                <h3 className="adjust-group__title">{t('Border')}</h3>
                 <label className="check">
                   <input
                     type="checkbox"
                     checked={doc.border.enabled}
                     onChange={(e) => onChange((d) => ({ ...d, border: { ...d.border, enabled: e.target.checked } }))}
                   />
-                  <span>Show</span>
+                  <span>{t('Show')}</span>
                 </label>
               </div>
               {doc.border.enabled && (
                 <>
                   <Slider
-                    label="Width"
+                    label={t('Width')}
                     value={borderPct}
                     min={0.5}
                     max={6}
@@ -834,10 +839,10 @@ export function CollageStudio({ photos, doc, onChange, onFormatChange, onOpen, o
                     onChange={(v) => onChange((d) => ({ ...d, border: { ...d.border, size: v / 100 } }))}
                   />
                   <div className="field-row">
-                    <span>Color</span>
+                    <span>{t('Color')}</span>
                     <ColorSwatches
                       value={doc.border.color}
-                      label="Border colour"
+                      label={t('Border colour')}
                       onChange={(color) => onChange((d) => ({ ...d, border: { ...d.border, color } }))}
                     />
                   </div>
@@ -847,7 +852,7 @@ export function CollageStudio({ photos, doc, onChange, onFormatChange, onOpen, o
                       checked={doc.border.outer}
                       onChange={(e) => onChange((d) => ({ ...d, border: { ...d.border, outer: e.target.checked } }))}
                     />
-                    <span>Outer edge</span>
+                    <span>{t('Outer edge')}</span>
                   </label>
                 </>
               )}
@@ -856,7 +861,10 @@ export function CollageStudio({ photos, doc, onChange, onFormatChange, onOpen, o
             <div className="adjust-group">
               <div className="adjust-group__header">
                 <h3 className="adjust-group__title">
-                  Photo{selectedCell !== null && <span className="adjust-group__sub"> · cell {selectedCell + 1}</span>}
+                  {t('Photo')}
+                  {selectedCell !== null && (
+                    <span className="adjust-group__sub"> · {t('cell {n}').replace('{n}', String(selectedCell + 1))}</span>
+                  )}
                 </h3>
                 {selected && selectedPhoto && (
                   <button
@@ -864,14 +872,14 @@ export function CollageStudio({ photos, doc, onChange, onFormatChange, onOpen, o
                     className="link-btn"
                     onClick={() => updateCell(slide.id, selectedCell!, { photoId: null })}
                   >
-                    Remove
+                    {t('Remove')}
                   </button>
                 )}
               </div>
               {selected && selectedPhoto ? (
                 <>
                   <Slider
-                    label="Zoom"
+                    label={t('Zoom')}
                     value={Math.round(selected.zoom * 100)}
                     min={MIN_ZOOM * 100}
                     max={MAX_ZOOM * 100}
@@ -880,7 +888,7 @@ export function CollageStudio({ photos, doc, onChange, onFormatChange, onOpen, o
                     format={(v) => `${v}%`}
                     onChange={(v) => updateCell(slide.id, selectedCell!, { zoom: v / 100 })}
                   />
-                  <div className="btn-group collage-cell-rotate" role="group" aria-label="Rotate photo">
+                  <div className="btn-group collage-cell-rotate" role="group" aria-label={t('Rotate photo')}>
                     <button
                       type="button"
                       className="btn btn--ghost btn--sm btn--icon"
@@ -889,8 +897,8 @@ export function CollageStudio({ photos, doc, onChange, onFormatChange, onOpen, o
                           rotate: stepRotate(selected.rotate ?? 0, -90),
                         })
                       }
-                      title="Rotate left"
-                      aria-label="Rotate left"
+                      title={t('Rotate left')}
+                      aria-label={t('Rotate left')}
                     >
                       <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true">
                         <path
@@ -916,8 +924,8 @@ export function CollageStudio({ photos, doc, onChange, onFormatChange, onOpen, o
                           rotate: stepRotate(selected.rotate ?? 0, 90),
                         })
                       }
-                      title="Rotate right"
-                      aria-label="Rotate right"
+                      title={t('Rotate right')}
+                      aria-label={t('Rotate right')}
                     >
                       <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true">
                         <path
@@ -946,21 +954,21 @@ export function CollageStudio({ photos, doc, onChange, onFormatChange, onOpen, o
                       className="link-btn"
                       onClick={() => updateCell(slide.id, selectedCell!, { x: 0.5, y: 0.5, zoom: 1, rotate: 0 })}
                     >
-                      Reset framing
+                      {t('Reset framing')}
                     </button>
                   </div>
                 </>
               ) : (
                 <p className="field-hint">
                   {selectedCell !== null
-                    ? `Pick a photo for cell ${selectedCell + 1}.`
-                    : 'Select a cell, then pick a photo.'}
+                    ? t('Pick a photo for cell {n}.').replace('{n}', String(selectedCell + 1))
+                    : t('Select a cell, then pick a photo.')}
                 </p>
               )}
               <p className="field-hint">
                 {coarsePointer
-                  ? 'Drag a photo to reframe it; drop it on another cell to swap.'
-                  : 'Drag to reframe, scroll to zoom, drop on another cell to swap. Drag photos in from the list.'}
+                  ? t('Drag a photo to reframe it; drop it on another cell to swap.')
+                  : t('Drag to reframe, scroll to zoom, drop on another cell to swap. Drag photos in from the list.')}
               </p>
             </div>
 

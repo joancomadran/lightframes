@@ -10,7 +10,7 @@ type PrivacyBadgeProps = {
 
 // Hover or focus reveals the note; touch devices toggle it with a tap.
 export function PrivacyBadge({ label, align = 'end' }: PrivacyBadgeProps) {
-  const { copy } = useEditorLang()
+  const { copy, t } = useEditorLang()
   const tipId = useId()
   const [open, setOpen] = useState(false)
   const ref = useRef<HTMLSpanElement>(null)
@@ -43,7 +43,7 @@ export function PrivacyBadge({ label, align = 'end' }: PrivacyBadgeProps) {
         className={
           label ? 'btn btn--ghost btn--sm privacy__btn privacy__pill' : 'btn btn--ghost btn--sm btn--icon privacy__btn'
         }
-        aria-label={label ? undefined : 'Privacy'}
+        aria-label={label ? undefined : t('Privacy')}
         aria-describedby={tipId}
         aria-expanded={open}
         onClick={() => setOpen((v) => !v)}

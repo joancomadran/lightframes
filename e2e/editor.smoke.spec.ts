@@ -112,7 +112,8 @@ test('3D photo landings link the editor and list five questions', async ({ page 
 
 async function openCollageSettings(page: import('@playwright/test').Page) {
   await page.getByRole('tab', { name: 'Collage' }).click()
-  const settings = page.getByRole('button', { name: 'Collage settings' })
+  // English on /editor, Spanish on /es/editor.
+  const settings = page.getByRole('button', { name: /^(Collage settings|Ajustes del collage)$/ })
   if ((await settings.count()) > 0 && (await settings.isVisible())) await settings.click()
 }
 

@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { useEditorLang } from '../hooks/useEditorLang'
 import { DEFAULT_PASTE_GROUPS, PASTE_GROUPS, type PasteGroupId } from '../lib/pasteEdits'
 
 type PasteDialogProps = {
@@ -17,6 +18,7 @@ export function PasteDialog({ open, ...props }: PasteDialogProps) {
 }
 
 function PasteDialogCard({ sourceName, targetCount, initial, onPaste, onCancel }: Omit<PasteDialogProps, 'open'>) {
+  const { t } = useEditorLang()
   const [groups, setGroups] = useState(initial)
 
   useEffect(() => {
@@ -32,8 +34,8 @@ function PasteDialogCard({ sourceName, targetCount, initial, onPaste, onCancel }
   const allOn = groups.length === PASTE_GROUPS.length
 
   return (
-    <div className="modal" role="dialog" aria-modal="true" aria-label="Paste edits">
-      <button type="button" className="modal__backdrop" aria-label="Cancel" onClick={onCancel} />
+    <div className="modal" role="dialog" aria-modal="true" aria-label={t('Paste edits')}>
+      <button type="button" className="modal__backdrop" aria-label={t('Cancel')} onClick={onCancel} />
       <form
         className="modal__card"
         onSubmit={(e) => {
@@ -41,15 +43,16 @@ function PasteDialogCard({ sourceName, targetCount, initial, onPaste, onCancel }
           if (groups.length > 0) onPaste(groups)
         }}
       >
-        <h2 className="panel__title">Paste edits</h2>
+        <h2 className="panel__title">{t('Paste edits')}</h2>
         <p className="paste__summary">
-          From <strong>{sourceName}</strong> to {targetCount} photo{targetCount === 1 ? '' : 's'}
+          {t('From')} <strong>{sourceName}</strong>{' '}
+          {targetCount === 1 ? t('to 1 photo') : t('to {n} photos').replace('{n}', String(targetCount))}
         </p>
         <div className="paste__groups">
           {PASTE_GROUPS.map((group) => (
             <label key={group.id} className="check paste__check">
               <input type="checkbox" checked={groups.includes(group.id)} onChange={() => toggle(group.id)} />
-              {group.label}
+              {t(group.label)}
             </label>
           ))}
         </div>
@@ -59,18 +62,18 @@ function PasteDialogCard({ sourceName, targetCount, initial, onPaste, onCancel }
             className="btn btn--ghost btn--sm"
             onClick={() => setGroups(allOn ? [] : PASTE_GROUPS.map((g) => g.id))}
           >
-            {allOn ? 'None' : 'All'}
+            {allOn ? t('None') : t('All')}
           </button>
           <button type="button" className="btn btn--ghost btn--sm" onClick={() => setGroups(DEFAULT_PASTE_GROUPS)}>
-            Defaults
+            {t('Defaults')}
           </button>
         </div>
         <div className="modal__actions">
           <button type="button" className="btn" onClick={onCancel}>
-            Cancel
+            {t('Cancel')}
           </button>
           <button type="submit" className="btn btn--accent" autoFocus disabled={groups.length === 0}>
-            Paste
+            {t('Paste')}
           </button>
         </div>
       </form>

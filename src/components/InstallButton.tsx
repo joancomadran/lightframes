@@ -13,7 +13,7 @@ const MANUAL_STEPS: Record<ManualInstall, string> = {
  * installing isn't possible. Shares the privacy badge's popover styles.
  */
 export function InstallButton() {
-  const { copy } = useEditorLang()
+  const { copy, t } = useEditorLang()
   const { state, install } = useInstallPrompt()
   const tipId = useId()
   const [open, setOpen] = useState(false)
@@ -69,7 +69,7 @@ export function InstallButton() {
       </button>
       {manual && (
         <span id={tipId} role="tooltip" className="privacy__tip">
-          {MANUAL_STEPS[state.platform]}
+          {t(MANUAL_STEPS[state.platform])}
         </span>
       )}
     </span>
