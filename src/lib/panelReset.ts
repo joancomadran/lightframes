@@ -6,9 +6,10 @@ export const PANEL_EDIT_KEYS: Record<Exclude<PanelId, 'presets'>, (keyof EditPar
   adjust: [
     'exposure', 'contrast', 'highlights', 'shadows', 'whites', 'blacks',
     'temperature', 'tint', 'vibrance', 'saturation', 'texture', 'clarity', 'dehaze',
+    'sharpening', 'noiseReduction', 'colorNoiseReduction',
   ],
   color: ['hsl', 'colorGrading'],
-  effects: ['vignette', 'vignetteMidpoint', 'grain', 'grainSize', 'sharpening', 'noiseReduction', 'colorNoiseReduction'],
+  effects: ['vignette', 'vignetteMidpoint', 'grain', 'grainSize'],
   curve: ['toneCurve'],
   crop: ['crop', 'rotate'],
   geometry: ['lens', 'transform'],

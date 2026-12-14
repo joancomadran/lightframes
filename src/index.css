@@ -1935,6 +1935,14 @@ a.github-star {
   transition: color 0.15s ease, border-color 0.15s ease, background 0.15s ease;
 }
 
+/* Long names ("Lens & perspective") take two short lines instead of being cut. */
+.panel-tab__label {
+  max-width: 100%;
+  white-space: normal;
+  line-height: 1.15;
+  text-wrap: balance;
+}
+
 @media (hover: hover) {
   .panel-tab:hover {
     color: var(--text);
@@ -1959,6 +1967,13 @@ a.github-star {
 
 .panel-tab--active:hover {
   background: transparent;
+}
+
+.upscale-card__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-top: 0.6rem;
 }
 
 .panel__subtitle {

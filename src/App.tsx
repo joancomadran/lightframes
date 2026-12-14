@@ -10,6 +10,7 @@ import { GeometryPanel } from './components/GeometryPanel'
 import { EffectsPanel } from './components/EffectsPanel'
 import { ConfirmDialog } from './components/ConfirmDialog'
 import { ExportDialog } from './components/ExportDialog'
+import { preloadModel } from './lib/ai'
 import { ExportHandoffBar } from './components/ExportHandoff'
 import { Filmstrip } from './components/Filmstrip'
 import { ContinueCard } from './components/ContinueCard'
@@ -114,6 +115,8 @@ export default function App() {
   const [pickingWhiteBalance, setPickingWhiteBalance] = useState(false)
   const [showMaskTint, setShowMaskTint] = useState(false)
   const [shortcutsOpen, setShortcutsOpen] = useState(false)
+  // Bumped to reopen the export dialog with options set from outside it (Retouch > Upscale).
+  const [exportDialogKey, setExportDialogKey] = useState(0)
   const [clearOpen, setClearOpen] = useState(false)
   const closeClear = useCallback(() => setClearOpen(false), [])
   // Photos waiting for confirmation before they leave the workspace.
@@ -963,6 +966,34 @@ export default function App() {
                   onCommit={commit}
                 />
                 </Section>
+                <Section id="upscale" label={copy.panels.sections.upscale}>
+                  <section className="panel" aria-label={copy.panels.upscaleTitle}>
+                  <div className="adjust-group upscale-card">
+                    <div className="adjust-group__header">
+                      <h3 className="adjust-group__title">{copy.panels.upscaleTitle}</h3>
+                    </div>
+                    <p className="field-hint">{copy.panels.upscaleText}</p>
+                    <div className="upscale-card__actions">
+                      {([2, 4] as const).map((factor) => (
+                        <button
+                          key={factor}
+                          type="button"
+                          className="btn btn--sm"
+                          disabled={!canEdit}
+                          onClick={() => {
+                            preloadModel('upscale')
+                            session.setExportOptions((prev) => ({ ...prev, upscale: factor }))
+                            setExportDialogKey((key) => key + 1)
+                            session.setExportOpen(true)
+                          }}
+                        >
+                          {copy.panels.upscaleButton(factor)}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+                  </section>
+                </Section>
                 </Sections>
               )}
 
@@ -1053,6 +1084,7 @@ export default function App() {
       )}
 
       <ExportDialog
+        key={exportDialogKey}
         open={session.exportOpen}
         initial={session.exportOptions}
         selectionCount={Math.max(1, session.selectedIds.length)}

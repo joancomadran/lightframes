@@ -389,13 +389,13 @@ test('removes one photo from the workspace and keeps the rest', async ({ page })
 })
 
 async function openGeometry(page: Page) {
-  const tab = page.getByRole('tab', { name: 'Geometry', exact: true })
+  const tab = page.getByRole('tab', { name: 'Lens & perspective', exact: true })
   if (await tab.isVisible()) {
     await tab.click()
     return
   }
   await page.getByRole('button', { name: 'Editing tools' }).click()
-  await page.getByRole('button', { name: 'Geometry', exact: true }).click()
+  await page.getByRole('button', { name: 'Lens & perspective', exact: true }).click()
 }
 
 test('mobile export stays on screen and crop is reachable', async ({ page }) => {
@@ -543,7 +543,7 @@ test('phone tools split into tabs that fit the sheet, and reopen on the last tab
 
   await openTool('Adjust')
   const tabs = page.getByRole('tablist', { name: 'Sections' })
-  await expect(tabs.getByRole('tab')).toHaveText(['Light', 'Color', 'Presence'])
+  await expect(tabs.getByRole('tab')).toHaveText(['Light', 'Color', 'Presence', 'Detail'])
   await expect(tabs.getByRole('tab', { name: 'Light' })).toHaveAttribute('aria-selected', 'true')
 
   // All six Light sliders are inside the sheet without scrolling it.
@@ -564,7 +564,7 @@ test('phone tools split into tabs that fit the sheet, and reopen on the last tab
 
   // Another tool, then back: Adjust reopens on Presence.
   await openTool('Effects')
-  await expect(tabs.getByRole('tab')).toHaveText(['Vignette', 'Grain', 'Detail'])
+  await expect(tabs.getByRole('tab')).toHaveText(['Vignette', 'Grain'])
   await openTool('Adjust')
   await expect(tabs.getByRole('tab', { name: 'Presence' })).toHaveAttribute('aria-selected', 'true')
   await expect(slider('Clarity')).toBeVisible()
@@ -641,27 +641,34 @@ test('every tool resets to where the photo started, and only that tool', async (
     await slider(label).locator('.cslider__input').press('Enter')
   }
 
-  for (const name of ['Adjust', 'Color', 'Effects', 'Curve', 'Crop', 'Geometry', 'Retouch', 'Liquify', 'Local', 'Presets']) {
+  for (const name of ['Adjust', 'Color', 'Effects', 'Tone curve', 'Crop', 'Lens & perspective', 'Retouch & AI', 'Liquify', 'Local', 'Presets']) {
     await openTool(name)
     await expect(page.getByRole('button', { name: `Reset ${name}`, exact: true })).toBeDisabled()
   }
 
+  // Sharpening sits in Adjust > Detail, so Adjust's reset clears it with the exposure.
   await openTool('Adjust')
   await setSlider('Exposure', '1')
-  await openTool('Effects')
   if (phone) await page.getByRole('tab', { name: 'Detail' }).click()
   await setSlider('Sharpening', '30')
+  await openTool('Effects')
+  await setSlider('Midpoint', '20')
   const reset = page.getByRole('button', { name: 'Reset Effects', exact: true })
   await expect(reset).toBeEnabled()
   await reset.click()
-  await expect(slider('Sharpening').locator('.cslider__value')).toHaveText('0')
+  await expect(slider('Midpoint').locator('.cslider__value')).toHaveText('50')
   await expect(reset).toBeDisabled()
 
-  // Adjust kept its exposure.
+  // Adjust kept its exposure and sharpening.
   await openTool('Adjust')
+  if (phone) await page.getByRole('tab', { name: 'Detail' }).click()
+  await expect(slider('Sharpening').locator('.cslider__value')).toHaveText('30')
+  if (phone) await page.getByRole('tab', { name: 'Light' }).click()
   await expect(slider('Exposure').locator('.cslider__value')).toHaveText('+1.00')
   await page.getByRole('button', { name: 'Reset Adjust', exact: true }).click()
   await expect(slider('Exposure').locator('.cslider__value')).toHaveText('0.00')
+  if (phone) await page.getByRole('tab', { name: 'Detail' }).click()
+  await expect(slider('Sharpening').locator('.cslider__value')).toHaveText('0')
 })
 
 test('the phone photo tray shows Add and every photo as the same square tile', async ({ page }) => {

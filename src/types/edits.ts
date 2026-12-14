@@ -588,8 +588,8 @@ export const EDIT_SLIDERS: {
   { key: 'grain', label: 'Amount', min: 0, max: 100, step: 1 },
   { key: 'grainSize', label: 'Size', min: 0, max: 100, step: 1 },
   { key: 'sharpening', label: 'Sharpening', min: 0, max: 150, step: 1 },
-  { key: 'noiseReduction', label: 'Luminance NR', min: 0, max: 100, step: 1 },
-  { key: 'colorNoiseReduction', label: 'Color NR', min: 0, max: 100, step: 1 },
+  { key: 'noiseReduction', label: 'Noise', min: 0, max: 100, step: 1 },
+  { key: 'colorNoiseReduction', label: 'Color noise', min: 0, max: 100, step: 1 },
 ]
 
 export function cloneHsl(hsl: HslEdits): HslEdits {

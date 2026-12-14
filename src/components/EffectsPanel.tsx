@@ -11,14 +11,14 @@ type EffectsPanelProps = {
   onCommit?: () => void
 }
 
-const GROUPS: { id: 'vignette' | 'grain' | 'detail'; keys: BasicEditKey[] }[] = [
+/** Sharpening and noise reduction live in Adjust > Detail, where people look for them. */
+const GROUPS: { id: 'vignette' | 'grain'; keys: BasicEditKey[] }[] = [
   { id: 'vignette', keys: ['vignette', 'vignetteMidpoint'] },
   { id: 'grain', keys: ['grain', 'grainSize'] },
-  { id: 'detail', keys: ['sharpening', 'noiseReduction', 'colorNoiseReduction'] },
 ]
 
 export function EffectsPanel(props: EffectsPanelProps) {
-  const { copy, t } = useEditorLang()
+  const { copy } = useEditorLang()
   return (
     <section className="panel" aria-label={copy.panels.effects}>
       <Sections name="effects" label={copy.panels.sections.tablist}>
@@ -35,9 +35,6 @@ export function EffectsPanel(props: EffectsPanelProps) {
               </div>
               <SliderGroup keys={group.keys} {...props} />
             </div>
-            {group.id === 'detail' && (
-              <p className="field-hint">{t('Sharpening and noise reduction are easiest to judge at 100% zoom.')}</p>
-            )}
           </Section>
         ))}
       </Sections>

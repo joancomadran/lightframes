@@ -49,8 +49,8 @@ export const UI_TEXT_ES: UiTextTable = {
   Dehaze: 'Neblina',
   Midpoint: 'Punto medio',
   Sharpening: 'Enfoque',
-  'Luminance NR': 'Ruido (luminancia)',
-  'Color NR': 'Ruido (color)',
+  Noise: 'Ruido',
+  'Color noise': 'Ruido de color',
 
   // Adjust and Effects panels
   'Set exposure, contrast and tone from the histogram': 'Ajusta la exposición, el contraste y el tono a partir del histograma',

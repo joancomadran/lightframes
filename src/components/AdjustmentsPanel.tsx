@@ -31,6 +31,7 @@ const SLIDER_TRACKS: Partial<Record<BasicEditKey, string>> = {
 const LIGHT: BasicEditKey[] = ['exposure', 'contrast', 'highlights', 'shadows', 'whites', 'blacks']
 const COLOR: BasicEditKey[] = ['temperature', 'tint', 'vibrance', 'saturation']
 const PRESENCE: BasicEditKey[] = ['texture', 'clarity', 'dehaze']
+const DETAIL: BasicEditKey[] = ['sharpening', 'noiseReduction', 'colorNoiseReduction']
 
 type SliderGroupProps = {
   keys: BasicEditKey[]
@@ -164,6 +165,16 @@ export function AdjustmentsPanel({
           <h3 className="adjust-group__title">{copy.panels.presence}</h3>
         </div>
         <SliderGroup keys={PRESENCE} {...sliderProps} />
+      </div>
+      </Section>
+
+      <Section id="detail" label={tabs.detail} dot={edited(DETAIL)}>
+      <div className="adjust-group">
+        <div className="adjust-group__header">
+          <h3 className="adjust-group__title">{copy.panels.detail}</h3>
+        </div>
+        <SliderGroup keys={DETAIL} {...sliderProps} />
+        <p className="field-hint">{t('Sharpening and noise reduction are easiest to judge at 100% zoom.')}</p>
       </div>
       </Section>
       </Sections>

@@ -80,7 +80,7 @@ El DNG se decodifica en tu dispositivo con LibRaw, una librería libre de lectur
 Los DNG de móviles y drones suelen ser más pequeños y con más ruido que los de una cámara, y no llevan el procesado que el dispositivo aplica a sus propios JPEG. Para un resultado acabado:
 
 1. Abre los DNG y pulsa **Auto** en la pestaña Adjust en uno de ellos.
-2. Sube un poco **Luminance NR**, en la sección Detail, si las sombras se ven granuladas.
+2. Sube un poco **Ruido**, en Ajustes > Detalle, si las sombras se ven granuladas.
 3. Copia la edición (Ctrl/Cmd+C) y pégala (Ctrl/Cmd+V) en las demás fotos de la misma sesión. Más en [editar fotos por lotes](/es/herramientas/editar-fotos-por-lotes).
 4. Selecciónalas todas, pulsa **Export** y elige JPEG. Obtienes un ZIP con un JPG por cada DNG.
 

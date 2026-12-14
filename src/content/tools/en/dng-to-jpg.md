@@ -80,7 +80,7 @@ The DNG is decoded on your device by LibRaw, an open-source RAW library compiled
 Phone and drone DNGs are often smaller and noisier than those from a dedicated camera, and they lack the processing the device applies to its own JPEGs. For a finished look:
 
 1. Open the DNGs and press **Auto** in the Adjust tab on one of them.
-2. Raise **Luminance NR** in the Detail section a little if the shadows look grainy.
+2. Raise **Noise** in Adjust > Detail a little if the shadows look grainy.
 3. Copy the edit (Ctrl/Cmd+C) and paste it (Ctrl/Cmd+V) onto the other photos from the same session. See the [batch photo editor](/tools/batch-photo-editor).
 4. Select them all, click **Export** and choose JPEG. You get one ZIP with a JPG for every DNG.
 
