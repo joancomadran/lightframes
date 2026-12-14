@@ -151,6 +151,7 @@ const en = {
     colorGrading: 'Color grading',
     closeTool: (label: string) => `Close ${label}`,
     upscaleTitle: 'AI upscale',
+    upscaleAbout: 'About AI upscale',
     upscaleText:
       'Doubles or quadruples the resolution when you export: sharper than a plain resize. Runs on your device; your photo is never uploaded.',
     upscaleButton: (factor: number) => `Export at ${factor}×`,
@@ -711,6 +712,7 @@ const es: EditorCopy = {
     colorGrading: 'Gradación de color',
     closeTool: (label) => `Cerrar ${label}`,
     upscaleTitle: 'Ampliar con IA',
+    upscaleAbout: 'Sobre ampliar con IA',
     upscaleText:
       'Duplica o cuadruplica la resolución al exportar, con más nitidez que un simple reescalado. Se ejecuta en tu dispositivo; tu foto nunca se sube.',
     upscaleButton: (factor) => `Exportar a ${factor}×`,

@@ -164,7 +164,9 @@ export const UI_TEXT_ES: UiTextTable = {
   'Paint on the photo: Keep adds to the subject, Erase removes from it.':
     'Pinta sobre la foto: Mantener añade al sujeto y Borrar le quita.',
   'Downloading the background model (45 MB, once)… {pct}%': 'Descargando el modelo de fondo (45 MB, una vez)… {pct} %',
-  'Works best with one clear subject. Uses': 'Funciona mejor con un solo sujeto claro. Usa',
+  'Works best with one clear subject.': 'Funciona mejor con un solo sujeto claro.',
+  'About background removal': 'Sobre quitar el fondo',
+  'About spot removal': 'Sobre eliminar manchas',
   'Cut the subject out in one click. Runs on your device; your photo is never uploaded. Uses':
     'Recorta el sujeto con un clic. Se ejecuta en tu dispositivo; tu foto nunca se sube. Usa',
 

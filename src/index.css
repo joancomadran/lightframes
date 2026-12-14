@@ -1419,6 +1419,88 @@ a.github-star {
   justify-content: space-between;
   gap: 0.5rem;
   min-height: 1.4rem;
+  position: relative;
+}
+
+/* A heading with an "i": the note opens under the heading row, across the panel. */
+.heading-tip {
+  display: flex;
+  align-items: center;
+  gap: 0.3rem;
+  min-width: 0;
+}
+
+.info-tip__btn {
+  display: inline-grid;
+  place-items: center;
+  width: 1.5rem;
+  height: 1.5rem;
+  margin: -0.25rem 0;
+  padding: 0;
+  border: 0;
+  border-radius: 999px;
+  background: none;
+  color: var(--text-muted);
+  cursor: pointer;
+}
+
+.info-tip__btn:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+
+.info-tip--open .info-tip__btn {
+  color: var(--accent);
+}
+
+.info-tip__body {
+  position: absolute;
+  top: calc(100% + 0.4rem);
+  left: 0;
+  right: 0;
+  z-index: 30;
+  padding: 0.6rem 0.75rem;
+  border: 1px solid var(--line-strong);
+  border-radius: 10px;
+  background: var(--bg-elevated);
+  box-shadow: 0 16px 48px rgba(0, 0, 0, 0.5);
+  font-size: 0.78rem;
+  font-weight: 400;
+  letter-spacing: normal;
+  text-transform: none;
+  line-height: 1.45;
+  color: var(--text);
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(-4px);
+  transition:
+    opacity 0.15s ease,
+    transform 0.15s ease,
+    visibility 0.15s;
+}
+
+.info-tip__body a {
+  color: var(--accent);
+}
+
+.info-tip--open .info-tip__body,
+.info-tip:focus-within .info-tip__body {
+  opacity: 1;
+  visibility: visible;
+  transform: none;
+}
+
+@media (hover: hover) {
+  .info-tip__btn:hover {
+    color: var(--text);
+  }
+
+  .info-tip:hover .info-tip__body {
+    opacity: 1;
+    visibility: visible;
+    transform: none;
+    transition-delay: 0.2s;
+  }
 }
 
 .adjust-group__title {
@@ -6344,7 +6426,8 @@ kbd {
 
   .sheet-section > .adjust-group > .adjust-group__header:first-child > .adjust-group__title,
   .sheet-section > .adjust-group__header:first-child > .adjust-group__title,
-  .sheet-section > .panel > .adjust-group__header:first-child > .adjust-group__title {
+  .sheet-section > .panel > .adjust-group__header:first-child > .adjust-group__title,
+  .sheet-section .heading-tip > .adjust-group__title {
     position: absolute;
     width: 1px;
     height: 1px;

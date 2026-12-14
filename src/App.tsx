@@ -10,6 +10,7 @@ import { GeometryPanel } from './components/GeometryPanel'
 import { EffectsPanel } from './components/EffectsPanel'
 import { ConfirmDialog } from './components/ConfirmDialog'
 import { ExportDialog } from './components/ExportDialog'
+import { InfoTip } from './components/InfoTip'
 import { preloadModel } from './lib/ai'
 import { ExportHandoffBar } from './components/ExportHandoff'
 import { Filmstrip } from './components/Filmstrip'
@@ -970,9 +971,11 @@ export default function App() {
                   <section className="panel" aria-label={copy.panels.upscaleTitle}>
                   <div className="adjust-group upscale-card">
                     <div className="adjust-group__header">
-                      <h3 className="adjust-group__title">{copy.panels.upscaleTitle}</h3>
+                      <div className="heading-tip">
+                        <h3 className="adjust-group__title">{copy.panels.upscaleTitle}</h3>
+                        <InfoTip label={copy.panels.upscaleAbout}>{copy.panels.upscaleText}</InfoTip>
+                      </div>
                     </div>
-                    <p className="field-hint">{copy.panels.upscaleText}</p>
                     <div className="upscale-card__actions">
                       {([2, 4] as const).map((factor) => (
                         <button

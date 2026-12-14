@@ -1,3 +1,4 @@
+import { InfoTip } from './InfoTip'
 import { useEffect, useSyncExternalStore } from 'react'
 import { useEditorLang } from '../hooks/useEditorLang'
 import { getAiStatus, preloadModel, subscribeAi, type AiStatus } from '../lib/ai'
@@ -113,7 +114,19 @@ export function HealPanel({
   return (
     <section className="panel" aria-label={copy.panels.spotRemoval}>
       <div className="adjust-group__header heal-header">
-        <h3 className="adjust-group__title">{copy.panels.spotRemoval}</h3>
+        <div className="heading-tip">
+          <h3 className="adjust-group__title">{copy.panels.spotRemoval}</h3>
+          <InfoTip label={t('About spot removal')}>
+            {t('Paint over a blemish, dust spot or small object to remove it. Click for a dot, drag for a stroke.')}{' '}
+            {t('Remove uses')}{' '}
+            <a href="https://github.com/Picsart-AI-Research/MI-GAN" target="_blank" rel="noreferrer">
+              MI-GAN
+            </a>{' '}
+            {t(
+              'by Picsart AI Research (MIT). The model is downloaded from Hugging Face the first time you use it and then runs on your device; your photo is never uploaded.',
+            )}
+          </InfoTip>
+        </div>
         {spots.length > 0 && (
           <div className="btn-group heal-actions">
             <button
@@ -236,27 +249,15 @@ export function HealPanel({
         )
       )}
 
+      {spots.length > 0 && (
       <p className="field-hint">
-        {spots.length === 0
-          ? t('Paint over a blemish, dust spot or small object to remove it. Click for a dot, drag for a stroke.')
-          : (showOutlines
+        {(showOutlines
               ? t(
                   '{spots}. Click a spot to select it, then drag its green outline to change where the fix comes from. H hides the outlines.',
                 )
               : t('{spots}, outlines hidden. Press H to show them again.')
             ).replace('{spots}', spots.length === 1 ? t('1 spot') : t('{n} spots').replace('{n}', String(spots.length)))}
       </p>
-
-      {shown.mode === 'remove' && (
-        <p className="field-hint heal-credit">
-          {t('Remove uses')}{' '}
-          <a href="https://github.com/Picsart-AI-Research/MI-GAN" target="_blank" rel="noreferrer">
-            MI-GAN
-          </a>{' '}
-          {t(
-            'by Picsart AI Research (MIT). The model is downloaded from Hugging Face the first time you use it and then runs on your device; your photo is never uploaded.',
-          )}
-        </p>
       )}
     </section>
   )

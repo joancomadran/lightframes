@@ -4,6 +4,7 @@ import { getAiStatus, preloadModel, subscribeAi } from '../lib/ai'
 import { ModelProblem } from './ModelProblem'
 import type { BackgroundEdit, BackgroundMode } from '../types/edits'
 import type { RefineTool } from './RefineOverlay'
+import { InfoTip } from './InfoTip'
 import { Slider } from './Slider'
 
 type BackgroundPanelProps = {
@@ -50,7 +51,16 @@ export function BackgroundPanel({
   return (
     <section className="panel" aria-label={copy.panels.background}>
       <div className="adjust-group__header heal-header">
-        <h3 className="adjust-group__title">{copy.panels.background}</h3>
+        <div className="heading-tip">
+          <h3 className="adjust-group__title">{copy.panels.background}</h3>
+          <InfoTip label={t('About background removal')}>
+            {t('Cut the subject out in one click. Runs on your device; your photo is never uploaded. Uses')}{' '}
+            <a href="https://github.com/xuebinqin/DIS" target="_blank" rel="noreferrer">
+              IS-Net
+            </a>{' '}
+            (Apache-2.0). {t('Works best with one clear subject.')}
+          </InfoTip>
+        </div>
       </div>
 
       <div className="segmented" role="group" aria-label={t('Background')}>
@@ -185,15 +195,6 @@ export function BackgroundPanel({
         </p>
       )}
 
-      <p className="field-hint heal-credit">
-        {active
-          ? t('Works best with one clear subject. Uses')
-          : t('Cut the subject out in one click. Runs on your device; your photo is never uploaded. Uses')}{' '}
-        <a href="https://github.com/xuebinqin/DIS" target="_blank" rel="noreferrer">
-          IS-Net
-        </a>{' '}
-        (Apache-2.0).
-      </p>
     </section>
   )
 }
