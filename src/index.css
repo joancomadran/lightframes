@@ -2500,7 +2500,12 @@ a.github-star {
 .panel-reset {
   display: flex;
   justify-content: flex-end;
-  padding: 0.5rem 1rem 0;
+  padding: 0.35rem 0.75rem 0;
+}
+
+/* The reset link and the panel under it read as one block: no full panel gap between them. */
+.panel-reset + .panel {
+  padding-top: 0.2rem;
 }
 
 .panel-reset__btn {
