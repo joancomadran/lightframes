@@ -2186,15 +2186,20 @@ export function healSearchImage(
 
 /** The whole source stretched to `size`×`size` 8-bit RGBA: what the segmentation model takes. */
 export function sourceSquare(source: RenderSource, size: number): Uint8ClampedArray<ArrayBuffer> | null {
+  return sourceResized(source, size, size)
+}
+
+/** The source as sRGB RGBA, stretched to `width`×`height`. */
+export function sourceResized(source: RenderSource, width: number, height: number): Uint8ClampedArray<ArrayBuffer> | null {
   if (isLinearImage(source)) {
     const { width: sw, height: sh } = source
-    const data = new Uint8ClampedArray(size * size * 4)
-    for (let y = 0; y < size; y++) {
-      const sy = Math.min(sh - 1, Math.floor(((y + 0.5) * sh) / size))
-      for (let x = 0; x < size; x++) {
-        const sx = Math.min(sw - 1, Math.floor(((x + 0.5) * sw) / size))
+    const data = new Uint8ClampedArray(width * height * 4)
+    for (let y = 0; y < height; y++) {
+      const sy = Math.min(sh - 1, Math.floor(((y + 0.5) * sh) / height))
+      for (let x = 0; x < width; x++) {
+        const sx = Math.min(sw - 1, Math.floor(((x + 0.5) * sw) / width))
         const j = (sy * sw + sx) * 3
-        const i = (y * size + x) * 4
+        const i = (y * width + x) * 4
         data[i] = encodeSrgb(source.data[j]! * source.scale) * 255
         data[i + 1] = encodeSrgb(source.data[j + 1]! * source.scale) * 255
         data[i + 2] = encodeSrgb(source.data[j + 2]! * source.scale) * 255
@@ -2204,12 +2209,12 @@ export function sourceSquare(source: RenderSource, size: number): Uint8ClampedAr
     return data
   }
   const canvas = document.createElement('canvas')
-  canvas.width = size
-  canvas.height = size
+  canvas.width = width
+  canvas.height = height
   const ctx = canvas.getContext('2d', { willReadFrequently: true })
   if (!ctx) return null
-  ctx.drawImage(source, 0, 0, size, size)
-  return ctx.getImageData(0, 0, size, size).data
+  ctx.drawImage(source, 0, 0, width, height)
+  return ctx.getImageData(0, 0, width, height).data
 }
 
 /**
@@ -2330,22 +2335,55 @@ export type BaseImage = BaseSample & {
   cutout?: Uint8Array
   /** The same subject at mask-grid resolution, for "Subject" local masks. */
   subjectMask?: MaskGrid
+  /** Nearness over these pixels (255 = nearest), when the lens blur is on. */
+  depth?: Uint8Array
+  /** Nearness (0–1) of the lens blur's focus. */
+  focusDepth?: number
 }
 
 /**
- * prepareBase plus the background cutout: `raw` is the square
- * source-space mask from cutout.ts, or null while it is still being made.
+ * Nearness at a source point (0–1 each way): the median of a small patch,
+ * so a click on a thin edge does not land on the background behind it.
+ */
+export function depthAt(depth: Uint8ClampedArray, x: number, y: number): number {
+  const n = Math.round(Math.sqrt(depth.length))
+  const cx = Math.min(n - 1, Math.max(0, Math.floor(x * n)))
+  const cy = Math.min(n - 1, Math.max(0, Math.floor(y * n)))
+  const values: number[] = []
+  const r = Math.max(1, Math.round(n / 128))
+  for (let yy = Math.max(0, cy - r); yy <= Math.min(n - 1, cy + r); yy++) {
+    for (let xx = Math.max(0, cx - r); xx <= Math.min(n - 1, cx + r); xx++) values.push(depth[yy * n + xx]!)
+  }
+  values.sort((a, b) => a - b)
+  return values[Math.floor(values.length / 2)]! / 255
+}
+
+/** With no focus point, focus on the nearest things in the frame (a high percentile, not the max, so specks don't win). */
+export function autoFocusDepth(depth: Uint8Array): number {
+  const counts = new Uint32Array(256)
+  for (const v of depth) counts[v]!++
+  let left = Math.floor(depth.length * 0.05)
+  for (let v = 255; v >= 0; v--) {
+    left -= counts[v]!
+    if (left <= 0) return v / 255
+  }
+  return 1
+}
+
+/**
+ * prepareBase plus the background cutout and the depth map: each is a square
+ * source-space map (cutout.ts, depth.ts), or null while it is still being made.
  */
 export function prepareBaseWithCutout(
   source: RenderSource,
   edits: EditParams,
   maxEdge: number,
   raw: Uint8ClampedArray | null,
+  depthRaw: Uint8ClampedArray | null = null,
 ): BaseImage | null {
   const base = prepareBase(source, edits, maxEdge)
-  if (!base || !raw) return base
+  if (!base || (!raw && !depthRaw)) return base
   const { width, height } = sourceDimensions(source)
-  const cutout = liquifyMask(refineCutout(raw, edits.background.refine, width, height), edits.liquify ?? [], width, height)
   const geometry = {
     width,
     height,
@@ -2355,6 +2393,14 @@ export function prepareBaseWithCutout(
     transform: edits.transform,
   }
   const out: BaseImage = { ...base }
+  if (depthRaw && edits.lensBlur && edits.lensBlur.amount > 0) {
+    const depth = liquifyMask(depthRaw, edits.liquify ?? [], width, height)
+    out.depth = framedMask(depth, geometry, base.width, base.height)
+    const focus = edits.lensBlur.focus
+    out.focusDepth = focus ? depthAt(depthRaw, focus.x, focus.y) : autoFocusDepth(out.depth)
+  }
+  if (!raw) return out
+  const cutout = liquifyMask(refineCutout(raw, edits.background.refine, width, height), edits.liquify ?? [], width, height)
   if (edits.background.mode !== 'original') out.cutout = framedMask(cutout, geometry, base.width, base.height)
   if (edits.localAdjustments.some((adj) => adj.type === 'subject')) {
     const grid = brushGridSize(base.width, base.height)

@@ -1,5 +1,7 @@
-import { DEFAULT_EDITS, needsCutout, type BackgroundEdit, type EditParams, type ExportOptions } from '../types/edits'
+import { DEFAULT_EDITS, needsCutout, needsDepth, type BackgroundEdit, type EditParams, type ExportOptions } from '../types/edits'
 import { ensureCutout, getCutout } from './cutout'
+import { ensureDepth, getDepth } from './depth'
+import { applyLensBlur } from './lensBlur'
 import { poolSize, runInPool } from './developPool'
 import { ensurePatches } from './inpaint'
 import { upscaleCanvas, upscaleFactor } from './upscale'
@@ -234,6 +236,9 @@ export async function developBase(
   const image = effective
     ? await developEdits(base, effective)
     : new ImageData(base.data.slice(), base.width, base.height)
+  if (!opts.bypass && base.depth && base.focusDepth !== undefined && edits.lensBlur) {
+    applyLensBlur(image, base.depth, base.focusDepth, edits.lensBlur)
+  }
   if (!opts.bypass && base.cutout && edits.background.mode !== 'original') {
     applyBackground(image, base.cutout, edits.background)
   }
@@ -283,7 +288,8 @@ export async function exportEditedImage(
   // "Remove" spots and background removal need their model output before the pixels can be prepared.
   await ensurePatches(source, edits.heal)
   if (needsCutout(edits)) await ensureCutout(source)
-  const base = prepareBaseWithCutout(source, edits, maxEdge, getCutout(source))
+  if (needsDepth(edits)) await ensureDepth(source)
+  const base = prepareBaseWithCutout(source, edits, maxEdge, getCutout(source), needsDepth(edits) ? getDepth(source) : null)
   if (!base) throw new Error('Could not prepare image')
   const developed = await developBase(base, edits)
 

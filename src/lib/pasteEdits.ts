@@ -17,6 +17,7 @@ export type PasteGroupId =
   | 'heal'
   | 'liquify'
   | 'background'
+  | 'lensBlur'
 
 export type PasteGroup = {
   id: PasteGroupId
@@ -43,6 +44,7 @@ export const PASTE_GROUPS: PasteGroup[] = [
   { id: 'heal', label: 'Spot removal', keys: ['heal'], local: true },
   { id: 'liquify', label: 'Liquify', keys: ['liquify'], local: true },
   { id: 'background', label: 'Background', keys: ['background'], local: true },
+  { id: 'lensBlur', label: 'Lens blur', keys: ['lensBlur'], local: true },
 ]
 
 export const DEFAULT_PASTE_GROUPS: PasteGroupId[] = PASTE_GROUPS.filter((g) => !g.local).map((g) => g.id)

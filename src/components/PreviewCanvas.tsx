@@ -32,6 +32,8 @@ import { healKey, rankHealSources } from '../lib/heal'
 import { liquifyField, liquifyKey } from '../lib/liquify'
 import { getAiVersion, subscribeAi } from '../lib/ai'
 import { ensureCutout, getCutout, setSourceKey } from '../lib/cutout'
+import { ensureDepth, getDepth } from '../lib/depth'
+import { FocusOverlay, type FocusOverlayConfig } from './FocusOverlay'
 import { ensurePatches } from '../lib/inpaint'
 import { decodeObjectUrl } from '../lib/photoLoad'
 import { loadRawPreview } from '../lib/rawDecode'
@@ -39,6 +41,7 @@ import { developBase } from '../lib/renderPipeline'
 import {
   isRangeActive,
   needsCutout,
+  needsDepth,
   stepRotate,
   type EditParams,
   type HealSpot,
@@ -103,6 +106,8 @@ type PreviewCanvasProps = {
   healOverlay?: HealOverlayConfig | null
   /** When set, paint keep / erase fixes onto the background cutout (takes over from healOverlay). */
   refineOverlay?: RefineOverlayConfig | null
+  /** When set, a click on the photo picks the lens blur's focus (takes over from healOverlay). */
+  focusOverlay?: FocusOverlayConfig | null
   /** When set, push, bloat, pinch and twirl the photo with a brush. */
   liquifyOverlay?: LiquifyOverlayConfig | null
   /** Mask to tint red over the image (mask overlay, O). */
@@ -213,6 +218,7 @@ export function PreviewCanvas({
   maskOverlay = null,
   healOverlay = null,
   refineOverlay = null,
+  focusOverlay = null,
   liquifyOverlay = null,
   maskTint = null,
   showGrid = false,
@@ -384,10 +390,11 @@ export function PreviewCanvas({
   const getBase = useCallback((source: RenderSource, renderEdits: EditParams, maxEdge: number) => {
     const c = renderEdits.crop
     const cutout = needsCutout(renderEdits) ? getCutout(source) : null
-    const key = `${maxEdge}|${renderEdits.rotate}|${c.x},${c.y},${c.width},${c.height},${c.straighten}|${healKey(renderEdits.heal)}|${liquifyKey(renderEdits.liquify)}|${cutout ? `cut${JSON.stringify(renderEdits.background.refine)}` : ''}|${JSON.stringify(renderEdits.lens ?? null)}|${JSON.stringify(renderEdits.transform ?? null)}`
+    const depth = needsDepth(renderEdits) ? getDepth(source) : null
+    const key = `${depth ? `depth${JSON.stringify(renderEdits.lensBlur?.focus ?? null)}|` : ''}${maxEdge}|${renderEdits.rotate}|${c.x},${c.y},${c.width},${c.height},${c.straighten}|${healKey(renderEdits.heal)}|${liquifyKey(renderEdits.liquify)}|${cutout ? `cut${JSON.stringify(renderEdits.background.refine)}` : ''}|${JSON.stringify(renderEdits.lens ?? null)}|${JSON.stringify(renderEdits.transform ?? null)}`
     const cached = baseCacheRef.current
     if (cached && cached.source === source && cached.key === key) return cached.base
-    const base = prepareBaseWithCutout(source, renderEdits, maxEdge, cutout)
+    const base = prepareBaseWithCutout(source, renderEdits, maxEdge, cutout, depth)
     if (base) baseCacheRef.current = { source, key, base }
     return base
   }, [])
@@ -685,6 +692,15 @@ export function PreviewCanvas({
     ensureCutout(source).catch(() => {})
   }, [wantsCutout, sourceVersion, aiVersion])
 
+  // The lens blur needs the photo's depth: estimate it once.
+  const wantsDepth = needsDepth(edits)
+  useEffect(() => {
+    const source = sourceRef.current
+    if (!source || !wantsDepth) return
+    // Failures surface through the model status in the Retouch panel.
+    ensureDepth(source).catch(() => {})
+  }, [wantsDepth, sourceVersion, aiVersion])
+
   // Red mask tint: a small grid of the selected mask's weights, scaled up by CSS.
   useEffect(() => {
     const canvas = tintRef.current
@@ -794,7 +810,7 @@ export function PreviewCanvas({
       lastTapRef.current = null
     } else if (pointersRef.current.size === 1) {
       startDrag(e.pointerId, e.clientX, e.clientY)
-      if (e.pointerType === 'touch' && !compareMode && !cropActive && !maskOverlay && !healOverlay && !refineOverlay && !liquifyOverlay) {
+      if (e.pointerType === 'touch' && !compareMode && !cropActive && !maskOverlay && !healOverlay && !refineOverlay && !focusOverlay && !liquifyOverlay) {
         const hold = { timer: 0, x: e.clientX, y: e.clientY, fired: false }
         hold.timer = window.setTimeout(() => {
           hold.fired = true
@@ -1008,7 +1024,7 @@ export function PreviewCanvas({
     crop: renderEdits.crop,
     lens: renderEdits.lens,
     transform: renderEdits.transform,
-    liquify: healOverlay || refineOverlay ? liquifyField(renderEdits.liquify, sourceDims.w, sourceDims.h) : null,
+    liquify: healOverlay || refineOverlay || focusOverlay ? liquifyField(renderEdits.liquify, sourceDims.w, sourceDims.h) : null,
   }
   const overlayFrame = {
     left: tx,
@@ -1114,7 +1130,10 @@ export function PreviewCanvas({
         {refineOverlay && retouchGeometry && !compareMode && !onPickWhiteBalance && contentSize.w > 0 && (
           <RefineOverlay frame={overlayFrame} geometry={retouchGeometry} config={refineOverlay} />
         )}
-        {healOverlay && !refineOverlay && retouchGeometry && !compareMode && !onPickWhiteBalance && contentSize.w > 0 && (
+        {focusOverlay && !refineOverlay && retouchGeometry && !compareMode && !onPickWhiteBalance && contentSize.w > 0 && (
+          <FocusOverlay frame={overlayFrame} geometry={retouchGeometry} config={focusOverlay} />
+        )}
+        {healOverlay && !refineOverlay && !focusOverlay && retouchGeometry && !compareMode && !onPickWhiteBalance && contentSize.w > 0 && (
           <HealOverlay
             frame={overlayFrame}
             viewport={viewportSize}

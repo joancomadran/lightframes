@@ -45,6 +45,7 @@ const TOOL_LABELS: Record<string, string> = {
   local: 'Máscaras locales',
   subject_mask: 'Máscara de sujeto (IA)',
   background: 'Fondo (IA)',
+  lens_blur: 'Desenfoque de lente (IA)',
   presets: 'Preajustes',
   copy_edits: 'Copiar ajustes',
   paste_edits: 'Pegar ajustes',
@@ -120,6 +121,7 @@ const AI_LABELS: Record<string, string> = {
   remove_objects: 'Borrar objetos',
   cutout: 'Recortar sujeto / fondo',
   upscale: 'Ampliar',
+  lens_blur: 'Desenfoque de lente',
 }
 
 const PRESET_LABELS: Record<string, string> = {

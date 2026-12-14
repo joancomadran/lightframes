@@ -24,6 +24,7 @@ export const EDITOR_TOOLS = [
   'local',
   'subject_mask',
   'background',
+  'lens_blur',
   'presets',
   'copy_edits',
   'paste_edits',
@@ -43,7 +44,7 @@ export const EDITOR_TOOLS = [
 export type EditorTool = (typeof EDITOR_TOOLS)[number]
 
 /** On-device model runs. `cutout` is the shared subject model (background and subject masks). */
-export type AiFeature = 'remove_objects' | 'cutout' | 'upscale'
+export type AiFeature = 'remove_objects' | 'cutout' | 'upscale' | 'lens_blur'
 
 /**
  * `runtime`: the AI engine failed while running a loaded model (ORT run errors, WASM traps).
@@ -233,6 +234,7 @@ export function toolsForEditPatch(patch: Record<string, unknown>): EditorTool[] 
     else if (key === 'lens' && patch.lens) tools.add('lens')
     else if (key === 'transform' && patch.transform) tools.add('transform')
     else if (key === 'background') tools.add('background')
+    else if (key === 'lensBlur' && patch.lensBlur) tools.add('lens_blur')
     else if (key === 'localAdjustments') addMaskTools(tools, patch.localAdjustments)
     else if (key === 'heal') addHealTools(tools, patch.heal)
   }

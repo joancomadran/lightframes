@@ -23,6 +23,11 @@ export function setSourceKey(source: RenderSource, key: string): void {
   sourceKeys.set(source, key)
 }
 
+/** The photo a decoded source belongs to, when the editor said so. Shared with the depth cache. */
+export function sourceKeyOf(source: RenderSource): string | undefined {
+  return sourceKeys.get(source)
+}
+
 export function getCutout(source: RenderSource): Cutout | null {
   const key = sourceKeys.get(source)
   return (key ? byKey.get(key) : byObject.get(source)) ?? null

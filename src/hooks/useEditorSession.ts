@@ -302,12 +302,13 @@ export async function loadExportSource(
   return source;
 }
 
-/** A photo's lens corrections and perspective, which looks and resets leave alone. */
-function geometryOf(edits: EditParams): Pick<EditParams, "lens" | "transform"> {
+/** A photo's lens corrections, perspective and lens blur, which looks and resets leave alone. */
+function geometryOf(edits: EditParams): Pick<EditParams, "lens" | "transform" | "lensBlur"> {
   const copy = cloneEdits(edits);
   return {
     ...(copy.lens ? { lens: copy.lens } : {}),
     ...(copy.transform ? { transform: copy.transform } : {}),
+    ...(copy.lensBlur ? { lensBlur: copy.lensBlur } : {}),
   };
 }
 
@@ -1135,6 +1136,7 @@ export function useEditorSession({
           blended.background = { ...photo.edits.background };
           delete blended.lens;
           delete blended.transform;
+          delete blended.lensBlur;
           Object.assign(blended, geometryOf(photo.edits));
           return { ...photo, edits: blended };
         }),
@@ -1316,6 +1318,7 @@ export function useEditorSession({
           next.crop = cloneEdits(photo.edits).crop;
           delete next.lens;
           delete next.transform;
+          delete next.lensBlur;
           Object.assign(next, geometryOf(photo.edits));
           return { ...photo, edits: next };
         }),

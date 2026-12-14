@@ -19,9 +19,20 @@
  *   export. Fixed 128×128 input tiles, ×4 output, 0–1 RGB.
  *     image          float32 [1, 3, 128, 128]
  *     upscaled_image float32 [1, 3, 512, 512]
+ *
+ * depth — Depth Anything V2 small (Apache-2.0), the same file the 3D mode
+ *   uses. Needs WebGPU with shader-f16. Relative inverse depth, any size that
+ *   is a multiple of 14, ImageNet-normalized RGB.
+ *     pixel_values    float32 [1, 3, H, W]
+ *     predicted_depth float32 [1, H, W]
+ *
+ * depthLite — FastDepth (MIT), the fallback for every other device. Fixed
+ *   320×256 input, 0–1 RGB, metric depth in metres.
+ *     input.1 float32 [1, 3, 256, 320]
+ *     424     float32 [1, 1, 256, 320]
  */
 
-export type ModelId = 'inpaint' | 'segment' | 'upscale'
+export type ModelId = 'inpaint' | 'segment' | 'upscale' | 'depth' | 'depthLite'
 
 export const MODELS: Record<ModelId, { url: string; sha256: string }> = {
   inpaint: {
@@ -36,6 +47,14 @@ export const MODELS: Record<ModelId, { url: string; sha256: string }> = {
   upscale: {
     url: '/models/realesr-general-x4v3.onnx',
     sha256: 'c6f13f8866203bc2aae3977eae6bce546b861e9e14e39682c03b17c9d6698c48',
+  },
+  depth: {
+    url: '/models/depth-anything-v2-small-q4f16.onnx',
+    sha256: 'eca72971aea64216d767c70c534160de53b5435b588d362bac6dbd5a73f9bf1e',
+  },
+  depthLite: {
+    url: '/models/fastdepth-320x256.onnx',
+    sha256: 'dfc532a08f0ee34283d890d845e3824973f17240ad1d7eb617d9959ec8dc23c9',
   },
 }
 
@@ -68,12 +87,21 @@ export type AiRequest =
       factor: number
     }
 
+  | {
+      kind: 'depth'
+      id: number
+      /** Interleaved RGBA, `width`×`height` (the photo at its own aspect ratio). */
+      rgba: Uint8ClampedArray<ArrayBuffer>
+      width: number
+      height: number
+    }
+
 export type AiReply =
   | { kind: 'progress'; model: ModelId; loaded: number; total: number }
   | { kind: 'ready'; model: ModelId }
   /** How far a long job has got (upscale tiles). */
   | { kind: 'step'; id: number; done: number; total: number }
-  /** inpaint: RGBA at the input size; segment: one byte of alpha per pixel; upscale: RGBA at `factor`. */
+  /** inpaint: RGBA at the input size; segment: one byte of alpha per pixel; upscale: RGBA at `factor`; depth: one byte of nearness per pixel (255 = nearest). */
   | { kind: 'result'; id: number; data: Uint8ClampedArray<ArrayBuffer> }
   | { kind: 'error'; id: number | null; model: ModelId; message: string }
 

@@ -13,7 +13,7 @@ export const PANEL_EDIT_KEYS: Record<Exclude<PanelId, 'presets'>, (keyof EditPar
   curve: ['toneCurve'],
   crop: ['crop', 'rotate'],
   geometry: ['lens', 'transform'],
-  heal: ['heal', 'background'],
+  heal: ['heal', 'background', 'lensBlur'],
   liquify: ['liquify'],
   local: ['localAdjustments'],
 }

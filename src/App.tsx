@@ -2,6 +2,7 @@ import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState, useS
 import { AdSlot } from './components/AdSlot'
 import { AdjustmentsPanel } from './components/AdjustmentsPanel'
 import { BackgroundPanel } from './components/BackgroundPanel'
+import { LensBlurPanel } from './components/LensBlurPanel'
 import { CarouselStudio } from './components/CarouselStudio'
 import { CollageStudio } from './components/CollageStudio'
 import { ColorPanel } from './components/ColorPanel'
@@ -87,7 +88,7 @@ function loadHistogramHidden(): boolean {
 }
 
 export default function App() {
-  const { copy } = useEditorLang()
+  const { copy, t } = useEditorLang()
   const [mode, setMode] = useState<AppMode>('edit')
   const modeRef = useRef(mode)
   useEffect(() => {
@@ -143,6 +144,10 @@ export default function App() {
   // The refine brush only makes sense while the background is being replaced.
   const refining =
     canEdit && session.panelFocus === 'heal' && edits.background.mode !== 'original' ? refineTool : null
+  const [pickingFocusRaw, setPickingFocus] = useState(false)
+  // Picking the lens blur focus only makes sense while its tool is open and the blur is on.
+  const pickingFocus =
+    pickingFocusRaw && canEdit && session.panelFocus === 'heal' && Boolean(edits.lensBlur && edits.lensBlur.amount > 0)
   const toggleSpots = useCallback(() => setShowSpots((v) => !v), [])
   // The brush shows at its size on the photo while the size slider moves, then fades out.
   const [sizePreview, setSizePreview] = useState(false)
@@ -697,6 +702,19 @@ export default function App() {
                     }
                   : null
               }
+              focusOverlay={
+                pickingFocus && edits.lensBlur
+                  ? {
+                      focus: edits.lensBlur.focus,
+                      label: t('Tap the photo where it should be sharp.'),
+                      onPick: (focus) =>
+                        session.updateEdits(
+                          { lensBlur: { ...edits.lensBlur!, focus } },
+                          { commit: true },
+                        ),
+                    }
+                  : null
+              }
               maskTint={canEdit && session.panelFocus === 'local' && showMaskTint ? selectedMask : null}
               showGrid={canEdit && session.panelFocus === 'geometry'}
               onPickWhiteBalance={
@@ -946,6 +964,17 @@ export default function App() {
                   onCommit={commit}
                   refine={refining}
                   onRefineChange={setRefineTool}
+                />
+                </Section>
+                <Section id="focus" label={copy.panels.sections.focus} dot={Boolean(edits.lensBlur && edits.lensBlur.amount > 0)}>
+                <LensBlurPanel
+                  blur={edits.lensBlur}
+                  disabled={!canEdit}
+                  onChange={(lensBlur, opts) => session.updateEdits({ lensBlur }, opts)}
+                  onBegin={begin}
+                  onCommit={commit}
+                  picking={pickingFocus}
+                  onPickingChange={setPickingFocus}
                 />
                 </Section>
                 <Section id="spots" label={copy.panels.sections.spots} dot={edits.heal.length > 0}>

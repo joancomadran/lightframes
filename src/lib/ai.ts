@@ -20,8 +20,8 @@ export type AiStatus =
   | { phase: 'error'; message: string }
 
 const IDLE: AiStatus = { phase: 'idle' }
-const statuses: Record<ModelId, AiStatus> = { inpaint: IDLE, segment: IDLE, upscale: IDLE }
-const running: Record<ModelId, number> = { inpaint: 0, segment: 0, upscale: 0 }
+const statuses: Record<ModelId, AiStatus> = { inpaint: IDLE, segment: IDLE, upscale: IDLE, depth: IDLE, depthLite: IDLE }
+const running: Record<ModelId, number> = { inpaint: 0, segment: 0, upscale: 0, depth: 0, depthLite: 0 }
 let version = 0
 const listeners = new Set<() => void>()
 
@@ -100,12 +100,13 @@ function onReply(e: MessageEvent<AiReply>) {
 function aiFeature(model: ModelId): AiFeature {
   if (model === 'inpaint') return 'remove_objects'
   if (model === 'upscale') return 'upscale'
+  if (model === 'depth' || model === 'depthLite') return 'lens_blur'
   return 'cutout'
 }
 
 type WorkerSlot = { worker: Worker | null; create: () => Worker }
 
-// Two workers: upscaling needs the (bigger) WebGPU build of the runtime, the rest doesn't.
+// Upscaling and depth need the (bigger) WebGPU build of the runtime, the rest doesn't.
 const cpu: WorkerSlot = {
   worker: null,
   create: () => new Worker(new URL('./ai.worker.ts', import.meta.url), { type: 'module' }),
@@ -114,9 +115,19 @@ const gpu: WorkerSlot = {
   worker: null,
   create: () => new Worker(new URL('./upscale.worker.ts', import.meta.url), { type: 'module' }),
 }
+const depthSlot: WorkerSlot = {
+  worker: null,
+  create: () => new Worker(new URL('./depth.worker.ts', import.meta.url), { type: 'module' }),
+}
+
+function slotFor(model: ModelId): WorkerSlot {
+  if (model === 'upscale') return gpu
+  if (model === 'depth' || model === 'depthLite') return depthSlot
+  return cpu
+}
 
 function getWorker(model: ModelId): Worker {
-  const slot = model === 'upscale' ? gpu : cpu
+  const slot = slotFor(model)
   if (slot.worker) return slot.worker
   const worker = slot.create()
   worker.onmessage = onReply
@@ -124,7 +135,7 @@ function getWorker(model: ModelId): Worker {
     e.preventDefault()
     slot.worker = null
     for (const [id, job] of pending) {
-      if ((job.model === 'upscale') !== (slot === gpu)) continue
+      if (slotFor(job.model) !== slot) continue
       pending.delete(id)
       running[job.model] = 0
       setStatus(job.model, { phase: 'error', message: 'The AI worker crashed' })
@@ -171,10 +182,9 @@ export function runModel(job: Job, onProgress?: (fraction: number) => void): Pro
 
 /** Drop a failed worker and download the model again. In-flight jobs on that worker are cancelled. */
 export function retryModel(model: ModelId): void {
-  const slot = model === 'upscale' ? gpu : cpu
-  const gpuSlot = slot === gpu
+  const slot = slotFor(model)
   for (const [id, job] of pending) {
-    if ((job.model === 'upscale') !== gpuSlot) continue
+    if (slotFor(job.model) !== slot) continue
     pending.delete(id)
     running[job.model] = 0
     if (statuses[job.model].phase === 'working' || statuses[job.model].phase === 'downloading') {

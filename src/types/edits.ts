@@ -213,6 +213,20 @@ export type BackgroundEdit = {
   refine: CutoutStroke[]
 }
 
+/**
+ * Lens blur: refocus after the fact. A depth model estimates how far each
+ * pixel is; things at the focus distance stay sharp and blur grows with the
+ * distance in depth from it, like a wide aperture.
+ */
+export type LensBlur = {
+  /** 0–100: how strong the blur gets. */
+  amount: number
+  /** 0–100: how much depth around the focus stays sharp. */
+  range: number
+  /** Focus point in source image space (0–1). Missing means the nearest thing in the photo. */
+  focus?: { x: number; y: number }
+}
+
 export type GradeZone = {
   /** 0–360 degrees. */
   hue: number
@@ -310,6 +324,8 @@ export type EditParams = {
   lens?: LensCorrection
   /** Upright and manual perspective. Missing means none. */
   transform?: PerspectiveTransform
+  /** Depth-based refocus. Missing means none. */
+  lensBlur?: LensBlur
 }
 
 export type BasicEditKey = Exclude<
@@ -327,6 +343,7 @@ export type BasicEditKey = Exclude<
   | 'colorGrading'
   | 'lens'
   | 'transform'
+  | 'lensBlur'
 >
 
 export type Preset = {
@@ -460,6 +477,12 @@ export function createDefaultTransform(): PerspectiveTransform {
     offsetY: 0,
     constrain: true,
   }
+}
+
+export const DEFAULT_LENS_BLUR: LensBlur = { amount: 40, range: 15 }
+
+export function isNeutralLensBlur(blur: LensBlur | undefined): boolean {
+  return !blur || blur.amount <= 0
 }
 
 export function isNeutralLens(lens: LensCorrection | undefined): boolean {
@@ -671,6 +694,10 @@ export function cloneEdits(edits: EditParams): EditParams {
   else delete next.lens
   if (edits.transform) next.transform = cloneTransform(edits.transform)
   else delete next.transform
+  if (edits.lensBlur) {
+    next.lensBlur = { ...edits.lensBlur }
+    if (edits.lensBlur.focus) next.lensBlur.focus = { ...edits.lensBlur.focus }
+  } else delete next.lensBlur
   return next
 }
 
@@ -985,7 +1012,8 @@ export function isNeutralEdits(edits: EditParams): boolean {
     edits.background.mode === 'original' &&
     !edits.lut &&
     isNeutralLens(edits.lens) &&
-    isNeutralTransform(edits.transform)
+    isNeutralTransform(edits.transform) &&
+    isNeutralLensBlur(edits.lensBlur)
   )
 }
 
@@ -1169,6 +1197,20 @@ export function normalizeLens(value: unknown): LensCorrection | undefined {
   return isNeutralLens(lens) ? undefined : lens
 }
 
+export function normalizeLensBlur(value: unknown): LensBlur | undefined {
+  if (!value || typeof value !== 'object') return undefined
+  const obj = value as Record<string, unknown>
+  const blur: LensBlur = {
+    amount: rangeNum(obj.amount, 0, 100, 0),
+    range: rangeNum(obj.range, 0, 100, DEFAULT_LENS_BLUR.range),
+  }
+  const focus = obj.focus as Record<string, unknown> | undefined
+  if (focus && typeof focus === 'object' && Number.isFinite(focus.x) && Number.isFinite(focus.y)) {
+    blur.focus = { x: rangeNum(focus.x, 0, 1, 0.5), y: rangeNum(focus.y, 0, 1, 0.5) }
+  }
+  return isNeutralLensBlur(blur) ? undefined : blur
+}
+
 export function normalizeTransform(value: unknown): PerspectiveTransform | undefined {
   if (!value || typeof value !== 'object') return undefined
   const obj = value as Record<string, unknown>
@@ -1200,6 +1242,11 @@ export function needsCutout(edits: EditParams): boolean {
   return edits.background.mode !== 'original' || edits.localAdjustments.some((adj) => adj.type === 'subject')
 }
 
+/** Whether rendering these edits needs the depth map (lens blur). */
+export function needsDepth(edits: EditParams): boolean {
+  return !isNeutralLensBlur(edits.lensBlur)
+}
+
 /** Normalize possibly-partial preset/import data into a full EditParams. */
 export function normalizeEdits(value: unknown): EditParams | null {
   if (!value || typeof value !== 'object') return null
@@ -1228,6 +1275,8 @@ export function normalizeEdits(value: unknown): EditParams | null {
   if (lens) next.lens = lens
   const transform = normalizeTransform(obj.transform)
   if (transform) next.transform = transform
+  const lensBlur = normalizeLensBlur(obj.lensBlur)
+  if (lensBlur) next.lensBlur = lensBlur
   if (obj.liquify !== undefined) next.liquify = normalizeLiquify(obj.liquify)
   if (obj.background && typeof obj.background === 'object') {
     const bg = obj.background as Record<string, unknown>
