@@ -53,6 +53,7 @@ const en = {
     ctaTitle: 'Send a DM to @dev_coma on X',
   },
   github: 'Star on GitHub',
+  githubCompact: 'GitHub',
   githubTitle: 'Lightframes is open source — star it on GitHub',
   starNudge: {
     title: 'Enjoying Lightframes?',
@@ -535,6 +536,7 @@ const en = {
   },
   feedback: {
     link: "What's missing?",
+    linkCompact: 'Feedback',
     linkTitle: 'Tell me what you miss in Lightframes',
     title: "What's missing?",
     message: 'Tell me what frustrates you here, or what you still open another app for. I read every answer.',
@@ -611,6 +613,7 @@ const es: EditorCopy = {
     ctaTitle: 'Envía un MD a @dev_coma en X',
   },
   github: 'Estrella en GitHub',
+  githubCompact: 'GitHub',
   githubTitle: 'Lightframes es open source: dale una estrella en GitHub',
   starNudge: {
     title: '¿Te gusta Lightframes?',
@@ -1103,6 +1106,7 @@ const es: EditorCopy = {
   },
   feedback: {
     link: '¿Qué echas en falta?',
+    linkCompact: 'Sugerencias',
     linkTitle: 'Cuéntame qué echas en falta en Lightframes',
     title: '¿Qué echas en falta?',
     message: 'Cuéntame qué te frustra aquí, o para qué sigues abriendo otra app. Leo todas las respuestas.',

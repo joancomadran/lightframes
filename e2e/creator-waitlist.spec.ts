@@ -186,9 +186,9 @@ test('on larger screens the start page leaves GitHub, coffee and feedback to the
   await expect(note.locator('.github-star, .feedback-pill')).toHaveCount(0)
   await expect(note.getByRole('link', { name: /coffee|Donate/i })).toHaveCount(0)
   const footer = page.locator('.sidebar__github')
-  await expect(footer.getByRole('link', { name: 'Star on GitHub' })).toBeVisible()
+  await expect(footer.getByRole('link', { name: 'GitHub' })).toBeVisible()
   await expect(footer.getByRole('link', { name: 'Donate' })).toBeVisible()
-  await expect(footer.getByRole('button', { name: "What's missing?" })).toBeVisible()
+  await expect(footer.getByRole('button', { name: 'Feedback' })).toBeVisible()
 })
 
 test('the site header links to Creator, and the page lists an ad-free editor', async ({ page }) => {

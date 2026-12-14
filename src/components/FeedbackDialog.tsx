@@ -13,12 +13,13 @@ export function ChatIcon({ size = 14 }: { size?: number }) {
 }
 
 /** Pill that opens the "What's missing?" dialog. Sits with the GitHub and coffee links. */
-export function FeedbackLink() {
+/** `compact` fits the sidebar row; the full question stays in the tooltip. */
+export function FeedbackLink({ compact = false }: { compact?: boolean }) {
   const { copy } = useEditorLang()
   return (
     <button type="button" className="feedback-pill" title={copy.feedback.linkTitle} onClick={openFeedback}>
       <ChatIcon />
-      <span className="pill__label">{copy.feedback.link}</span>
+      <span className="pill__label">{compact ? copy.feedback.linkCompact : copy.feedback.link}</span>
     </button>
   )
 }

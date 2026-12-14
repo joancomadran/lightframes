@@ -1072,9 +1072,9 @@ export default function App() {
 
             <AdSlot id="sidebar" height={250} />
             <div className="sidebar__github">
-              <GithubStar />
+              <GithubStar compact />
               <DonateButton compact />
-              <FeedbackLink />
+              <FeedbackLink compact />
             </div>
             {/* Phones show it in the toolbar's More menu instead. */}
             <p className="sidebar__version">{copy.update.current(APP_VERSION)}</p>

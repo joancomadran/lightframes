@@ -49,7 +49,7 @@ test('"What\'s missing?" sends the answer and an optional email, never more', as
     await page.getByRole('button', { name: 'Herramientas de edición' }).click()
     await page.getByRole('list', { name: 'Herramientas de edición' }).getByRole('button', { name: 'Ajustes', exact: true }).click()
   }
-  await page.getByRole('button', { name: '¿Qué echas en falta?' }).filter({ visible: true }).first().click()
+  await page.getByRole('button', { name: /^(¿Qué echas en falta\?|Sugerencias)$/ }).filter({ visible: true }).first().click()
   const dialog = page.getByRole('dialog', { name: '¿Qué echas en falta?' })
   await dialog.getByRole('button', { name: 'Enviar' }).click()
   await expect(dialog.getByRole('alert')).toContainText('Escribe unas palabras')
