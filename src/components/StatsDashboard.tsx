@@ -21,6 +21,7 @@ type Stats = {
   returningDaily: DayPoint[]
   lists: Record<string, Row[]>
   missing: string[]
+  unreadable?: Record<string, string>
 }
 type Body = { ok: true; stats: Stats; cached: boolean } | { ok: false; error: string }
 
@@ -574,6 +575,14 @@ function Dashboard({ stats }: { stats: Stats }) {
         {days[0]} → {days[days.length - 1]} · actualizado a las {updated}
         {stats.missing.length > 0 && <> · sin datos de: {stats.missing.join(', ')}</>}
       </p>
+      {stats.unreadable && Object.keys(stats.unreadable).length > 0 && (
+        <p className="stats-meta">
+          Formato no reconocido en:{' '}
+          {Object.entries(stats.unreadable)
+            .map(([id, shape]) => `${id} (${shape || 'vacío'})`)
+            .join(' · ')}
+        </p>
+      )}
 
       <div className="stats-kpis">
         <Kpi label="Visitantes web" value={fmt(web)} note={`${fmt(pageviews)} páginas vistas`} />
@@ -641,9 +650,9 @@ function Dashboard({ stats }: { stats: Stats }) {
 
         <Card title="Fotos y exportación">
           <h3>Tipo de archivo abierto</h3>
-          <BarList rows={(stats.lists.fileTypes ?? []).map((row) => ({ ...row, name: row.name.toUpperCase() }))} />
+          <BarList rows={(stats.lists.fileTypes ?? []).map((row) => ({ ...row, name: row.name === '(none)' ? row.name : row.name.toUpperCase() }))} />
           <h3>Formato exportado</h3>
-          <BarList rows={(stats.lists.exportFormats ?? []).map((row) => ({ ...row, name: row.name.toUpperCase() }))} />
+          <BarList rows={(stats.lists.exportFormats ?? []).map((row) => ({ ...row, name: row.name === '(none)' ? row.name : row.name.toUpperCase() }))} />
           <h3>Fotos por exportación</h3>
           <BarList rows={stats.lists.batchSizes ?? []} />
         </Card>

@@ -11,6 +11,8 @@ import {
   statsConfig,
   toDays,
   toRows,
+  dimensionValue,
+  rowShape,
 } from '../api/_lib/stats.ts'
 import { includeInSitemap } from '../src/site/sitemapFilter.mjs'
 
@@ -189,4 +191,16 @@ test('Vercel answering nothing is a 502', async () => {
 test('/stats stays out of the sitemap', () => {
   assert.equal(includeInSitemap('https://lightframes.si/stats'), false)
   assert.equal(includeInSitemap('https://lightframes.si/editor'), true)
+})
+
+test('eventData values are found wherever Vercel puts them', () => {
+  const dim = 'eventData/tool'
+  assert.equal(dimensionValue({ eventData: 'crop', count: 1 }, dim), 'crop')
+  assert.equal(dimensionValue({ 'eventData/tool': 'crop', count: 1 }, dim), 'crop')
+  assert.equal(dimensionValue({ tool: 'crop', count: 1 }, dim), 'crop')
+  assert.equal(dimensionValue({ eventData: { tool: 'crop' }, count: 1 }, dim), 'crop')
+  assert.equal(dimensionValue({ key: 'crop', count: 1, visitors: 1 }, dim), 'crop')
+  assert.equal(dimensionValue({ country: 'ES', pageviews: 1 }, 'country'), 'ES')
+  assert.equal(dimensionValue({ referrerHostname: null, pageviews: 1, visitors: 1 }, 'referrerHostname'), null)
+  assert.equal(rowShape({ data: [{ weird: [1], other: null, count: 2 }] }), 'weird:object other:null')
 })

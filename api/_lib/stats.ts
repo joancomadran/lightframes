@@ -150,6 +150,8 @@ export type StatsData = {
   lists: Record<string, Row[]>
   /** Query ids that failed, so the page can say which cards have no data. */
   missing: string[]
+  /** Lists where every value came back empty, with the row's key shape, to fix the parser. */
+  unreadable: Record<string, string>
 }
 
 const num = (value: unknown): number => (typeof value === 'number' && Number.isFinite(value) ? value : 0)
@@ -171,16 +173,58 @@ export function toDays(body: unknown): DayPoint[] {
     .sort((a, b) => a.date.localeCompare(b.date))
 }
 
-/** The value sits under the dimension's own name; for `eventData/x` that name is `eventData`. */
+const COUNT_KEYS = new Set(['count', 'visitors', 'pageviews', 'timestamp'])
+
+function plain(value: unknown): string | null {
+  if (typeof value === 'string') return value === '' ? null : value
+  if (typeof value === 'number' || typeof value === 'boolean') return String(value)
+  return null
+}
+
+/**
+ * The docs put the value under the dimension's head (`country`, `eventData`), but real answers for
+ * `eventData/x` differ, so every plausible place is tried: `eventData/x`, `x`, `eventData` as text or
+ * as an object holding `x`, then the row's only other text field.
+ */
+export function dimensionValue(row: Record<string, unknown>, dimension: string): string | null {
+  const [head, prop] = dimension.split('/')
+  for (const candidate of [row[dimension], prop ? row[prop] : undefined, row[head]]) {
+    const text = plain(candidate)
+    if (text !== null) return text
+    if (prop && candidate && typeof candidate === 'object' && !Array.isArray(candidate)) {
+      const nested = plain((candidate as Record<string, unknown>)[prop])
+      if (nested !== null) return nested
+    }
+  }
+  const others = Object.entries(row).filter(([key]) => !COUNT_KEYS.has(key))
+  for (const [, value] of others) {
+    const text = plain(value)
+    if (text !== null) return text
+    if (value && typeof value === 'object' && !Array.isArray(value)) {
+      const inner = Object.values(value as Record<string, unknown>).map(plain).find((v) => v !== null)
+      if (inner) return inner
+    }
+  }
+  return null
+}
+
 export function toRows(body: unknown, dimension: string): Row[] {
-  const key = dimension.split('/')[0]
   return rowsOf(body)
-    .map((row) => {
-      const value = row[key]
-      const name = value === null || value === undefined || value === '' ? '(none)' : String(value)
-      return { name, ...counts(row) }
-    })
+    .map((row) => ({ name: dimensionValue(row, dimension) ?? '(none)', ...counts(row) }))
     .sort((a, b) => b.count - a.count)
+}
+
+/** Keys and value types of the first row, for lists whose values could not be read. No counts. */
+export function rowShape(body: unknown): string {
+  const row = rowsOf(body)[0]
+  if (!row) return ''
+  return Object.entries(row)
+    .filter(([key]) => !COUNT_KEYS.has(key))
+    .map(([key, value]) => {
+      if (value && typeof value === 'object' && !Array.isArray(value)) return `${key}{${Object.keys(value).join(',')}}`
+      return `${key}:${value === null ? 'null' : typeof value}`
+    })
+    .join(' ')
 }
 
 export function toTotals(body: unknown): { pageviews: number; visitors: number } | null {
@@ -228,11 +272,14 @@ export async function collectStats(
   if (missing.length === STATS_QUERIES.length) return null
 
   const lists: Record<string, Row[]> = {}
+  const unreadable: Record<string, string> = {}
   for (const query of STATS_QUERIES) {
     if (query.endpoint !== 'visits/aggregate' && query.endpoint !== 'events/aggregate') continue
     const dimension = query.by?.[0]
     if (!dimension || dimension === 'day') continue
-    lists[query.id] = toRows(bodies.get(query.id), dimension)
+    const rows = toRows(bodies.get(query.id), dimension)
+    lists[query.id] = rows
+    if (rows.length > 1 && rows.every((row) => row.name === '(none)')) unreadable[query.id] = rowShape(bodies.get(query.id))
   }
 
   return {
@@ -248,6 +295,7 @@ export async function collectStats(
     returningDaily: toDays(bodies.get('returningDaily')),
     lists,
     missing: missing.sort(),
+    unreadable,
   }
 }
 
