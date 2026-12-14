@@ -17,6 +17,7 @@ import {
   prepareBaseWithCutout,
   processImageSync,
   type BaseImage,
+  type FilenameContext,
   type RenderSource,
 } from './imageProcessing'
 
@@ -282,6 +283,8 @@ export async function exportEditedImage(
   baseName = 'export',
   /** Upscaling progress, 0–1, when the export upscales. */
   onUpscale?: (fraction: number) => void,
+  /** Values for the filename pattern's {n}, {date}, {folder} and {stars}. */
+  naming?: FilenameContext,
 ): Promise<{ blob: Blob; filename: string; upscaleSkipped: boolean }> {
   const frame = options.frame
   const maxEdge = frame ? Math.max(frame.width, frame.height) : options.maxEdge
@@ -340,7 +343,7 @@ export async function exportEditedImage(
   })
   return {
     blob,
-    filename: buildExportFilename(baseName, { ...options, format }),
+    filename: buildExportFilename(baseName, { ...options, format }, naming),
     // Asked for, but the photo was already as big as the export allows.
     upscaleSkipped: options.upscale > 1 && factor === 1,
   }

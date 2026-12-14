@@ -402,11 +402,13 @@ export type ExportOptions = {
   /** When set, output is exactly this size (fit + pad); `maxEdge` is ignored. */
   frame: ExportFrame | null
   watermark: Watermark
-  /** `{name}` is replaced with the source basename. */
+  /** Tokens: {name} source basename, {n} number in this export, {date}, {folder}, {stars}. */
   filenamePattern: string
   /** AI upscaling (Real-ESRGAN): 1 = off. Capped by the export size and 8192 px. */
   upscale: 1 | 2 | 4
   metadata: ExportMetadata
+  /** With a linked work folder: write into its exports subfolder instead of downloading. */
+  saveToFolder: boolean
 }
 
 export const DEFAULT_WATERMARK: Watermark = {
@@ -426,6 +428,7 @@ export const DEFAULT_EXPORT_OPTIONS: ExportOptions = {
   watermark: DEFAULT_WATERMARK,
   filenamePattern: '{name}-edited',
   metadata: 'noLocation',
+  saveToFolder: true,
 }
 
 export const HSL_CHANNELS: {

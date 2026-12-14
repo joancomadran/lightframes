@@ -20,6 +20,8 @@ type FilmstripProps = {
   onClear?: () => void
   /** Remove one photo (or the selection it belongs to) from the workspace. */
   onRemove?: (id: string) => void
+  /** The linked work folder, where edits are saved next to the photos. */
+  folder?: { name: string; state: 'saved' | 'saving' | 'error' | 'disconnected'; onReconnect: () => void } | null
 }
 
 const FILTER_IDS: FilmstripFilter[] = [
@@ -58,6 +60,7 @@ export function Filmstrip({
   onFilterChange,
   onSelect,
   onOpen,
+  folder,
   alwaysShowAdd = false,
   onClear,
   onRemove,
@@ -116,6 +119,8 @@ export function Filmstrip({
           </button>
         </div>
       </div>
+
+      {folder && totalCount > 0 && <FolderRow folder={folder} />}
 
       {totalCount > 0 && (
         <div className="filmstrip__filter">
@@ -296,5 +301,30 @@ export function Filmstrip({
       <CreatorCard />
       <AdSlot id="filmstrip" height={90} />
     </aside>
+  )
+}
+
+function FolderRow({ folder }: { folder: NonNullable<FilmstripProps['folder']> }) {
+  const { copy } = useEditorLang()
+  const tx = copy.folder
+  const label =
+    folder.state === 'saving' ? tx.saving : folder.state === 'error' ? tx.error : folder.state === 'saved' ? tx.saved : null
+  return (
+    <div className={`filmstrip__folder filmstrip__folder--${folder.state}`} role="status">
+      <svg className="filmstrip__folder-icon" viewBox="0 0 24 24" aria-hidden="true">
+        <path d="M3 6.5A1.5 1.5 0 0 1 4.5 5h4.2l2 2h8.8A1.5 1.5 0 0 1 21 8.5v9a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 17.5z" />
+      </svg>
+      <span className="filmstrip__folder-text">
+        <span className="filmstrip__folder-name" title={`${tx.badge}: ${folder.name}`}>
+          {folder.name}
+        </span>
+        {label && <span className="filmstrip__folder-state">{label}</span>}
+      </span>
+      {folder.state === 'disconnected' && (
+        <button type="button" className="btn btn--sm" title={tx.reconnectTitle} onClick={folder.onReconnect}>
+          {tx.reconnect}
+        </button>
+      )}
+    </div>
   )
 }

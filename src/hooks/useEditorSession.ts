@@ -27,6 +27,7 @@ import {
   fetchSampleImage,
   fetchSampleImages,
   filesFromDrop,
+  classifyImageDrop,
   makeThumbnail,
   openImages,
   prefersExportHandoff,
@@ -34,6 +35,19 @@ import {
   type SamplePhoto,
 } from "../lib/files";
 import { zipFiles } from "../lib/zip";
+import {
+  buildSidecar,
+  canLinkFolders,
+  folderPermission,
+  pickWorkFolder,
+  readSidecar,
+  serializeSidecar,
+  writeExports,
+  writeSidecar,
+  type DirectoryHandle,
+  type PickedFolder,
+  type Sidecar,
+} from "../lib/workFolder";
 import { BUILTIN_PRESETS, isBuiltinPreset } from "../lib/builtinPresets";
 import {
   FREE_PACK_PRESETS,
@@ -96,6 +110,7 @@ import {
   blendEdits,
   cloneEdits,
   createLocalAdjustment,
+  isNeutralEdits,
   mergeEdits,
   normalizeEdits,
   patchLocalAdjustment,
@@ -206,6 +221,19 @@ async function makePhoto(
     throw error;
   }
 }
+
+/** A folder on disk the photos came from, where edits are saved next to them. */
+export type WorkFolder = {
+  handle: DirectoryHandle;
+  name: string;
+  /** File names of the photos opened from it: only these are written to its sidecar. */
+  names: string[];
+  /** Write access granted. After a reload it may need one click to grant again. */
+  linked: boolean;
+};
+
+/** Whether the folder's sidecar holds the latest edits. */
+export type FolderSaveState = "saved" | "saving" | "error";
 
 export type Toast = {
   id: number;
@@ -398,6 +426,19 @@ export function useEditorSession({
   const [restoredStudio, setRestoredStudio] = useState<PackedStudio | null>(null);
   const [toast, setToast] = useState<Toast | null>(null);
   const [exportHandoff, setExportHandoff] = useState<ExportHandoff | null>(null);
+  const [workFolder, setWorkFolder] = useState<WorkFolder | null>(null);
+  const [folderSave, setFolderSave] = useState<FolderSaveState>("saved");
+  /** A folder picked while other photos are open, waiting for the person to confirm closing them. */
+  const [pendingFolder, setPendingFolder] = useState<PickedFolder | null>(null);
+  /** Bumps each time a folder replaces the workspace, so collage and carousel can start over. */
+  const [folderOpens, setFolderOpens] = useState(0);
+  const workFolderRef = useRef<WorkFolder | null>(null);
+  useEffect(() => {
+    workFolderRef.current = workFolder;
+  }, [workFolder]);
+  /** The sidecar as last read or written: keeps entries of files not open now, and skips rewriting the same text. */
+  const sidecarRef = useRef<{ sidecar: Sidecar | null; text: string }>({ sidecar: null, text: "" });
+  const folderTimerRef = useRef(0);
 
   const photosRef = useRef(photos);
   const sessionOfferRef = useRef<ContinueOffer | null>(null);
@@ -624,6 +665,17 @@ export function useEditorSession({
       }
       studioRef.current = studio;
       setRestoredStudio(studio);
+      // Relink the work folder. Some browsers keep the permission; others need one click (reconnectFolder).
+      const folder = snap.folder;
+      if (folder && folder.handle && canLinkFolders()) {
+        const handle = folder.handle as DirectoryHandle;
+        const linked = await folderPermission(handle);
+        if (linked) {
+          const sidecar = await readSidecar(handle);
+          sidecarRef.current = { sidecar, text: "" };
+        }
+        setWorkFolder({ handle, name: handle.name, names: folder.names, linked });
+      }
       setPhotos(next);
       setActiveId(
         snap.activeId && next.some((p) => p.id === snap.activeId)
@@ -712,6 +764,7 @@ export function useEditorSession({
         selectedIds,
         updatedAt: new Date().toISOString(),
         studio: studioRef.current,
+        ...(workFolder ? { folder: { handle: workFolder.handle, names: workFolder.names } } : {}),
       };
       const files = new Map(photos.map((p) => [p.id, p.file]));
       const thumb = await activeThumbBlob(photos, activeId);
@@ -725,7 +778,36 @@ export function useEditorSession({
     persistNowRef.current = persist;
     window.clearTimeout(persistTimerRef.current);
     persistTimerRef.current = window.setTimeout(() => void persist(), 600);
-  }, [photos, activeId, selectedIds, sessionReady, studioTick]);
+  }, [photos, activeId, selectedIds, sessionReady, studioTick, workFolder]);
+
+  // Write edits, stars and flags of the folder's photos into its sidecar (debounced, only when they changed).
+  useEffect(() => {
+    if (!workFolder?.linked) return;
+    const names = new Set(workFolder.names);
+    const sources = photos
+      .filter((p) => names.has(p.name))
+      .map((p) => ({ name: p.name, edits: p.edits, rating: p.rating, flag: p.flag }));
+    if (sources.length === 0) return;
+    const write = async () => {
+      const previous = sidecarRef.current.sidecar;
+      // A folder nobody has edited yet gets no file.
+      if (!previous && sources.every((p) => p.rating === 0 && p.flag === null && isNeutralEdits(p.edits))) return;
+      const next = buildSidecar(sources, previous);
+      // Compare without the timestamp, so an unchanged session writes nothing.
+      const text = serializeSidecar({ ...next, updatedAt: "" });
+      if (text === sidecarRef.current.text) return;
+      setFolderSave("saving");
+      try {
+        await writeSidecar(workFolder.handle, next);
+        sidecarRef.current = { sidecar: next, text };
+        setFolderSave("saved");
+      } catch {
+        setFolderSave("error");
+      }
+    };
+    window.clearTimeout(folderTimerRef.current);
+    folderTimerRef.current = window.setTimeout(() => void write(), 800);
+  }, [photos, workFolder]);
 
   /** Writes the session now instead of after the debounce, e.g. before reloading for an update. */
   const flushSession = useCallback(async () => {
@@ -938,10 +1020,110 @@ export function useEditorSession({
     [loadFiles, showToast, takeOverSavedSession],
   );
 
+  /** Close what is open and work on `picked`: its photos, with the edits its sidecar holds. */
+  const startFolder = useCallback(
+    async (picked: PickedFolder): Promise<PhotoSession[]> => {
+      const { files } = classifyImageDrop(picked.files);
+      if (files.length === 0) {
+        showToast(copy.folder.noPhotos(picked.handle.name), "error");
+        return [];
+      }
+      allowAnotherPhotoLoadAttempt();
+      await takeOverSavedSession();
+      revokeAll(photosRef.current);
+      photosRef.current = [];
+      setPhotos([]);
+      setActiveId(null);
+      setSelectedIds([]);
+      pastRef.current = [];
+      futureRef.current = [];
+      syncHistoryFlags();
+      presetBaseRef.current.clear();
+      setAppliedPresets({});
+      setWorkFolder(null);
+      setFolderOpens((n) => n + 1);
+      sidecarRef.current = { sidecar: picked.sidecar, text: "" };
+      const loaded = await loadFiles(files);
+      if (loaded.length === 0) return loaded;
+      const entries = picked.sidecar?.photos ?? {};
+      // Only photos that carry something: the sidecar also lists untouched photos of the folder.
+      const restored = loaded.filter((p) => {
+        const entry = entries[p.name];
+        return entry && (entry.rating > 0 || entry.flag !== null || !isNeutralEdits(entry.edits));
+      }).length;
+      setPhotos((prev) =>
+        prev.map((p) => {
+          const entry = entries[p.name];
+          return entry
+            ? { ...p, edits: cloneEdits(entry.edits), rating: entry.rating, flag: entry.flag }
+            : p;
+        }),
+      );
+      setWorkFolder({
+        handle: picked.handle,
+        name: picked.handle.name,
+        names: loaded.map((p) => p.name),
+        linked: true,
+      });
+      setFolderSave("saved");
+      trackToolUsed("work_folder");
+      showToast(copy.folder.opened(picked.handle.name, loaded.length, restored));
+      return loaded;
+    },
+    [copy, loadFiles, showToast, syncHistoryFlags, takeOverSavedSession],
+  );
+
+  const openWorkFolder = useCallback(async (): Promise<PhotoSession[]> => {
+    let picked: PickedFolder | null;
+    try {
+      picked = await pickWorkFolder();
+    } catch {
+      // No write access offered: open the folder read-only, as before.
+      return openPicked(openImages({ folder: true, description: t("Images") }));
+    }
+    if (!picked) return [];
+    const current = photosRef.current;
+    const folder = workFolderRef.current;
+    // Photos already saved in a linked folder lose nothing; anything else asks first.
+    const safe =
+      current.length === 0 ||
+      (folder?.linked === true && current.every((p) => folder.names.includes(p.name)));
+    if (!safe) {
+      setPendingFolder(picked);
+      return [];
+    }
+    return startFolder(picked);
+  }, [openPicked, startFolder, t]);
+
+  const confirmPendingFolder = useCallback(async () => {
+    const picked = pendingFolder;
+    setPendingFolder(null);
+    if (picked) await startFolder(picked);
+  }, [pendingFolder, startFolder]);
+
+  const cancelPendingFolder = useCallback(() => setPendingFolder(null), []);
+
+  /** After a reload the browser may ask again for write access: one click grants it. */
+  const reconnectFolder = useCallback(async () => {
+    const folder = workFolderRef.current;
+    if (!folder || folder.linked) return;
+    const granted = await folderPermission(folder.handle, true);
+    if (!granted) {
+      showToast(copy.folder.notAllowed(folder.name), "error");
+      return;
+    }
+    const sidecar = await readSidecar(folder.handle);
+    sidecarRef.current = { sidecar, text: "" };
+    setWorkFolder({ ...folder, linked: true });
+    showToast(copy.folder.reconnected(folder.name));
+  }, [copy, showToast]);
+
   const handleOpen = useCallback(
     (opts?: { folder?: boolean }) =>
-      openPicked(openImages({ ...opts, description: t("Images") })),
-    [openPicked, t],
+      opts?.folder && canLinkFolders()
+        ? openWorkFolder()
+        : openPicked(openImages({ ...opts, description: t("Images") })),
+    [openPicked, openWorkFolder, t],
   );
 
   /** Run from the drop event itself: see filesFromDrop. */
@@ -1002,6 +1184,8 @@ export function useEditorSession({
     syncHistoryFlags();
     presetBaseRef.current.clear();
     setAppliedPresets({});
+    setWorkFolder(null);
+    sidecarRef.current = { sidecar: null, text: "" };
     setStatus(copy.status.cleared(count));
   }, [syncHistoryFlags]);
 
@@ -1471,6 +1655,12 @@ export function useEditorSession({
                   step,
                 ),
               ),
+            {
+              index,
+              total: targets.length,
+              folder: workFolderRef.current?.name,
+              rating: photo.rating,
+            },
           );
           const blob = await withSourceMetadata(
             pixels,
@@ -1489,6 +1679,27 @@ export function useEditorSession({
             ? exported
             : copy.status.notUpscaled(exported, skipped, targets.length);
         };
+        // A linked work folder takes the files straight into its exports subfolder.
+        const folder = workFolderRef.current;
+        if (options.saveToFolder && folder?.linked && written.length > 0) {
+          const subfolder = copy.folder.exportsSubfolder;
+          const names = await writeExports(folder.handle, subfolder, written);
+          const where = `${folder.name}/${subfolder}`;
+          const exported =
+            names.length === 1
+              ? copy.folder.savedOne(names[0]!, where)
+              : copy.folder.savedMany(names.length, where);
+          const message =
+            skipped === 0 ? exported : copy.status.notUpscaled(exported, skipped, targets.length);
+          setStatus(message);
+          showToast(message);
+          trackToolUsed("export_to_folder");
+          trackExportCompleted(written.length, options.format, options.metadata);
+          markGuidedExportDone();
+          noteExportDone();
+          noteExportForInstall();
+          return;
+        }
         const files = written.map(
           (item) => new File([item.data], item.name, { type: item.data.type || "image/jpeg" }),
         );
@@ -1894,6 +2105,13 @@ export function useEditorSession({
   }, [openSamples, applyPreset]);
 
   return {
+    folderOpens,
+    workFolder,
+    folderSave,
+    pendingFolder: pendingFolder ? { name: pendingFolder.handle.name } : null,
+    confirmPendingFolder,
+    cancelPendingFolder,
+    reconnectFolder,
     photos,
     sessionReady,
     sessionOffer,

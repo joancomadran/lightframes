@@ -28,6 +28,8 @@ export const EDITOR_TOOLS = [
   'presets',
   'copy_edits',
   'paste_edits',
+  'work_folder',
+  'export_to_folder',
   'batch_apply',
   'xmp_import',
   'lut_import',

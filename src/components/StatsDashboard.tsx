@@ -49,6 +49,8 @@ const TOOL_LABELS: Record<string, string> = {
   presets: 'Preajustes',
   copy_edits: 'Copiar ajustes',
   paste_edits: 'Pegar ajustes',
+  work_folder: 'Carpeta de trabajo',
+  export_to_folder: 'Exportar a la carpeta',
   batch_apply: 'Aplicar a todas',
   xmp_import: 'Importar XMP',
   lut_import: 'Importar LUT',

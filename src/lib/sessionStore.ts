@@ -37,6 +37,11 @@ export type PersistedSession = {
    */
   studio?: unknown
   /**
+   * The linked work folder (workFolder.ts): its handle, which IndexedDB can
+   * store, and the names of the photos that came from it.
+   */
+  folder?: { handle: unknown; names: string[] }
+  /**
    * Small JPEG of the active photo, already made for the filmstrip.
    * Omitted when the only image on hand is the full file.
    */

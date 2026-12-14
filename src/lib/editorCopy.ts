@@ -69,6 +69,32 @@ const en = {
   install: 'Install app',
   installTitle:
     'Install Lightframes as an app — editing works offline after it has loaded, in its own window',
+  folder: {
+    exportsSubfolder: 'Exports',
+    noPhotos: (name: string) => `No photos Lightframes can open in “${name}”.`,
+    opened: (name: string, n: number, restored: number) =>
+      restored > 0
+        ? `Opened “${name}”: ${n} ${n === 1 ? 'photo' : 'photos'}, ${restored} with saved edits`
+        : `Opened “${name}”: ${n} ${n === 1 ? 'photo' : 'photos'}. Edits are saved in the folder`,
+    notAllowed: (name: string) => `No permission to save in “${name}”. Edits stay in this browser.`,
+    reconnected: (name: string) => `Saving to “${name}” again`,
+    savedOne: (file: string, where: string) => `Saved ${file} in ${where}`,
+    savedMany: (n: number, where: string) => `Saved ${n} photos in ${where}`,
+    badge: 'Work folder',
+    saved: 'Edits saved in the folder',
+    saving: 'Saving…',
+    error: 'Could not save in the folder',
+    reconnect: 'Reconnect',
+    reconnectTitle: 'Allow Lightframes to keep saving edits in this folder',
+    replaceTitle: (name: string) => `Open “${name}”?`,
+    replaceBody:
+      'The photos open now will close. Their edits are only in this browser, so export anything you need first.',
+    replaceConfirm: 'Open folder',
+    replaceCancel: 'Cancel',
+    exportToFolder: (where: string) => `Save in ${where}`,
+    exportToFolderHint: 'Straight into the folder, never over an existing file.',
+    tokensHint: '{name} file name · {n} number · {date} today · {folder} folder · {stars} stars',
+  },
   update: {
     message: 'New version available',
     reload: 'Reload',
@@ -239,7 +265,7 @@ const en = {
     format: 'Format',
     quality: 'Quality',
     filename: 'Filename',
-    filenameTitle: '{name} is replaced with the original file name',
+    filenameTitle: '{name} file name, {n} number, {date} today, {folder} folder, {stars} stars',
     metadata: 'Metadata',
     metadataNoLocation: 'Camera data, no location',
     metadataAll: 'All, with location',
@@ -345,7 +371,7 @@ const en = {
   filmstrip: {
     title: 'Filmstrip',
     folder: 'Folder',
-    folderTitle: 'Open a folder of images. Hold Option/Alt for the file picker.',
+    folderTitle: 'Open a folder of images. In Chrome and Edge on a computer, edits are saved in the folder. Hold Option/Alt for the file picker.',
     show: 'Show photos',
     filterTitle: 'Rate with 1–5, flag with P / X / U',
     all: 'All photos',
@@ -631,6 +657,32 @@ const es: EditorCopy = {
   install: 'Instalar app',
   installTitle:
     'Instala Lightframes como app: la edición funciona sin conexión cuando ya ha cargado, en su propia ventana',
+  folder: {
+    exportsSubfolder: 'Exportadas',
+    noPhotos: (name: string) => `No hay fotos que Lightframes pueda abrir en «${name}».`,
+    opened: (name: string, n: number, restored: number) =>
+      restored > 0
+        ? `«${name}» abierta: ${n} ${n === 1 ? 'foto' : 'fotos'}, ${restored} con ediciones guardadas`
+        : `«${name}» abierta: ${n} ${n === 1 ? 'foto' : 'fotos'}. Las ediciones se guardan en la carpeta`,
+    notAllowed: (name: string) => `Sin permiso para guardar en «${name}». Las ediciones quedan en este navegador.`,
+    reconnected: (name: string) => `Se vuelve a guardar en «${name}»`,
+    savedOne: (file: string, where: string) => `${file} guardada en ${where}`,
+    savedMany: (n: number, where: string) => `${n} fotos guardadas en ${where}`,
+    badge: 'Carpeta de trabajo',
+    saved: 'Ediciones guardadas en la carpeta',
+    saving: 'Guardando…',
+    error: 'No se pudo guardar en la carpeta',
+    reconnect: 'Reconectar',
+    reconnectTitle: 'Permite que Lightframes siga guardando las ediciones en esta carpeta',
+    replaceTitle: (name: string) => `¿Abrir «${name}»?`,
+    replaceBody:
+      'Se cerrarán las fotos abiertas. Sus ediciones solo están en este navegador, así que exporta antes lo que necesites.',
+    replaceConfirm: 'Abrir carpeta',
+    replaceCancel: 'Cancelar',
+    exportToFolder: (where: string) => `Guardar en ${where}`,
+    exportToFolderHint: 'Directamente en la carpeta, sin sobrescribir ningún archivo.',
+    tokensHint: '{name} nombre · {n} número · {date} hoy · {folder} carpeta · {stars} estrellas',
+  },
   update: {
     message: 'Hay una versión nueva',
     reload: 'Recargar',
@@ -800,7 +852,7 @@ const es: EditorCopy = {
     format: 'Formato',
     quality: 'Calidad',
     filename: 'Nombre de archivo',
-    filenameTitle: '{name} se sustituye por el nombre original',
+    filenameTitle: '{name} nombre, {n} número, {date} hoy, {folder} carpeta, {stars} estrellas',
     metadata: 'Metadatos',
     metadataNoLocation: 'Datos de cámara, sin ubicación',
     metadataAll: 'Todo, con ubicación',
@@ -906,7 +958,7 @@ const es: EditorCopy = {
   filmstrip: {
     title: 'Carrete',
     folder: 'Carpeta',
-    folderTitle: 'Abrir una carpeta de imágenes. Mantén pulsada Opción/Alt para el selector de archivos.',
+    folderTitle: 'Abrir una carpeta de imágenes. En Chrome y Edge de ordenador, las ediciones se guardan en la carpeta. Mantén pulsada Opción/Alt para el selector de archivos.',
     show: 'Mostrar fotos',
     filterTitle: 'Valora con 1–5, marca con P / X / U',
     all: 'Todas las fotos',

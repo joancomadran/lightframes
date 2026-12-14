@@ -101,6 +101,13 @@ export default function App() {
   const [carousel, setCarousel] = useState<CarouselDoc | null>(null)
   const [studioFormat, setStudioFormat] = useState<StudioFormat>('collage')
   const [studioReady, setStudioReady] = useState(false)
+  // A work folder replaces every photo: layouts built from the old ones go too.
+  const [seenFolderOpens, setSeenFolderOpens] = useState(session.folderOpens)
+  if (seenFolderOpens !== session.folderOpens) {
+    setSeenFolderOpens(session.folderOpens)
+    setCollage(null)
+    setCarousel(null)
+  }
   const sawPhotos = useRef(false)
   const studioApi = useRef<StudioApi | null>(null)
   const parallaxApi = useRef<ParallaxStudioApi | null>(null)
@@ -524,6 +531,15 @@ export default function App() {
       alwaysShowAdd={phone}
       onClear={() => setClearOpen(true)}
       onRemove={requestRemove}
+      folder={
+        session.workFolder
+          ? {
+              name: session.workFolder.name,
+              state: session.workFolder.linked ? session.folderSave : 'disconnected',
+              onReconnect: () => void session.reconnectFolder(),
+            }
+          : null
+      }
     />
   )
 
@@ -1120,6 +1136,9 @@ export default function App() {
         open={session.exportOpen}
         initial={session.exportOptions}
         selectionCount={Math.max(1, session.selectedIds.length)}
+        folderTarget={
+          session.workFolder?.linked ? `${session.workFolder.name}/${copy.folder.exportsSubfolder}` : null
+        }
         onClose={() => session.setExportOpen(false)}
         onExport={session.runExport}
       />
@@ -1176,6 +1195,16 @@ export default function App() {
           )}
         </p>
         <p className="confirm__note">{copy.confirm.note}</p>
+      </ConfirmDialog>
+
+      <ConfirmDialog
+        open={session.pendingFolder !== null}
+        title={copy.folder.replaceTitle(session.pendingFolder?.name ?? '')}
+        confirmLabel={copy.folder.replaceConfirm}
+        onCancel={session.cancelPendingFolder}
+        onConfirm={() => void session.confirmPendingFolder()}
+      >
+        <p>{copy.folder.replaceBody}</p>
       </ConfirmDialog>
 
       {draggingFiles && (

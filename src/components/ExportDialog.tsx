@@ -15,6 +15,8 @@ type ExportDialogProps = {
   open: boolean
   initial: ExportOptions
   selectionCount: number
+  /** "Folder/Exports" when a work folder is linked: offer to save straight into it. */
+  folderTarget?: string | null
   onClose: () => void
   onExport: (options: ExportOptions) => void
 }
@@ -52,7 +54,7 @@ function presetFor(options: ExportOptions, presets: SizePreset[]): string {
   return match?.id ?? 'custom'
 }
 
-export function ExportDialog({ open, initial, selectionCount, onClose, onExport }: ExportDialogProps) {
+export function ExportDialog({ open, initial, selectionCount, folderTarget, onClose, onExport }: ExportDialogProps) {
   const { copy, t } = useEditorLang()
   const ex = copy.export
   const sizePresets: SizePreset[] = [
@@ -197,6 +199,20 @@ export function ExportDialog({ open, initial, selectionCount, onClose, onExport 
               title={ex.filenameTitle}
             />
           </label>
+          <p className="field-hint">{copy.folder.tokensHint}</p>
+          {folderTarget && (
+            <>
+              <label className="check export-folder">
+                <input
+                  type="checkbox"
+                  checked={options.saveToFolder}
+                  onChange={(e) => patch({ saveToFolder: e.target.checked })}
+                />
+                {copy.folder.exportToFolder(folderTarget)}
+              </label>
+              {options.saveToFolder && <p className="field-hint">{copy.folder.exportToFolderHint}</p>}
+            </>
+          )}
           <div className="field-row">
             <span>{ex.metadata}</span>
             <select

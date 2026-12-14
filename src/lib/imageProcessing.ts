@@ -2544,10 +2544,39 @@ export const MIME_BY_FORMAT: Record<ExportFormat, string> = {
   webp: 'image/webp',
 }
 
-export function buildExportFilename(baseName: string, options: ExportOptions): string {
+/** What the filename pattern's tokens other than {name} stand for. */
+export type FilenameContext = {
+  /** 0-based position in this export. */
+  index?: number
+  /** Photos in this export, to size {n}'s padding. */
+  total?: number
+  /** Work folder name, for {folder}. */
+  folder?: string
+  /** 0–5 stars, for {stars}. */
+  rating?: number
+  /** Export day, for {date}. */
+  date?: Date
+}
+
+/** Characters no file system takes in a name. */
+function safeSegment(text: string): string {
+  return text.replace(/[\\/:*?"<>|]+/g, '-').trim()
+}
+
+export function buildExportFilename(baseName: string, options: ExportOptions, ctx: FilenameContext = {}): string {
   const stem = baseName.replace(/\.[^.]+$/, '') || 'lightframes'
   const pattern = options.filenamePattern || '{name}-edited'
-  const name = pattern.replaceAll('{name}', stem)
+  const date = ctx.date ?? new Date()
+  const day = `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`
+  const digits = Math.max(3, String(ctx.total ?? 1).length)
+  const name = safeSegment(
+    pattern
+      .replaceAll('{name}', stem)
+      .replaceAll('{n}', String((ctx.index ?? 0) + 1).padStart(digits, '0'))
+      .replaceAll('{date}', day)
+      .replaceAll('{folder}', ctx.folder ? safeSegment(ctx.folder) : 'lightframes')
+      .replaceAll('{stars}', String(ctx.rating ?? 0)),
+  ) || stem
   const ext = options.format === 'jpeg' ? 'jpg' : options.format
   return name.toLowerCase().endsWith(`.${ext}`) ? name : `${name}.${ext}`
 }

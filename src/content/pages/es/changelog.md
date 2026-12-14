@@ -4,11 +4,30 @@ slug: novedades
 title: "Novedades de Lightframes"
 description: "Todas las actualizaciones de Lightframes, el editor de fotos gratuito en el navegador: herramientas nuevas, funciones de edición y mejoras, con su fecha."
 h1: "Novedades"
-updated: 2026-12-02
+updated: 2026-12-14
 schemaType: WebPage
 ---
 
 Lo que ha cambiado en Lightframes, de lo más reciente a lo más antiguo. El historial completo está en el [registro de cambios de GitHub](https://github.com/joancomadran/lightframes/commits/main).
+
+## 14 de diciembre de 2026
+
+- **Carpetas de trabajo.** En Chrome y Edge de ordenador, abre la carpeta de una sesión y Lightframes trabaja directamente sobre ella: las ediciones, estrellas y banderas se guardan junto a las fotos en un pequeño archivo `lightframes.json`, así que la carpeta se vuelve a abrir tal como la dejaste, aunque el navegador borre sus datos. Las originales no se tocan.
+- **Exportar a la carpeta.** Con una carpeta de trabajo abierta, las exportaciones van directamente a su subcarpeta `Exportadas`, sin descargas ni ZIP, y sin sobrescribir ningún archivo.
+- **Variables en el nombre.** Nombra las exportaciones con `{n}` (número correlativo), `{date}`, `{folder}` y `{stars}` además de `{name}`; por ejemplo `{folder}_{date}_{n}`.
+- **Desenfoque de lente.** Cambia el enfoque después de hacer la foto: un modelo de profundidad calcula a qué distancia está cada parte, tocas lo que debe quedar nítido y el resto se desenfoca según la distancia, como con un objetivo muy abierto. Funciona en tu dispositivo.
+- **Más fácil de encontrar.** La nitidez y la reducción de ruido están ahora en Ajustes › Detalle, la ampliación con IA tiene su propio botón en Retoque e IA y las herramientas tienen nombres más claros. Las notas de cada herramienta de IA están tras un (i).
+- **Todo en español.** Todas las etiquetas del editor en español están traducidas.
+
+## 12 de diciembre de 2026
+
+- **Mejor en el móvil.** Las herramientas se dividen en pestañas dentro del panel inferior, los deslizadores caben en una fila y Exportar y Recortar siempre están a mano.
+- **Actualizaciones más claras.** El aviso de actualización muestra tu versión y la nueva, guarda tu trabajo antes de recargar y vuelve a abrir tu foto.
+
+## 5 de diciembre de 2026
+
+- **Lente y perspectiva.** Corrige la distorsión, la aberración cromática y el viñeteo del objetivo, y endereza edificios con Upright o a mano.
+- **Sigue donde lo dejaste.** Lightframes te ofrece continuar tu última sesión y puede hacer una copia de tus presets en un archivo.
 
 ## 2 de diciembre de 2026
 

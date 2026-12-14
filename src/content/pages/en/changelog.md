@@ -4,11 +4,30 @@ slug: changelog
 title: "Changelog: What's New in Lightframes"
 description: "Every update to Lightframes, the free in-browser photo editor: new tools, editing features and fixes, newest first, with the date each one shipped."
 h1: "Changelog"
-updated: 2026-12-02
+updated: 2026-12-14
 schemaType: WebPage
 ---
 
 What's changed in Lightframes, newest first. The full history is in the [commit log on GitHub](https://github.com/joancomadran/lightframes/commits/main).
+
+## 14 December 2026
+
+- **Work folders.** In Chrome and Edge on a computer, open a shoot's folder and Lightframes works right on it: edits, stars and flags are saved next to the photos in a small `lightframes.json` file, so the folder opens again exactly as you left it, even if the browser clears its storage. The originals are never touched.
+- **Export into the folder.** With a work folder open, exports go straight into its `Exports` subfolder, without downloads or ZIPs, and never over an existing file.
+- **Filename variables.** Name exports with `{n}` (a running number), `{date}`, `{folder}` and `{stars}` as well as `{name}`, for example `{folder}_{date}_{n}`.
+- **Lens blur.** Refocus after the shot: a depth model estimates how far away each part of the photo is, you tap what should stay sharp, and the rest blurs by distance, like a wide-open lens. Runs on your device.
+- **Easier to find.** Sharpening and noise reduction now live in Adjust › Detail, AI upscale has its own button in Retouch & AI, and the tools have clearer names. Notes about each AI tool sit behind an (i).
+- **Fully in Spanish.** Every label of the Spanish editor is now translated.
+
+## 12 December 2026
+
+- **Better on phones.** Tools split into tabs inside the bottom sheet, sliders fit on one row, and Export and Crop are always reachable.
+- **Clearer updates.** The update notice shows the version you have and the new one, saves your work before reloading and reopens your photo.
+
+## 5 December 2026
+
+- **Lens & perspective.** Correct distortion, chromatic aberration and lens vignetting, and straighten buildings with Upright or by hand.
+- **Pick up where you left off.** Lightframes offers to continue your last session, and can back up your presets to a file.
 
 ## 2 December 2026
 
