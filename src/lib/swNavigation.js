@@ -1,10 +1,10 @@
 /**
  * Navigation bypass for the generated service worker.
  *
- * Workbox precaches HTML and, with clean URLs, serves `/editor` from `editor.html`
- * cache-first. `/version.json` is not precached, so the page can see a newer build
- * while Reload keeps painting the cached shell. That also walks one cached shell
- * per deploy instead of jumping to the live one.
+ * The precache stores the editor at its clean URL (`/editor`). A worker installed
+ * before that change stored `editor.html` instead. `/version.json` is not precached,
+ * so the page can see a newer build while Reload keeps painting the cached shell.
+ * That also walks one cached shell per deploy instead of jumping to the live one.
  *
  * This listener is prepended to sw.js so it runs before Workbox. Same-origin
  * navigations go to the network first. The precache is only the offline fallback.
@@ -54,15 +54,20 @@ export async function matchPrecache(requestUrl, cachesImpl) {
 
 export async function networkOrPrecache(request, deps) {
   const fetchImpl = deps.fetchImpl
+  // A definite offline (navigator.onLine === false) must not wait on a fetch that
+  // never rejects. A failed or slow network still falls through to the precache.
+  const online = deps.online !== false
   let network = null
-  try {
-    network = await fetchImpl(request.url, {
-      cache: 'reload',
-      credentials: 'same-origin',
-      redirect: 'follow',
-    })
-  } catch {
-    network = null
+  if (online) {
+    try {
+      network = await fetchImpl(request.url, {
+        cache: 'reload',
+        credentials: 'same-origin',
+        redirect: 'follow',
+      })
+    } catch {
+      network = null
+    }
   }
   if (network && network.ok) return network
   const cached = await matchPrecache(request.url, deps.cachesImpl)
@@ -94,7 +99,13 @@ export function installNavigationBypass(scope, deps) {
       }
       if (!scope.location || url.origin !== scope.location.origin) return
       if (typeof event.stopImmediatePropagation === 'function') event.stopImmediatePropagation()
-      event.respondWith(networkOrPrecache(request, { fetchImpl, cachesImpl }))
+      event.respondWith(
+        networkOrPrecache(request, {
+          fetchImpl,
+          cachesImpl,
+          online: scope.navigator ? scope.navigator.onLine : true,
+        }),
+      )
     },
     true,
   )
