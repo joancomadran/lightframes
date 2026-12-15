@@ -1,6 +1,7 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "framework": "astro",
+  "ignoreCommand": "bash scripts/vercel-ignore-build.sh",
   "cleanUrls": true,
   "trailingSlash": false,
   "headers": [
