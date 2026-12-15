@@ -16,6 +16,8 @@ import {
   urlWithoutUpdateBust,
   versionRequestUrl,
   versionUrlForPage,
+  shouldCheckForUpdate,
+  UPDATE_CHECK_MS,
 } from '../src/lib/appUpdate.ts'
 
 test('the version file is read from the page origin only', () => {
@@ -107,6 +109,14 @@ test('the remote build carries its readable version when the deploy has one', ()
   assert.deepEqual(readRemoteBuild({ id: 'b2', version: 7 }), { id: 'b2', version: null })
   assert.equal(readRemoteBuild({ version: '2026.12.12' }), null)
   assert.equal(readRemoteBuild(null), null)
+})
+
+test('version checks on load, and a return waits out the gap', () => {
+  assert.equal(UPDATE_CHECK_MS, 30 * 60 * 1000)
+  assert.equal(shouldCheckForUpdate(1_000, 1_000, 'load'), true)
+  assert.equal(shouldCheckForUpdate(1_000, 1_500, 'return'), false)
+  assert.equal(shouldCheckForUpdate(1_000, 1_000 + UPDATE_CHECK_MS - 1, 'return'), false)
+  assert.equal(shouldCheckForUpdate(1_000, 1_000 + UPDATE_CHECK_MS, 'return'), true)
 })
 
 test('the resume flag left by Reload is read once', () => {

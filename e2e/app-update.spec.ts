@@ -1,4 +1,5 @@
 import { expect, test, type Page } from '@playwright/test'
+import { UPDATE_CHECK_MS } from '../src/lib/appUpdate.ts'
 
 test.describe.configure({ timeout: 60_000 })
 
@@ -51,8 +52,13 @@ async function reloadSettles(page: Page, path: string, message: string, button: 
   await expect(page.getByRole('banner').getByText('Lightframes', { exact: true })).toBeVisible()
   expect(await bannerAppeared(page, 2_000)).toBe(false)
 
-  // A later deploy is a new target, so the banner is allowed again. Reload then settles on that one too.
+  // A later deploy is a new target, so the banner is allowed again. Return checks wait
+  // out UPDATE_CHECK_MS, so the clock in the page moves past that gap first.
   versions.set('deploy-3')
+  await page.evaluate((gap) => {
+    const origin = Date.now()
+    Date.now = () => origin + gap
+  }, UPDATE_CHECK_MS)
   const versionAfterFocus = page.waitForResponse((response) => response.url().includes('/version.json'))
   await page.evaluate(() => window.dispatchEvent(new Event('focus')))
   await versionAfterFocus

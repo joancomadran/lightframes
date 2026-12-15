@@ -142,7 +142,19 @@ export function urlWithoutUpdateBust(pageUrl: string): string | null {
   return page.href
 }
 
-const CHECK_MS = 10 * 60 * 1000
+/**
+ * How often a tab that stays open asks for `/version.json`, and the shortest gap
+ * between checks when the tab is focused or becomes visible again. The page load
+ * always checks, so opening the editor still sees a deploy that happened while
+ * it was closed. Focus used to check on every switch, which dominated the request count.
+ */
+export const UPDATE_CHECK_MS = 30 * 60 * 1000
+
+/** `load` always checks. A focus, visibility, or interval check waits out the gap. */
+export function shouldCheckForUpdate(lastAttemptAt: number, now: number, reason: 'load' | 'return'): boolean {
+  if (reason === 'load') return true
+  return now - lastAttemptAt >= UPDATE_CHECK_MS
+}
 
 function browserStorage(): KeyValueStore | null {
   try {
@@ -163,7 +175,7 @@ function refreshServiceWorker(): void {
 
 /**
  * Compare this page's build id with `/version.json` on the same origin.
- * Checks on load, when the tab is focused, and every few minutes.
+ * Checks on load, when the tab returns after {@link UPDATE_CHECK_MS}, and on that same interval.
  */
 export function startUpdateWatch(onUpdate: (remote: RemoteBuild) => void): () => void {
   if (typeof window === 'undefined') return () => {}
@@ -173,9 +185,13 @@ export function startUpdateWatch(onUpdate: (remote: RemoteBuild) => void): () =>
 
   let stopped = false
   let found = false
+  let lastAttemptAt = 0
 
-  const check = async () => {
+  const check = async (reason: 'load' | 'return') => {
     if (stopped || found) return
+    const now = Date.now()
+    if (!shouldCheckForUpdate(lastAttemptAt, now, reason)) return
+    lastAttemptAt = now
     const url = versionRequestUrl(window.location.href)
     if (!url) return
     try {
@@ -199,14 +215,14 @@ export function startUpdateWatch(onUpdate: (remote: RemoteBuild) => void): () =>
     }
   }
 
-  const onFocus = () => void check()
+  const onFocus = () => void check('return')
   const onVisible = () => {
-    if (document.visibilityState === 'visible') void check()
+    if (document.visibilityState === 'visible') void check('return')
   }
   window.addEventListener('focus', onFocus)
   document.addEventListener('visibilitychange', onVisible)
-  const timer = window.setInterval(() => void check(), CHECK_MS)
-  void check()
+  const timer = window.setInterval(() => void check('return'), UPDATE_CHECK_MS)
+  void check('load')
 
   return () => {
     stopped = true

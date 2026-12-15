@@ -89,6 +89,23 @@ test('offline navigation uses the precache revision and ignores its search', asy
   assert.equal(await (await matchPrecache(`${ORIGIN}/editor?lfv=build-c`, cachesImpl)).text(), 'cached-shell')
 })
 
+test('a definite offline skips the network and uses the precache', async () => {
+  let fetches = 0
+  const response = await networkOrPrecache(
+    { url: `${ORIGIN}/editor` },
+    {
+      online: false,
+      fetchImpl: async () => {
+        fetches += 1
+        return new Response('live')
+      },
+      cachesImpl: precacheOf('cached-shell'),
+    },
+  )
+  assert.equal(fetches, 0)
+  assert.equal(await response.text(), 'cached-shell')
+})
+
 test('a server error falls back to the precache, then to the error itself', async () => {
   const cached = await networkOrPrecache(
     { url: `${ORIGIN}/` },
