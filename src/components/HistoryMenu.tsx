@@ -111,7 +111,10 @@ export function HistoryMenu({ history, onJump, iconProps }: HistoryMenuProps) {
       </button>
       {open && history && (
         <div className="menu history-menu__panel" role="dialog" aria-label={tx.history}>
-          <p className="history-menu__title">{tx.history}</p>
+          <div className="history-menu__head">
+            <p className="history-menu__title">{tx.history}</p>
+            {steps > 0 && <span className="history-menu__chip">{tx.historySteps(steps)}</span>}
+          </div>
           {steps === 0 ? (
             <p className="history-menu__empty">{tx.historyEmpty}</p>
           ) : (
@@ -130,6 +133,7 @@ export function HistoryMenu({ history, onJump, iconProps }: HistoryMenuProps) {
                     aria-current={row.index === shown ? 'step' : undefined}
                     onClick={() => onJump(row.index)}
                   >
+                    <span className="history-menu__dot" aria-hidden="true" />
                     <span className="history-menu__label">{row.label}</span>
                     {row.detail && <span className="history-menu__detail">{row.detail}</span>}
                   </button>
