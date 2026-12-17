@@ -91,12 +91,19 @@ import {
   type PackedStudio,
 } from "../lib/studioPersist";
 import {
+  jumpToState,
+  photoTimeline,
+  type HistoryEntry,
+  type HistoryTimeline,
+} from "../lib/editHistory";
+import {
   DEFAULT_EDITS,
   DEFAULT_EXPORT_OPTIONS,
   blendEdits,
   cloneEdits,
   createLocalAdjustment,
   mergeEdits,
+  isNeutralEdits,
   normalizeEdits,
   patchLocalAdjustment,
   type EditParams,
@@ -160,23 +167,31 @@ export const PANELS: { id: PanelId; label: string }[] = [
 
 /** Which photos the filmstrip shows. */
 export type FilmstripFilter =
-  "all" | "picks" | "rejected" | "unflagged" | `stars-${1 | 2 | 3 | 4 | 5}`;
+  | "all"
+  | "edited"
+  | "unedited"
+  | "picks"
+  | "rejected"
+  | "unflagged"
+  | `stars-${1 | 2 | 3 | 4 | 5}`;
+
+/** A photo counts as edited once any setting moves off the untouched original. */
+export function isEdited(photo: PhotoSession): boolean {
+  return !isNeutralEdits(photo.edits);
+}
 
 export function matchesFilter(
   photo: PhotoSession,
   filter: FilmstripFilter,
 ): boolean {
   if (filter === "all") return true;
+  if (filter === "edited") return isEdited(photo);
+  if (filter === "unedited") return !isEdited(photo);
   if (filter === "picks") return photo.flag === "pick";
   if (filter === "rejected") return photo.flag === "reject";
   if (filter === "unflagged") return photo.flag === null;
   return photo.rating >= Number(filter.slice(6));
 }
-
-type HistoryEntry = {
-  photoId: string;
-  edits: EditParams;
-};
 
 async function makePhoto(
   file: File,
@@ -393,6 +408,8 @@ export function useEditorSession({
   const [filmstripVisible, setFilmstripVisible] = useState(true);
   const [canUndo, setCanUndo] = useState(false);
   const [canRedo, setCanRedo] = useState(false);
+  /** Bumped whenever the undo or redo stack changes, so the history list re-reads them. */
+  const [historyTick, setHistoryTick] = useState(0);
   const [sessionReady, setSessionReady] = useState(false);
   const [sessionOffer, setSessionOffer] = useState<ContinueOffer | null>(null);
   const [restoredStudio, setRestoredStudio] = useState<PackedStudio | null>(null);
@@ -443,6 +460,7 @@ export function useEditorSession({
   const syncHistoryFlags = useCallback(() => {
     setCanUndo(pastRef.current.length > 0);
     setCanRedo(futureRef.current.length > 0);
+    setHistoryTick((tick) => tick + 1);
   }, []);
 
   useEffect(() => {
@@ -839,6 +857,47 @@ export function useEditorSession({
     syncHistoryFlags();
   }, [applyEditsToPhoto, syncHistoryFlags]);
 
+  /** The active photo's steps this session, for the history list. */
+  const history = useMemo<HistoryTimeline | null>(() => {
+    if (!activePhoto) return null;
+    // historyTick stands in for the two stacks, which live in refs.
+    void historyTick;
+    return photoTimeline(
+      pastRef.current,
+      futureRef.current,
+      activePhoto.id,
+      activePhoto.edits,
+    );
+  }, [activePhoto, historyTick]);
+
+  /** Show the active photo as it was at one step; later steps stay redoable. */
+  const jumpToHistory = useCallback(
+    (index: number) => {
+      const photo = photosRef.current.find((p) => p.id === activeIdRef.current);
+      if (!photo) return;
+      historyAnchorRef.current = null;
+      const timeline = photoTimeline(
+        pastRef.current,
+        futureRef.current,
+        photo.id,
+        photo.edits,
+      );
+      if (index === timeline.current) return;
+      const next = jumpToState(
+        pastRef.current,
+        futureRef.current,
+        photo.id,
+        timeline,
+        index,
+      );
+      pastRef.current = next.past;
+      futureRef.current = next.future;
+      applyEditsToPhoto(photo.id, next.edits);
+      syncHistoryFlags();
+    },
+    [applyEditsToPhoto, syncHistoryFlags],
+  );
+
   const loadFiles = useCallback(
     async (files: File[], edits?: EditParams): Promise<PhotoSession[]> => {
       const batch = uniquePhotos(files);
@@ -1085,8 +1144,11 @@ export function useEditorSession({
     [],
   );
 
+  // Select what the filmstrip shows: with Edited on, ⌘A then Export saves every edited photo.
   const selectAll = useCallback(() => {
-    const ids = photosRef.current.map((p) => p.id);
+    const ids = photosRef.current
+      .filter((p) => matchesFilter(p, filterRef.current))
+      .map((p) => p.id);
     setSelectedIds(ids);
     setStatus(copy.status.selected(ids.length));
   }, []);
@@ -1938,6 +2000,8 @@ export function useEditorSession({
     resetEdits,
     undo,
     redo,
+    history,
+    jumpToHistory,
     copyEdits,
     pastePlan,
     pasteOpen,

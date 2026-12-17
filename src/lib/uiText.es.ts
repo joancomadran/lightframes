@@ -575,4 +575,14 @@ export const UI_TEXT_ES: UiTextTable = {
   'Focused on the nearest things in the photo.': 'Enfocado en lo más cercano de la foto.',
   'Downloading the depth model (once)… {pct}%': 'Descargando el modelo de profundidad (una sola vez)… {pct}%',
   'Estimating depth…': 'Calculando la profundidad…',
+  // History list (HistoryMenu)
+  Vignette: 'Viñeta',
+  'Vignette midpoint': 'Punto medio de la viñeta',
+  Grain: 'Grano',
+  'Grain size': 'Tamaño del grano',
+  Rotation: 'Rotación',
+  Perspective: 'Perspectiva',
+  'LUT look': 'Aspecto LUT',
+  'Local adjustment': 'Ajuste local',
+  '{n} more': '{n} más',
 }

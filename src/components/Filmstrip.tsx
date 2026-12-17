@@ -1,6 +1,6 @@
 import { useRef, useState } from 'react'
 import { useEditorLang } from '../hooks/useEditorLang'
-import type { FilmstripFilter } from '../hooks/useEditorSession'
+import { isEdited, type FilmstripFilter } from '../hooks/useEditorSession'
 import type { PhotoSession } from '../types/edits'
 import { AdSlot } from './AdSlot'
 import { CreatorCard } from './CreatorCard'
@@ -20,10 +20,14 @@ type FilmstripProps = {
   onClear?: () => void
   /** Remove one photo (or the selection it belongs to) from the workspace. */
   onRemove?: (id: string) => void
+  /** Select every photo the filter shows, ready to export together. */
+  onSelectAll?: () => void
 }
 
 const FILTER_IDS: FilmstripFilter[] = [
   'all',
+  'edited',
+  'unedited',
   'picks',
   'unflagged',
   'rejected',
@@ -61,11 +65,14 @@ export function Filmstrip({
   alwaysShowAdd = false,
   onClear,
   onRemove,
+  onSelectAll,
 }: FilmstripProps) {
   const { copy, t } = useEditorLang()
   const strip = copy.filmstrip
   const filterLabel: Record<FilmstripFilter, string> = {
     all: strip.all,
+    edited: strip.edited,
+    unedited: strip.unedited,
     picks: strip.picks,
     unflagged: strip.unflagged,
     rejected: strip.rejected,
@@ -179,6 +186,18 @@ export function Filmstrip({
         </div>
       )}
 
+      {onSelectAll && filter !== 'all' && photos.length > 1 && (
+        <button
+          type="button"
+          className="btn btn--ghost btn--sm filmstrip__select-all"
+          title={strip.selectAllTitle}
+          onClick={onSelectAll}
+          disabled={photos.every((p) => selectedIds.includes(p.id))}
+        >
+          {strip.selectAll(photos.length)}
+        </button>
+      )}
+
       <ul className="filmstrip__list">
         {(totalCount === 0 || alwaysShowAdd) && (
           <li>
@@ -204,6 +223,7 @@ export function Filmstrip({
         {photos.map((photo) => {
           const selected = selectedIds.includes(photo.id)
           const active = photo.id === activeId
+          const edited = isEdited(photo)
           return (
             <li key={photo.id} className="filmstrip__cell">
               <button
@@ -263,6 +283,15 @@ export function Filmstrip({
                       title={photo.flag === 'pick' ? t('Pick') : t('Rejected')}
                     >
                       {photo.flag === 'pick' ? '✓' : '✕'}
+                    </span>
+                  )}
+                  {edited && (
+                    <span className="filmstrip__edited" title={strip.editedBadge} aria-label={strip.editedBadge}>
+                      <svg width="9" height="9" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                        <path d="M4 7h9M17 7h3M4 17h3M11 17h9" stroke="currentColor" strokeWidth="3" strokeLinecap="round" />
+                        <circle cx="15" cy="7" r="2.5" stroke="currentColor" strokeWidth="2.5" />
+                        <circle cx="9" cy="17" r="2.5" stroke="currentColor" strokeWidth="2.5" />
+                      </svg>
                     </span>
                   )}
                 </span>

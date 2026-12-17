@@ -7723,3 +7723,149 @@ kbd {
 .lens-blur__add {
   margin-top: 0.4rem;
 }
+
+/* Edited badge on filmstrip thumbnails: bottom-left, clear of the flag and the remove button. */
+.filmstrip__edited {
+  position: absolute;
+  bottom: 0.3rem;
+  left: 0.3rem;
+  display: grid;
+  place-items: center;
+  width: 1.15rem;
+  height: 1.15rem;
+  border-radius: 50%;
+  background: var(--accent);
+  color: var(--accent-ink);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.45);
+}
+
+/* History: a list of every step on the active photo, opened from next to Undo/Redo. */
+.history-menu {
+  position: relative;
+  display: inline-flex;
+}
+
+.history-menu__toggle {
+  position: relative;
+}
+
+.history-menu__toggle[aria-expanded='true'] {
+  background: var(--bg-hover);
+  color: var(--text);
+}
+
+.history-menu__count {
+  position: absolute;
+  top: 0.1rem;
+  right: 0.05rem;
+  min-width: 0.95rem;
+  height: 0.95rem;
+  padding: 0 0.2rem;
+  border-radius: 999px;
+  background: var(--accent);
+  color: var(--accent-ink);
+  font-size: 0.6rem;
+  font-weight: 700;
+  line-height: 0.95rem;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+  pointer-events: none;
+}
+
+.menu.history-menu__panel {
+  left: 0;
+  right: auto;
+  width: 18rem;
+  max-height: min(70vh, 32rem);
+  transform-origin: top left;
+}
+
+.history-menu__title {
+  margin: 0;
+  padding: 0.45rem 0.6rem 0.35rem;
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+
+.history-menu__empty {
+  margin: 0;
+  padding: 0.35rem 0.6rem 0.6rem;
+  font-size: 0.84rem;
+  line-height: 1.4;
+  color: var(--text-muted);
+}
+
+.history-menu__list {
+  flex: 1 1 auto;
+  min-height: 0;
+  margin: 0;
+  padding: 0;
+  overflow-y: auto;
+  list-style: none;
+}
+
+.history-menu__step {
+  appearance: none;
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.75rem;
+  width: 100%;
+  min-height: 2.1rem;
+  padding: 0.3rem 0.6rem;
+  border: 0;
+  border-radius: var(--radius);
+  background: transparent;
+  color: var(--text);
+  font-size: 0.86rem;
+  text-align: left;
+  cursor: pointer;
+}
+
+.history-menu__step:hover,
+.history-menu__step:focus-visible {
+  background: var(--bg-hover);
+  outline: none;
+}
+
+.history-menu__step--current {
+  background: color-mix(in srgb, var(--accent) 18%, transparent);
+  box-shadow: inset 2px 0 0 var(--accent);
+}
+
+.history-menu__step--undone {
+  color: var(--text-muted);
+  opacity: 0.7;
+}
+
+.history-menu__label {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.history-menu__detail {
+  flex: none;
+  font-size: 0.78rem;
+  color: var(--text-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.history-menu__note {
+  margin: 0.3rem 0 0;
+  padding: 0.5rem 0.6rem 0.3rem;
+  border-top: 1px solid var(--line);
+  font-size: 0.74rem;
+  line-height: 1.4;
+  color: var(--text-muted);
+}
+
+.filmstrip__select-all {
+  align-self: stretch;
+  margin: 0 0.5rem 0.5rem;
+  justify-content: center;
+}

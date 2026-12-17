@@ -3,6 +3,8 @@ import { useEditorLang } from '../hooks/useEditorLang'
 import { useInstallPrompt } from '../hooks/useInstallPrompt'
 import { APP_VERSION } from '../lib/appUpdate'
 import { AppLoader } from './AppMark'
+import { HistoryMenu } from './HistoryMenu'
+import type { HistoryTimeline } from '../lib/editHistory'
 
 type ToolbarProps = {
   mode: ToolbarMode
@@ -12,6 +14,8 @@ type ToolbarProps = {
   canPaste: boolean
   canUndo: boolean
   canRedo: boolean
+  history: HistoryTimeline | null
+  onJumpHistory: (index: number) => void
   status: string
   selectionCount: number
   onOpen: (opts?: { folder?: boolean }) => void
@@ -82,6 +86,8 @@ export function Toolbar({
   canPaste,
   canUndo,
   canRedo,
+  history,
+  onJumpHistory,
   status,
   selectionCount,
   onOpen,
@@ -198,6 +204,7 @@ export function Toolbar({
                   <path d="M20 9H10a6 6 0 0 0 0 12h3" />
                 </svg>
               </button>
+              <HistoryMenu history={history} onJump={onJumpHistory} iconProps={iconProps} />
             </span>
             <span className="toolbar__group toolbar__secondary">
               <button

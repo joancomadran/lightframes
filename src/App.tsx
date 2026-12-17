@@ -524,6 +524,7 @@ export default function App() {
       alwaysShowAdd={phone}
       onClear={() => setClearOpen(true)}
       onRemove={requestRemove}
+      onSelectAll={session.selectAll}
     />
   )
 
@@ -537,6 +538,8 @@ export default function App() {
         canPaste={Boolean(session.pastePlan?.targets.length)}
         canUndo={session.canUndo}
         canRedo={session.canRedo}
+        history={canEdit ? session.history : null}
+        onJumpHistory={session.jumpToHistory}
         status={session.status}
         selectionCount={session.selectedIds.length}
         onOpen={session.handleOpen}
