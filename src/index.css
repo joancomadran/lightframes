@@ -111,7 +111,8 @@ button:disabled {
 
 .toolbar {
   display: grid;
-  grid-template-columns: minmax(180px, auto) 1fr minmax(160px, 320px);
+  /* The buttons keep one row: the status column gives way first (iPad Pro 11 landscape is 1194px). */
+  grid-template-columns: max-content minmax(max-content, 1fr) minmax(0, 320px);
   align-items: center;
   gap: 1rem;
   padding: 0.65rem 1rem;
@@ -164,7 +165,7 @@ button:disabled {
 
 .toolbar__actions {
   display: flex;
-  flex-wrap: wrap;
+  flex-wrap: nowrap;
   align-items: center;
   gap: 0.45rem;
   justify-content: center;
