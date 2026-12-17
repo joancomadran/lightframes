@@ -414,6 +414,11 @@ export function trackSurveyAnswered(use: 'hobby' | 'pro' | 'social' | 'learning'
   emit('survey_answered', { use })
 }
 
+/** "How did you hear about us?" on the same card. Only the chosen option is sent. */
+export function trackReferralAnswered(source: string): void {
+  emit('referral_answered', { source })
+}
+
 export function trackSurveyDismissed(choice: 'later' | 'never'): void {
   emit('survey_dismissed', { choice })
 }

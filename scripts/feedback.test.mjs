@@ -166,3 +166,13 @@ test('copy exists in English and Spanish', () => {
   assert.equal(editorCopy('es').feedback.link, '¿Qué echas en falta?')
   assert.equal(editorCopy('es').support.removeAds, 'Oculta los anuncios apoyando Lightframes')
 })
+
+test('how they heard about Lightframes rides along in the email, and only a known source', async () => {
+  resetFeedbackForTests()
+  const { calls, fetchImpl } = recorder()
+  await handleFeedback(request({ ...valid, referral: 'chatgpt' }), { fetchImpl, env })
+  assert.match(calls[0].body.text, /Cómo nos conoció: ChatGPT/)
+  await handleFeedback(request({ ...valid, referral: 'hasOwnProperty' }), { fetchImpl, env })
+  assert.match(calls[1].body.text, /Cómo nos conoció: No ha respondido/)
+  assert.equal(readFeedback({ ...valid, referral: '<b>' }).referral, undefined)
+})

@@ -184,3 +184,21 @@ test('every answer has copy in English and Spanish', () => {
   assert.equal(editorCopy('es').survey.question, '¿Para qué usas Lightframes?')
   assert.equal(editorCopy('es').survey.never, 'No volver a preguntar')
 })
+
+test('how they heard about us is kept once, sent to analytics as the option only', async () => {
+  const { REFERRAL_SOURCES, REFERRAL_STORAGE_KEY, answerReferral, readReferral } = await import('../src/lib/survey.ts')
+  const store = memory()
+  assert.equal(readReferral(store), undefined)
+  const events = capture()
+  answerReferral('claude', store)
+  assert.equal(store.data[REFERRAL_STORAGE_KEY], 'claude')
+  assert.equal(readReferral(store), 'claude')
+  // Choosing the same option again does not count twice.
+  answerReferral('claude', store)
+  assert.deepEqual(events, [{ name: 'referral_answered', props: { source: 'claude' } }])
+  assert.equal(readReferral(memory({ [REFERRAL_STORAGE_KEY]: 'myspace' })), undefined)
+  for (const source of REFERRAL_SOURCES) {
+    for (const lang of ['en', 'es']) assert.ok(editorCopy(lang).survey.referrals[source], `${lang} ${source}`)
+  }
+  setAnalyticsTransportForTests(null)
+})

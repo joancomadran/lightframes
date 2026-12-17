@@ -1,7 +1,7 @@
 import type { Lang } from '../site/i18n'
 import type { FeedbackSource } from './analytics'
 import { trackFeedbackOpened, trackFeedbackSent } from './analytics'
-import type { SurveyUse } from './survey'
+import type { ReferralSource, SurveyUse } from './survey'
 
 export const FEEDBACK_MAX_LENGTH = 2_000
 
@@ -35,6 +35,8 @@ export type FeedbackInput = {
   version: string
   /** The "What do you use Lightframes for?" answer, if one was given. */
   use?: SurveyUse
+  /** The "How did you hear about us?" answer, if one was given. */
+  referral?: ReferralSource
   /** Hidden honeypot. People leave it empty. */
   company_website: string
 }

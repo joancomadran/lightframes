@@ -4,7 +4,7 @@ import { PHONE_QUERY } from '../hooks/useMediaQuery'
 import type { FeedbackSource } from '../lib/analytics'
 import { APP_VERSION } from '../lib/appUpdate'
 import { FEEDBACK_MAX_LENGTH, sendFeedback, type FeedbackResult } from '../lib/feedback'
-import { surveyUse } from '../lib/survey'
+import { readReferral, surveyUse } from '../lib/survey'
 
 type Status = 'idle' | 'sending' | Exclude<FeedbackResult, 'ok'> | 'sent'
 
@@ -53,6 +53,7 @@ export function FeedbackForm({
     }
     setStatus('sending')
     const use = surveyUse()
+    const referral = readReferral()
     const result = await sendFeedback({
       message,
       email,
@@ -62,6 +63,7 @@ export function FeedbackForm({
       version: APP_VERSION,
       company_website: honeypot,
       ...(use ? { use } : {}),
+      ...(referral ? { referral } : {}),
     })
     setStatus(result === 'ok' ? 'sent' : result)
     if (result === 'ok') onSent?.()

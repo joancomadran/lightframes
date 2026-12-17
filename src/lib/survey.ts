@@ -1,4 +1,4 @@
-import { trackSurveyAnswered, trackSurveyDismissed, trackSurveyShown } from './analytics'
+import { trackReferralAnswered, trackSurveyAnswered, trackSurveyDismissed, trackSurveyShown } from './analytics'
 import { noteSuccessfulExport, type KeyValueStore } from './starNudge'
 
 /**
@@ -176,4 +176,39 @@ export function resetSurveyForTests(): void {
   shownThisSession = false
   active = false
   closeListeners.clear()
+}
+
+/** "How did you hear about Lightframes?" asked on the thank-you step, once. Kept apart from the use answer. */
+export const REFERRAL_STORAGE_KEY = 'lightframes:referral'
+
+export const REFERRAL_SOURCES = ['google', 'chatgpt', 'claude', 'gemini', 'perplexity', 'x', 'instagram', 'tiktok', 'youtube', 'reddit', 'github', 'friend', 'other'] as const
+export type ReferralSource = (typeof REFERRAL_SOURCES)[number]
+
+export function isReferralSource(value: unknown): value is ReferralSource {
+  return typeof value === 'string' && (REFERRAL_SOURCES as readonly string[]).includes(value)
+}
+
+let memoryReferral: ReferralSource | null = null
+
+/** The answer given, if any: also added to a "What's missing?" email. */
+export function readReferral(store: KeyValueStore | null = browserStore()): ReferralSource | undefined {
+  if (memoryReferral) return memoryReferral
+  try {
+    const raw = store?.getItem(REFERRAL_STORAGE_KEY)
+    return isReferralSource(raw) ? raw : undefined
+  } catch {
+    return undefined
+  }
+}
+
+export function answerReferral(source: ReferralSource, store: KeyValueStore | null = browserStore()): void {
+  if (readReferral(store) === source) return
+  memoryReferral = null
+  try {
+    if (!store) throw new Error('no storage')
+    store.setItem(REFERRAL_STORAGE_KEY, source)
+  } catch {
+    memoryReferral = source
+  }
+  trackReferralAnswered(source)
 }

@@ -78,6 +78,7 @@ const EVENT_LABELS: Record<string, string> = {
   survey_shown: 'Encuesta mostrada',
   survey_answered: 'Encuesta respondida',
   survey_dismissed: 'Encuesta cerrada',
+  referral_answered: 'Dicen cómo nos conocieron',
   feedback_opened: 'Abren «¿Qué echas en falta?»',
   feedback_sent: 'Envían feedback',
   star_nudge_shown: 'Aviso de estrella mostrado',
@@ -104,6 +105,22 @@ const SURVEY_LABELS: Record<string, string> = {
   pro: 'Trabajo de fotógrafo',
   social: 'Redes o su marca',
   learning: 'Aprendiendo fotografía',
+}
+
+const REFERRAL_LABELS: Record<string, string> = {
+  google: 'Google',
+  chatgpt: 'ChatGPT',
+  claude: 'Claude',
+  gemini: 'Gemini',
+  perplexity: 'Perplexity',
+  x: 'X (Twitter)',
+  instagram: 'Instagram',
+  tiktok: 'TikTok',
+  youtube: 'YouTube',
+  reddit: 'Reddit',
+  github: 'GitHub',
+  friend: 'Recomendación',
+  other: 'Otro',
 }
 
 const RETURN_LABELS: Record<string, string> = {
@@ -670,6 +687,10 @@ function Dashboard({ stats }: { stats: Stats }) {
 
         <Card title="Para qué lo usan" note={`Encuesta tras exportar: mostrada ${fmt(surveyShown)} veces.`}>
           <BarList rows={relabel(stats.lists.survey, SURVEY_LABELS)} empty="Nadie ha respondido todavía." />
+        </Card>
+
+        <Card title="Cómo nos conocieron" note="Misma tarjeta tras exportar, en el paso de «¡Gracias!».">
+          <BarList rows={relabel(stats.lists.referral, REFERRAL_LABELS)} limit={14} empty="Nadie ha respondido todavía." />
         </Card>
 
         <Card title="Apoyo y Creator">

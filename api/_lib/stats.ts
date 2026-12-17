@@ -106,6 +106,7 @@ export const STATS_QUERIES: readonly Query[] = [
   eventProp('returning', 'returning_visit', 'days_since_first', 6),
   eventProp('visitType', 'editor_opened', 'visit_type', 4),
   eventProp('survey', 'survey_answered', 'use', 6),
+  eventProp('referral', 'referral_answered', 'source', 14),
   eventProp('fileTypes', 'photo_loaded', 'file_type', 8),
   eventProp('exportFormats', 'export_completed', 'format', 8),
   eventProp('batchSizes', 'export_completed', 'batch_size', 6),

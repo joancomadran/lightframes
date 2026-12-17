@@ -25,6 +25,8 @@ export type Feedback = {
   version: string
   /** What the visitor uses Lightframes for, from the post-export question. */
   use?: Use
+  /** How the visitor heard about Lightframes, from the same card. */
+  referral?: Referral
 }
 
 /** Spanish labels: the email goes to the maintainer. `short` heads the subject line. */
@@ -35,6 +37,23 @@ const USES = {
   learning: { long: 'Aprendiendo fotografía', short: 'Aprendiendo' },
 } as const
 type Use = keyof typeof USES
+
+const REFERRALS = {
+  google: 'Google',
+  chatgpt: 'ChatGPT',
+  claude: 'Claude',
+  gemini: 'Gemini',
+  perplexity: 'Perplexity',
+  x: 'X (Twitter)',
+  instagram: 'Instagram',
+  tiktok: 'TikTok',
+  youtube: 'YouTube',
+  reddit: 'Reddit',
+  github: 'GitHub',
+  friend: 'Un amigo o conocido',
+  other: 'Otro',
+} as const
+type Referral = keyof typeof REFERRALS
 
 export function resetFeedbackForTests(): void {
   limiter.reset()
@@ -78,6 +97,9 @@ export function readFeedback(value: unknown): Feedback | null {
   const feedback: Feedback = { message, source, language, device, version }
   if (rawEmail) feedback.email = rawEmail
   if (typeof record.use === 'string' && Object.hasOwn(USES, record.use)) feedback.use = record.use as Use
+  if (typeof record.referral === 'string' && Object.hasOwn(REFERRALS, record.referral)) {
+    feedback.referral = record.referral as Referral
+  }
   return feedback
 }
 
@@ -98,6 +120,7 @@ function mailtoHref(email: string): string {
 function details(feedback: Feedback): [string, string][] {
   return [
     ['Para qué lo usa', feedback.use ? USES[feedback.use].long : 'No ha respondido'],
+    ['Cómo nos conoció', feedback.referral ? REFERRALS[feedback.referral] : 'No ha respondido'],
     ['Desde', feedback.source === 'export' ? 'Pregunta tras exportar' : 'Enlace «¿Qué echas en falta?»'],
     ['Idioma', feedback.language === 'es' ? 'Español' : 'Inglés'],
     ['Dispositivo', feedback.device === 'phone' ? 'Móvil' : 'Ordenador'],

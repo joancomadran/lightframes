@@ -3,7 +3,11 @@ import { useEditorLang } from '../hooks/useEditorLang'
 import { useEscapeToClose } from '../hooks/useEscapeToClose'
 import { markStarNudgeOutcome } from '../lib/starNudge'
 import {
+  answerReferral,
   answerSurvey,
+  isReferralSource,
+  readReferral,
+  REFERRAL_SOURCES,
   dropAfterSurvey,
   neverSurvey,
   snoozeSurvey,
@@ -27,6 +31,10 @@ export function SurveyDialog() {
   const text = copy.survey
   const titleId = useId()
   const messageId = useId()
+  const referralId = useId()
+  // Asked once: hidden on later cards if it was already answered.
+  const [askReferral] = useState(() => !readReferral())
+  const [referral, setReferral] = useState('')
   const ref = useRef<HTMLDivElement>(null)
   const [step, setStep] = useState<'closed' | 'ask' | 'thanks' | 'sent'>('closed')
 
@@ -124,6 +132,40 @@ export function SurveyDialog() {
             <p id={messageId} className="star-nudge__copy">
               {text.thanksMessage}
             </p>
+            {askReferral && (
+              <div className="survey__referral">
+                <label className="feedback-form__label" htmlFor={referralId}>
+                  {text.referralLabel}
+                </label>
+                <div className="survey__referral-row">
+                  <select
+                    id={referralId}
+                    className="field"
+                    value={referral}
+                    onChange={(event) => {
+                      const value = event.target.value
+                      if (!isReferralSource(value)) return
+                      setReferral(value)
+                      answerReferral(value)
+                    }}
+                  >
+                    <option value="" disabled>
+                      {text.referralPlaceholder}
+                    </option>
+                    {REFERRAL_SOURCES.map((source) => (
+                      <option key={source} value={source}>
+                        {text.referrals[source]}
+                      </option>
+                    ))}
+                  </select>
+                  {referral && (
+                    <span className="survey__referral-thanks" role="status">
+                      {text.referralThanks}
+                    </span>
+                  )}
+                </div>
+              </div>
+            )}
             <FeedbackForm source="export" onSent={sent} />
             <button type="button" className="btn btn--ghost btn--sm star-nudge__later" onClick={close}>
               {text.close}
