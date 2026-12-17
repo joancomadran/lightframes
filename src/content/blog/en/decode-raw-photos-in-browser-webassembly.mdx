@@ -1,0 +1,181 @@
+---
+key: decode-raw-wasm
+slug: decode-raw-photos-in-browser-webassembly
+title: "Decode RAW in the browser with JavaScript"
+description: "Decode a RAW image in the browser with JavaScript and libraw-wasm. CR2, CR3, NEF, ARW, DNG and RAF become RGB pixels you can paint. Nothing is uploaded."
+h1: "How do you decode a RAW image in the browser?"
+published: 2026-12-17
+author: Lightframes
+tags: ["guides", "raw"]
+tools: ["raw-editor", "raw-to-jpg", "cr3-to-jpg"]
+keywords:
+  - decode raw image in browser javascript
+  - libraw wasm
+  - decode raw image javascript
+  - libraw webassembly
+  - read cr2 nef arw in the browser
+faq:
+  - q: "How do you decode a RAW image in the browser with JavaScript?"
+    a: "Read the file with file.arrayBuffer(), pass the bytes to LibRaw from the libraw-wasm package, and read imageData(). Lightframes does this in src/lib/rawDecode.ts. Editing keeps a 16-bit linear RGB buffer (camera white balance, sRGB, gamma 1). Nothing is uploaded. The bytes stay in the tab."
+  - q: "Which RAW formats does this code open?"
+    a: "The editor treats these extensions as RAW: .arw, .cr2, .cr3, .nef, .nrw, .dng, .raf, .orf, .rw2, .pef and .srw. A specific camera develops only if the LibRaw build inside libraw-wasm can read it. package-lock.json pins libraw-wasm 1.6.0. This repository does not record the LibRaw version compiled into that package. Other extensions are not sent to LibRaw."
+  - q: "Does libraw-wasm block the main thread?"
+    a: "In libraw-wasm 1.6.0, open, imageData and thumbnailData run in a module Web Worker the package creates, one worker per new LibRaw(). Calls on that instance are queued. The page still reads the whole file on the caller, and the filmstrip path scans those bytes for a JPEG. Colour edits after the decode use a separate pool: min(6, max(1, (hardwareConcurrency or 4) minus 1)). If that pool cannot start, the develop runs on the caller."
+  - q: "Do I need COOP and COEP to decode RAW?"
+    a: "Not for this path. vercel.json does not set Cross-Origin-Opener-Policy or Cross-Origin-Embedder-Policy. The ONNX workers in this repo set wasm threads to 1 because the page is not cross-origin isolated. libraw-wasm 1.6.0 talks to its decoder with postMessage. That does not need shared memory."
+  - q: "What limits file size and memory?"
+    a: "rawDecode.ts has no maximum file size. The whole file becomes a Uint8Array. A full-size result stores three 16-bit channels per pixel. Previews set halfSize, which the code treats as 2×2 binning, and the last 3 successful previews stay cached. Export then scales the long edge to the size you chose, 8192 px for Original. A batch is imported one file after another. The browser tab is the limit."
+  - q: "When should I skip in-browser RAW decode?"
+    a: "Skip it when you need a catalogue, the camera's picture style, a lens profile, or a match to Lightroom (a trademark of Adobe; Lightframes is not affiliated). Use the embedded JPEG when a screen-sized preview is enough. HEIC and HEIF are not RAW here: Safari is tried first, then heic-to. A phone with little free memory will fail a full-size 16-bit decode before a desktop does."
+---
+
+import EditorCta from '../../../site/components/EditorCta.astro'
+
+**To decode a RAW image in the browser with JavaScript, pass the file bytes to LibRaw compiled to WebAssembly and read the RGB buffer it returns.** Lightframes does that with [`libraw-wasm`](https://github.com/ybouane/LibRaw-Wasm) (`package.json`, lockfile `1.6.0`). `new LibRaw()` starts a Web Worker, `open()` develops the file, and `imageData()` returns width, height, channel count, bit depth and the pixels. Nothing is uploaded: the file is read in the tab.
+
+The photographer steps (open, adjust, export) are in [edit RAW photos in your browser](/blog/edit-raw-photos-in-browser). Turning the result into a JPEG is in [convert RAW to JPG](/blog/convert-raw-to-jpg). On-device models that run after this decode are in [run AI models in the browser](/blog/run-ai-image-models-in-the-browser).
+
+<EditorCta lang="en" label="Open the editor, free, nothing uploaded" />
+
+The source for everything below is [`src/lib/rawDecode.ts`](https://github.com/joancomadran/lightframes/blob/main/src/lib/rawDecode.ts), [`src/lib/imageImport.ts`](https://github.com/joancomadran/lightframes/blob/main/src/lib/imageImport.ts) and [`src/lib/heicDecode.ts`](https://github.com/joancomadran/lightframes/blob/main/src/lib/heicDecode.ts).
+
+## What the page actually runs
+
+1. **Match the name.** `isRawFile` is true when the lowercased name ends in one of `RAW_EXTENSIONS`. MIME type is not used for RAW. HEIC is a separate check.
+
+```ts
+export const RAW_EXTENSIONS = [
+  '.arw', '.cr2', '.cr3', '.nef', '.nrw', '.dng',
+  '.raf', '.orf', '.rw2', '.pef', '.srw',
+] as const
+```
+
+2. **Read the file once.** `decodeRawLinear` does `new Uint8Array(await file.arrayBuffer())`. There is no streaming parser and no size check in this file.
+
+3. **Import builds a JPEG the filmstrip can paint.** `imageForSession` calls `decodeRawToJpegBlob`. That function scans the bytes for an embedded JPEG and returns it when one qualifies. Otherwise it develops with LibRaw at 8 bits and half size, draws `ImageData` on a canvas, and encodes JPEG at quality `0.92`.
+
+4. **The preview develops the sensor data.** `loadRawPreview` calls `decodeRawLinear` with `halfSize: true`. The last 3 successes are cached on the blob. A failure is remembered by file name and size (up to 64), so a re-render does not start LibRaw again for that pair.
+
+5. **Export develops again at full size.** `loadExportSource` calls `decodeRawLinear` with `halfSize: false`. If that promise rejects, export uses the session image from step 3.
+
+6. **Edits run on the linear buffer.** `prepareBase` scales that buffer so the long edge fits the preview (1800 px idle, 960 px while a slider moves) or the export size (8192 px for Original). A pool of develop workers then writes `ImageData`. The pool size is `min(6, max(1, (navigator.hardwareConcurrency || 4) - 1))`. `raw.dispose()` runs in a `finally` block, which terminates the LibRaw worker.
+
+## Open the file and keep linear RGB
+
+Editing does not start from the camera JPEG. `decodeRawLinear` asks LibRaw for 16-bit RGB, camera white balance, sRGB (`outputColor: 1` in the libraw-wasm 1.6.0 settings), interpolation quality 3 (`userQual`, range 0 to 12 in that package), and a linear gamma. `halfSize` is on for previews and off for export. The comment in the source says half size skips demosaicing by 2×2 binning.
+
+```ts
+await raw.open(bytes, {
+  useCameraWb: true,
+  outputColor: 1,
+  outputBps: 16,
+  gamm: [1, 1],
+  noAutoBright: true,
+  userQual: 3,
+  halfSize: opts.halfSize,
+})
+const image = await raw.imageData()
+```
+
+When the buffer is already 16-bit RGB, Lightframes keeps `image.data` as a `Uint16Array`. Otherwise it rescales each channel into `0…65535`. The returned object sets `scale` to `1 / 65535`, so a sample of 65535 is 1.0 in the develop maths. `fullWidth` and `fullHeight` are the decoded size times 2 when `halfSize` is on, times 1 when it is off.
+
+That buffer is what the sliders see. It is the camera white balance and a flat gamma, without a manufacturer picture style or a lens profile. A desktop app such as Lightroom (a trademark of Adobe; Lightframes is not affiliated) applies its own profiles. The same pixels will not match.
+
+## Put pixels on a canvas
+
+The filmstrip path is the one that builds `ImageData` directly. `rgbBufferToImageData` allocates `new ImageData(width, height)` and writes RGBA. Samples wider than 8 bits are scaled with `255 / ((1 << bits) - 1)`. Alpha is 255. The canvas is the decoded width and height, then `toBlob(..., 'image/jpeg', 0.92)`.
+
+```ts
+const out = new ImageData(width, height)
+const scale = bits > 8 ? 255 / ((1 << bits) - 1) : 1
+pixels[p] = Math.min(255, Math.round(r * scale))
+pixels[p + 1] = Math.min(255, Math.round(g * scale))
+pixels[p + 2] = Math.min(255, Math.round(b * scale))
+pixels[p + 3] = 255
+ctx.putImageData(out, 0, 0)
+```
+
+If `imageData()` throws, the same function asks for `thumbnailData()`. A thumbnail with `format === 'jpeg'` becomes a JPEG blob as-is. A bitmap thumbnail is drawn with the same canvas helper at 8 bits and 3 channels. If both fail, it throws `Could not decode RAW file` plus the file name.
+
+The editing preview does not use that canvas. It keeps the `Uint16Array` and, later, `prepareBase` fills an 8-bit RGBA buffer (alpha only at that step) plus the linear pixels. Develop workers receive a horizontal strip of both and return `Uint8ClampedArray`, which becomes `ImageData`.
+
+## Embedded JPEG, then LibRaw
+
+`decodeRawToJpegBlob` prefers a JPEG already stored in the file. The scan walks the bytes for `0xFF 0xD8` and a later `0xFF 0xD9`. Candidates under 50,000 bytes are dropped. The five largest are checked with `createImageBitmap`. The first one whose width or height is at least 800 pixels is returned. The scan does not parse a TIFF IFD or a CR3 box. It looks for JPEG markers, then asks the browser whether the slice is a real image.
+
+```ts
+const embedded = await extractLargestEmbeddedJpeg(bytes)
+if (embedded) return embedded
+return decodeWithLibRaw(bytes, file.name)
+```
+
+`decodeWithLibRaw` is the fallback develop for that JPEG: `outputBps: 8`, `halfSize: true`, camera white balance, `outputColor: 1`, `userQual: 3`. It copies the bytes with `slice()` before `open()`. The 16-bit path does not copy. In libraw-wasm 1.6.0, `postMessage` transfers typed-array buffers into the worker, which detaches them in the caller. Copy when you still need the bytes.
+
+The preview and the export call `decodeRawLinear` on the original `File`, not on that JPEG. If the 16-bit decode rejects, the preview paints the session image (the embedded JPEG when one qualified, otherwise the 8-bit half-size JPEG). Export does the same fallback.
+
+## Formats
+
+| Extension | In `RAW_EXTENSIONS` |
+| --- | --- |
+| Sony `.arw` | Yes |
+| Canon `.cr2`, `.cr3` | Yes |
+| Nikon `.nef`, `.nrw` | Yes |
+| Adobe / phones `.dng` | Yes |
+| Fujifilm `.raf` | Yes |
+| Olympus / OM System `.orf` | Yes |
+| Panasonic `.rw2` | Yes |
+| Pentax `.pef` | Yes |
+| Samsung `.srw` | Yes |
+
+Any other suffix, including a RAW type LibRaw can read that is missing from this list, is not opened as RAW. A listed file still depends on the library inside the wasm package. The lockfile pins `libraw-wasm@1.6.0`. This repo does not name the LibRaw release compiled into it, and it does not ship a camera list. A body newer than that build can fail `imageData()` and land on the JPEG fallback above.
+
+Try a single format from the tools: [RAW to JPG](/tools/raw-to-jpg), [CR3 to JPG](/tools/cr3-to-jpg), [RAW photo editor](/tools/raw-photo-editor).
+
+## The worker, and what stays on the caller
+
+`libraw-wasm@1.6.0` (`dist/index.js` of the published package) does this, simplified:
+
+```js
+constructor() {
+  this.worker = new Worker(new URL('./worker.js', import.meta.url), { type: 'module' })
+}
+dispose() {
+  this.worker.terminate()
+}
+```
+
+Each `new LibRaw()` is its own worker. `open`, `metadata`, `imageData`, `rawImageData` and `thumbnailData` are posted to it and run one after another on that instance. `dispose()` terminates the worker and rejects calls still in flight. Lightframes constructs one instance per decode and always `dispose()`s it.
+
+That is separate from the develop pool in `src/lib/developPool.ts`. After the pixels exist, the editor starts module workers: `min(6, max(1, (navigator.hardwareConcurrency || 4) - 1))`. Strips of the 8-bit buffer and the 16-bit linear buffer are transferred with `postMessage`. If `Worker` is missing or a worker errors, `poolSize()` is 0 and `developSync` runs on the caller.
+
+`astro.config.mjs` excludes `libraw-wasm` from Vite's `optimizeDeps`. The comment there says pre-bundling would move the package away from the `.wasm` file it loads next to itself. Leave the package out of dependency pre-bundling if you copy this setup.
+
+## HEIC is a different decoder
+
+`.heic` and `.heif` are not in `RAW_EXTENSIONS`. `decodeHeicToJpegBlob` tries `createImageBitmap` first (Safari, and any browser with a system HEIC decoder), draws that bitmap, and encodes JPEG at quality `0.95`. The draw goes through `clampCanvasSize`: long edge at most 16384 px, area at most 268,435,456 px. Chrome and Firefox then load `heic-to` (libheif and libde265) with a dynamic import. The comment in `heicDecode.ts` says that package decodes in a worker, frees each image, and keeps the worker so the next file does not compile the decoder again. `rawDecode.ts` does not call `clampCanvasSize`.
+
+## Pitfalls
+
+**The caller still does real work.** The LibRaw develop is in the package worker. Reading `arrayBuffer()`, scanning every byte for JPEG markers, copying into `ImageData`, and the 8-bit rescale loop all run on whoever called `decodeRawToJpegBlob` or `decodeRawLinear`. In the editor that caller is the page. A multi-file UI should keep those calls off the input path. This repo already imports a batch one file after another so RAW and HEIC do not all sit in memory at once.
+
+**Memory is the file plus the pixels plus the wasm heap.** There is no quota in `rawDecode.ts`. A full-size linear image is six bytes per pixel (three `Uint16` channels) before the wasm module's own allocations and before the 8-bit RGBA the canvas path builds. Half size keeps about a quarter of the pixels because both axes are halved. The preview cache holds 3 of those results. A failure cache holds 64 name-and-size keys and stores the rejected promise, so it does not keep a pixel buffer. `decodeWithLibRaw` also `slice()`s the file, so that path briefly holds two copies of the bytes.
+
+**Export size is not a decode cap.** LibRaw is asked for the full sensor when `halfSize` is false. `prepareBase` then area-averages so the long edge is at most `maxEdge`. Original in the export dialog is 8192. A sensor wider than that is still decoded first, then scaled. The canvas limits in `canvasLimits.js` apply to the HEIC native path and to collage export, not to `decodeRawLinear`.
+
+**One instance, one queue.** Overlapping `open()` calls on the same `LibRaw` object wait on each other in libraw-wasm 1.6.0. Create an instance, decode, `dispose()`. A disposed instance cannot be reused.
+
+**COOP and COEP are not set.** Response headers in `vercel.json` are cache headers. SharedArrayBuffer and multi-thread WASM need cross-origin isolation, and this site does not enable it. You do not add those headers to make this RAW path work. The ONNX workers document the same constraint with `ort.env.wasm.numThreads = 1`.
+
+**If `imageData()` rejects, the editor uses the JPEG fallback.** That JPEG is 8-bit and already rendered, with less highlight headroom than the linear buffer. The UI does not label which source you got.
+
+## When not to do this
+
+Use a native RAW app when the job is a catalogue, a manufacturer's picture style, lens corrections, or a render that has to match Lightroom. Lightframes has no catalogue. Its develop is the settings in the snippet above, then its own tone curve and sliders.
+
+Use the embedded-JPEG scan alone when you only need a thumbnail. It avoids a demosaic. The editor already does that for the filmstrip, then spends the LibRaw decode on the image you are actually looking at.
+
+Skip a full-size 16-bit decode on a device that is already close to its memory limit. The code will surface that as a failed load (`too_large` when the message looks like an allocation failure). It will not resize the RAW before LibRaw runs.
+
+Skip LibRaw for HEIC. The HEIC path is `heic-to` after the browser's own decoder, and it returns a JPEG, not a linear sensor buffer.
+
+<EditorCta lang="en" label="Open the editor, free, nothing uploaded" />
