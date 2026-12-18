@@ -108,6 +108,8 @@ export const STATS_QUERIES: readonly Query[] = [
   eventProp('survey', 'survey_answered', 'use', 6),
   eventProp('referral', 'referral_answered', 'source', 14),
   eventProp('fileTypes', 'photo_loaded', 'file_type', 8),
+  eventProp('loadFailTypes', 'photo_load_failed', 'file_type', 10),
+  eventProp('loadFailReasons', 'photo_load_failed', 'reason', 6),
   eventProp('exportFormats', 'export_completed', 'format', 8),
   eventProp('batchSizes', 'export_completed', 'batch_size', 6),
   eventProp('ai', 'ai_feature_completed', 'feature', 6),

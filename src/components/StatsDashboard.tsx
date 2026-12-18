@@ -100,6 +100,13 @@ const EVENT_LABELS: Record<string, string> = {
   ai_feature_failed: 'IA fallida',
 }
 
+const LOAD_FAIL_LABELS: Record<string, string> = {
+  unsupported: 'Formato no compatible',
+  decode_error: 'No se pudo decodificar',
+  too_large: 'Demasiado grande / sin memoria',
+  unknown: 'Desconocido',
+}
+
 const SURVEY_LABELS: Record<string, string> = {
   hobby: 'Sus fotos, por afición',
   pro: 'Trabajo de fotógrafo',
@@ -169,6 +176,11 @@ function relabel(rows: Row[] | undefined, labels: Record<string, string>, fallba
     ...row,
     name: row.name === '(none)' && fallback ? fallback : (labels[row.name] ?? (row.name === 'Others' ? 'Otros' : row.name)),
   }))
+}
+
+/** File types and formats in capitals, except Vercel's `(none)` bucket. */
+function upper(rows: Row[] | undefined): Row[] {
+  return (rows ?? []).map((row) => ({ ...row, name: row.name === '(none)' ? row.name : row.name.toUpperCase() }))
 }
 
 function eventRow(stats: Stats, name: string): Row {
@@ -586,6 +598,7 @@ function Dashboard({ stats }: { stats: Stats }) {
     name: EVENT_LABELS[name] ?? name,
   }))
 
+  const loadFailed = eventRow(stats, 'photo_load_failed')
   const surveyShown = eventRow(stats, 'survey_shown').count
 
   return (
@@ -669,9 +682,9 @@ function Dashboard({ stats }: { stats: Stats }) {
 
         <Card title="Fotos y exportación">
           <h3>Tipo de archivo abierto</h3>
-          <BarList rows={(stats.lists.fileTypes ?? []).map((row) => ({ ...row, name: row.name === '(none)' ? row.name : row.name.toUpperCase() }))} />
+          <BarList rows={upper(stats.lists.fileTypes)} />
           <h3>Formato exportado</h3>
-          <BarList rows={(stats.lists.exportFormats ?? []).map((row) => ({ ...row, name: row.name === '(none)' ? row.name : row.name.toUpperCase() }))} />
+          <BarList rows={upper(stats.lists.exportFormats)} />
           <h3>Fotos por exportación</h3>
           <BarList rows={stats.lists.batchSizes ?? []} />
         </Card>
@@ -699,8 +712,15 @@ function Dashboard({ stats }: { stats: Stats }) {
           <BarList rows={relabel(stats.lists.creator, CREATOR_LABELS)} empty="Nada todavía." />
         </Card>
 
-        <Card title="Problemas">
+        <Card
+          title="Problemas"
+          note={`Fallan ${pct(loadFailed.count, loadFailed.count + photo.count)} de los intentos de abrir una foto. Cada aviso puede agrupar varios archivos de la misma extensión y motivo, así que son avisos, no fotos.`}
+        >
           <BarList rows={problems} empty="Ningún error registrado." />
+          <h3>Fotos que no se abren, por tipo</h3>
+          <BarList rows={upper(stats.lists.loadFailTypes)} empty="Ningún fallo." />
+          <h3>Fotos que no se abren, por motivo</h3>
+          <BarList rows={relabel(stats.lists.loadFailReasons, LOAD_FAIL_LABELS)} empty="Ningún fallo." />
         </Card>
 
         <Card title="Todos los eventos" wide>

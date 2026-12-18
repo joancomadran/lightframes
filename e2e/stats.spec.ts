@@ -34,6 +34,7 @@ function sampleStats(days: number) {
         ['returning_visit', 310],
         ['survey_shown', 90],
         ['ads_hidden', 4],
+        ['photo_load_failed', 400],
       ]).map((row) =>
         row.name === 'editor_opened'
           ? { ...row, visitors: 980 }
@@ -93,6 +94,8 @@ function sampleStats(days: number) {
       batchSizes: rows([['1', 1500]]),
       ai: rows([['remove_objects', 110]]),
       aiFailed: [],
+      loadFailTypes: rows([['heic', 40], ['cr3', 12]]),
+      loadFailReasons: rows([['decode_error', 45], ['unsupported', 7]]),
       presets: rows([['builtin', 260]]),
       creator: rows([['filmstrip', 30]]),
     },
@@ -138,6 +141,10 @@ test('/stats asks for the key, shows the dashboard, switches range and logs out'
   await expect(page.locator('.stats-bars').getByText('Recorte', { exact: true })).toBeVisible()
   await expect(page.getByText('Directo / sin referencia')).toBeVisible()
   await expect(page.getByText('Borrar objetos (IA)')).toBeVisible()
+  const problems = page.locator('.stats-card').filter({ hasText: 'Problemas' })
+  await expect(problems).toContainText('Fallan 13 % de los intentos')
+  await expect(problems.getByText('HEIC', { exact: true })).toBeVisible()
+  await expect(problems.getByText('No se pudo decodificar')).toBeVisible()
   expect(seen.at(-1)).toEqual({ days: '30', auth: `Bearer ${KEY}` })
 
   await page.getByRole('button', { name: '7 días' }).click()
