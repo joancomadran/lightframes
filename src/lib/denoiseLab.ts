@@ -80,6 +80,12 @@ export const LAB_MODELS: Record<LabModelId, LabModel> = {
 
 /** Both models see the same 256 px tiles, so their timings compare like for like. */
 export const LAB_TILE = 256
+/**
+ * Tiles for phones (SCUNet only: NAFNet's input is fixed at 256). Measured with ONNX Runtime
+ * WASM, the page's worker peaks near 1.2 GB on 256 px tiles and near 0.7 GB on 128 px ones,
+ * at about a third more time per photo for the larger overlap.
+ */
+export const LAB_TILE_SMALL = 128
 /** Overlap kept out of each tile's result, so tile edges never show as seams. */
 export const LAB_PAD = 16
 
@@ -103,6 +109,8 @@ export type LabRequest =
       rgba: Uint8ClampedArray<ArrayBuffer>
       width: number
       height: number
+      /** Tile side, a multiple of 8. Defaults to LAB_TILE. */
+      tile?: number
     }
 
 export type LabReply =

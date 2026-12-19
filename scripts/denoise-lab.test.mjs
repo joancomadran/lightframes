@@ -1,14 +1,14 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { LAB_MODELS, LAB_PAD, LAB_TILE, labTileStarts } from '../src/lib/denoiseLab.ts'
+import { LAB_MODELS, LAB_PAD, LAB_TILE, LAB_TILE_SMALL, labTileStarts } from '../src/lib/denoiseLab.ts'
 import { includeInSitemap } from '../src/site/sitemapFilter.mjs'
 
 /** The pixels a row of tiles writes back, as the worker keeps them. */
-function kept(length) {
+function kept(length, tile = LAB_TILE) {
   const covered = new Array(length).fill(0)
-  for (const start of labTileStarts(length)) {
+  for (const start of labTileStarts(length, tile)) {
     const from = start === 0 ? 0 : start + LAB_PAD
-    const to = start + LAB_TILE >= length ? length : start + LAB_TILE - LAB_PAD
+    const to = start + tile >= length ? length : start + tile - LAB_PAD
     for (let x = from; x < to; x++) covered[x] += 1
   }
   return covered
@@ -19,6 +19,15 @@ test('tiles cover every pixel and stay inside the image', () => {
     const starts = labTileStarts(length)
     assert.ok(starts.every((s) => s >= 0 && (length <= LAB_TILE ? s === 0 : s + LAB_TILE <= length)), `length ${length}`)
     assert.ok(kept(length).every((n) => n >= 1), `gap at length ${length}`)
+  }
+})
+
+test('small tiles for phones cover every pixel too', () => {
+  assert.equal(LAB_TILE_SMALL % 8, 0, 'SCUNet needs sides divisible by 8')
+  for (const length of [1, 100, 128, 129, 384, 1601, 2048, 2400]) {
+    const starts = labTileStarts(length, LAB_TILE_SMALL)
+    assert.ok(starts.every((s) => s >= 0 && (length <= LAB_TILE_SMALL ? s === 0 : s + LAB_TILE_SMALL <= length)), `length ${length}`)
+    assert.ok(kept(length, LAB_TILE_SMALL).every((n) => n >= 1), `gap at length ${length}`)
   }
 })
 

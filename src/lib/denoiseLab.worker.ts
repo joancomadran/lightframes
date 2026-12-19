@@ -169,33 +169,37 @@ async function denoise(
   rgba: Uint8ClampedArray,
   width: number,
   height: number,
+  tile: number,
 ): Promise<{ data: Uint8ClampedArray<ArrayBuffer>; ms: number; tiles: number }> {
   const spec = LAB_MODELS[model]
+  if (tile % 8 !== 0 || tile <= 2 * LAB_PAD || (model === 'nafnet' && tile !== LAB_TILE)) {
+    throw new Error(`${model}: unsupported tile size ${tile}`)
+  }
   const session = await getSession(model, backend)
   const out = new Uint8ClampedArray(rgba.length)
-  const xs = labTileStarts(width)
-  const ys = labTileStarts(height)
+  const xs = labTileStarts(width, tile)
+  const ys = labTileStarts(height, tile)
   const total = xs.length * ys.length
-  const plane = LAB_TILE * LAB_TILE
+  const plane = tile * tile
   const input = new Float32Array(3 * plane)
   const started = performance.now()
   let done = 0
   for (const ty of ys) {
     for (const tx of xs) {
       // Tiles past a small image's edge repeat its last row or column.
-      for (let y = 0; y < LAB_TILE; y++) {
+      for (let y = 0; y < tile; y++) {
         const sy = Math.min(height - 1, ty + y)
-        for (let x = 0; x < LAB_TILE; x++) {
+        for (let x = 0; x < tile; x++) {
           const sx = Math.min(width - 1, tx + x)
           const i = (sy * width + sx) * 4
-          const o = y * LAB_TILE + x
+          const o = y * tile + x
           input[o] = rgba[i]! / 255
           input[plane + o] = rgba[i + 1]! / 255
           input[2 * plane + o] = rgba[i + 2]! / 255
         }
       }
-      const feeds = { [spec.input]: new ort.Tensor('float32', input, [1, 3, LAB_TILE, LAB_TILE]) }
-      trace(model, `ejecutando bloque ${done + 1} de ${total}`)
+      const feeds = { [spec.input]: new ort.Tensor('float32', input, [1, 3, tile, tile]) }
+      trace(model, `ejecutando bloque ${done + 1} de ${total} (${tile} px)`)
       const results = await session.run(feeds)
       const result = results[spec.output]!
       trace(model, `leyendo el resultado del bloque ${done + 1}`)
@@ -204,11 +208,11 @@ async function denoise(
       // Neighbours start TILE − 2·PAD apart, so the kept parts meet without a gap.
       const x0 = tx === 0 ? 0 : LAB_PAD
       const y0 = ty === 0 ? 0 : LAB_PAD
-      const x1 = (tx + LAB_TILE >= width ? width : tx + LAB_TILE - LAB_PAD) - tx
-      const y1 = (ty + LAB_TILE >= height ? height : ty + LAB_TILE - LAB_PAD) - ty
+      const x1 = (tx + tile >= width ? width : tx + tile - LAB_PAD) - tx
+      const y1 = (ty + tile >= height ? height : ty + tile - LAB_PAD) - ty
       for (let y = y0; y < y1; y++) {
         for (let x = x0; x < x1; x++) {
-          const o = y * LAB_TILE + x
+          const o = y * tile + x
           const i = ((ty + y) * width + tx + x) * 4
           out[i] = values[o]! * 255
           out[i + 1] = values[plane + o]! * 255
@@ -238,6 +242,7 @@ self.onmessage = async (event: MessageEvent<LabRequest>) => {
       request.rgba,
       request.width,
       request.height,
+      request.tile ?? LAB_TILE,
     )
     trace(request.model, 'enviando el resultado a la página')
     post(

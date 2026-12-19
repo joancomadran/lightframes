@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState, type MouseEvent } from 'react'
-import { LAB_MODELS, type LabBackend, type LabModelId, type LabReply, type LabRequest } from '../lib/denoiseLab'
+import { LAB_MODELS, LAB_TILE, LAB_TILE_SMALL, type LabBackend, type LabModelId, type LabReply, type LabRequest } from '../lib/denoiseLab'
 import { imageForSession } from '../lib/imageImport'
 import { decodeRawLinear, isRawFile, type LinearImage } from '../lib/rawDecode'
 
@@ -169,6 +169,8 @@ export default function DenoiseLab() {
 
   const [gpu, setGpu] = useState<{ available: boolean; adapter: string }>({ available: false, adapter: 'comprobando…' })
   const [backendChoice, setBackendChoice] = useState<'auto' | LabBackend>('auto')
+  /** SCUNet's tile side; NAFNet's input is fixed at 256. Phones start small, as the editor does. */
+  const [scunetTile, setScunetTile] = useState(LAB_TILE)
   const [models, setModels] = useState<Record<LabModelId, ModelState>>({
     nafnet: { status: 'idle' },
     scunet: { status: 'idle' },
@@ -198,6 +200,7 @@ export default function DenoiseLab() {
       setCropSize(256)
       setWhich('nafnet')
     }
+    if (isPhone()) setScunetTile(LAB_TILE_SMALL)
     const last = readTrace()
     if (last.length && last[last.length - 1]!.step !== 'terminado') setCrashed(last)
     const gpuApi = (navigator as Navigator & { gpu?: { requestAdapter(): Promise<{ info?: { vendor?: string; architecture?: string; description?: string } } | null> } }).gpu
@@ -276,11 +279,12 @@ export default function DenoiseLab() {
       const id = nextId.current++
       return new Promise<Extract<LabReply, { kind: 'result' }>>((resolve, reject) => {
         pending.current.set(id, { resolve, reject, onStep })
-        const request: LabRequest = { kind: 'run', id, model, backend, rgba, width, height }
+        const tile = model === 'scunet' ? scunetTile : LAB_TILE
+        const request: LabRequest = { kind: 'run', id, model, backend, rgba, width, height, tile }
         workerFor(model).postMessage(request, [rgba.buffer])
       })
     },
-    [backend, workerFor],
+    [backend, scunetTile, workerFor],
   )
 
   // The overview: the photo scaled to the page, with the crop's square on it.
@@ -364,7 +368,7 @@ export default function DenoiseLab() {
       setBusy({ label: `${LAB_MODELS[model].name}: recorte`, model })
       setProgress(null)
       try {
-        writeTrace({ model, step: `inicio: recorte ${crop.width}×${crop.height}, ${backend}` }, true)
+        writeTrace({ model, step: `inicio: recorte ${crop.width}×${crop.height}, ${backend}, bloque ${model === 'scunet' ? scunetTile : LAB_TILE}` }, true)
         const reply = await run(model, crop.rgba.slice(), crop.width, crop.height, (done, total) => setProgress({ done, total }))
         writeTrace({ model, step: 'resultado recibido' })
         releaseOnPhone()
@@ -386,7 +390,7 @@ export default function DenoiseLab() {
     if (download) URL.revokeObjectURL(download.url)
     setDownload(null)
     try {
-      writeTrace({ model, step: `inicio: foto completa ${source.width}×${source.height}, ${backend}` }, true)
+      writeTrace({ model, step: `inicio: foto completa ${source.width}×${source.height}, ${backend}, bloque ${model === 'scunet' ? scunetTile : LAB_TILE}` }, true)
       const reply = await run(model, source.rgba.slice(), source.width, source.height, (done, total) => setProgress({ done, total }))
       writeTrace({ model, step: 'resultado recibido' })
       releaseOnPhone()
@@ -492,6 +496,13 @@ export default function DenoiseLab() {
               GPU (WebGPU)
             </option>
             <option value="wasm">CPU (WASM, 1 hilo)</option>
+          </select>
+        </label>
+        <label className="lab__row">
+          Bloque de SCUNet{' '}
+          <select value={scunetTile} onChange={(e) => setScunetTile(Number(e.target.value))}>
+            <option value={LAB_TILE}>{LAB_TILE} px (más rápido, más memoria)</option>
+            <option value={LAB_TILE_SMALL}>{LAB_TILE_SMALL} px (como el editor en el móvil)</option>
           </select>
         </label>
         <table className="lab__table">

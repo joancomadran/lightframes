@@ -542,6 +542,10 @@ const en = {
     downloading: (pct: number) => `Downloading the model… ${pct}%`,
     working: (pct: number) => `Removing noise… ${pct}%`,
     failed: 'The noise reduction could not run on this device.',
+    crashed: (switchedToCpu: boolean): string =>
+      switchedToCpu
+        ? 'Last time the browser closed the page because it ran out of memory. On this device, noise reduction now runs on the CPU, which is slower.'
+        : 'Last time the browser closed the page because it ran out of memory. Close other tabs and try again.',
     exportButton: 'Export without noise',
     option: 'AI noise reduction',
     strength: 'Strength',
@@ -1191,6 +1195,10 @@ const es: EditorCopy = {
     downloading: (pct) => `Descargando el modelo… ${pct} %`,
     working: (pct) => `Quitando el ruido… ${pct} %`,
     failed: 'La reducción de ruido no ha podido ejecutarse en este dispositivo.',
+    crashed: (switchedToCpu: boolean): string =>
+      switchedToCpu
+        ? 'La última vez el navegador cerró la página porque se quedó sin memoria. En este dispositivo, la reducción de ruido usará ahora el procesador, que es más lento.'
+        : 'La última vez el navegador cerró la página porque se quedó sin memoria. Cierra otras pestañas y vuelve a probar.',
     exportButton: 'Exportar sin ruido',
     option: 'Reducción de ruido con IA',
     strength: 'Intensidad',

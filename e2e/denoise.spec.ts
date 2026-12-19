@@ -50,3 +50,29 @@ test('AI noise reduction: free limits in the export dialog and the Pro dialog', 
   await option.getByRole('button', { name: 'Off' }).click()
   await expect(dialog.getByRole('slider', { name: 'Strength' })).toHaveCount(0)
 })
+
+test('AI noise reduction: a tab that died mid-run says so and moves to the CPU', async ({ page, isMobile }) => {
+  test.skip(isMobile, 'Desktop layout: the sections are stacked')
+  // What a run leaves behind when the browser kills the tab (Safari on iPhone, out of memory).
+  await page.addInitScript(() => {
+    if (sessionStorage.getItem('crash-seeded')) return
+    sessionStorage.setItem('crash-seeded', '1')
+    localStorage.setItem(
+      'lightframes:denoise-running',
+      JSON.stringify({ backend: 'webgpu', tile: 128, step: 'ejecutando bloque 3 de 16 (128 px)' }),
+    )
+  })
+  await page.goto('/editor')
+  await page.getByRole('button', { name: 'Open sample photo Pagoda' }).click()
+
+  const card = page.getByRole('region', { name: 'AI noise reduction' })
+  await expect(card.getByRole('alert')).toHaveText(/ran out of memory.*runs on the CPU/)
+  expect(await page.evaluate(() => localStorage.getItem('lightframes:denoise-running'))).toBeNull()
+  expect(await page.evaluate(() => localStorage.getItem('lightframes:denoise-backend'))).toBe('wasm')
+
+  // Reported once: the next load is clean.
+  await page.reload()
+  await page.getByRole('button', { name: 'Open sample photo Pagoda' }).click()
+  await expect(card.getByRole('button', { name: 'Preview' })).toBeEnabled()
+  await expect(card.getByRole('alert')).toHaveCount(0)
+})

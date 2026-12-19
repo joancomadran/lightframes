@@ -1,5 +1,5 @@
 import { coarseAiReason, trackAiFeatureCompleted, trackAiFeatureFailed } from './analytics'
-import { LAB_MODELS, type LabBackend, type LabModelId, type LabReply, type LabRequest } from './denoiseLab'
+import { LAB_MODELS, LAB_TILE, LAB_TILE_SMALL, type LabBackend, type LabModelId, type LabReply, type LabRequest } from './denoiseLab'
 
 /*
  * AI noise reduction in the editor. Runs the denoise lab's worker (denoiseLab.worker.ts):
@@ -8,7 +8,12 @@ import { LAB_MODELS, type LabBackend, type LabModelId, type LabReply, type LabRe
  *
  * WebGPU when the browser has it, else the CPU; a WebGPU failure retries once on the CPU.
  * The worker ends after a short idle spell (at once on phones): WASM memory only goes
- * back to the system when its worker ends.
+ * back to the system when its worker ends. Phones run 128 px tiles, which need far less memory.
+ *
+ * A tab that runs out of memory is reloaded by the browser (Safari on iPhone does this)
+ * with no JS error to catch. So a run leaves a mark in localStorage, cleared when it ends:
+ * a mark found at the next load means the tab died mid-run. It is reported as out_of_memory,
+ * and if the tab died on WebGPU, this device uses the CPU from then on.
  */
 
 export const DENOISE_MODEL: LabModelId = 'scunet'
@@ -45,9 +50,76 @@ function isPhone(): boolean {
   return typeof matchMedia === 'function' && matchMedia('(pointer: coarse)').matches
 }
 
+const RUNNING_KEY = 'lightframes:denoise-running'
+const BACKEND_KEY = 'lightframes:denoise-backend'
+
+type RunningMark = { backend: LabBackend; tile: number; step: string }
+
+function readStorage(key: string): string | null {
+  try {
+    return localStorage.getItem(key)
+  } catch {
+    return null
+  }
+}
+
+function writeStorage(key: string, value: string | null) {
+  try {
+    if (value === null) localStorage.removeItem(key)
+    else localStorage.setItem(key, value)
+  } catch {
+    // Storage blocked: noise reduction still works, without the crash check.
+  }
+}
+
+/** What the last page load was doing when the tab died, if it died mid-run. */
+export type DenoiseCrash = { backend: LabBackend; tile: number; step: string; switchedToCpu: boolean }
+
+function takeCrash(): DenoiseCrash | null {
+  const raw = readStorage(RUNNING_KEY)
+  if (!raw) return null
+  writeStorage(RUNNING_KEY, null)
+  let mark: Partial<RunningMark> = {}
+  try {
+    mark = JSON.parse(raw) as Partial<RunningMark>
+  } catch {
+    // A mark from an older build: still a crash.
+  }
+  const switchedToCpu = mark.backend === 'webgpu'
+  if (switchedToCpu) writeStorage(BACKEND_KEY, 'wasm')
+  trackAiFeatureFailed('denoise', 'out_of_memory')
+  return { backend: mark.backend ?? 'wasm', tile: mark.tile ?? 0, step: mark.step ?? '', switchedToCpu }
+}
+
+const lastCrash: DenoiseCrash | null = typeof window === 'undefined' ? null : takeCrash()
+
+/** Set when the previous page load died while removing noise; shown once in the panel. */
+export const getDenoiseCrash = (): DenoiseCrash | null => lastCrash
+
 function preferredBackend(): LabBackend {
+  if (readStorage(BACKEND_KEY) === 'wasm') return 'wasm'
   return typeof navigator !== 'undefined' && 'gpu' in navigator ? 'webgpu' : 'wasm'
 }
+
+function tileSize(): number {
+  return isPhone() ? LAB_TILE_SMALL : LAB_TILE
+}
+
+let running: RunningMark | null = null
+
+function markRunning(step: string) {
+  if (!running) return
+  running.step = step
+  writeStorage(RUNNING_KEY, JSON.stringify(running))
+}
+
+function clearRunning() {
+  running = null
+  writeStorage(RUNNING_KEY, null)
+}
+
+// Leaving the page mid-run is not a crash. A tab the browser kills never gets this event.
+if (typeof window !== 'undefined') window.addEventListener('pagehide', clearRunning)
 
 type Job = {
   resolve: (data: Uint8ClampedArray) => void
@@ -77,6 +149,7 @@ function scheduleIdleEnd() {
 }
 
 function failAll(message: string) {
+  clearRunning()
   for (const [id, job] of jobs) {
     jobs.delete(id)
     job.reject(new Error(message))
@@ -88,6 +161,7 @@ function onReply(event: MessageEvent<LabReply>) {
   if (reply.kind === 'progress') {
     setStatus({ phase: 'downloading', progress: reply.total ? reply.loaded / reply.total : 0 })
   } else if (reply.kind === 'ready') {
+    if (jobs.size === 0) clearRunning()
     if (status.phase === 'downloading') setStatus(jobs.size > 0 ? { phase: 'working', progress: 0 } : { phase: 'idle' })
   } else if (reply.kind === 'step') {
     const progress = reply.done / reply.total
@@ -96,17 +170,22 @@ function onReply(event: MessageEvent<LabReply>) {
   } else if (reply.kind === 'result') {
     const job = jobs.get(reply.id)
     jobs.delete(reply.id)
-    if (jobs.size === 0) setStatus({ phase: 'idle' })
+    if (jobs.size === 0) {
+      clearRunning()
+      setStatus({ phase: 'idle' })
+    }
     job?.resolve(reply.data)
     scheduleIdleEnd()
   } else if (reply.kind === 'error') {
     const job = reply.id !== null ? jobs.get(reply.id) : undefined
     if (reply.id !== null) jobs.delete(reply.id)
+    if (jobs.size === 0) clearRunning()
     setStatus({ phase: 'error', message: reply.message })
     job?.reject(new Error(reply.message))
     scheduleIdleEnd()
+  } else if (reply.kind === 'trace') {
+    markRunning(reply.step)
   }
-  // `trace` replies are for the lab's crash report only.
 }
 
 function getWorker(): Worker {
@@ -127,6 +206,10 @@ function getWorker(): Worker {
 
 /** Start the model download early, when the option is picked. */
 export function preloadDenoiser(): void {
+  if (!running) {
+    running = { backend, tile: tileSize(), step: 'load' }
+    markRunning(running.step)
+  }
   getWorker().postMessage({ kind: 'load', model: DENOISE_MODEL, backend } satisfies LabRequest)
   scheduleIdleEnd()
 }
@@ -136,7 +219,10 @@ function run(rgba: Uint8ClampedArray<ArrayBuffer>, width: number, height: number
     const id = nextId++
     jobs.set(id, { resolve, reject, onProgress })
     if (status.phase !== 'downloading') setStatus({ phase: 'working', progress: 0 })
-    const request: LabRequest = { kind: 'run', id, model: DENOISE_MODEL, backend, rgba, width, height }
+    const tile = tileSize()
+    running = { backend, tile, step: `start ${width}×${height}` }
+    markRunning(running.step)
+    const request: LabRequest = { kind: 'run', id, model: DENOISE_MODEL, backend, rgba, width, height, tile }
     getWorker().postMessage(request, [rgba.buffer])
   })
 }

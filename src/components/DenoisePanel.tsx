@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState, useSyncExternalStore } from 'react'
 import { useEditorLang } from '../hooks/useEditorLang'
 import { loadExportSource } from '../hooks/useEditorSession'
-import { DENOISE_DOWNLOAD_MB, denoiseRgba, getDenoiseStatus, mixDenoised, subscribeDenoise } from '../lib/denoise'
+import { DENOISE_DOWNLOAD_MB, denoiseRgba, getDenoiseCrash, getDenoiseStatus, mixDenoised, subscribeDenoise } from '../lib/denoise'
 import { DEFAULT_DENOISE_STRENGTH, FREE_DENOISE_EDGE } from '../lib/pro'
 import { exportEditedImage } from '../lib/renderPipeline'
 import { DEFAULT_EXPORT_OPTIONS, type PhotoSession } from '../types/edits'
@@ -72,6 +72,7 @@ export function DenoisePanel({ photo, disabled, onExport }: DenoisePanelProps) {
   const [preview, setPreview] = useState<Preview | null>(null)
   const [busy, setBusy] = useState(false)
   const [failed, setFailed] = useState(false)
+  const [crash] = useState(getDenoiseCrash)
   const [showAfter, setShowAfter] = useState(true)
   const [strength, setStrength] = useState(DEFAULT_DENOISE_STRENGTH)
   const canvasRef = useRef<HTMLCanvasElement>(null)
@@ -171,6 +172,11 @@ export function DenoisePanel({ photo, disabled, onExport }: DenoisePanelProps) {
       {progress && (
         <p className="field-hint" role="status">
           {progress}
+        </p>
+      )}
+      {crash && !shown && !busy && !failed && (
+        <p className="field-hint denoise-card__error" role="alert">
+          {text.crashed(crash.switchedToCpu)}
         </p>
       )}
       {failed && (
