@@ -12,6 +12,9 @@ import { EffectsPanel } from './components/EffectsPanel'
 import { ConfirmDialog } from './components/ConfirmDialog'
 import { ExportDialog } from './components/ExportDialog'
 import { InfoTip } from './components/InfoTip'
+import { DenoisePanel } from './components/DenoisePanel'
+import { ProDialog } from './components/ProDialog'
+import { preloadDenoiser } from './lib/denoise'
 import { preloadModel } from './lib/ai'
 import { ExportHandoffBar } from './components/ExportHandoff'
 import { Filmstrip } from './components/Filmstrip'
@@ -888,6 +891,18 @@ export default function App() {
                   onTogglePicker={() => setPickingWhiteBalance((v) => !v)}
                   onBegin={begin}
                   onCommit={commit}
+                  detailExtra={
+                    <DenoisePanel
+                      photo={session.activePhoto ?? null}
+                      disabled={!canEdit}
+                      onExport={(denoise) => {
+                        preloadDenoiser()
+                        session.setExportOptions((prev) => ({ ...prev, denoise }))
+                        setExportDialogKey((key) => key + 1)
+                        session.setExportOpen(true)
+                      }}
+                    />
+                  }
                 />
               )}
 
@@ -1196,6 +1211,7 @@ export default function App() {
       <SurveyDialog />
       <FeedbackDialog />
       <SupportDialog />
+      <ProDialog />
     </div>
   )
 }

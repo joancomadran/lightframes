@@ -4,7 +4,7 @@ slug: cookies
 title: "Política de cookies"
 description: "Lightframes no usa cookies analíticas ni publicitarias. Qué guarda el editor en tu dispositivo para conservar tu trabajo y funcionar sin conexión."
 h1: "Política de cookies"
-updated: 2026-10-22
+updated: 2026-12-19
 schemaType: WebPage
 ---
 
@@ -30,7 +30,9 @@ Todos los elementos siguientes son **propios** (pertenecen a lightframes.si), lo
 | `lightframes:filmstrip-layout` | localStorage | Recuerda la disposición elegida para la tira de miniaturas. | Hasta que borres los datos del sitio | Propia |
 | `lightframes:preview-background` | localStorage | Recuerda el color de fondo elegido para la vista previa. | Hasta que borres los datos del sitio | Propia |
 | `lightframes:paste-groups` | localStorage | Recuerda qué grupos de ajustes se aplican al pegar ediciones. | Hasta que borres los datos del sitio | Propia |
+| `lightframes-pro-key` | localStorage | Tu clave Pro, si activas una. Se comprueba en tu dispositivo y nunca se envía a ningún sitio. | Hasta que la quites en el diálogo Pro o borres los datos del sitio | Propia |
 | `lightframes-models` | Cache Storage | Conserva los modelos de IA (eliminación de fondo, ampliación y borrado de objetos) tras su primera descarga, para no volver a descargarlos. | Hasta que borres los datos del sitio | Propia |
+| `lightframes-lab-models` | Cache Storage | Conserva el modelo de reducción de ruido con IA tras su primera descarga, para no volver a descargarlo. | Hasta que borres los datos del sitio | Propia |
 | `workbox-precache-…` | Cache Storage | Copia de los archivos de la aplicación para que el editor cargue rápido y funcione sin conexión. | Se renueva con cada actualización; hasta que borres los datos del sitio | Propia |
 | `inpaint-runtime` | Cache Storage | Conserva el motor de IA (WebAssembly) una vez que has usado una herramienta de IA. | Máximo 2 versiones; hasta que borres los datos del sitio | Propia |
 | `samples` | Cache Storage | Conserva las fotos de demostración una vez abiertas, para usarlas sin conexión. | Máximo 10 archivos; hasta que borres los datos del sitio | Propia |

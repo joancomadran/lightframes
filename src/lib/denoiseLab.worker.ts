@@ -49,7 +49,9 @@ async function fetchVerified(
   if (cache) {
     // A small marker entry records that the cached copy already matched its SHA-256,
     // so later loads skip hashing 100 MB again (Safari copies the buffer to hash it).
-    const marker = `${file.url}#sha256=${file.sha256}`
+    // A query, not a #fragment: Cache Storage ignores fragments, so a fragment marker
+    // would overwrite the model itself with "ok".
+    const marker = `${file.url}${file.url.includes('?') ? '&' : '?'}lightframes-verified=${file.sha256}`
     let cached = await cache.match(file.url)
     if (cached && (await cache.match(marker))) {
       trace(model, 'leyendo de la caché')
@@ -59,7 +61,10 @@ async function fetchVerified(
         return new Uint8Array(bytes)
       }
       await cache.delete(marker)
+      // That body is spent: read the cached copy again below to check its SHA-256.
+      cached = await cache.match(file.url)
     }
+    const fromCache = Boolean(cached)
     if (!cached) {
       trace(model, 'descargando')
       const response = await fetch(file.url)
@@ -80,8 +85,10 @@ async function fetchVerified(
     }
     trace(model, 'comprobando SHA-256')
     const bytes = await cached.arrayBuffer()
-    if ((await sha256(bytes)) !== file.sha256) {
+    if (bytes.byteLength !== file.bytes || (await sha256(bytes)) !== file.sha256) {
       await cache.delete(file.url)
+      // A bad cached copy (an older build overwrote it with its marker): download it once more.
+      if (fromCache) return fetchVerified(file, model, onBytes)
       throw new Error(`${model}: the download is corrupted, try again`)
     }
     await cache.put(marker, new Response('ok')).catch(() => {})

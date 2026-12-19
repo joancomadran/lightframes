@@ -1,6 +1,10 @@
 import { useState } from 'react'
 import { useEditorLang } from '../hooks/useEditorLang'
 import { preloadModel } from '../lib/ai'
+import { DENOISE_DOWNLOAD_MB, preloadDenoiser } from '../lib/denoise'
+import { DEFAULT_DENOISE_STRENGTH, FREE_DENOISE_EDGE } from '../lib/pro'
+import { usePro } from '../hooks/usePro'
+import { ProBadge } from './ProDialog'
 import {
   DEFAULT_EXPORT_OPTIONS,
   type ExportFormat,
@@ -55,6 +59,8 @@ function presetFor(options: ExportOptions, presets: SizePreset[]): string {
 export function ExportDialog({ open, initial, selectionCount, onClose, onExport }: ExportDialogProps) {
   const { copy, t } = useEditorLang()
   const ex = copy.export
+  const dn = copy.denoise
+  const pro = usePro()
   const sizePresets: SizePreset[] = [
     { ...SIZE_PRESETS[0]!, label: ex.original, detail: ex.originalDetail },
     { ...SIZE_PRESETS[1]!, label: ex.web, detail: ex.webDetail },
@@ -70,6 +76,10 @@ export function ExportDialog({ open, initial, selectionCount, onClose, onExport 
 
   if (!open) return null
   const preset = presetFor(options, sizePresets)
+  const exportEdge = options.frame ? Math.max(options.frame.width, options.frame.height) : options.maxEdge
+  // Without Pro: one photo at a time, at most FREE_DENOISE_EDGE, the standard strength.
+  const denoiseBatchLocked = !pro && selectionCount > 1
+  const denoiseOn = options.denoise > 0 && !denoiseBatchLocked
 
   return (
     <div className="modal" role="dialog" aria-modal="true" aria-label={ex.dialog}>
@@ -160,6 +170,57 @@ export function ExportDialog({ open, initial, selectionCount, onClose, onExport 
             <p className="field-hint">
               {ex.upscaleHint}
             </p>
+          )}
+        </div>
+
+        <div className="export-section">
+          <div className="field-row">
+            <span>{dn.option}</span>
+            <span className="segmented segmented--compact" role="group" aria-label={dn.option}>
+              {([false, true] as const).map((on) => (
+                <button
+                  key={String(on)}
+                  type="button"
+                  className={denoiseOn === on ? 'segmented__btn segmented__btn--active' : 'segmented__btn'}
+                  aria-pressed={denoiseOn === on}
+                  disabled={on && denoiseBatchLocked}
+                  onClick={() => {
+                    if (on) preloadDenoiser()
+                    patch({ denoise: on ? options.denoise || DEFAULT_DENOISE_STRENGTH : 0 })
+                  }}
+                >
+                  {on ? ex.on : ex.off}
+                </button>
+              ))}
+            </span>
+          </div>
+          {denoiseBatchLocked && (
+            <p className="field-hint field-hint--pro">
+              {dn.batchLocked} <ProBadge source="batch" />
+            </p>
+          )}
+          {denoiseOn && (
+            <>
+              <div className="denoise-card__strength">
+                <Slider
+                  label={dn.strength}
+                  value={Math.round((pro ? options.denoise : DEFAULT_DENOISE_STRENGTH) * 100)}
+                  min={10}
+                  max={100}
+                  step={5}
+                  disabled={!pro}
+                  format={(v) => `${v}%`}
+                  onChange={(v) => patch({ denoise: v / 100 })}
+                />
+                {!pro && <ProBadge source="strength" />}
+              </div>
+              {!pro && exportEdge > FREE_DENOISE_EDGE && (
+                <p className="field-hint field-hint--pro">
+                  {dn.freeSize(FREE_DENOISE_EDGE)} <ProBadge source="size" />
+                </p>
+              )}
+              <p className="field-hint">{dn.hint(DENOISE_DOWNLOAD_MB)}</p>
+            </>
           )}
         </div>
 

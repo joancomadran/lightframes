@@ -52,6 +52,7 @@ import {
   type PasteGroupId,
 } from "../lib/pasteEdits";
 import { exportEditedImage } from "../lib/renderPipeline";
+import { denoiseForExport, isPro } from "../lib/pro";
 import { withSourceMetadata } from "../lib/exifMeta";
 import {
   createPreset,
@@ -1499,6 +1500,10 @@ export function useEditorSession({
       if (targets.length === 0) return;
       if (options.upscale > 1) trackToolUsed("upscale");
       setExportOptions(options);
+      // The dialog already shows the free limits; this keeps them whatever reaches here.
+      const limits = denoiseForExport(options, isPro(), targets.length);
+      if (limits.denoise > 0) trackToolUsed("denoise");
+      const effective = { ...options, denoise: limits.denoise, maxEdge: limits.maxEdge };
       setExportOpen(false);
       setStatus(
         targets.length > 1
@@ -1523,11 +1528,11 @@ export function useEditorSession({
           const { blob: pixels, filename, upscaleSkipped } = await exportEditedImage(
             source,
             photo.edits,
-            options,
+            effective,
             photo.name,
-            (f) =>
+            (stage, f) =>
               setStatus(
-                copy.status.upscaling(
+                (stage === "denoise" ? copy.status.denoising : copy.status.upscaling)(
                   photo.name,
                   Math.round(f * 100),
                   step,

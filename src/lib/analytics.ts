@@ -37,6 +37,7 @@ export const EDITOR_TOOLS = [
   'panorama',
   'parallax',
   'upscale',
+  'denoise',
   'histogram',
   'drop_open',
 ] as const
@@ -44,7 +45,7 @@ export const EDITOR_TOOLS = [
 export type EditorTool = (typeof EDITOR_TOOLS)[number]
 
 /** On-device model runs. `cutout` is the shared subject model (background and subject masks). */
-export type AiFeature = 'remove_objects' | 'cutout' | 'upscale' | 'lens_blur'
+export type AiFeature = 'remove_objects' | 'cutout' | 'upscale' | 'lens_blur' | 'denoise'
 
 /**
  * `runtime`: the AI engine failed while running a loaded model (ORT run errors, WASM traps).
@@ -553,18 +554,35 @@ export function trackSavedNoticeShown(): void {
   emit('saved_notice_shown', visitOnly())
 }
 
-export type CreatorSource = 'export' | 'footer' | 'header' | 'filmstrip' | 'direct'
+export type CreatorSource = 'export' | 'footer' | 'header' | 'filmstrip' | 'pro' | 'direct'
 export type CreatorPlan = 'monthly' | 'yearly'
 
 /** Unknown values become `direct`, so a query string cannot add a new property. */
 export function creatorSource(value: string | null | undefined): CreatorSource {
-  return value === 'export' || value === 'footer' || value === 'header' || value === 'filmstrip' || value === 'direct'
+  return value === 'export' ||
+    value === 'footer' ||
+    value === 'header' ||
+    value === 'filmstrip' ||
+    value === 'pro' ||
+    value === 'direct'
     ? value
     : 'direct'
 }
 
 export function trackCreatorView(source: string): void {
   emit('creator_view', { source: creatorSource(source) })
+}
+
+/** Where someone asked for Pro: a limit they hit, or the denoise panel. */
+export type ProUnlockSource = 'size' | 'batch' | 'strength' | 'panel'
+
+export function trackProUnlockClicked(source: ProUnlockSource): void {
+  emit('pro_unlock_clicked', { source, ...visitProp() })
+}
+
+/** A Pro key was pasted and verified on the device. The key itself is never sent. */
+export function trackProActivated(): void {
+  emitOnce('pro_activated')
 }
 
 export function trackCreatorCtaClick(source: string): void {

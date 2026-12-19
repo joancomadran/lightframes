@@ -61,3 +61,10 @@ Full license text: [LICENSE-img-auto-parallax.txt](LICENSE-img-auto-parallax.txt
 
 Object removal (inpainting), [MI-GAN](https://github.com/Picsart-AI-Research/MI-GAN) by Picsart AI Research,
 MIT License (code and weights). Fetched from Hugging Face at a pinned revision and checked against its SHA-256.
+
+## SCUNet (downloaded at runtime, not stored here)
+
+AI noise reduction, [SCUNet](https://github.com/cszn/SCUNet) "color real PSNR" by Kai Zhang, Yawei Li, Jingyun Liang,
+Jiezhang Cao, Yulun Zhang, Hao Tang, Deng-Ping Fan, Radu Timofte and Luc Van Gool. Apache License 2.0.
+ONNX export from [Heliosoph/scunet-onnx](https://huggingface.co/Heliosoph/scunet-onnx), fetched from Hugging Face at a
+pinned revision and checked against its SHA-256 (graph and external weights).

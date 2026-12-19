@@ -4,7 +4,7 @@ slug: privacidad
 title: "Política de privacidad"
 description: "Cómo trata Lightframes tus datos: tus fotos se editan en tu navegador y nunca se suben. Qué implican el alojamiento, las fuentes y las descargas de IA."
 h1: "Política de privacidad"
-updated: 2026-12-07
+updated: 2026-12-19
 schemaType: WebPage
 ---
 
@@ -13,7 +13,7 @@ schemaType: WebPage
 - **Tus fotos no salen de tu dispositivo.** Lightframes abre, decodifica y edita las imágenes dentro de tu navegador (WebAssembly y Web Workers). No se suben a nuestros servidores ni a los de terceros, y no tenemos acceso ni a tus fotos ni a tus ediciones.
 - **No hay cuenta ni inicio de sesión.** El editor gratis no pide un correo. El único correo que recogemos es el de la lista de espera de Creator, descrita más abajo.
 - **Enlaces de afiliado de Amazon.** El editor y la página de equipo enlazan a Amazon.es. Como Afiliado de Amazon, obtengo ingresos por las compras adscritas que cumplen los requisitos aplicables. El enlace abre Amazon solo al hacer clic. Las tarjetas no cargan imágenes ni scripts de Amazon.
-- **El borrado de objetos** descarga su modelo de IA de Hugging Face la primera vez que lo usas; tus fotos no salen de tu dispositivo. Esa descarga, como cualquier otra, muestra tu dirección IP a Hugging Face. La eliminación de fondo, las máscaras de sujeto, la ampliación y el efecto de foto 3D descargan sus modelos desde lightframes.si, no desde otro servidor.
+- **El borrado de objetos y la reducción de ruido con IA** descargan sus modelos de IA de Hugging Face la primera vez que los usas; tus fotos no salen de tu dispositivo. Esa descarga, como cualquier otra, muestra tu dirección IP a Hugging Face. La eliminación de fondo, las máscaras de sujeto, la ampliación y el efecto de foto 3D descargan sus modelos desde lightframes.si, no desde otro servidor.
 - Como en cualquier web, al visitar Lightframes ciertos datos técnicos (principalmente tu dirección IP) llegan al proveedor de alojamiento. Las visitas se cuentan con Vercel Web Analytics, que no usa cookies y no recibe tus fotos. A continuación te explicamos cada caso.
 
 ## Responsable del tratamiento
@@ -32,15 +32,17 @@ Lightframes es un editor de fotos que funciona en el navegador. Cuando abres una
 - El archivo se lee y se procesa **localmente**, en tu dispositivo. No se envía a ningún servidor.
 - Para que no pierdas el trabajo al recargar la página, el editor guarda una copia de las fotos abiertas, junto con sus nombres, ajustes, valoraciones y marcas, en el almacenamiento **IndexedDB** de tu navegador.
 - Tus ajustes preestablecidos (*presets*) también se guardan en IndexedDB, con una copia de seguridad en el **localStorage** del navegador. Algunas preferencias de la interfaz (disposición de la tira de miniaturas, fondo de la vista previa y grupos de ajustes que se pegan) se guardan en localStorage.
+- Si activas una **clave Pro**, se comprueba en tu dispositivo y se guarda en localStorage. No contiene nombre ni correo, y nunca se nos envía ni a nosotros ni a nadie.
 - Un ***service worker*** almacena la aplicación en caché para que funcione sin conexión.
 
 Esta información permanece en tu navegador. **Nosotros no la recibimos en ningún momento**, por lo que no la tratamos como datos personales. Puedes borrarla cuando quieras quitando las fotos del editor o eliminando los datos de este sitio desde la configuración de tu navegador. En la Política de cookies encontrarás el detalle de todo lo que se guarda en tu dispositivo.
 
 ### Herramientas de inteligencia artificial
 
-Las funciones de IA (eliminación de fondo, máscaras de sujeto, ampliación, el efecto de foto 3D y borrado de objetos) también se ejecutan íntegramente en tu dispositivo. Para ello necesitan un archivo de modelo, que se descarga la primera vez que usas cada herramienta y queda guardado en la Cache Storage del navegador:
+Las funciones de IA (eliminación de fondo, máscaras de sujeto, ampliación, reducción de ruido, el efecto de foto 3D y borrado de objetos) también se ejecutan íntegramente en tu dispositivo. Para ello necesitan un archivo de modelo, que se descarga la primera vez que usas cada herramienta y queda guardado en la Cache Storage del navegador:
 
 - **El borrado de objetos** descarga su modelo de IA (MI-GAN) de Hugging Face (huggingface.co) la primera vez que lo usas; tus fotos no salen de tu dispositivo. Esa petición, como cualquier descarga, revela tu dirección IP, el tipo de navegador y la hora a Hugging Face, Inc. Solo se descarga el archivo del modelo. Hugging Face trata esos datos conforme a su propia política de privacidad (https://huggingface.co/privacy).
+- **La reducción de ruido con IA** descarga su modelo (SCUNet) de Hugging Face (huggingface.co) la primera vez que haces una vista previa o exportas con ella, en las mismas condiciones que el borrado de objetos. Solo se descarga el archivo del modelo; el ruido se quita en tu dispositivo.
 - **La eliminación de fondo, las máscaras de sujeto, la ampliación y el efecto de foto 3D** descargan sus modelos (IS-Net, Real-ESRGAN, Depth Anything V2 Small y FastDepth) desde lightframes.si. Ninguna otra función de IA pide un modelo a un servidor externo. El efecto 3D no sube la foto.
 
 <!-- TODO legal review: valorar alojar el modelo MI-GAN en /models/ para evitar esta petición a un tercero. -->

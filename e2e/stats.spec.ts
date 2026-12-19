@@ -98,6 +98,7 @@ function sampleStats(days: number) {
       loadFailReasons: rows([['decode_error', 45], ['unsupported', 7]]),
       presets: rows([['builtin', 260]]),
       creator: rows([['filmstrip', 30]]),
+      proUnlock: [],
     },
     missing: [],
   }

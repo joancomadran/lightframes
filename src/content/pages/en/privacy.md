@@ -4,7 +4,7 @@ slug: privacy
 title: "Privacy policy"
 description: "How Lightframes handles your data: photos are edited locally in your browser and never uploaded. What the hosting, fonts and AI downloads involve."
 h1: "Privacy policy"
-updated: 2026-12-07
+updated: 2026-12-19
 schemaType: WebPage
 ---
 
@@ -13,7 +13,7 @@ schemaType: WebPage
 - **Your photos never leave your device.** Lightframes opens, decodes and edits images inside your browser (WebAssembly and Web Workers). Nothing is uploaded to us or to anyone else, and we cannot see your photos or your edits.
 - There is **no account and no login**. The free editor does not ask for an email. The only email we collect is the optional Creator waitlist, described below.
 - **Amazon affiliate links.** The editor and the gear page link to Amazon.es. As an Amazon Associate, we earn from qualifying purchases. A link opens Amazon only when you click it. The cards do not load images or scripts from Amazon.
-- **Object removal** downloads its AI model from Hugging Face the first time you use it; your photos never leave your device. That download shows Hugging Face your IP address, as any download does. Background removal, subject masks, upscaling and the 3D photo effect download their models from lightframes.si, not from another host.
+- **Object removal and AI noise reduction** download their AI models from Hugging Face the first time you use them; your photos never leave your device. That download shows Hugging Face your IP address, as any download does. Background removal, subject masks, upscaling and the 3D photo effect download their models from lightframes.si, not from another host.
 - Like any website, visiting Lightframes sends some technical data (mainly your IP address) to the hosting provider. Page visits are counted with Vercel Web Analytics, which does not use cookies and does not receive your photos. This policy explains each case.
 
 ## Who is responsible for your data
@@ -32,15 +32,17 @@ Lightframes is an in-browser photo editor. When you open a photo:
 - The file is read and processed **locally**, on your device. It is not sent to any server.
 - To restore your work after a reload, the editor keeps a copy of the open photos, together with their names, edits, ratings and flags, in your browser's **IndexedDB** storage.
 - Your presets are stored in IndexedDB as well, with a backup copy in your browser's **localStorage**. A few interface preferences (filmstrip layout, preview background, which edit groups to paste) are kept in localStorage.
+- If you activate a **Pro key**, it is checked on your device and kept in localStorage. It holds no name or email, and it is never sent to us or anyone else.
 - A **service worker** caches the application so it can work offline.
 
 This information stays in your browser. **We never receive it**, so we do not process it as personal data on our side. You can delete it at any time by removing the photos from the editor or by clearing this site's data in your browser settings. The Cookie policy lists every item stored on your device.
 
 ### AI tools
 
-The AI features (background removal, subject masks, upscaling, the 3D photo effect and object removal) also run entirely on your device. They need a model file, which is downloaded the first time you use each tool and then kept in your browser's Cache Storage:
+The AI features (background removal, subject masks, upscaling, noise reduction, the 3D photo effect and object removal) also run entirely on your device. They need a model file, which is downloaded the first time you use each tool and then kept in your browser's Cache Storage:
 
 - **Object removal** downloads its AI model (MI-GAN) from Hugging Face (huggingface.co) the first time you use it; your photos never leave your device. That request, like any download, reveals your IP address, browser type, and the time of the request to Hugging Face, Inc. Only the model file is fetched. Hugging Face processes that data under its own privacy policy (https://huggingface.co/privacy).
+- **AI noise reduction** downloads its model (SCUNet) from Hugging Face (huggingface.co) the first time you preview or export with it, under the same terms as object removal. Only the model file is fetched; the photo is denoised on your device.
 - **Background removal, subject masks, upscaling and the 3D photo effect** download their models (IS-Net, Real-ESRGAN, Depth Anything V2 Small and FastDepth) from lightframes.si. No other AI feature fetches a model from an external host. The 3D effect does not upload the photo.
 
 <!-- TODO legal review: consider self-hosting the MI-GAN model under /models/ to avoid this request to a third party. -->

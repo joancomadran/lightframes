@@ -116,6 +116,7 @@ export const STATS_QUERIES: readonly Query[] = [
   eventProp('aiFailed', 'ai_feature_failed', 'feature', 6),
   eventProp('presets', 'preset_applied', 'kind', 6),
   eventProp('creator', 'creator_cta_click', 'source', 8),
+  eventProp('proUnlock', 'pro_unlock_clicked', 'source', 6),
 ]
 
 export function rangeFor(days: StatsRange, now: number): { since: string; until: string } {

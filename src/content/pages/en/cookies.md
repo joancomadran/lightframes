@@ -4,7 +4,7 @@ slug: cookies
 title: "Cookie policy"
 description: "Lightframes sets no analytics or advertising cookies. This page lists what the editor stores on your device to keep your work and run offline."
 h1: "Cookie policy"
-updated: 2026-10-22
+updated: 2026-12-19
 schemaType: WebPage
 ---
 
@@ -30,7 +30,9 @@ All the items below are **first-party** (they belong to lightframes.si), are cre
 | `lightframes:filmstrip-layout` | localStorage | Remembers the filmstrip layout you chose. | Until you clear the site's data | First-party |
 | `lightframes:preview-background` | localStorage | Remembers the preview background colour you chose. | Until you clear the site's data | First-party |
 | `lightframes:paste-groups` | localStorage | Remembers which groups of settings are applied when you paste edits. | Until you clear the site's data | First-party |
+| `lightframes-pro-key` | localStorage | Your Pro key, if you activate one. It is checked on your device and never sent anywhere. | Until you remove it in the Pro dialog or clear the site's data | First-party |
 | `lightframes-models` | Cache Storage | Keeps the AI model files (background removal, upscaling, object removal) after their first download, so they are not downloaded again. | Until you clear the site's data | First-party |
+| `lightframes-lab-models` | Cache Storage | Keeps the AI noise reduction model after its first download, so it is not downloaded again. | Until you clear the site's data | First-party |
 | `workbox-precache-…` | Cache Storage | Copy of the application files so the editor loads quickly and works offline. | Replaced on each app update; until you clear the site's data | First-party |
 | `inpaint-runtime` | Cache Storage | Keeps the AI runtime (WebAssembly) once you have used an AI tool. | Up to 2 versions kept; until you clear the site's data | First-party |
 | `samples` | Cache Storage | Keeps the demo photos once you have opened them, for offline use. | Up to 10 files; until you clear the site's data | First-party |

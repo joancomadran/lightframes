@@ -5,6 +5,7 @@ import { applyLensBlur } from './lensBlur'
 import { poolSize, runInPool } from './developPool'
 import { ensurePatches } from './inpaint'
 import { upscaleCanvas, upscaleFactor } from './upscale'
+import { denoiseCanvas } from './denoise'
 import {
   MIME_BY_FORMAT,
   boxBlurFast,
@@ -280,8 +281,8 @@ export async function exportEditedImage(
   edits: EditParams,
   options: ExportOptions,
   baseName = 'export',
-  /** Upscaling progress, 0–1, when the export upscales. */
-  onUpscale?: (fraction: number) => void,
+  /** AI progress, 0–1, while the export denoises or upscales. */
+  onProgress?: (stage: 'denoise' | 'upscale', fraction: number) => void,
 ): Promise<{ blob: Blob; filename: string; upscaleSkipped: boolean }> {
   const frame = options.frame
   const maxEdge = frame ? Math.max(frame.width, frame.height) : options.maxEdge
@@ -298,10 +299,16 @@ export async function exportEditedImage(
   photo.height = developed.height
   photo.getContext('2d')?.putImageData(developed, 0, 0)
 
+  // Before upscaling, so the enlargement does not sharpen the noise.
+  if (options.denoise > 0) {
+    onProgress?.('denoise', 0)
+    photo = await denoiseCanvas(photo, options.denoise, (f) => onProgress?.('denoise', f))
+  }
+
   const factor = upscaleFactor(photo.width, photo.height, options.upscale, maxEdge)
   if (factor > 1) {
-    onUpscale?.(0)
-    photo = await upscaleCanvas(photo, factor, onUpscale)
+    onProgress?.('upscale', 0)
+    photo = await upscaleCanvas(photo, factor, (f) => onProgress?.('upscale', f))
   }
 
   let canvas = photo

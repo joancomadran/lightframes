@@ -406,6 +406,8 @@ export type ExportOptions = {
   filenamePattern: string
   /** AI upscaling (Real-ESRGAN): 1 = off. Capped by the export size and 8192 px. */
   upscale: 1 | 2 | 4
+  /** AI noise reduction (SCUNet) strength, 0–1: 0 = off. Without Pro, see `denoiseForExport` in lib/pro. */
+  denoise: number
   metadata: ExportMetadata
 }
 
@@ -423,6 +425,7 @@ export const DEFAULT_EXPORT_OPTIONS: ExportOptions = {
   maxEdge: 8192,
   frame: null,
   upscale: 1,
+  denoise: 0,
   watermark: DEFAULT_WATERMARK,
   filenamePattern: '{name}-edited',
   metadata: 'noLocation',

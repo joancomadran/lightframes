@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react'
 import { useEditorLang } from '../hooks/useEditorLang'
 import { DEFAULT_EDITS, EDIT_SLIDERS, type BasicEditKey, type EditParams } from '../types/edits'
 import { Section, Sections } from './PanelSections'
@@ -16,6 +17,8 @@ type AdjustmentsPanelProps = {
   onTogglePicker: () => void
   onBegin?: () => void
   onCommit?: () => void
+  /** Extra cards under the detail sliders (AI noise reduction). */
+  detailExtra?: ReactNode
 }
 
 /** Gradient tracks that hint at what a slider does; others get a neutral track. */
@@ -82,6 +85,7 @@ export function AdjustmentsPanel({
   onTogglePicker,
   onBegin,
   onCommit,
+  detailExtra,
 }: AdjustmentsPanelProps) {
   const { copy, t } = useEditorLang()
   const sliderProps = { edits, disabled, onChange, onBegin, onCommit }
@@ -176,6 +180,7 @@ export function AdjustmentsPanel({
         <SliderGroup keys={DETAIL} {...sliderProps} />
         <p className="field-hint">{t('Sharpening and noise reduction are easiest to judge at 100% zoom.')}</p>
       </div>
+      {detailExtra}
       </Section>
       </Sections>
     </section>

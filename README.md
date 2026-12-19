@@ -28,7 +28,7 @@ Lightroom and Camera Raw are trademarks of Adobe. Lightframes is an independent 
 - **Presets and LUTs.** Save your own, set intensity from 0–100%, import and export JSON. Built-in looks ship with the app. `.cube` 3D LUTs apply after the parametric edits.
 - **Lightroom XMP.** Develop presets map onto Lightframes sliders. See the limits below — profiles, lens corrections, masks, crop and calibration are not imported.
 - **Batch.** Copy / paste edits onto a selection, or sync the active photo. Several photos export as one ZIP.
-- **Retouch and on-device AI.** Heal and clone, object removal, subject and background masks, background replacement, optional 2× / 4× upscale on export.
+- **Retouch and on-device AI.** Heal and clone, object removal, subject and background masks, background replacement, optional 2× / 4× upscale on export, and AI noise reduction with a before / after preview (free up to 2048 px; full size with a Pro key).
 - **Collage and carousel.** Up to 9 photos on a slide, or 2–10 carousel slides. Instagram shapes (4:5, 1:1 and 3:4) export at 1080 px wide.
 - **Export.** JPEG, PNG or WebP, with quality, a long edge up to 8192 px, a filename pattern and an optional text watermark.
 - **Installable PWA.** Sessions restore from IndexedDB. Editing works offline once the app has loaded.
@@ -45,7 +45,7 @@ What is **not** imported: camera profiles, lens corrections, local masks, crop a
 
 Your photos are opened, edited and exported in the browser. Nothing is uploaded.
 
-The first use of object removal downloads its AI model (MI-GAN) from Hugging Face, checks it against a SHA-256, and caches it. The photo is not uploaded with that download. Segmentation and upscale models are served from this site, not from a third party. Each model downloads once, is hash-checked, and then runs in the browser.
+The first use of object removal or AI noise reduction downloads its AI model (MI-GAN or SCUNet) from Hugging Face, checks it against a SHA-256, and caches it. The photo is not uploaded with that download. Segmentation and upscale models are served from this site, not from a third party. Each model downloads once, is hash-checked, and then runs in the browser.
 
 Page visits are counted with Vercel Web Analytics, which does not use cookies and does not receive your photos.
 
@@ -76,7 +76,7 @@ A Chromium browser (Chrome, Edge, Brave) is the best bet for opening a folder an
 
 - Astro static site (English and Spanish), React + TypeScript editor
 - LibRaw compiled to WebAssembly for RAW
-- ONNX Runtime Web for the AI models (WASM; WebGPU for upscale when the browser has it)
+- ONNX Runtime Web for the AI models (WASM; WebGPU for upscale and noise reduction when the browser has it)
 - Installable PWA (Workbox service worker). Variable fonts are self-hosted, so page load does not request Google Fonts
 - IndexedDB for the session and presets, with a `localStorage` backup of presets
 - MIT license
@@ -85,7 +85,7 @@ A Chromium browser (Chrome, Edge, Brave) is the best bet for opening a folder an
 
 1. Open the production build once while online. The service worker precaches the app, including the LibRaw WASM and the self-hosted font files.
 2. After that, open, edit, presets and export work without a network. In Chromium you can install it from the address bar.
-3. The AI models and the ONNX runtime are not precached. Segmentation and upscale come from this site the first time you use them. Object removal downloads MI-GAN from Hugging Face the first time you use it. Each is cached after that.
+3. The AI models and the ONNX runtime are not precached. Segmentation and upscale come from this site the first time you use them. Object removal and noise reduction download MI-GAN and SCUNet from Hugging Face the first time you use them. Each is cached after that.
 4. The installed app starts at `/editor`.
 
 ## Project structure

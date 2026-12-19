@@ -58,6 +58,7 @@ const TOOL_LABELS: Record<string, string> = {
   panorama: 'Panorámica',
   parallax: '3D / parallax',
   upscale: 'Ampliar (IA)',
+  denoise: 'Reducir ruido (IA)',
   histogram: 'Histograma',
   drop_open: 'Arrastrar y soltar',
 }
@@ -98,6 +99,8 @@ const EVENT_LABELS: Record<string, string> = {
   session_restored: 'Recuperan su sesión',
   ai_feature_completed: 'IA completada',
   ai_feature_failed: 'IA fallida',
+  pro_unlock_clicked: 'Pulsan «Desbloquear Pro»',
+  pro_activated: 'Activan una clave Pro',
 }
 
 const LOAD_FAIL_LABELS: Record<string, string> = {
@@ -146,6 +149,14 @@ const AI_LABELS: Record<string, string> = {
   cutout: 'Recortar sujeto / fondo',
   upscale: 'Ampliar',
   lens_blur: 'Desenfoque de lente',
+  denoise: 'Reducir ruido',
+}
+
+const PRO_LABELS: Record<string, string> = {
+  size: 'Al pasar de 2048 px',
+  batch: 'Al exportar un lote',
+  strength: 'Al cambiar la intensidad',
+  panel: 'Desde el panel de ruido',
 }
 
 const PRESET_LABELS: Record<string, string> = {
@@ -160,6 +171,7 @@ const CREATOR_LABELS: Record<string, string> = {
   footer: 'Pie de página',
   header: 'Menú superior',
   filmstrip: 'Tarjeta del carrete',
+  pro: 'Diálogo Pro',
   direct: 'Directo',
 }
 
@@ -590,6 +602,8 @@ function Dashboard({ stats }: { stats: Stats }) {
     'ads_hidden',
     'creator_cta_click',
     'creator_reserve_success',
+    'pro_unlock_clicked',
+    'pro_activated',
     'app_installed',
   ].map((name) => ({ ...eventRow(stats, name), name: EVENT_LABELS[name] ?? name }))
 
@@ -710,6 +724,8 @@ function Dashboard({ stats }: { stats: Stats }) {
           <BarList rows={support} limit={20} empty="Nada todavía." />
           <h3>Clics hacia Creator, por origen</h3>
           <BarList rows={relabel(stats.lists.creator, CREATOR_LABELS)} empty="Nada todavía." />
+          <h3>Piden Pro, por límite</h3>
+          <BarList rows={relabel(stats.lists.proUnlock, PRO_LABELS)} empty="Nada todavía." />
         </Card>
 
         <Card
