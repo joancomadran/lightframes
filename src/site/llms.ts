@@ -23,11 +23,11 @@ const SUMMARY = `> Lightframes is a free, open-source (MIT) photo editor that ru
 
 const FACTS = [
   `- Editor: ${url(EDITOR_PATH)}`,
-  '- Price: free. Funded by affiliate links, a few small ad spaces and optional donations.',
+  '- Price: free. No ads. An optional one-time Creator key (29 EUR, not on sale yet) adds AI upscale 4×, AI on batches and extra collage layouts. Donations are welcome.',
   `- Source code: ${SITE.github} (MIT license)`,
   `- Author: ${SITE.name} (${SITE.url})`,
   '- Languages: site in English and Spanish (/es/); the editor interface is in English.',
-  '- Privacy: photos stay on the device and are never uploaded. Edits, presets and the session are stored in the browser. Visits use cookieless Vercel Web Analytics. The first use of object removal downloads MI-GAN from Hugging Face (that request shows your IP, like any download). Other AI models come from this site. Amazon affiliate links open Amazon only when clicked.',
+  '- Privacy: photos stay on the device and are never uploaded. Edits, presets and the session are stored in the browser. Visits use cookieless Vercel Web Analytics. The first use of object removal downloads MI-GAN from Hugging Face (that request shows your IP, like any download). Other AI models come from this site.',
   '- 3D photo effect: depth is estimated on device with Depth Anything V2 Small (Apache-2.0). GPUs without shader-f16 use FastDepth (MIT), also from this site. Both files are at /models/ on lightframes.si. The effect code is img-auto-parallax (MIT). No photo is uploaded, and the model is not fetched from a third-party CDN.',
 ]
 
@@ -66,7 +66,6 @@ export async function llmsTxt(): Promise<string> {
     `- [${ui.en.compareIndex.h1}](${url(href('compare', 'en'))}): ${ui.en.compareIndex.lead}`,
     `- [${ui.en.toolsIndex.h1}](${url(href('tools', 'en'))}): ${ui.en.toolsIndex.lead}`,
     `- [${ui.en.platformIndex.h1}](${url(href('platforms', 'en'))}): ${ui.en.platformIndex.lead}`,
-    `- [${ui.en.gearPage.h1}](${url(href('gear', 'en'))}): ${ui.en.gearPage.lead}`,
     `- [Editor en español](${url(editorPath('es'))}): the same editor, with the interface in Spanish.`,
     `- [Novedades](${url(novedades)}): Spanish changelog.`,
     `- [${ui.es.faqPage.h1}](${url(href('faq', 'es'))}): ${ui.es.faqPage.description}`,

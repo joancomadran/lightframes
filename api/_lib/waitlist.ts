@@ -49,7 +49,8 @@ export function isWaitlistEmail(value: string): boolean {
 
 type Signup = {
   email: string
-  plan: 'monthly' | 'yearly'
+  /** `once`: the one-time price. `monthly` and `yearly` come from pages cached before it. */
+  plan: 'once' | 'monthly' | 'yearly'
   language: 'en' | 'es'
 }
 
@@ -57,7 +58,7 @@ function readSignup(value: unknown): Signup | null {
   if (!value || typeof value !== 'object' || Array.isArray(value)) return null
   const record = value as Record<string, unknown>
   const email = typeof record.email === 'string' ? record.email.trim().toLowerCase() : ''
-  const plan = record.plan === 'monthly' || record.plan === 'yearly' ? record.plan : null
+  const plan = record.plan === 'once' || record.plan === 'monthly' || record.plan === 'yearly' ? record.plan : null
   const language = record.language === 'es' ? 'es' : record.language === 'en' ? 'en' : null
   if (!plan || !language || record.consent !== true || !isWaitlistEmail(email)) return null
   return { email, plan, language }

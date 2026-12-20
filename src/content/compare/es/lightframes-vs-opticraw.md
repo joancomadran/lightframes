@@ -6,7 +6,7 @@ description: "Lightframes u OpticRaw para aplicar presets .xmp online: RAW en el
 h1: "Lightframes u OpticRaw"
 lead: "OpticRaw encaja si quieres un revelado gratis en el navegador que importa presets .xmp y LUTs .cube, incluidos los perfiles de look incrustados, y pega un look en toda la sesión, con una app gratis de Mac y Windows que funciona sin conexión. Lightframes encaja si quieres una licencia MIT publicada, borrar objetos y exportar collage y carrusel, con un tope de 8192 px y sin importar .lrtemplate. OpticRaw dice que las fotos no se suben, y no consta un collage, un carrusel, borrar objetos ni una licencia open source."
 order: 10
-updated: 2026-12-06
+updated: 2026-12-20
 faq:
   - q: "¿OpticRaw sube las fotos?"
     a: "Su portada dice que no. El revelado, la edición y la exportación ocurren en la pestaña del navegador, sin cuenta. Lightframes va por la misma regla: sin subir nada."
@@ -31,7 +31,7 @@ Lightroom y Camera Raw son marcas de Adobe. Lightframes es independiente y no es
 | **Collage / carrusel** | Sí. Un collage de hasta 9 fotos y un carrusel continuo de Instagram de 2 a 10 diapositivas cortadas de una sola tira. | No consta. |
 | **Subidas** | Sin subir nada. Las fotos se quedan en el navegador. Los ajustes y los presets se guardan en IndexedDB en ese equipo. Las visitas usan Vercel Web Analytics sin cookies. La primera descarga de borrar objetos muestra tu IP a Hugging Face, como cualquier descarga. | Sin subidas. La portada dice que las fotos se quedan en el equipo, sin cuenta y sin servidor. |
 | **Código abierto / licencia** | [MIT](https://github.com/joancomadran/lightframes). Código en GitHub. | No consta. |
-| **Precio** | Gratis. Sin cuenta y sin plan de pago. | Gratis. La portada pone 0,00 $ y dice que no hay marca de agua, ni cuenta, ni funciones pro cerradas, ni prueba. La [descarga](https://opticraw.com/download) dice que la app de escritorio es gratis, sin suscripción. |
+| **Precio** | Gratis. Sin cuenta. Creator, una clave opcional de pago único en desarrollo, añade ampliar con IA a 4× e IA en lotes. | Gratis. La portada pone 0,00 $ y dice que no hay marca de agua, ni cuenta, ni funciones pro cerradas, ni prueba. La [descarga](https://opticraw.com/download) dice que la app de escritorio es gratis, sin suscripción. |
 | **Sin conexión / PWA** | PWA instalable. La edición sigue sin conexión cuando la app ya se ha cargado. | La portada dice que puedes instalarlo como PWA. Que esa PWA funcione sin conexión no consta. La app de Mac y Windows se describe como del todo sin conexión. |
 | **Plataformas** | Chrome, Edge, Brave, Firefox y Safari actuales, Chromebook incluido. La interfaz del editor está en inglés. El sitio está en inglés y en español. | Chrome, Edge, Firefox y Safari en el escritorio, más una PWA. Apps nativas para macOS (Apple silicon e Intel) y Windows 10 y 11 de 64 bits. Linux no consta. |
 

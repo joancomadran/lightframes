@@ -4,6 +4,7 @@ import {
   trackCreatorReserveSubmit,
   trackCreatorReserveSuccess,
   trackCreatorView,
+  isCreatorPlan,
   type CreatorPlan,
   type CreatorSource,
 } from '../lib/analytics'
@@ -17,15 +18,10 @@ export function creatorSourceFromLocation(search: string): CreatorSource {
   }
 }
 
-function selectedPlan(form: HTMLFormElement): CreatorPlan | null {
-  const monthly = form.elements.namedItem('plan')
-  if (monthly instanceof RadioNodeList) {
-    return monthly.value === 'monthly' || monthly.value === 'yearly' ? monthly.value : null
-  }
-  if (monthly instanceof HTMLInputElement && monthly.checked) {
-    return monthly.value === 'monthly' || monthly.value === 'yearly' ? monthly.value : null
-  }
-  return null
+/** Creator is one payment, so the form only carries a hidden `plan` field with `once`. */
+function selectedPlan(form: HTMLFormElement): CreatorPlan {
+  const field = form.elements.namedItem('plan')
+  return field instanceof HTMLInputElement && isCreatorPlan(field.value) ? field.value : 'once'
 }
 
 function emailLooksOk(value: string): boolean {
@@ -36,7 +32,7 @@ function emailLooksOk(value: string): boolean {
 
 /** The control each validation message is about, so focus can land on what needs fixing. */
 function fieldFor(form: HTMLFormElement, code: string): HTMLInputElement | null {
-  const name = code === 'invalid' ? 'email' : code === 'plan' ? 'plan' : code === 'consent' ? 'consent' : ''
+  const name = code === 'invalid' ? 'email' : code === 'consent' ? 'consent' : ''
   if (!name) return null
   const field = form.querySelector(`input[name="${name}"]`)
   return field instanceof HTMLInputElement ? field : null
@@ -108,10 +104,6 @@ async function send(form: HTMLFormElement): Promise<void> {
   const company = honey instanceof HTMLInputElement ? honey.value : ''
 
   // Checked in the order the form shows them, so the first message is about the first gap.
-  if (!plan) {
-    showError(form, 'plan')
-    return
-  }
   if (!emailLooksOk(email)) {
     showError(form, 'invalid')
     return

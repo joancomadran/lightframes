@@ -4,7 +4,7 @@ slug: sobre-lightframes
 title: "Sobre Lightframes"
 description: "Quién hace Lightframes, por qué edita tus fotos en tu dispositivo y no en la nube, cómo se financia y cómo funciona este proyecto de código abierto (MIT)."
 h1: "Sobre Lightframes"
-updated: 2026-11-27
+updated: 2026-12-20
 schemaType: AboutPage
 ---
 
@@ -25,7 +25,7 @@ Lightframes va por un tercer camino: un editor completo que se abre como una web
 - **Privado desde el diseño.** Las fotos se abren desde tu disco y se procesan en la pestaña del navegador. No se mandan a ningún servidor para editarlas y no hay cuenta con la que iniciar sesión.
 - **Local y sin conexión.** Las fotos abiertas y tus ajustes se guardan en el almacenamiento del navegador, así que no pierdes nada al recargar. Tras la primera visita, la edición funciona sin internet y puedes instalarla como aplicación. La primera vez que borras un objeto, esa herramienta descarga su modelo de Hugging Face.
 - **Presets y copiar/pegar ajustes.** Lo normal es editar una tanda de fotos hechas con la misma luz. Con Lightframes guardas un estilo como preset, regulas su intensidad, importas presets XMP o LUT `.cube`, y copias los ajustes de una foto a toda una selección eligiendo cuáles se pegan.
-- **Gratis.** Todas las funciones están disponibles para todo el mundo. No hay versión de pago ni marcas de agua que haya que pagar para quitar.
+- **Gratis.** El editor, el RAW, los presets, la exportación por lotes y las herramientas de IA son gratis para todo el mundo, sin anuncios ni marcas de agua que haya que pagar para quitar. [Creator](/es/creator), una clave opcional de pago único, añade ampliar con IA a 4× e IA en lotes enteros.
 
 ## ¿Qué puedes hacer con él?
 
@@ -49,15 +49,14 @@ La app está escrita en TypeScript con React y, al final, es un conjunto de arch
 
 ## ¿Cómo se financia?
 
-Mantener la web cuesta dinero y desarrollarla lleva tiempo, así que Lightframes se financia de tres formas discretas:
+Mantener la web cuesta dinero y desarrollarla lleva tiempo. Lightframes no tiene anuncios ni enlaces de afiliado. Se financia de dos formas discretas:
 
-- **Un pequeño espacio publicitario en la app, siempre señalizado.** Ahora mismo muestra tarjetas de afiliado con material fotográfico.
-- **Enlaces de afiliado.** La [página de equipo](/es/equipo) y esas tarjetas enlazan a productos de Amazon.es. Si compras algo a través de ellos, Lightframes se lleva una pequeña comisión sin que a ti te cueste más. Como Afiliado de Amazon, obtengo ingresos por las compras adscritas que cumplen los requisitos aplicables.
+- **Creator, una clave opcional de pago único.** Añade extras como ampliar con IA a 4×, IA en lotes enteros y diseños de collage extra. [Aún no está a la venta](/es/creator); todo lo gratis sigue siendo gratis.
 - **Donaciones voluntarias.** Si el editor te ahorra tiempo, puedes [apoyar el proyecto](https://buymeacoffee.com/devcoma).
 
 Nada de esto tiene que ver con tus fotos. La web cuenta las visitas con Vercel Web Analytics, que no ve las imágenes que abres en el editor.
 
-<!-- TODO: confirmar la redacción sobre analítica con la política de privacidad y actualizar esta sección si se añade una red publicitaria de terceros. -->
+<!-- TODO: confirmar la redacción sobre analítica con la política de privacidad. -->
 
 ## ¿Es de código abierto?
 

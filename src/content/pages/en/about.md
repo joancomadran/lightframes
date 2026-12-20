@@ -4,7 +4,7 @@ slug: about
 title: "About Lightframes"
 description: "Who builds Lightframes, why it edits photos on your device instead of in the cloud, how it's funded, and how the open-source (MIT) project works."
 h1: "About Lightframes"
-updated: 2026-11-27
+updated: 2026-12-20
 schemaType: AboutPage
 ---
 
@@ -25,7 +25,7 @@ Lightframes takes a third route: a full editor that loads like a web page but do
 - **Private by design.** Your photos are opened from your disk and processed in the browser tab. They aren't sent to a server to be edited, and there's no account to sign into.
 - **Local and offline.** Your open photos and edits are saved in your browser's own storage, so a refresh doesn't lose your work. After the first visit, editing works without a connection, and you can install it as an app. The first time you remove an object, that tool downloads its model from Hugging Face.
 - **Presets and copy/paste edits.** Most of the time you edit a set of photos taken in the same light. Lightframes lets you save a look as a preset, dial its strength, import presets from XMP or `.cube` LUT files, and copy one photo's settings onto a whole selection, choosing which settings to bring across.
-- **Free.** Every feature is available to everyone. There's no paid tier and no watermark you have to pay to remove.
+- **Free.** The editor, RAW, presets, batch export and the AI tools are free for everyone, with no ads and no watermark you have to pay to remove. [Creator](/creator), an optional one-time key, adds 4× AI upscale and AI on whole batches.
 
 ## What can it do?
 
@@ -49,15 +49,14 @@ The app itself is written in TypeScript with React, and the whole thing is a set
 
 ## How is Lightframes funded?
 
-Running the site costs money and building it takes time, so Lightframes is funded in three low-key ways:
+Running the site costs money and building it takes time. Lightframes has no ads and no affiliate links. It is funded in two low-key ways:
 
-- **A small, clearly labelled ad space in the app.** Today it shows affiliate cards for photography gear.
-- **Affiliate links.** The [gear page](/gear) and those ad cards link to products on Amazon.es. If you buy something through them, Lightframes earns a small commission at no extra cost to you. As an Amazon Associate, Lightframes earns from qualifying purchases.
+- **Creator, an optional one-time key.** It adds extras such as 4× AI upscale, AI on whole batches and extra collage layouts. It is [not on sale yet](/creator); everything free stays free.
 - **Optional donations.** If the editor saves you time, you can [support the project](https://buymeacoffee.com/devcoma).
 
 None of these involve your photos. The site counts page visits with Vercel Web Analytics, which doesn't see the pictures you open in the editor.
 
-<!-- TODO: confirm the analytics wording against the privacy policy, and update this section if a third-party ad network is added. -->
+<!-- TODO: confirm the analytics wording against the privacy policy. -->
 
 ## Is Lightframes open source?
 

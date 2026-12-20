@@ -1,9 +1,9 @@
 #!/usr/bin/env node
 /*
- * Lightframes Pro keys (see src/lib/pro.ts).
+ * Lightframes Creator keys (see src/lib/pro.ts; the code still calls it Pro).
  *
  *   node scripts/pro-key.mjs keygen <private.pem>   new key pair: writes the private key, prints the public one
- *   node scripts/pro-key.mjs issue <private.pem>    prints one new Pro key
+ *   node scripts/pro-key.mjs issue <private.pem>    prints one new Creator key
  *
  * The private key never goes in the repository. Keep it in a password manager;
  * the shop's webhook will read it from an environment variable.
@@ -11,7 +11,7 @@
 import { createPrivateKey, generateKeyPairSync, randomBytes, sign } from 'node:crypto'
 import { existsSync, readFileSync, writeFileSync } from 'node:fs'
 
-export const PREFIX = 'LF-PRO-'
+export const PREFIX = 'LF-CREATOR-'
 
 const base64url = (bytes) => Buffer.from(bytes).toString('base64url')
 

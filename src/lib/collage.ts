@@ -12,6 +12,8 @@ export type CollageLayout = {
   id: string
   label: string
   cells: CellRect[]
+  /** Needs a Creator key. The free layouts stay free. */
+  creator?: boolean
 }
 
 const T = 1 / 3
@@ -29,7 +31,82 @@ function grid(cols: number, rows: number, x = 0, y = 0, w = 1, h = 1): CellRect[
 const cols = (count: number, y = 0, h = 1, x = 0, w = 1) => grid(count, 1, x, y, w, h)
 const rows = (count: number, x = 0, w = 1, y = 0, h = 1) => grid(1, count, x, y, w, h)
 
-/** Layout templates grouped by how many photos they hold. */
+/** Golden ratio, and its two parts of 1. */
+const G = 0.618
+const g = 1 - G
+
+/** Columns side by side, each split into rows of the given heights (fractions that add up to 1). */
+function staggered(...columns: number[][]): CellRect[] {
+  const cells: CellRect[] = []
+  const w = 1 / columns.length
+  columns.forEach((heights, c) => {
+    let y = 0
+    for (const h of heights) {
+      cells.push([c * w, y, w, h])
+      y += h
+    }
+  })
+  return cells
+}
+
+/** Layouts that need a Creator key, by photo count. They come after the free ones. */
+const CREATOR_LAYOUTS: Record<number, Omit<CollageLayout, 'creator'>[]> = {
+  2: [
+    { id: 'golden-2', label: 'Golden split', cells: [[0, 0, G, 1], [G, 0, g, 1]] },
+    { id: 'golden-rows-2', label: 'Golden stack', cells: [[0, 0, 1, G], [0, G, 1, g]] },
+  ],
+  3: [
+    { id: 'golden-spiral-3', label: 'Golden spiral', cells: [[0, 0, G, 1], [G, 0, g, G], [G, G, g, g]] },
+    { id: 'staggered-3', label: 'Staggered', cells: staggered([0.6, 0.4], [1]) },
+    { id: 'film-3', label: 'Film strip', cells: cols(3, 0.2, 0.6) },
+  ],
+  4: [
+    {
+      id: 'golden-spiral-4',
+      label: 'Golden spiral',
+      cells: [[0, 0, G, 1], [G, 0, g, G], [G, G, g * G, g], [G + g * G, G, g * g, g]],
+    },
+    { id: 'staggered-4', label: 'Staggered', cells: staggered([0.6, 0.4], [0.4, 0.6]) },
+    { id: 'film-4', label: 'Film strip', cells: cols(4, 0.25, 0.5) },
+  ],
+  5: [
+    {
+      // The photo in the middle fills first; four frame it.
+      id: 'spotlight-5',
+      label: 'Spotlight',
+      cells: [[0.2, 0.2, 0.6, 0.6], [0, 0, 0.2, 1], [0.2, 0, 0.6, 0.2], [0.8, 0, 0.2, 1], [0.2, 0.8, 0.6, 0.2]],
+    },
+    { id: 'staggered-5', label: 'Staggered', cells: staggered([0.4, 0.6], [0.3, 0.4, 0.3]) },
+  ],
+  6: [
+    { id: 'hero-6', label: 'Hero', cells: [[0, 0, 1, 0.55], ...cols(5, 0.55, 0.45)] },
+    { id: 'staggered-6', label: 'Staggered', cells: staggered([0.6, 0.4], [0.4, 0.6], [0.6, 0.4]) },
+  ],
+  7: [
+    { id: 'hero-7', label: 'Hero', cells: [[0, 0, 1, 0.55], ...grid(3, 2, 0, 0.55, 1, 0.45)] },
+    { id: 'staggered-7', label: 'Staggered', cells: staggered([0.5, 0.5], [0.3, 0.4, 0.3], [0.5, 0.5]) },
+  ],
+  8: [
+    { id: 'hero-8', label: 'Hero', cells: [[0, 0, 1, 0.5], ...cols(3, 0.5, 0.25), ...cols(4, 0.75, 0.25)] },
+    { id: 'staggered-8', label: 'Staggered', cells: staggered([0.6, 0.4], [0.4, 0.6], [0.6, 0.4], [0.4, 0.6]) },
+  ],
+  9: [
+    {
+      id: 'spotlight-9',
+      label: 'Spotlight',
+      cells: [
+        [0.25, 0.25, 0.5, 0.5],
+        ...cols(3, 0, 0.25),
+        [0, 0.25, 0.25, 0.5],
+        [0.75, 0.25, 0.25, 0.5],
+        ...cols(3, 0.75, 0.25),
+      ],
+    },
+    { id: 'staggered-9', label: 'Staggered', cells: staggered([0.25, 0.4, 0.35], [0.4, 0.3, 0.3], [0.3, 0.4, 0.3]) },
+  ],
+}
+
+/** Layout templates grouped by how many photos they hold: the free ones, then Creator's. */
 export const COLLAGE_LAYOUTS: Record<number, CollageLayout[]> = {
   1: [{ id: 'single', label: 'Single', cells: [[0, 0, 1, 1]] }],
   2: [
@@ -100,6 +177,10 @@ export const COLLAGE_LAYOUTS: Record<number, CollageLayout[]> = {
     { id: 'grid-3x3', label: 'Grid', cells: grid(3, 3) },
     { id: 'big-center-8', label: 'Big middle', cells: [...cols(4, 0, 0.25), [0, 0.25, 1, 0.5], ...cols(4, 0.75, 0.25)] },
   ],
+}
+
+for (const [count, layouts] of Object.entries(CREATOR_LAYOUTS)) {
+  COLLAGE_LAYOUTS[Number(count)]!.push(...layouts.map((layout) => ({ ...layout, creator: true })))
 }
 
 export const MAX_COLLAGE_PHOTOS = 9

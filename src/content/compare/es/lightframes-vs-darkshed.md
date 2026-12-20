@@ -6,7 +6,7 @@ description: "Lightframes o DarkShed como alternativa gratis a Lightroom: un edi
 h1: "Lightframes o DarkShed"
 lead: "DarkShed encaja si quieres un editor MIT gratis que ejecutas tú, con importación de .xmp, .lrtemplate y .cube, máscaras y un ZIP por lotes, en tu ordenador o en un teléfono de la misma red. Lightframes encaja si quieres abrir un sitio sin descargar nada, borrar un objeto y exportar un collage o un carrusel continuo. DarkShed dice que las fotos no se suben ni a tu propio servidor, y no consta borrar objetos ni un collage."
 order: 12
-updated: 2026-12-06
+updated: 2026-12-20
 faq:
   - q: "¿DarkShed sube las fotos?"
     a: "Su portada dice que no. El revelado RAW y el render ocurren en el dispositivo, y las fotos no se suben, ni siquiera a tu propio servidor. Lightframes es un sitio alojado con la misma regla para la foto: sin subir nada."
@@ -31,7 +31,7 @@ Lightroom y Camera Raw son marcas de Adobe. Lightframes es independiente y no es
 | **Collage / carrusel** | Sí. Un collage de hasta 9 fotos y un carrusel continuo de Instagram de 2 a 10 diapositivas cortadas de una sola tira. | No consta. |
 | **Subidas** | Sin subir nada. Las fotos se quedan en el navegador. Los ajustes y los presets se guardan en IndexedDB en ese equipo. Las visitas usan Vercel Web Analytics sin cookies. La primera descarga de borrar objetos muestra tu IP a Hugging Face, como cualquier descarga. | Sin subidas. La portada dice que las fotos no se suben, ni siquiera a tu propio servidor. |
 | **Código abierto / licencia** | [MIT](https://github.com/joancomadran/lightframes). Código en GitHub. | MIT, dicho en la portada. La página marca la app como beta. |
-| **Precio** | Gratis. Sin cuenta y sin plan de pago. | Gratis. Sin cuenta y sin anuncios. El enlace de Ko-fi es opcional. Un plan de pago no consta. |
+| **Precio** | Gratis. Sin cuenta. Creator, una clave opcional de pago único en desarrollo, añade ampliar con IA a 4× e IA en lotes. | Gratis. Sin cuenta y sin anuncios. El enlace de Ko-fi es opcional. Un plan de pago no consta. |
 | **Sin conexión / PWA** | PWA instalable. La edición sigue sin conexión cuando la app ya se ha cargado. | Lo arrancas en tu ordenador, o con Docker, así que el editor no es un sitio alojado. La portada no usa las palabras sin conexión ni PWA. En iPhone o iPad dice que añadas la dirección local a la pantalla de inicio. |
 | **Plataformas** | Chrome, Edge, Brave, Firefox y Safari actuales, Chromebook incluido. La interfaz del editor está en inglés. El sitio está en inglés y en español. | Descarga para Mac (Apple silicon o Intel), Windows o Linux. Docker está documentado. Una disposición táctil para iPhone y iPad, desde la dirección que muestra la app de escritorio. |
 

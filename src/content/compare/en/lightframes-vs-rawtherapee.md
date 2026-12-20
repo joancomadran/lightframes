@@ -6,7 +6,7 @@ description: "Lightframes or RawTherapee: .xmp presets and .cube LUTs in the bro
 h1: "Lightframes vs RawTherapee"
 lead: "Choose Lightframes if you want a free editor in the browser that imports Lightroom .xmp presets and .cube LUTs and does not upload the photos. Choose RawTherapee if you want a free desktop raw developer you install, with a 32-bit float pipeline, a file browser and a processing queue. They are not substitutes: RawTherapee stores processing profiles as .pp3 sidecars, and writing those profiles into XMP is an open request, not the current workflow."
 order: 4
-updated: 2026-11-12
+updated: 2026-12-20
 faq:
   - q: "Can RawTherapee open Lightroom .xmp presets?"
     a: "Not as a develop preset. RawTherapee stores its own processing profiles as .pp3 sidecars. GitHub issue 7315 asks for an option to write that profile into an XMP sidecar, and it is still open. Version 5.13 can show colour labels from XMP embedded in the file, which is metadata, not the Lightroom recipe."
@@ -24,7 +24,7 @@ Lightroom and Camera Raw are trademarks of Adobe. Lightframes is independent and
 
 | | **Lightframes** | **RawTherapee** |
 | --- | --- | --- |
-| **Price** | Free. No account and no paid tier. | Free. The [homepage](https://rawtherapee.com/) says you can use it free of charge under the GPLv3. |
+| **Price** | Free. No account. Creator, an optional one-time key in development, adds 4× AI upscale and AI on batches. | Free. The [homepage](https://rawtherapee.com/) says you can use it free of charge under the GPLv3. |
 | **Licence** | [MIT](https://github.com/joancomadran/lightframes) | GPLv3, stated on the [homepage](https://rawtherapee.com/). |
 | **Where it runs** | Current Chrome, Edge, Brave, Firefox and Safari, including Chromebooks. Installable PWA. The editor interface is English. | Linux, macOS and Windows ([homepage](https://rawtherapee.com/)). Version [5.13](https://rawtherapee.com/downloads/5.13/) (26 July 2026) ships Windows and Linux builds for x86_64 and ARM64. macOS needs Tahoe 26 or newer on Apple silicon, or Monterey 12 or newer on Intel. The interface is translated into more than 15 languages. |
 | **RAW** | Yes. LibRaw in WebAssembly opens ARW, CR2, CR3, NEF, NRW, DNG, RAF, ORF, RW2, PEF and SRW. The preview is a half-size 16-bit decode; export develops the sensor data again, up to 8192 px on the long edge, and falls back to the embedded JPEG if LibRaw cannot develop the file. | Yes. The [homepage](https://rawtherapee.com/) describes non-destructive 32-bit float processing, demosaicing (including two algorithms on one image), pixel-shift composites, multi-frame raw, dark-frame subtraction, flat-field correction and hot or dead pixel correction, including HDR DNG. Since 5.11 the official builds read raw with an enhanced LibRaw and fall back to an enhanced dcraw ([5.13 notes](https://rawtherapee.com/downloads/5.13/)). |

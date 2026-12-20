@@ -18,7 +18,7 @@ import { trackCarouselExported, trackToolUsed } from '../lib/analytics'
 import { MAX_ZOOM, MIN_ZOOM, aspectById, cellDrawSize, coverOverflow, coverWindow, screenPanDelta } from '../lib/collage'
 import type { PhotoSession } from '../types/edits'
 import { stepRotate } from '../types/edits'
-import { AdSlot } from './AdSlot'
+import { CreatorPromo } from './CreatorPromo'
 import { AspectPicker } from './AspectPicker'
 import { PhoneDock, PhoneSheetHead, SettingsIcon } from './PhoneDock'
 import { Slider } from './Slider'
@@ -983,7 +983,7 @@ export function CarouselStudio({ photos, doc, onChange, onFormatChange, onOpen, 
           </div>
         </StudioExportBar>
 
-        <AdSlot id="sidebar" height={250} />
+        <CreatorPromo source="sidebar" height={250} />
       </aside>
       )}
 

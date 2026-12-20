@@ -4,7 +4,7 @@ slug: privacy
 title: "Privacy policy"
 description: "How Lightframes handles your data: photos are edited locally in your browser and never uploaded. What the hosting, fonts and AI downloads involve."
 h1: "Privacy policy"
-updated: 2026-12-19
+updated: 2026-12-20
 schemaType: WebPage
 ---
 
@@ -12,7 +12,6 @@ schemaType: WebPage
 
 - **Your photos never leave your device.** Lightframes opens, decodes and edits images inside your browser (WebAssembly and Web Workers). Nothing is uploaded to us or to anyone else, and we cannot see your photos or your edits.
 - There is **no account and no login**. The free editor does not ask for an email. The only email we collect is the optional Creator waitlist, described below.
-- **Amazon affiliate links.** The editor and the gear page link to Amazon.es. As an Amazon Associate, we earn from qualifying purchases. A link opens Amazon only when you click it. The cards do not load images or scripts from Amazon.
 - **Object removal and AI noise reduction** download their AI models from Hugging Face the first time you use them; your photos never leave your device. That download shows Hugging Face your IP address, as any download does. Background removal, subject masks, upscaling and the 3D photo effect download their models from lightframes.si, not from another host.
 - Like any website, visiting Lightframes sends some technical data (mainly your IP address) to the hosting provider. Page visits are counted with Vercel Web Analytics, which does not use cookies and does not receive your photos. This policy explains each case.
 
@@ -32,7 +31,7 @@ Lightframes is an in-browser photo editor. When you open a photo:
 - The file is read and processed **locally**, on your device. It is not sent to any server.
 - To restore your work after a reload, the editor keeps a copy of the open photos, together with their names, edits, ratings and flags, in your browser's **IndexedDB** storage.
 - Your presets are stored in IndexedDB as well, with a backup copy in your browser's **localStorage**. A few interface preferences (filmstrip layout, preview background, which edit groups to paste) are kept in localStorage.
-- If you activate a **Pro key**, it is checked on your device and kept in localStorage. It holds no name or email, and it is never sent to us or anyone else.
+- If you activate a **Creator key**, it is checked on your device and kept in localStorage. It holds no name or email, and it is never sent to us or anyone else.
 - A **service worker** caches the application so it can work offline.
 
 This information stays in your browser. **We never receive it**, so we do not process it as personal data on our side. You can delete it at any time by removing the photos from the editor or by clearing this site's data in your browser settings. The Cookie policy lists every item stored on your device.
@@ -90,15 +89,14 @@ Lightframes Creator is a paid plan in development. It is not on sale, and joinin
 - **How long:** until you unsubscribe, ask us to delete the email, or we no longer need it to tell you about the launch.
 - **Unsubscribe or deletion:** send a direct message on X to [@dev_coma](https://x.com/dev_coma).
 
-## Affiliate links, donations and external sites
+## Donations and external sites
 
-- **Amazon affiliate links.** Some links point to Amazon.es and include our Amazon Associates tag. As an Amazon Associate, we earn from qualifying purchases. Viewing a page does not load images or scripts from Amazon: the cards are drawn in the page, and a link opens Amazon only when you click it. Only then does Amazon receive the visit, and it may set its own cookies on amazon.es, under Amazon's privacy and cookie notices. We only receive aggregated reports of clicks and qualifying sales, never your identity.
 - **Donations.** The "Buy me a coffee" button links to https://buymeacoffee.com/devcoma. If you donate, the payment is handled by Buy Me a Coffee and its payment providers under their own terms. We may receive your name or the message you choose to leave, and we use it only to manage and acknowledge the donation. <!-- TODO legal review: confirm what data Buy Me a Coffee shares with the creator and the retention needed for tax purposes. -->
 - **Other links** (GitHub, model sources, etc.) take you to websites with their own privacy policies, which we do not control.
 
 ## Advertising
 
-The site has space reserved for advertising, but **no advertising network is currently active** and no advertising cookies are set.
+The site shows **no ads**: no advertising network is active and no advertising cookies are set.
 
 <!-- TODO legal review: rewrite this section if and when an ad network is enabled. -->
 If we enable an advertising service in the future (for example, Google AdSense), we will update this policy and the Cookie policy beforehand, and a consent management platform will ask for your consent before any non-essential cookie or similar technology is used. You will be able to refuse or withdraw consent as easily as you gave it.

@@ -1,19 +1,19 @@
 import { loadExportSource } from '../hooks/useEditorSession'
 import { DEFAULT_EXPORT_OPTIONS, type EditParams, type PhotoSession } from '../types/edits'
-import { denoiseRgba } from './denoise'
-import { DEFAULT_DENOISE_STRENGTH, FREE_DENOISE_EDGE } from './pro'
+import { denoiseRgba, isDownloadError } from './denoise'
+import { DEFAULT_DENOISE_STRENGTH } from './pro'
 import { exportEditedImage } from './renderPipeline'
 
 /*
  * The noise reduction preview, shared by the Detail panel (which starts it and sets the strength)
- * and the canvas (which shows it over the photo, where the crop came from, and moves it).
- * It lives here, not in the panel, so moving the square works with any panel open.
+ * and the canvas (which shows it over the whole photo). The export denoises the whole photo too,
+ * at its own size.
  */
 
-/** Side of the square the preview denoises: a few tiles, quick even on the CPU. */
-export const PREVIEW_CROP = 384
+/** Long edge the preview denoises the whole photo at: enough for the screen, quick enough on the CPU. */
+export const PREVIEW_EDGE = 1024
 
-/** Where a crop sits in the photo rendered at FREE_DENOISE_EDGE (same framing as the canvas, other scale). */
+/** The photo rendered at PREVIEW_EDGE (same framing as the canvas, other scale). The spot is all of it. */
 export type DenoiseSpot = {
   /** A spot belongs to one photo with one set of edits; any edit hides it until it is run again. */
   photoId: string
@@ -33,10 +33,11 @@ export type DenoisePreview = DenoiseSpot & {
 
 export type DenoisePreviewState = {
   preview: DenoisePreview | null
-  /** The spot being denoised, shown as an empty square until its result arrives. */
+  /** The photo being denoised, shown with a progress label until its result arrives. */
   pending: DenoiseSpot | null
   busy: boolean
-  failed: boolean
+  /** Why the last run failed: the model download, or running it on this device. */
+  failed: 'download' | 'device' | null
   showAfter: boolean
   /** 0–1, as the export would mix it. */
   strength: number
@@ -46,7 +47,7 @@ let state: DenoisePreviewState = {
   preview: null,
   pending: null,
   busy: false,
-  failed: false,
+  failed: null,
   showAfter: true,
   strength: DEFAULT_DENOISE_STRENGTH,
 }
@@ -66,7 +67,7 @@ export const getDenoisePreview = (): DenoisePreviewState => state
 
 export const hideDenoisePreview = () => {
   run += 1
-  set({ preview: null, pending: null, busy: false, failed: false })
+  set({ preview: null, pending: null, busy: false, failed: null })
 }
 export const setDenoiseShowAfter = (showAfter: boolean) => set({ showAfter })
 export const setDenoisePreviewStrength = (strength: number) => {
@@ -93,8 +94,8 @@ export function currentDenoisePending(
 }
 
 /**
- * The photo rendered with its edits at the free export size, kept for the last photo and edits:
- * moving the square only cuts and denoises a new crop. Kept as PNG, not pixels, to spare memory.
+ * The photo rendered with its edits at the preview size, kept for the last photo and edits so
+ * "Preview again" skips the render. Kept as PNG, not pixels, to spare memory.
  */
 let rendered: { photoId: string; edits: EditParams; blob: Blob } | null = null
 
@@ -108,7 +109,7 @@ async function renderFrame(photo: PhotoSession): Promise<Blob> {
     {
       ...DEFAULT_EXPORT_OPTIONS,
       format: 'png',
-      maxEdge: FREE_DENOISE_EDGE,
+      maxEdge: PREVIEW_EDGE,
       frame: null,
       upscale: 1,
       denoise: 0,
@@ -122,46 +123,27 @@ async function renderFrame(photo: PhotoSession): Promise<Blob> {
 
 let run = 0
 
-function spotAt(photo: PhotoSession, frameWidth: number, frameHeight: number, center?: { x: number; y: number }): DenoiseSpot {
-  const width = Math.min(PREVIEW_CROP, frameWidth)
-  const height = Math.min(PREVIEW_CROP, frameHeight)
-  const cx = center?.x ?? frameWidth / 2
-  const cy = center?.y ?? frameHeight / 2
-  return {
-    photoId: photo.id,
-    edits: photo.edits,
-    frameWidth,
-    frameHeight,
-    x: Math.round(Math.min(frameWidth - width, Math.max(0, cx - width / 2))),
-    y: Math.round(Math.min(frameHeight - height, Math.max(0, cy - height / 2))),
-    width,
-    height,
-  }
+function wholePhoto(photo: PhotoSession, frameWidth: number, frameHeight: number): DenoiseSpot {
+  return { photoId: photo.id, edits: photo.edits, frameWidth, frameHeight, x: 0, y: 0, width: frameWidth, height: frameHeight }
 }
 
-/**
- * Denoise a square of the photo and show it on the canvas. `center` is in the rendered photo's
- * pixels (as DenoiseSpot); without it, the square is the middle of the photo. A newer call wins.
- */
-export async function runDenoisePreview(photo: PhotoSession, center?: { x: number; y: number }): Promise<void> {
+/** Denoise the whole photo, with its edits, at PREVIEW_EDGE, and show it on the canvas. A newer call wins. */
+export async function runDenoisePreview(photo: PhotoSession): Promise<void> {
   const mine = ++run
-  // Moving a preview on the same render: the square goes to its new spot at once.
-  const last = state.preview
-  const now = center && last && last.photoId === photo.id && last.edits === photo.edits
-  set({ busy: true, failed: false, ...(now ? { pending: spotAt(photo, last.frameWidth, last.frameHeight, center) } : {}) })
+  set({ busy: true, failed: null })
   try {
     const blob = await renderFrame(photo)
     if (mine !== run) return
     const bitmap = await createImageBitmap(blob)
-    const spot = spotAt(photo, bitmap.width, bitmap.height, center)
-    const { x, y, width, height } = spot
+    const spot = wholePhoto(photo, bitmap.width, bitmap.height)
+    const { width, height } = spot
     set({ pending: spot })
     const canvas = document.createElement('canvas')
     canvas.width = width
     canvas.height = height
     const ctx = canvas.getContext('2d', { willReadFrequently: true })
     if (!ctx) throw new Error('Could not read the photo')
-    ctx.drawImage(bitmap, -x, -y)
+    ctx.drawImage(bitmap, 0, 0)
     bitmap.close()
     const before = ctx.getImageData(0, 0, width, height).data
     const after = await denoiseRgba(before, width, height)
@@ -169,6 +151,6 @@ export async function runDenoisePreview(photo: PhotoSession, center?: { x: numbe
     set({ preview: { ...spot, before, after }, pending: null, busy: false, showAfter: true })
   } catch (error) {
     console.warn('AI noise reduction failed', error)
-    if (mine === run) set({ pending: null, busy: false, failed: true })
+    if (mine === run) set({ pending: null, busy: false, failed: isDownloadError(error) ? 'download' : 'device' })
   }
 }

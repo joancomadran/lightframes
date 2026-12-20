@@ -2,11 +2,11 @@
   "items": [
     {
       "q": "¿Lightframes es gratis de verdad?",
-      "a": "Sí. Lightframes es un editor de fotos gratuito sin versión de pago, sin periodo de prueba, sin créditos y sin marca de agua al exportar. Todas las funciones, incluidas la edición RAW, la exportación por lotes y las herramientas de IA, están disponibles para todo el mundo."
+      "a": "Sí. La edición, el RAW, los presets, la exportación por lotes y las herramientas de IA son gratis, sin periodo de prueba, sin créditos, sin anuncios y sin marca de agua al exportar. Creator, una clave opcional de pago único en desarrollo, añade ampliar con IA a 4×, IA en lotes enteros y reducción de ruido con IA a tamaño completo. Sin suscripción y sin cuenta."
     },
     {
       "q": "¿Cómo puede ser gratis? ¿Dónde está la trampa?",
-      "a": "Lightframes funciona en tu propio dispositivo, así que apenas tiene costes de servidor, y tus fotos no se suben. El editor y la página de equipo incluyen enlaces de afiliado a Amazon.es. Como Afiliado de Amazon, obtengo ingresos por las compras adscritas que cumplen los requisitos aplicables. Esos enlaces abren Amazon solo al hacer clic, y las tarjetas no cargan imágenes ni scripts de Amazon. También ayudan las donaciones voluntarias, y el código es abierto con licencia MIT para que cualquiera pueda comprobar qué hace."
+      "a": "Lightframes funciona en tu propio dispositivo, así que apenas tiene costes de servidor, y tus fotos no se suben. No hay anuncios ni enlaces de afiliado. Creator, una clave opcional de pago único, ayudará a sostenerlo cuando salga a la venta. También ayudan las donaciones voluntarias, y el código es abierto con licencia MIT para que cualquiera pueda comprobar qué hace."
     },
     {
       "q": "¿Se suben mis fotos a algún servidor?",
@@ -62,7 +62,7 @@
     },
     {
       "q": "¿Cómo puedo apoyar el proyecto?",
-      "a": "Puedes darle una estrella en GitHub, recomendarlo a otros fotógrafos, invitar a un café al desarrollador desde el enlace de la app o usar los enlaces de material recomendado cuando compres equipo fotográfico. Avisar de errores y contribuir en GitHub también ayuda."
+      "a": "Puedes darle una estrella en GitHub, recomendarlo a otros fotógrafos o invitar a un café al desarrollador desde el enlace de la app. Avisar de errores y contribuir en GitHub también ayuda."
     }
   ]
 }

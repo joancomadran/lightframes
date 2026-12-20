@@ -20,7 +20,6 @@ npm run build    # astro check + build → dist/
 | `/for`, `/for/<slug>` | `/es/para`, `/es/para/<slug>` | `src/content/platforms/{en,es}/*.md` |
 | `/blog/rss.xml` | `/es/blog/rss.xml` | generado |
 | `/faq` | `/es/preguntas-frecuentes` | `src/content/faq/{en,es}.json` (las 6 primeras salen también en la home) |
-| `/gear` | `/es/equipo` | `src/lib/affiliate.ts` (compartido con el editor) + traducciones en `src/site/views/GearView.astro` |
 | `/about`, `/changelog`, `/privacy`, `/cookies`, `/terms` | `/es/sobre-lightframes`, `/es/novedades`, `/es/privacidad`, `/es/cookies`, `/es/terminos` | `src/content/pages/{en,es}/*.md` |
 | `/creator` | `/es/creator` | `src/site/creator.ts`. Experimento de lista de espera, `noindex`, fuera del sitemap y de `llms.txt` |
 | `/sitemap-index.xml`, `/robots.txt`, `/llms.txt`, `/llms-full.txt` | | generados en el build |
@@ -65,4 +64,4 @@ Un post nuevo se crea copiando uno existente en `src/content/blog/en/` y su par 
 7. ~~**Textos legales.**~~ Hecho: titular Joan Comadran (persona física, España), contacto por X (https://x.com/dev_coma). Quedan comentarios `<!-- TODO legal review … -->` en el Markdown, que salen en el HTML publicado: revisarlos o quitarlos.
 8. **Datos de Instagram en los posts del carrusel** (ratio 3:4 y límite de diapositivas): marcados con TODO para comprobarlos.
 9. **Marca.** Lightroom se nombra en frases de compatibilidad ("importa presets .xmp de Lightroom / Camera Raw") y en las comparativas de `/compare` y las páginas por equipo de `/for`. Donde se nombre en detalle, añadir que Lightroom y Camera Raw son marcas de Adobe y que Lightframes no está afiliado. Los datos de darktable, Photopea o Adobe tienen que salir de sus sitios, con enlace. No inventar precios.
-10. **Afiliados de Amazon.** El texto de divulgación obligatorio en español está en `src/lib/affiliate.ts` y se muestra en `/gear` y en el pie en español.
+10. ~~**Afiliados de Amazon.**~~ Quitados (2026-12-20): ya no hay `/gear` ni enlaces de afiliado. `/gear` y `/es/equipo` redirigen a la portada en `vercel.json`.

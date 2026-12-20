@@ -2,9 +2,10 @@ import { useState } from 'react'
 import { useEditorLang } from '../hooks/useEditorLang'
 import { preloadModel } from '../lib/ai'
 import { DENOISE_DOWNLOAD_MB, preloadDenoiser } from '../lib/denoise'
-import { DEFAULT_DENOISE_STRENGTH, FREE_DENOISE_EDGE } from '../lib/pro'
-import { usePro } from '../hooks/usePro'
-import { ProBadge } from './ProDialog'
+import { DEFAULT_DENOISE_STRENGTH, FREE_UPSCALE, upscaleForExport } from '../lib/pro'
+import { openProDialog, usePro } from '../hooks/usePro'
+import { InfoTip } from './InfoTip'
+import type { ProUnlockSource } from '../lib/analytics'
 import {
   DEFAULT_EXPORT_OPTIONS,
   type ExportFormat,
@@ -56,6 +57,19 @@ function presetFor(options: ExportOptions, presets: SizePreset[]): string {
   return match?.id ?? 'custom'
 }
 
+/** A segmented button's classes: active, and gold for a Creator option someone without a key cannot use. */
+function segmentClass(active: boolean, creator: boolean): string {
+  return ['segmented__btn', active && 'segmented__btn--active', creator && 'segmented__btn--creator'].filter(Boolean).join(' ')
+}
+
+function CreatorMark() {
+  return (
+    <span className="creator-mark" aria-hidden="true">
+      ✦
+    </span>
+  )
+}
+
 export function ExportDialog({ open, initial, selectionCount, onClose, onExport }: ExportDialogProps) {
   const { copy, t } = useEditorLang()
   const ex = copy.export
@@ -76,10 +90,14 @@ export function ExportDialog({ open, initial, selectionCount, onClose, onExport 
 
   if (!open) return null
   const preset = presetFor(options, sizePresets)
-  const exportEdge = options.frame ? Math.max(options.frame.width, options.frame.height) : options.maxEdge
-  // Without Pro: one photo at a time, at most FREE_DENOISE_EDGE, the standard strength.
-  const denoiseBatchLocked = !pro && selectionCount > 1
-  const denoiseOn = options.denoise > 0 && !denoiseBatchLocked
+  // Without Creator: AI on one photo at a time, upscale up to 2×; the export applies the noise reduction limits.
+  const batchLocked = !pro && selectionCount > 1
+  const denoiseOn = options.denoise > 0 && !batchLocked
+  // One line says what Creator would change here: the batch, or what it adds.
+  const creatorNote: { text: string; source: ProUnlockSource } = batchLocked
+    ? { text: ex.creatorBatch, source: 'upscaleBatch' }
+    : { text: ex.creatorPitch, source: 'upscale4' }
+  const upscaleShown = upscaleForExport(options.upscale, pro, selectionCount).upscale
 
   return (
     <div className="modal" role="dialog" aria-modal="true" aria-label={ex.dialog}>
@@ -146,86 +164,102 @@ export function ExportDialog({ open, initial, selectionCount, onClose, onExport 
           )}
         </div>
 
-        <div className="export-section">
+        <section className="export-section export-ai" aria-label={ex.ai}>
+          <div className="adjust-group__header">
+            <div className="heading-tip">
+              <h3 className="adjust-group__title">{ex.ai}</h3>
+              <InfoTip label={ex.aiAbout}>
+                <span className="info-tip__line">{ex.upscaleHint}</span>
+                <span className="info-tip__line">{dn.hint(DENOISE_DOWNLOAD_MB)}</span>
+              </InfoTip>
+            </div>
+          </div>
+
           <div className="field-row">
-            <span>{ex.upscale}</span>
+            <span className="creator-text">{ex.upscale}</span>
             <span className="segmented segmented--compact" role="group" aria-label={ex.upscale}>
-              {([1, 2, 4] as const).map((factor) => (
-                <button
-                  key={factor}
-                  type="button"
-                  className={options.upscale === factor ? 'segmented__btn segmented__btn--active' : 'segmented__btn'}
-                  aria-pressed={options.upscale === factor}
-                  onClick={() => {
-                    if (factor > 1) preloadModel('upscale')
-                    patch({ upscale: factor })
-                  }}
-                >
-                  {factor === 1 ? ex.off : `${factor}×`}
-                </button>
-              ))}
+              {([1, 2, 4] as const).map((factor) => {
+                const locked = !pro && factor > 1 && (batchLocked || factor > FREE_UPSCALE)
+                return (
+                  <button
+                    key={factor}
+                    type="button"
+                    className={segmentClass(upscaleShown === factor, locked)}
+                    aria-pressed={upscaleShown === factor}
+                    aria-label={locked ? `${factor}×, ${copy.pro.badge}` : undefined}
+                    onClick={() => {
+                      if (locked) return openProDialog(batchLocked ? 'upscaleBatch' : 'upscale4')
+                      if (factor > 1) preloadModel('upscale')
+                      patch({ upscale: factor })
+                    }}
+                  >
+                    {factor === 1 ? ex.off : `${factor}×`}
+                    {locked && <CreatorMark />}
+                  </button>
+                )
+              })}
             </span>
           </div>
-          {options.upscale > 1 && (
-            <p className="field-hint">
-              {ex.upscaleHint}
-            </p>
-          )}
-        </div>
 
-        <div className="export-section">
           <div className="field-row">
-            <span>{dn.option}</span>
+            <span className="creator-text">{dn.option}</span>
             <span className="segmented segmented--compact" role="group" aria-label={dn.option}>
-              {([false, true] as const).map((on) => (
-                <button
-                  key={String(on)}
-                  type="button"
-                  className={denoiseOn === on ? 'segmented__btn segmented__btn--active' : 'segmented__btn'}
-                  aria-pressed={denoiseOn === on}
-                  disabled={on && denoiseBatchLocked}
-                  onClick={() => {
-                    if (on) preloadDenoiser()
-                    patch({ denoise: on ? options.denoise || DEFAULT_DENOISE_STRENGTH : 0 })
-                  }}
-                >
-                  {on ? ex.on : ex.off}
-                </button>
-              ))}
+              {([false, true] as const).map((on) => {
+                const locked = on && batchLocked
+                return (
+                  <button
+                    key={String(on)}
+                    type="button"
+                    className={segmentClass(denoiseOn === on, locked)}
+                    aria-pressed={denoiseOn === on}
+                    aria-label={locked ? `${ex.on}, ${copy.pro.badge}` : undefined}
+                    onClick={() => {
+                      if (locked) return openProDialog('batch')
+                      if (on) preloadDenoiser()
+                      patch({ denoise: on ? options.denoise || DEFAULT_DENOISE_STRENGTH : 0 })
+                    }}
+                  >
+                    {on ? ex.on : ex.off}
+                    {locked && <CreatorMark />}
+                  </button>
+                )
+              })}
             </span>
           </div>
-          {denoiseBatchLocked && (
-            <p className="field-hint field-hint--pro">
-              {dn.batchLocked} <ProBadge source="batch" />
-            </p>
+          {/* Without a key the strength is fixed, so there is nothing to show. */}
+          {pro && denoiseOn && (
+            <Slider
+              label={dn.strength}
+              value={Math.round(options.denoise * 100)}
+              min={10}
+              max={100}
+              step={5}
+              format={(v) => `${v}%`}
+              onChange={(v) => patch({ denoise: v / 100 })}
+            />
           )}
-          {denoiseOn && (
-            <>
-              <div className="denoise-card__strength">
-                <Slider
-                  label={dn.strength}
-                  value={Math.round((pro ? options.denoise : DEFAULT_DENOISE_STRENGTH) * 100)}
-                  min={10}
-                  max={100}
-                  step={5}
-                  disabled={!pro}
-                  format={(v) => `${v}%`}
-                  onChange={(v) => patch({ denoise: v / 100 })}
-                />
-                {!pro && <ProBadge source="strength" />}
-              </div>
-              {!pro && exportEdge > FREE_DENOISE_EDGE && (
-                <p className="field-hint field-hint--pro">
-                  {dn.freeSize(FREE_DENOISE_EDGE)} <ProBadge source="size" />
-                </p>
-              )}
-              <p className="field-hint">{dn.hint(DENOISE_DOWNLOAD_MB)}</p>
-            </>
+
+          {!pro && (
+            <button type="button" className="creator-strip" onClick={() => openProDialog(creatorNote.source)}>
+              <span className="creator-strip__star" aria-hidden="true">
+                ✦
+              </span>
+              <span className="creator-strip__text">{creatorNote.text}</span>
+              <span className="creator-strip__cta">Creator →</span>
+            </button>
           )}
-        </div>
+        </section>
 
         <div className="export-section">
-          <h3 className="adjust-group__title">{ex.file}</h3>
+          <div className="adjust-group__header">
+            <div className="heading-tip">
+              <h3 className="adjust-group__title">{ex.file}</h3>
+              <InfoTip label={ex.fileAbout}>
+                <span className="info-tip__line">{ex.filenameTitle}</span>
+                <span className="info-tip__line">{ex.metadataHint}</span>
+              </InfoTip>
+            </div>
+          </div>
           <div className="field-row">
             <span>{ex.format}</span>
             <select
@@ -270,7 +304,6 @@ export function ExportDialog({ open, initial, selectionCount, onClose, onExport 
               <option value="none">{ex.metadataNone}</option>
             </select>
           </div>
-          {options.metadata !== 'none' && <p className="field-hint">{ex.metadataHint}</p>}
         </div>
 
         <div className="export-section">

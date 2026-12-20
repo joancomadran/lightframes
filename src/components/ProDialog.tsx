@@ -5,18 +5,19 @@ import { openProDialog, subscribeProDialogOpen, usePro } from '../hooks/usePro'
 import { trackProActivated, type ProUnlockSource } from '../lib/analytics'
 import { activatePro, deactivatePro } from '../lib/pro'
 
-/** A small "Pro" button that opens the dialog, shown next to a locked option. */
+/** A small "Creator" button that opens the dialog, shown next to a locked option. */
 export function ProBadge({ source }: { source: ProUnlockSource }) {
   const { copy } = useEditorLang()
   return (
     <button type="button" className="pro-badge" onClick={() => openProDialog(source)} aria-label={copy.pro.unlock} title={copy.pro.unlock}>
+      <span aria-hidden="true">✦</span>
       {copy.pro.badge}
     </button>
   )
 }
 
 /**
- * What Pro adds, and a field for a Pro key. Pro is not on sale yet: the dialog
+ * What Creator adds, and a field for a key. Creator is not on sale yet: the dialog
  * says so and links to the Creator page to be told when it launches.
  */
 export function ProDialog() {
@@ -63,7 +64,7 @@ export function ProDialog() {
           ×
         </button>
         <span className="pro-badge pro-badge--large" aria-hidden="true">
-          {text.badge}
+          ✦ {text.badge}
         </span>
         <h2 id={titleId} className="star-nudge__title">
           {text.title}

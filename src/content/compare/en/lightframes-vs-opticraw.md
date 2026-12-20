@@ -6,7 +6,7 @@ description: "Lightframes or OpticRaw to apply .xmp presets online: RAW in the b
 h1: "Lightframes vs OpticRaw"
 lead: "Pick OpticRaw if you want a free browser develop tool that imports .xmp presets and .cube LUTs, including embedded look profiles, and pastes a look across a shoot, with a free Mac and Windows app that works offline. Pick Lightframes if you want a published MIT licence, object removal, and collage and carousel export, with an 8192 px cap and no .lrtemplate import. OpticRaw says photos are not uploaded, and it does not state a collage, a carousel, object removal, or an open-source licence."
 order: 10
-updated: 2026-12-06
+updated: 2026-12-20
 faq:
   - q: "Does OpticRaw upload photos?"
     a: "Its homepage says no. Decoding, editing and export happen in the browser tab, with no account. Lightframes is the same rule: no uploads."
@@ -31,7 +31,7 @@ Lightroom and Camera Raw are trademarks of Adobe. Lightframes is independent and
 | **Collage / carousel** | Yes. A collage of up to 9 photos, and a seamless Instagram carousel of 2 to 10 slides cut from one strip. | Not stated. |
 | **Uploads** | No uploads. Photos stay in the browser. Edits and presets are stored in IndexedDB on that device. Page visits use cookieless Vercel Web Analytics. The first object-removal download shows your IP to Hugging Face, like any download. | No uploads. The homepage says photos stay on the device, with no account and no server. |
 | **Open source / licence** | [MIT](https://github.com/joancomadran/lightframes). Source on GitHub. | Not stated. |
-| **Price** | Free. No account and no paid tier. | Free. The homepage lists $0.00 and says there is no watermark, no account, no locked pro features and no trial. The [download page](https://opticraw.com/download) says the desktop app is free, with no subscription. |
+| **Price** | Free. No account. Creator, an optional one-time key in development, adds 4× AI upscale and AI on batches. | Free. The homepage lists $0.00 and says there is no watermark, no account, no locked pro features and no trial. The [download page](https://opticraw.com/download) says the desktop app is free, with no subscription. |
 | **Offline / PWA** | Installable PWA. Editing works offline after the app has loaded. | The homepage says you can install it as a PWA. Offline use of that PWA is not stated. The Mac and Windows app is described as fully offline. |
 | **Platforms** | Current Chrome, Edge, Brave, Firefox and Safari, including Chromebooks. The editor interface is English. The site is English and Spanish. | Chrome, Edge, Firefox and Safari on desktop, plus a PWA. Native apps for macOS (Apple silicon and Intel) and Windows 10 and 11, 64-bit. Linux is not stated. |
 

@@ -52,7 +52,7 @@ import {
   type PasteGroupId,
 } from "../lib/pasteEdits";
 import { exportEditedImage } from "../lib/renderPipeline";
-import { denoiseForExport, isPro } from "../lib/pro";
+import { denoiseForExport, isPro, upscaleForExport } from "../lib/pro";
 import { withSourceMetadata } from "../lib/exifMeta";
 import {
   createPreset,
@@ -162,7 +162,7 @@ export const PANELS: { id: PanelId; label: string }[] = [
   { id: "geometry", label: "Lens & perspective" },
   { id: "heal", label: "Retouch & AI" },
   { id: "liquify", label: "Liquify" },
-  { id: "local", label: "Local" },
+  { id: "local", label: "Masks" },
   { id: "presets", label: "Presets" },
 ];
 
@@ -1498,12 +1498,14 @@ export function useEditorSession({
             ? [activeIdRef.current]
             : [];
       if (targets.length === 0) return;
-      if (options.upscale > 1) trackToolUsed("upscale");
       setExportOptions(options);
       // The dialog already shows the free limits; this keeps them whatever reaches here.
-      const limits = denoiseForExport(options, isPro(), targets.length);
+      const creator = isPro();
+      const limits = denoiseForExport(options, creator, targets.length);
+      const upscale = upscaleForExport(options.upscale, creator, targets.length).upscale;
+      if (upscale > 1) trackToolUsed("upscale");
       if (limits.denoise > 0) trackToolUsed("denoise");
-      const effective = { ...options, denoise: limits.denoise, maxEdge: limits.maxEdge };
+      const effective = { ...options, denoise: limits.denoise, maxEdge: limits.maxEdge, upscale };
       setExportOpen(false);
       setStatus(
         targets.length > 1

@@ -586,7 +586,7 @@ test('larger screens keep every section of a tool stacked, with no section tabs'
   await expect(page.getByRole('tablist', { name: 'Sections' })).toHaveCount(0)
 })
 
-test('phone Local keeps the masks in one row and the picked mask in tabs', async ({ page }) => {
+test('phone Masks keeps the masks in one row and the picked mask in tabs', async ({ page }) => {
   test.skip(test.info().project.name !== 'mobile-chromium', 'phone tool sheet')
   await page.goto('/editor')
   await page.getByRole('button', { name: 'Open sample photo Pagoda' }).click()
@@ -594,7 +594,7 @@ test('phone Local keeps the masks in one row and the picked mask in tabs', async
   const skip = page.getByRole('button', { name: 'Skip, explore editor' })
   if (await skip.isVisible()) await skip.click()
   await page.getByRole('button', { name: 'Editing tools' }).click()
-  await page.getByRole('list', { name: 'Editing tools' }).getByRole('button', { name: 'Local', exact: true }).click()
+  await page.getByRole('list', { name: 'Editing tools' }).getByRole('button', { name: 'Masks', exact: true }).click()
 
   const masks = page.getByRole('group', { name: 'Masks' })
   const tabs = page.getByRole('tablist', { name: 'Sections' })
@@ -641,7 +641,7 @@ test('every tool resets to where the photo started, and only that tool', async (
     await slider(label).locator('.cslider__input').press('Enter')
   }
 
-  for (const name of ['Adjust', 'Color', 'Effects', 'Tone curve', 'Crop', 'Lens & perspective', 'Retouch & AI', 'Liquify', 'Local', 'Presets']) {
+  for (const name of ['Adjust', 'Color', 'Effects', 'Tone curve', 'Crop', 'Lens & perspective', 'Retouch & AI', 'Liquify', 'Masks', 'Presets']) {
     await openTool(name)
     await expect(page.getByRole('button', { name: `Reset ${name}`, exact: true })).toBeDisabled()
   }

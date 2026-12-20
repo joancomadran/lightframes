@@ -1,6 +1,6 @@
 import { useState, useSyncExternalStore } from 'react'
 import { useEditorLang } from '../hooks/useEditorLang'
-import { DENOISE_DOWNLOAD_MB, getDenoiseCrash, getDenoiseStatus, subscribeDenoise } from '../lib/denoise'
+import { DENOISE_DOWNLOAD_MB, getDenoiseCrash } from '../lib/denoise'
 import {
   currentDenoisePreview,
   getDenoisePreview,
@@ -8,12 +8,14 @@ import {
   setDenoisePreviewStrength,
   subscribeDenoisePreview,
 } from '../lib/denoisePreview'
-import { DEFAULT_DENOISE_STRENGTH, FREE_DENOISE_EDGE } from '../lib/pro'
+import { DEFAULT_DENOISE_STRENGTH } from '../lib/pro'
 import type { PhotoSession } from '../types/edits'
 import { InfoTip } from './InfoTip'
 import { usePro } from '../hooks/usePro'
 import { ProBadge } from './ProDialog'
 import { Slider } from './Slider'
+import { DenoiseMeter } from './DenoiseProgress'
+import { useDenoiseProgress } from '../hooks/useDenoiseProgress'
 
 type DenoisePanelProps = {
   photo: PhotoSession | null
@@ -23,46 +25,49 @@ type DenoisePanelProps = {
 }
 
 /**
- * AI noise reduction, in the Detail section: runs a preview on a crop of the photo, shown on the
- * canvas over the spot it came from (DenoiseOverlay, which also moves it), then an export with
+ * AI noise reduction, in the Detail section: runs a preview on the whole photo, shown on the
+ * canvas over it (DenoiseOverlay), then an export with
  * noise reduction on. Anyone can try the strength on the preview; exporting at another strength
- * than the standard one is Pro.
+ * than the standard one is Creator. Every explanation lives in the "i" tooltip; the card only shows
+ * progress while it runs, and errors.
  */
 export function DenoisePanel({ photo, disabled, onExport }: DenoisePanelProps) {
   const { copy } = useEditorLang()
   const text = copy.denoise
   const pro = usePro()
-  const status = useSyncExternalStore(subscribeDenoise, getDenoiseStatus, getDenoiseStatus)
   const previewState = useSyncExternalStore(subscribeDenoisePreview, getDenoisePreview, getDenoisePreview)
   const [crash] = useState(getDenoiseCrash)
   const { busy, failed, strength } = previewState
+  const progress = useDenoiseProgress()
 
   const shown = currentDenoisePreview(previewState, photo)
   const effective = pro ? strength : DEFAULT_DENOISE_STRENGTH
   const exportsAtStandard = !pro && Math.abs(strength - DEFAULT_DENOISE_STRENGTH) > 0.001
 
-  const progress =
-    busy && status.phase === 'downloading'
-      ? text.downloading(Math.round(status.progress * 100))
-      : busy && status.phase === 'working'
-        ? text.working(Math.round(status.progress * 100))
-        : null
-
   return (
     <section className="adjust-group denoise-card" aria-label={text.title}>
       <div className="adjust-group__header">
         <div className="heading-tip">
-          <h3 className="adjust-group__title">{text.title}</h3>
-          <InfoTip label={text.about}>{text.text}</InfoTip>
+          <h3 className="adjust-group__title creator-text">{text.title}</h3>
+          <span className="beta-badge" title={text.betaNote}>
+            {text.beta}
+          </span>
+          <InfoTip label={text.about}>
+            {[
+              text.text,
+              shown ? text.onPhoto : text.previewHint,
+              exportsAtStandard && text.tryStrength(Math.round(DEFAULT_DENOISE_STRENGTH * 100)),
+              text.hint(DENOISE_DOWNLOAD_MB),
+            ]
+              .filter(Boolean)
+              .map((line) => (
+                <span key={String(line)} className="info-tip__line">
+                  {line}
+                </span>
+              ))}
+          </InfoTip>
         </div>
-        {!pro && <ProBadge source="panel" />}
       </div>
-
-      {shown && (
-        <p className="field-hint">
-          {text.onPhoto} {text.moveSquare}
-        </p>
-      )}
 
       {shown && (
         <div className="denoise-card__strength">
@@ -78,26 +83,22 @@ export function DenoisePanel({ photo, disabled, onExport }: DenoisePanelProps) {
           {!pro && <ProBadge source="strength" />}
         </div>
       )}
-      {shown && exportsAtStandard && (
-        <p className="field-hint">{text.tryStrength(Math.round(DEFAULT_DENOISE_STRENGTH * 100))}</p>
-      )}
-
-      {progress && (
-        <p className="field-hint" role="status">
-          {progress}
-        </p>
-      )}
       {crash && !shown && !busy && !failed && (
         <p className="field-hint denoise-card__error" role="alert">
           {text.crashed(crash.switchedToCpu)}
         </p>
       )}
+      {busy && (
+        <div className="denoise-card__progress">
+          <DenoiseMeter fraction={progress.fraction} />
+          <span className="field-hint">{progress.label}</span>
+        </div>
+      )}
       {failed && (
         <p className="field-hint denoise-card__error" role="alert">
-          {text.failed}
+          {failed === 'download' ? text.downloadFailed : text.failed}
         </p>
       )}
-      {!shown && !busy && <p className="field-hint">{text.previewHint}</p>}
 
       <div className="upscale-card__actions">
         <button
@@ -105,10 +106,7 @@ export function DenoisePanel({ photo, disabled, onExport }: DenoisePanelProps) {
           className="btn btn--sm"
           disabled={disabled || !photo || busy}
           onClick={() => {
-            if (!photo) return
-            // Again: the same spot as last time on this photo, even after an edit.
-            const last = previewState.preview?.photoId === photo.id ? previewState.preview : null
-            void runDenoisePreview(photo, last ? { x: last.x + last.width / 2, y: last.y + last.height / 2 } : undefined)
+            if (photo) void runDenoisePreview(photo)
           }}
         >
           {shown ? text.previewAgain : text.preview}
@@ -117,8 +115,6 @@ export function DenoisePanel({ photo, disabled, onExport }: DenoisePanelProps) {
           {text.exportButton}
         </button>
       </div>
-      {!pro && <p className="field-hint">{text.freeSize(FREE_DENOISE_EDGE)}</p>}
-      {!shown && <p className="field-hint">{text.hint(DENOISE_DOWNLOAD_MB)}</p>}
     </section>
   )
 }

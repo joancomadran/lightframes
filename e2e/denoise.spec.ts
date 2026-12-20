@@ -3,19 +3,22 @@ import { expect, test } from '@playwright/test'
 test.beforeEach(async ({ page }) => {
   await page.addInitScript(() => {
     localStorage.setItem('lightframes:survey', '{"status":"never"}')
-    localStorage.setItem('lightframes:creator-card', '1')
   })
 })
 
-test('AI noise reduction: free limits in the export dialog and the Pro dialog', async ({ page, isMobile }) => {
+test('AI noise reduction: free limits in the export dialog and the Creator dialog', async ({ page, isMobile }) => {
   test.skip(isMobile, 'Desktop layout: the sections are stacked')
   await page.goto('/editor')
   await page.getByRole('button', { name: 'Open sample photo Pagoda' }).click()
   await expect(page.locator('.toolbar__status')).toHaveText(/Loaded 1 image/)
 
+  // Noise reduction lives in Retouch & AI, beside the upscale card.
+  await page.getByRole('tab', { name: 'Retouch & AI', exact: true }).click()
   const card = page.getByRole('region', { name: 'AI noise reduction' })
   await expect(card.getByRole('button', { name: 'Preview' })).toBeEnabled()
-  await expect(card.getByText('Free: exports up to 2048 px on the long edge.')).toBeVisible()
+  // Every explanation is in the "i" tooltip; the card itself shows no hint text.
+  await expect(card.locator('.info-tip__body')).not.toContainText('2048 px')
+  await expect(card.locator('.field-hint')).toHaveCount(0)
 
   // Showing the card downloads nothing.
   const modelRequests: string[] = []
@@ -31,17 +34,19 @@ test('AI noise reduction: free limits in the export dialog and the Pro dialog', 
   const dialog = page.getByRole('dialog', { name: 'Export options' })
   const option = dialog.getByRole('group', { name: 'AI noise reduction' })
   await expect(option.getByRole('button', { name: 'On' })).toHaveAttribute('aria-pressed', 'true')
-  await expect(dialog.getByRole('slider', { name: 'Strength' })).toBeDisabled()
-  await expect(dialog.getByText('Free: exports up to 2048 px on the long edge.')).toBeVisible()
+  // Without a key the strength is fixed, so the dialog does not show it.
+  await expect(dialog.getByRole('slider', { name: 'Strength' })).toHaveCount(0)
+  // One Creator line, what it adds, and no other hint text.
+  const strip = dialog.locator('.creator-strip')
+  await expect(strip).toHaveCount(1)
+  await expect(strip).toContainText('4× upscale, AI on batches and full-size noise reduction')
+  await expect(dialog).not.toContainText('2048 px on the long edge')
+  await expect(dialog.locator('.field-hint')).toHaveCount(0)
 
-  // The web size is within the free limit.
-  await dialog.getByRole('button', { name: /^Web/ }).click()
-  await expect(dialog.getByText('Free: exports up to 2048 px on the long edge.')).toHaveCount(0)
-
-  await dialog.getByRole('button', { name: 'Unlock Pro' }).first().click()
-  const pro = page.getByRole('dialog', { name: 'Lightframes Pro' })
-  await expect(pro.getByText('One payment, no subscription.', { exact: false })).toBeVisible()
-  await pro.getByLabel('Pro key').fill('LF-PRO-not-a-real-key.abc')
+  await strip.click()
+  const pro = page.getByRole('dialog', { name: 'Lightframes Creator' })
+  await expect(pro.getByText('No subscription, no account: just a key.', { exact: false })).toBeVisible()
+  await pro.getByLabel('Creator key').fill('LF-CREATOR-not-a-real-key.abc')
   await pro.getByRole('button', { name: 'Activate' }).click()
   await expect(pro.getByRole('alert')).toHaveText('That key is not valid. Check that you pasted all of it.')
   await pro.locator('.star-nudge__close').click()
@@ -65,6 +70,8 @@ test('AI noise reduction: a tab that died mid-run says so and moves to the CPU',
   await page.goto('/editor')
   await page.getByRole('button', { name: 'Open sample photo Pagoda' }).click()
 
+  // Noise reduction lives in Retouch & AI, beside the upscale card.
+  await page.getByRole('tab', { name: 'Retouch & AI', exact: true }).click()
   const card = page.getByRole('region', { name: 'AI noise reduction' })
   await expect(card.getByRole('alert')).toHaveText(/ran out of memory.*runs on the CPU/)
   expect(await page.evaluate(() => localStorage.getItem('lightframes:denoise-running'))).toBeNull()
@@ -73,6 +80,7 @@ test('AI noise reduction: a tab that died mid-run says so and moves to the CPU',
   // Reported once: the next load is clean.
   await page.reload()
   await page.getByRole('button', { name: 'Open sample photo Pagoda' }).click()
+  await page.getByRole('tab', { name: 'Retouch & AI', exact: true }).click()
   await expect(card.getByRole('button', { name: 'Preview' })).toBeEnabled()
   await expect(card.getByRole('alert')).toHaveCount(0)
 })

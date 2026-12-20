@@ -6,7 +6,7 @@ description: "Lightframes or RawJock (FotoJock) in the browser: RAW, .xmp and .l
 h1: "Lightframes vs RawJock"
 lead: "Pick RawJock (FotoJock) if you want a free browser RAW editor that imports .xmp and .lrtemplate presets, makes a collage of 1 to 16 photos, and says it exports at full resolution. Pick Lightframes if you want the MIT source, a .cube LUT on a whole selection, object removal, and a seamless Instagram carousel, with an 8192 px export cap and no .lrtemplate import. Both say photos are not uploaded."
 order: 8
-updated: 2026-12-06
+updated: 2026-12-20
 faq:
   - q: "Does RawJock upload photos?"
     a: "Its pages say no. The [RAW editor page](https://fotojockovic.com/rawjock/raw-photo-editor) says files you open are never uploaded, and that RawJock downloads only its own program files and, if you switch them on, optional AI models. Lightframes also keeps photos in the browser: no uploads."
@@ -31,7 +31,7 @@ Lightroom and Camera Raw are trademarks of Adobe. Lightframes is independent and
 | **Collage / carousel** | Yes. A collage of up to 9 photos, and a seamless Instagram carousel of 2 to 10 slides cut from one strip. | Collage of 1 to 16 photos, saved as JPEG, PNG, TIFF, WebP, AVIF or JPEG XL ([library](https://fotojockovic.com/rawjock/docs/library)). A carousel that continues one picture across slides is not stated. |
 | **Uploads** | No uploads. Photos stay in the browser. Edits and presets are stored in IndexedDB on that device. Page visits use cookieless Vercel Web Analytics. The first object-removal download shows your IP to Hugging Face, like any download. | No uploads, as the [RAW editor page](https://fotojockovic.com/rawjock/raw-photo-editor) puts it: decoding, editing and export run in the browser. Optional AI models download only after you switch them on. |
 | **Open source / licence** | [MIT](https://github.com/joancomadran/lightframes). Source on GitHub. | The RAW editor FAQ says rawler (LGPL-2.1) and libheif (LGPL-3.0) are open source and ship unmodified, and that the rest is their own code ([credits](https://fotojockovic.com/rawjock/credits)). An open-source licence for the editor is not stated. |
-| **Price** | Free. No account and no paid tier. | Free. The RAW editor FAQ says there is no paid version, no subscription, no account and no watermark. |
+| **Price** | Free. No account. Creator, an optional one-time key in development, adds 4× AI upscale and AI on batches. | Free. The RAW editor FAQ says there is no paid version, no subscription, no account and no watermark. |
 | **Offline / PWA** | Installable PWA. Editing works offline after the app has loaded. | Yes, after the first visit. Chrome or Edge can install it as an app. The word PWA is not used on that page. |
 | **Platforms** | Current Chrome, Edge, Brave, Firefox and Safari, including Chromebooks. The editor interface is English. The site is English and Spanish. | The browser on Windows, macOS, Linux, ChromeOS, tablets and phones. Drawing uses WebGPU or WebGL2 in current Chrome, Edge, Safari and Firefox, with a processor fallback. |
 

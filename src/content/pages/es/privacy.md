@@ -4,7 +4,7 @@ slug: privacidad
 title: "Política de privacidad"
 description: "Cómo trata Lightframes tus datos: tus fotos se editan en tu navegador y nunca se suben. Qué implican el alojamiento, las fuentes y las descargas de IA."
 h1: "Política de privacidad"
-updated: 2026-12-19
+updated: 2026-12-20
 schemaType: WebPage
 ---
 
@@ -12,7 +12,6 @@ schemaType: WebPage
 
 - **Tus fotos no salen de tu dispositivo.** Lightframes abre, decodifica y edita las imágenes dentro de tu navegador (WebAssembly y Web Workers). No se suben a nuestros servidores ni a los de terceros, y no tenemos acceso ni a tus fotos ni a tus ediciones.
 - **No hay cuenta ni inicio de sesión.** El editor gratis no pide un correo. El único correo que recogemos es el de la lista de espera de Creator, descrita más abajo.
-- **Enlaces de afiliado de Amazon.** El editor y la página de equipo enlazan a Amazon.es. Como Afiliado de Amazon, obtengo ingresos por las compras adscritas que cumplen los requisitos aplicables. El enlace abre Amazon solo al hacer clic. Las tarjetas no cargan imágenes ni scripts de Amazon.
 - **El borrado de objetos y la reducción de ruido con IA** descargan sus modelos de IA de Hugging Face la primera vez que los usas; tus fotos no salen de tu dispositivo. Esa descarga, como cualquier otra, muestra tu dirección IP a Hugging Face. La eliminación de fondo, las máscaras de sujeto, la ampliación y el efecto de foto 3D descargan sus modelos desde lightframes.si, no desde otro servidor.
 - Como en cualquier web, al visitar Lightframes ciertos datos técnicos (principalmente tu dirección IP) llegan al proveedor de alojamiento. Las visitas se cuentan con Vercel Web Analytics, que no usa cookies y no recibe tus fotos. A continuación te explicamos cada caso.
 
@@ -32,7 +31,7 @@ Lightframes es un editor de fotos que funciona en el navegador. Cuando abres una
 - El archivo se lee y se procesa **localmente**, en tu dispositivo. No se envía a ningún servidor.
 - Para que no pierdas el trabajo al recargar la página, el editor guarda una copia de las fotos abiertas, junto con sus nombres, ajustes, valoraciones y marcas, en el almacenamiento **IndexedDB** de tu navegador.
 - Tus ajustes preestablecidos (*presets*) también se guardan en IndexedDB, con una copia de seguridad en el **localStorage** del navegador. Algunas preferencias de la interfaz (disposición de la tira de miniaturas, fondo de la vista previa y grupos de ajustes que se pegan) se guardan en localStorage.
-- Si activas una **clave Pro**, se comprueba en tu dispositivo y se guarda en localStorage. No contiene nombre ni correo, y nunca se nos envía ni a nosotros ni a nadie.
+- Si activas una **clave de Creator**, se comprueba en tu dispositivo y se guarda en localStorage. No contiene nombre ni correo, y nunca se nos envía ni a nosotros ni a nadie.
 - Un ***service worker*** almacena la aplicación en caché para que funcione sin conexión.
 
 Esta información permanece en tu navegador. **Nosotros no la recibimos en ningún momento**, por lo que no la tratamos como datos personales. Puedes borrarla cuando quieras quitando las fotos del editor o eliminando los datos de este sitio desde la configuración de tu navegador. En la Política de cookies encontrarás el detalle de todo lo que se guarda en tu dispositivo.
@@ -90,15 +89,14 @@ Lightframes Creator es un plan de pago en desarrollo. No está a la venta, y apu
 - **Cuánto tiempo:** hasta que te des de baja, pidas que borremos el correo o ya no lo necesitemos para avisarte del lanzamiento.
 - **Baja o supresión:** mensaje directo en X a [@dev_coma](https://x.com/dev_coma).
 
-## Enlaces de afiliado, donaciones y sitios externos
+## Donaciones y sitios externos
 
-- **Enlaces de afiliado de Amazon.** Algunos enlaces llevan a Amazon.es e incluyen nuestro identificador del Programa de Afiliados de Amazon. Como Afiliado de Amazon, obtengo ingresos por las compras adscritas que cumplen los requisitos aplicables. Ver una página no carga imágenes ni scripts de Amazon: las tarjetas se dibujan en la propia página y el enlace abre Amazon solo al hacer clic. Solo entonces Amazon registra la visita y puede instalar sus propias cookies en amazon.es, conforme a sus avisos de privacidad y de cookies. Nosotros solo recibimos informes agregados de clics y ventas, nunca tu identidad.
 - **Donaciones.** El botón «Buy me a coffee» enlaza con https://buymeacoffee.com/devcoma. Si haces una donación, el pago lo gestionan Buy Me a Coffee y sus proveedores de pago conforme a sus propias condiciones. Podemos recibir tu nombre o el mensaje que decidas dejar, que solo utilizaremos para gestionar y agradecer la donación. <!-- TODO legal review: confirmar qué datos comparte Buy Me a Coffee con el creador y el plazo de conservación necesario a efectos fiscales. -->
 - **Otros enlaces** (GitHub, orígenes de los modelos, etc.) llevan a sitios con sus propias políticas de privacidad, que no controlamos.
 
 ## Publicidad
 
-La web reserva espacios para anuncios, pero **actualmente no hay ninguna red publicitaria activa** ni se instalan cookies publicitarias.
+La web **no muestra anuncios**: no hay ninguna red publicitaria activa ni se instalan cookies publicitarias.
 
 <!-- TODO legal review: reescribir esta sección cuando se active una red publicitaria. -->
 Si en el futuro activamos un servicio de publicidad (por ejemplo, Google AdSense), actualizaremos previamente esta política y la Política de cookies, y una plataforma de gestión del consentimiento te pedirá permiso antes de utilizar cualquier cookie o tecnología similar que no sea estrictamente necesaria. Podrás rechazarlas o retirar tu consentimiento con la misma facilidad con que lo diste.

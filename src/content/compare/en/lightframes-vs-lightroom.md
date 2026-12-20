@@ -6,7 +6,7 @@ description: "Lightframes or Lightroom: a free MIT editor in the browser, or Ado
 h1: "Lightframes vs Lightroom"
 lead: "Choose Lightframes if you want a free, open-source editor in the browser that applies the .xmp presets and .cube LUTs you already have, without an account and without uploading the photos. Choose Lightroom if you want Adobe’s catalogue, cloud sync and the editing stack that those presets were built for, including features Adobe lists as paid. Lightframes does not replace a Creative Cloud library."
 order: 3
-updated: 2026-11-10
+updated: 2026-12-20
 faq:
   - q: "Is Lightframes affiliated with Adobe?"
     a: "No. Lightroom and Camera Raw are Adobe trademarks. Lightframes is an independent MIT-licensed project. Importing an .xmp file does not make the result identical to Lightroom."
@@ -24,7 +24,7 @@ Lightroom and Camera Raw are trademarks of Adobe. Lightframes is an independent 
 
 | | **Lightframes** | **Lightroom** |
 | --- | --- | --- |
-| **Price** | Free. No trial and no paid tier. | Subscription ([Adobe plans](https://www.adobe.com/creativecloud/plans.html)). Desktop activation needs an internet connection and acceptance of the licence agreement ([system requirements](https://helpx.adobe.com/lightroom-cc/system-requirements.html)). |
+| **Price** | Free. No trial. Creator, an optional one-time key in development, adds 4× AI upscale and AI on batches. | Subscription ([Adobe plans](https://www.adobe.com/creativecloud/plans.html)). Desktop activation needs an internet connection and acceptance of the licence agreement ([system requirements](https://helpx.adobe.com/lightroom-cc/system-requirements.html)). |
 | **Licence** | [MIT](https://github.com/joancomadran/lightframes). | Proprietary. The system requirements say the product may not be available in every country and can change. |
 | **Where it runs** | The browser: Chrome, Edge, Brave, Firefox and Safari on computers, and mobile browsers. PWA. Editor UI in English. | Desktop system requirements list Windows and macOS (current notes: Windows 11 24H2 or later; macOS Sequoia 15 or Tahoe 26), not Linux. Mobile RAW editing for Creative Cloud members includes iPad, iPhone, Android and Chromebook ([mobile FAQ](https://helpx.adobe.com/mobile-apps/help/lightroom-mobile-faq.html)). |
 | **RAW** | LibRaw in WebAssembly for ARW, CR2, CR3, NEF, NRW, DNG, RAF, ORF, RW2, PEF and SRW. Free, in the browser. | The mobile FAQ lists raw editing as a premium feature. A Creative Cloud membership is what that FAQ requires to import and edit raw files on a phone, tablet or Chromebook. |

@@ -6,7 +6,7 @@ description: "Lightframes o RawJock (FotoJock) en el navegador: RAW, presets .xm
 h1: "Lightframes o RawJock"
 lead: "RawJock (FotoJock) encaja si quieres un editor RAW gratis en el navegador que importa presets .xmp y .lrtemplate, arma un collage de 1 a 16 fotos y dice que exporta a resolución completa. Lightframes encaja si quieres el código MIT, un LUT .cube en toda la selección, borrar objetos y un carrusel continuo de Instagram, con un tope de 8192 px y sin importar .lrtemplate. Los dos dicen que las fotos no se suben."
 order: 8
-updated: 2026-12-06
+updated: 2026-12-20
 faq:
   - q: "¿RawJock sube las fotos?"
     a: "Sus páginas dicen que no. La [página del editor RAW](https://fotojockovic.com/rawjock/raw-photo-editor) dice que los archivos que abres no se suben, y que RawJock solo descarga sus propios archivos y, si los activas, modelos de IA opcionales. Lightframes también deja las fotos en el navegador: sin subir nada."
@@ -31,7 +31,7 @@ Lightroom y Camera Raw son marcas de Adobe. Lightframes es independiente y no es
 | **Collage / carrusel** | Sí. Un collage de hasta 9 fotos y un carrusel continuo de Instagram de 2 a 10 diapositivas cortadas de una sola tira. | Collage de 1 a 16 fotos, en JPEG, PNG, TIFF, WebP, AVIF o JPEG XL ([biblioteca](https://fotojockovic.com/rawjock/docs/library)). Un carrusel que sigue una sola imagen entre diapositivas no consta. |
 | **Subidas** | Sin subir nada. Las fotos se quedan en el navegador. Los ajustes y los presets se guardan en IndexedDB en ese equipo. Las visitas usan Vercel Web Analytics sin cookies. La primera descarga de borrar objetos muestra tu IP a Hugging Face, como cualquier descarga. | Sin subidas, como lo dice la [página del editor RAW](https://fotojockovic.com/rawjock/raw-photo-editor): el revelado, la edición y la exportación ocurren en el navegador. Los modelos de IA opcionales se descargan solo si los activas. |
 | **Código abierto / licencia** | [MIT](https://github.com/joancomadran/lightframes). Código en GitHub. | La FAQ del editor RAW dice que rawler (LGPL-2.1) y libheif (LGPL-3.0) son open source y se incluyen sin cambios, y que el resto es código propio ([créditos](https://fotojockovic.com/rawjock/credits)). Una licencia open source del editor no consta. |
-| **Precio** | Gratis. Sin cuenta y sin plan de pago. | Gratis. La FAQ del editor RAW dice que no hay versión de pago, ni suscripción, ni cuenta, ni marca de agua. |
+| **Precio** | Gratis. Sin cuenta. Creator, una clave opcional de pago único en desarrollo, añade ampliar con IA a 4× e IA en lotes. | Gratis. La FAQ del editor RAW dice que no hay versión de pago, ni suscripción, ni cuenta, ni marca de agua. |
 | **Sin conexión / PWA** | PWA instalable. La edición sigue sin conexión cuando la app ya se ha cargado. | Sí, después de la primera visita. Chrome o Edge pueden instalarlo como app. Esa página no usa la palabra PWA. |
 | **Plataformas** | Chrome, Edge, Brave, Firefox y Safari actuales, Chromebook incluido. La interfaz del editor está en inglés. El sitio está en inglés y en español. | El navegador en Windows, macOS, Linux, ChromeOS, tabletas y teléfonos. Dibuja con WebGPU o WebGL2 en Chrome, Edge, Safari y Firefox actuales, y si no, en el procesador. |
 

@@ -6,7 +6,7 @@ description: "Lightframes o MES Darkroom como alternativa gratis a Lightroom onl
 h1: "Lightframes o MES Darkroom"
 lead: "MES Darkroom encaja si quieres una biblioteca de fotos gratis en el navegador: abre una carpeta, valora y pon palabras clave, lee los ajustes de revelado de los sidecars .xmp de Lightroom y exporta por lotes a JPEG, PNG o WebP. Lightframes encaja si el trabajo es un preset .xmp o un .cube que ya tienes, borrar objetos, o un collage y un carrusel, sin catálogo. Darkroom dice que las fotos no se suben, y su página no indica importar .cube, un importador de presets, borrar objetos ni un collage."
 order: 11
-updated: 2026-12-06
+updated: 2026-12-20
 faq:
   - q: "¿MES Darkroom sube las fotos?"
     a: "No. Su página dice que todo ocurre en la pestaña del navegador: las fotos se leen de la carpeta que abres, se procesan con WebGL y se exportan de vuelta al ordenador. Lightframes también deja las fotos en el navegador: sin subir nada."
@@ -31,7 +31,7 @@ Lightroom y Camera Raw son marcas de Adobe. Lightframes es independiente y no es
 | **Collage / carrusel** | Sí. Un collage de hasta 9 fotos y un carrusel continuo de Instagram de 2 a 10 diapositivas cortadas de una sola tira. | No consta dentro de Darkroom. La FAQ dice que puedes enviar la foto revelada a MES Photo Editor para combinar imágenes. Un carrusel no consta. |
 | **Subidas** | Sin subir nada. Las fotos se quedan en el navegador. Los ajustes y los presets se guardan en IndexedDB en ese equipo. Las visitas usan Vercel Web Analytics sin cookies. La primera descarga de borrar objetos muestra tu IP a Hugging Face, como cualquier descarga. | Sin subidas. La página dice que las fotos no salen del ordenador. Los ajustes se quedan en el almacenamiento del navegador, o en un archivo `.mesdr` junto a la foto si lo activas. |
 | **Código abierto / licencia** | [MIT](https://github.com/joancomadran/lightframes). Código en GitHub. | No consta en la página de Darkroom. El [repositorio de mes.fm](https://github.com/matheasy/mes.fm) dice que el código es público, no open source, y que no se concede licencia. Todos los derechos reservados. |
-| **Precio** | Gratis. Sin cuenta y sin plan de pago. | Gratis, como dice la página. Un plan de pago no consta. |
+| **Precio** | Gratis. Sin cuenta. Creator, una clave opcional de pago único en desarrollo, añade ampliar con IA a 4× e IA en lotes. | Gratis, como dice la página. Un plan de pago no consta. |
 | **Sin conexión / PWA** | PWA instalable. La edición sigue sin conexión cuando la app ya se ha cargado. | No consta. La página no menciona el uso sin conexión ni una PWA. |
 | **Plataformas** | Chrome, Edge, Brave, Firefox y Safari actuales, Chromebook incluido. La interfaz del editor está en inglés. El sitio está en inglés y en español. | En el navegador. Chrome, Edge, Brave u Opera en un ordenador pueden abrir una carpeta y guardar junto a las fotos. Safari y Firefox pueden abrir una carpeta y editar, y guardan las exportaciones como descargas. |
 

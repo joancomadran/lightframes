@@ -6,7 +6,7 @@ description: "Lightframes or Spectrum for RAW in the browser: .xmp and .lrtempla
 h1: "Lightframes vs Spectrum"
 lead: "Pick Spectrum if you want a free browser RAW editor that imports .xmp and .lrtemplate presets and .cube LUTs, exports the full picture in tiles, and also ships as a free iPhone and iPad app. Pick Lightframes if you want the MIT source, object removal, and a collage plus a seamless carousel, with an 8192 px cap and no .lrtemplate import. Spectrum says photos are not uploaded, and it does not state object removal, a collage, or an open-source licence for the editor."
 order: 9
-updated: 2026-12-06
+updated: 2026-12-20
 faq:
   - q: "Does Spectrum upload RAW files?"
     a: "No, according to its [RAW editor page](https://spectrum-editor.app/raw-editor). Files are developed in the browser, and Spectrum says it has no server that receives photos. Lightframes is the same idea: no uploads."
@@ -31,7 +31,7 @@ Lightroom and Camera Raw are trademarks of Adobe. Lightframes is independent and
 | **Collage / carousel** | Yes. A collage of up to 9 photos, and a seamless Instagram carousel of 2 to 10 slides cut from one strip. | Not stated. |
 | **Uploads** | No uploads. Photos stay in the browser. Edits and presets are stored in IndexedDB on that device. Page visits use cookieless Vercel Web Analytics. The first object-removal download shows your IP to Hugging Face, like any download. | No uploads. The [homepage](https://spectrum-editor.app/) says photos are opened, edited and exported by the browser and never uploaded. The about page says an optional visit count is sent only if you accept, and that an anonymous error report can be turned off. |
 | **Open source / licence** | [MIT](https://github.com/joancomadran/lightframes). Source on GitHub. | Not stated for the editor. The [about page](https://spectrum-editor.app/about) says it is built on open-source libraries, including LibRaw and Skia, and lists them in Settings. A licence for Spectrum itself is not stated. |
-| **Price** | Free. No account and no paid tier. | Free. The RAW editor page says there is no paid version, no account and no advertising, and that the iPhone and iPad app is free. |
+| **Price** | Free. No account. Creator, an optional one-time key in development, adds 4× AI upscale and AI on batches. | Free. The RAW editor page says there is no paid version, no account and no advertising, and that the iPhone and iPad app is free. |
 | **Offline / PWA** | Installable PWA. Editing works offline after the app has loaded. | Yes, after the first visit. Chrome, Edge and Android can install it like an app. iPhone and iPad use the App Store app. The word PWA is not used. |
 | **Platforms** | Current Chrome, Edge, Brave, Firefox and Safari, including Chromebooks. The editor interface is English. The site is English and Spanish. | Chrome, Edge, Firefox or Safari, on a computer or an Android phone. A separate free app for iPhone and iPad. HEIC, TIFF and JPEG open as well as RAW. |
 

@@ -169,7 +169,7 @@ export function coarseAiReason(error: unknown): AiFailReason {
   if (isMemoryError(message)) return 'out_of_memory'
   // Loading first: a failed WASM fetch reads "no available backend ... RuntimeError: Aborted(...)".
   if (
-    /model download|download failed|download is corrupted|corrupted|no available backend|failed to fetch|networkerror|create a session|can't create/.test(
+    /model download|download failed|download interrupted|download is corrupted|corrupted|no available backend|failed to fetch|networkerror|create a session|can't create/.test(
       message,
     )
   ) {
@@ -392,18 +392,8 @@ export function trackStarNudgeDonated(): void {
   emit('star_nudge_donate_clicked')
 }
 
-/** The ad's corner X opened the "support to hide ads" dialog. */
-export function trackSupportOpened(): void {
-  emit('support_opened', { source: 'ad' })
-}
-
 export function trackSupportDonateClicked(): void {
   emit('support_donate_clicked', { source: 'ad' })
-}
-
-/** "I've supported, hide ads". An honour system: nothing is checked. */
-export function trackAdsHidden(): void {
-  emit('ads_hidden')
 }
 
 /** "What do you use Lightframes for?" after an export. Only the chosen option is sent. */
@@ -554,8 +544,13 @@ export function trackSavedNoticeShown(): void {
   emit('saved_notice_shown', visitOnly())
 }
 
-export type CreatorSource = 'export' | 'footer' | 'header' | 'filmstrip' | 'pro' | 'direct'
-export type CreatorPlan = 'monthly' | 'yearly'
+export type CreatorSource = 'export' | 'footer' | 'header' | 'filmstrip' | 'sidebar' | 'fab' | 'pro' | 'direct'
+/** `once` is the one-time price. `monthly` and `yearly` are from the old subscription page. */
+export type CreatorPlan = 'once' | 'monthly' | 'yearly'
+
+export function isCreatorPlan(value: unknown): value is CreatorPlan {
+  return value === 'once' || value === 'monthly' || value === 'yearly'
+}
 
 /** Unknown values become `direct`, so a query string cannot add a new property. */
 export function creatorSource(value: string | null | undefined): CreatorSource {
@@ -563,6 +558,8 @@ export function creatorSource(value: string | null | undefined): CreatorSource {
     value === 'footer' ||
     value === 'header' ||
     value === 'filmstrip' ||
+    value === 'sidebar' ||
+    value === 'fab' ||
     value === 'pro' ||
     value === 'direct'
     ? value
@@ -573,14 +570,14 @@ export function trackCreatorView(source: string): void {
   emit('creator_view', { source: creatorSource(source) })
 }
 
-/** Where someone asked for Pro: a limit they hit, or the denoise panel. */
-export type ProUnlockSource = 'size' | 'batch' | 'strength' | 'panel'
+/** Where someone asked for Creator (named Pro in code): a limit they hit, or the denoise panel. */
+export type ProUnlockSource = 'size' | 'batch' | 'strength' | 'panel' | 'upscale4' | 'upscaleBatch' | 'collageLayout'
 
 export function trackProUnlockClicked(source: ProUnlockSource): void {
   emit('pro_unlock_clicked', { source, ...visitProp() })
 }
 
-/** A Pro key was pasted and verified on the device. The key itself is never sent. */
+/** A Creator key was pasted and verified on the device. The key itself is never sent. */
 export function trackProActivated(): void {
   emitOnce('pro_activated')
 }
@@ -590,7 +587,7 @@ export function trackCreatorCtaClick(source: string): void {
 }
 
 export function trackCreatorReserveSubmit(plan: string): void {
-  if (plan !== 'monthly' && plan !== 'yearly') return
+  if (!isCreatorPlan(plan)) return
   emit('creator_reserve_submit', { plan })
 }
 

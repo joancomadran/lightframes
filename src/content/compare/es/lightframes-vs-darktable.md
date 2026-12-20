@@ -6,7 +6,7 @@ description: "Lightframes o darktable como alternativa gratis a Lightroom: prese
 h1: "Lightframes o darktable"
 lead: "Lightframes encaja si quieres un editor gratis en el navegador que importa presets .xmp de Lightroom y LUTs .cube, y deja las fotos en tu equipo. darktable encaja si quieres un revelador RAW de escritorio, también gratis, con biblioteca, OpenCL y un flujo por módulos que se instala. No se sustituyen: la FAQ de darktable dice que los presets de otros programas, Lightroom incluido, no son compatibles."
 order: 1
-updated: 2026-11-24
+updated: 2026-12-20
 faq:
   - q: "¿darktable es una alternativa gratis a Lightroom?"
     a: "Su FAQ dice que sí y que no. Revela RAW y gestiona una biblioteca, pero no es un recambio directo, y la curva de aprendizaje es pronunciada porque casi nada de un flujo de Lightroom se traslada."
@@ -24,7 +24,7 @@ Lightroom y Camera Raw son marcas de Adobe. Lightframes es independiente y no es
 
 | | **Lightframes** | **darktable** |
 | --- | --- | --- |
-| **Precio** | Gratis. Sin cuenta y sin plan de pago. | Gratis. |
+| **Precio** | Gratis. Sin cuenta. Creator, una clave opcional de pago único en desarrollo, añade ampliar con IA a 4× e IA en lotes. | Gratis. |
 | **Licencia** | [MIT](https://github.com/joancomadran/lightframes) | GNU GPL, versión 3 o posterior, en las [cabeceras del código](https://github.com/darktable-org/darktable/blob/master/src/is_supported_platform.h) |
 | **Dónde funciona** | Chrome, Edge, Brave, Firefox y Safari actuales, Chromebook incluido. Se puede instalar como PWA. La interfaz del editor está en inglés. | Linux, macOS, Windows, BSD y Solaris, según la [página de funciones](https://www.darktable.org/about/features/). Las builds actuales de macOS piden 13.5 o posterior y son solo Apple silicon; no hay versión oficial para Mac Intel ([instalación](https://www.darktable.org/install/)). |
 | **RAW** | Sí. LibRaw en WebAssembly abre ARW, CR2, CR3, NEF, NRW, DNG, RAF, ORF, RW2, PEF y SRW. La vista previa es un revelado a mitad de tamaño y 16 bits; la exportación vuelve a revelar el sensor, hasta 8192 px en el lado largo, y si LibRaw no puede, usa el JPEG incrustado. | Sí. La [página de funciones](https://www.darktable.org/about/features/) cita formatos estándar, RAW y HDR como JPEG, CR2, NEF y RAF. El soporte por cámara está en la [página de cámaras](https://www.darktable.org/resources/camera-support/). |

@@ -28,7 +28,7 @@ function signupRequest(body, ip = '203.0.113.10') {
 
 const valid = {
   email: 'Ada@Example.com',
-  plan: 'yearly',
+  plan: 'once',
   consent: true,
   language: 'en',
   company_website: '',
@@ -91,7 +91,7 @@ test('a valid signup stores only email, plan and language on the segment', async
   assert.deepEqual(body, {
     email: 'ada@example.com',
     unsubscribed: false,
-    properties: { plan: 'yearly', language: 'en' },
+    properties: { plan: 'once', language: 'en' },
     segments: [{ id: 'seg_creator' }],
   })
   const forwarded = calls.some((call) => JSON.stringify(call.init.headers).includes('203.0.113'))

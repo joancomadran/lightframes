@@ -6,7 +6,7 @@ description: "Lightframes or MES Darkroom as a free Lightroom alternative online
 h1: "Lightframes vs MES Darkroom"
 lead: "Pick MES Darkroom if you want a free browser photo library: open a folder, rate and keyword, read develop settings from Lightroom .xmp sidecars, and batch-export JPEG, PNG or WebP. Pick Lightframes if the job is a preset .xmp or a .cube you already have, object removal, or a collage and carousel, without a catalogue. Darkroom says photos are not uploaded, and its page does not state .cube import, a preset-file importer, object removal, or a collage."
 order: 11
-updated: 2026-12-06
+updated: 2026-12-20
 faq:
   - q: "Does MES Darkroom upload photos?"
     a: "No. Its page says everything happens in the browser tab: photos are read from the folder you open, processed with WebGL, and exported back to the computer. Lightframes also keeps photos in the browser: no uploads."
@@ -31,7 +31,7 @@ Lightroom and Camera Raw are trademarks of Adobe. Lightframes is independent and
 | **Collage / carousel** | Yes. A collage of up to 9 photos, and a seamless Instagram carousel of 2 to 10 slides cut from one strip. | Not stated inside Darkroom. The FAQ says you can send the developed photo to MES Photo Editor to combine pictures. A carousel is not stated. |
 | **Uploads** | No uploads. Photos stay in the browser. Edits and presets are stored in IndexedDB on that device. Page visits use cookieless Vercel Web Analytics. The first object-removal download shows your IP to Hugging Face, like any download. | No uploads. The page says photos never leave the computer. Edits stay in browser storage, or in a `.mesdr` file next to the photo if you turn that on. |
 | **Open source / licence** | [MIT](https://github.com/joancomadran/lightframes). Source on GitHub. | Not stated on the Darkroom page. The [mes.fm repository](https://github.com/matheasy/mes.fm) says the code is public, not open source, and that no licence is granted. All rights reserved. |
-| **Price** | Free. No account and no paid tier. | Free, as the page states. A paid tier is not stated. |
+| **Price** | Free. No account. Creator, an optional one-time key in development, adds 4× AI upscale and AI on batches. | Free, as the page states. A paid tier is not stated. |
 | **Offline / PWA** | Installable PWA. Editing works offline after the app has loaded. | Not stated. The page does not mention offline use or a PWA. |
 | **Platforms** | Current Chrome, Edge, Brave, Firefox and Safari, including Chromebooks. The editor interface is English. The site is English and Spanish. | In the browser. Chrome, Edge, Brave or Opera on a computer can open a folder and save next to the photos. Safari and Firefox can open a folder and edit, and save exports as downloads. |
 

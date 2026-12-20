@@ -16,6 +16,8 @@ export type SheetTab = {
   label: string
   /** Marks a tab whose section has edits. */
   dot?: boolean
+  /** A Creator feature: the label gets the Creator gradient. */
+  creator?: boolean
 }
 
 type SheetTabsProps = {
@@ -59,13 +61,13 @@ export function SheetTabs({ label, tabs, value, onChange, idBase, disabled }: Sh
             aria-controls={`${idBase}-panel`}
             tabIndex={selected ? 0 : -1}
             disabled={disabled}
-            className={selected ? 'sheet-tabs__tab sheet-tabs__tab--active' : 'sheet-tabs__tab'}
+            className={['sheet-tabs__tab', selected && 'sheet-tabs__tab--active'].filter(Boolean).join(' ')}
             onClick={(e) => {
               onChange(tab.id)
               e.currentTarget.scrollIntoView({ block: 'nearest', inline: 'nearest' })
             }}
           >
-            {tab.label}
+            {tab.creator ? <span className="creator-text">{tab.label}</span> : tab.label}
             {tab.dot && <span className="sheet-tabs__dot" aria-hidden="true" />}
           </button>
         )
@@ -80,6 +82,8 @@ type SectionProps = {
   /** Tab label on phones. */
   label: string
   dot?: boolean
+  /** A Creator feature: its tab label gets the Creator gradient. */
+  creator?: boolean
   children: ReactNode
 }
 
@@ -130,7 +134,7 @@ export function Sections({ name, label, order, children }: SectionsProps) {
         label={label}
         idBase={idBase}
         value={active.props.id}
-        tabs={sections.map(({ props }) => ({ id: props.id, label: props.label, dot: props.dot }))}
+        tabs={sections.map(({ props }) => ({ id: props.id, label: props.label, dot: props.dot, creator: props.creator }))}
         onChange={(id) => {
           lastSection.set(name, id)
           setPicked(id)

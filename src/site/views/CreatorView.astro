@@ -47,22 +47,8 @@ const looks = LOOK_IDS.flatMap((id) => {
 })
 const cycling = looks.slice(0, CYCLING)
 
-/** What stays on the device and what would sync. File names are the samples and looks in this repo. */
-const photoFiles = [
-  { name: 'twelve-apostles.jpg', thumb: '/samples/thumbs/twelve-apostles.webp' },
-  { name: 'pagoda.jpg', thumb: '/samples/thumbs/pagoda.webp' },
-  { name: 'opera-night.jpg', thumb: '/samples/thumbs/opera-night.webp' },
-]
-const styleFiles = [
-  { name: 'golden-hour-glow.xmp', kind: 'XMP' },
-  { name: 'midnight-city.cube', kind: 'LUT' },
-  { name: c.flow.carouselTemplate, kind: '4:5' },
-]
-
-const plans = [
-  { value: 'monthly', label: c.monthly, ...c.plans.monthly, badge: undefined },
-  { value: 'yearly', label: c.yearly, ...c.plans.yearly },
-] as const
+/** One price, paid once. The waitlist still records it as `plan: 'once'`. */
+const offer = c.offer
 ---
 
 <Base
@@ -100,7 +86,7 @@ const plans = [
             <div class="cr-desk__bar">
               <Logo />
               <span class="cr-desk__name">Lightframes</span>
-              <span class="cr-sync"><i></i>{c.visual.synced}</span>
+              <span class="cr-key"><i></i>{c.visual.key}</span>
             </div>
             <div class="cr-desk__body">
               <div class="cr-photo">
@@ -143,7 +129,7 @@ const plans = [
             <div class="cr-phone__screen">
               <div class="cr-phone__bar">
                 <Logo />
-                <span class="cr-sync cr-sync--late"><i></i>{c.visual.synced}</span>
+                <span class="cr-key"><i></i>{c.visual.key}</span>
               </div>
               <div class="cr-photo">
                 {
@@ -182,23 +168,28 @@ const plans = [
       <ul class="cr-features">
         {
           c.included.map((item) => (
-            <li>
+            <li class:list={['now' in item && item.now && 'cr-features__now']}>
               <span class="cr-features__icon" aria-hidden="true">
                 <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
-                  {item.icon === 'sync' && (
+                  {item.icon === 'upscale' && (
                     <Fragment>
-                      <path d="M4 12a8 8 0 0 1 13.7-5.6L20 8.5" />
-                      <path d="M20 4v4.5h-4.5" />
-                      <path d="M20 12a8 8 0 0 1-13.7 5.6L4 15.5" />
-                      <path d="M4 20v-4.5h4.5" />
+                      <rect x="3.5" y="11.5" width="9" height="9" rx="1.5" />
+                      <path d="M10 3.5h10.5V14" />
+                      <path d="m20.5 3.5-7 7" />
                     </Fragment>
                   )}
-                  {item.icon === 'library' && (
+                  {item.icon === 'batch' && (
                     <Fragment>
-                      <rect x="3.5" y="3.5" width="7" height="7" rx="1.5" />
-                      <rect x="13.5" y="3.5" width="7" height="7" rx="1.5" />
-                      <rect x="3.5" y="13.5" width="7" height="7" rx="1.5" />
-                      <rect x="13.5" y="13.5" width="7" height="7" rx="1.5" />
+                      <rect x="7.5" y="7.5" width="13" height="13" rx="2" />
+                      <path d="M4.5 16.5v-10a2 2 0 0 1 2-2h10" />
+                      <path d="m14 11 .9 2.1 2.1.9-2.1.9L14 17l-.9-2.1L11 14l2.1-.9Z" />
+                    </Fragment>
+                  )}
+                  {item.icon === 'denoise' && (
+                    <Fragment>
+                      <rect x="3.5" y="4.5" width="17" height="15" rx="2" />
+                      <path d="M12 4.5v15" />
+                      <path d="M6.5 8.5h.01M9 10.5h.01M6.5 13h.01M9 15.5h.01" stroke-width="2.2" />
                     </Fragment>
                   )}
                   {item.icon === 'export' && (
@@ -228,15 +219,12 @@ const plans = [
                       <path d="M17 18.5h4" />
                     </Fragment>
                   )}
-                  {item.icon === 'noads' && (
-                    <Fragment>
-                      <rect x="3.5" y="5.5" width="17" height="13" rx="2" />
-                      <path d="m4 20 16-16" />
-                    </Fragment>
-                  )}
                 </svg>
               </span>
-              <h3>{item.text}</h3>
+              <div>
+                <h3>{item.text}</h3>
+                <p class="cr-features__status">{'now' in item && item.now ? c.statusNow : c.statusPlanned}</p>
+              </div>
             </li>
           ))
         }
@@ -246,85 +234,6 @@ const plans = [
     <section class="cr-band" aria-labelledby="creator-promises">
       <div class="wrap">
         <h2 id="creator-promises">{c.promisesTitle}</h2>
-
-        <div class="cr-flow" aria-hidden="true">
-          <div class="cr-zone">
-            <p class="cr-zone__title">
-              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
-                <rect x="3" y="4.5" width="18" height="12" rx="2"></rect>
-                <path d="M8.5 20h7"></path>
-                <path d="M12 16.5V20"></path>
-              </svg>
-              {c.flow.device}
-            </p>
-            <p class="cr-zone__group">
-              <span>{c.flow.photos}</span>
-              <span class="cr-tag cr-tag--stay">
-                <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                  <rect x="5" y="11" width="14" height="9" rx="2"></rect>
-                  <path d="M8 11V8a4 4 0 0 1 8 0v3"></path>
-                </svg>
-                {c.flow.stay}
-              </span>
-            </p>
-            <ul class="cr-rows">
-              {
-                photoFiles.map((file) => (
-                  <li class="cr-row">
-                    <img src={file.thumb} alt="" width="36" height="36" loading="lazy" decoding="async" />
-                    <span>{file.name}</span>
-                  </li>
-                ))
-              }
-            </ul>
-            <p class="cr-zone__group">
-              <span>{c.flow.styles}</span>
-              <span class="cr-tag">{c.flow.sync}</span>
-            </p>
-            <ul class="cr-rows">
-              {
-                styleFiles.map((file) => (
-                  <li class="cr-row">
-                    <i class="cr-kind">{file.kind}</i>
-                    <span>{file.name}</span>
-                  </li>
-                ))
-              }
-            </ul>
-          </div>
-
-          <div class="cr-gate">
-            <span class="cr-gate__stop"></span>
-            <span class="cr-gate__stop"></span>
-            <span class="cr-gate__stop"></span>
-            <span class="cr-gate__label">{c.flow.only}</span>
-            <span class="cr-gate__lane" style="--i:0"></span>
-            <span class="cr-gate__lane" style="--i:1"></span>
-            <span class="cr-gate__lane" style="--i:2"></span>
-          </div>
-
-          <div class="cr-zone cr-zone--cloud">
-            <p class="cr-zone__title">
-              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
-                <path d="M7 18.5a4.5 4.5 0 0 1-.6-8.96 6 6 0 0 1 11.5 1.5A3.75 3.75 0 0 1 17.5 18.5Z"></path>
-              </svg>
-              {c.flow.cloud}
-            </p>
-            <p class="cr-zone__group"><span>{c.flow.photos}</span></p>
-            <p class="cr-empty">{c.flow.none}</p>
-            <p class="cr-zone__group"><span>{c.flow.styles}</span></p>
-            <ul class="cr-rows">
-              {
-                styleFiles.map((file) => (
-                  <li class="cr-row">
-                    <i class="cr-kind">{file.kind}</i>
-                    <span>{file.name}</span>
-                  </li>
-                ))
-              }
-            </ul>
-          </div>
-        </div>
 
         <ul class="cr-promises">
           {
@@ -354,7 +263,6 @@ const plans = [
           data-creator-form
           data-lang={lang}
           data-msg-invalid={messages.invalid}
-          data-msg-plan={messages.plan}
           data-msg-consent={messages.consent}
           data-msg-unavailable={messages.unavailable}
           data-msg-failed={messages.failed}
@@ -371,35 +279,17 @@ const plans = [
               </label>
             </div>
 
-            <fieldset class="cr-plans">
-              <legend>{c.planLegend}</legend>
-              <div class="cr-plans__grid">
-                {
-                  plans.map((plan) => (
-                    <label class="cr-plan">
-                      <input
-                        type="radio"
-                        name="plan"
-                        value={plan.value}
-                        aria-label={plan.label}
-                        aria-describedby={`creator-plan-${plan.value}`}
-                        required={plan.value === 'monthly'}
-                      />
-                      <span class="cr-plan__name">
-                        {plan.name}
-                        {plan.badge && <em>{plan.badge}</em>}
-                      </span>
-                      <span class="cr-plan__price">
-                        <b>{plan.amount}</b> {plan.unit}
-                      </span>
-                      <span class="cr-plan__note" id={`creator-plan-${plan.value}`}>
-                        {plan.note}
-                      </span>
-                    </label>
-                  ))
-                }
-              </div>
-            </fieldset>
+            <input type="hidden" name="plan" value="once" />
+            <div class="cr-plan cr-plan--single">
+              <span class="cr-plan__name">
+                {offer.name}
+                <em>{offer.badge}</em>
+              </span>
+              <span class="cr-plan__price">
+                <b>{offer.amount}</b> {offer.unit}
+              </span>
+              <span class="cr-plan__note">{offer.note}</span>
+            </div>
 
             <label class="cr-field">
               <span>{c.emailLabel}</span>

@@ -41,23 +41,22 @@ test('the English waitlist shows validation, success and a friendly error', asyn
     'href',
     'https://www.lightframes.si/creator',
   )
-  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Your creative workflow, everywhere')
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('One payment, one key, every device')
   const article = await page.locator('article').innerText()
   expect(article).not.toContain('—')
   expect(article).toContain('No uploads')
   expect(article).not.toContain('100% private')
+  expect(article).toContain('29 EUR, one payment. No subscription, no account: just a key.')
+  expect(article).not.toContain('4.99')
+  expect(article).not.toMatch(/sync/i)
+  await expect(page.getByRole('heading', { name: /AI noise reduction at full size/ })).toBeVisible()
 
   await page.getByRole('link', { name: 'Reserve my spot' }).click()
   await expect(page).toHaveURL(/\/creator#reserve$/)
 
-  // Messages follow the order of the form: plan, email, consent. Focus lands on the field to fix.
+  // Messages follow the order of the form: email, then consent. Focus lands on the field to fix.
   const submit = page.getByRole('button', { name: 'Reserve my spot' })
-  await submit.click()
-  await expect(page.getByRole('alert')).toHaveText('Choose monthly or yearly.')
-  await expect(page.getByLabel('Monthly, 4.99 EUR')).toBeFocused()
-
-  await page.getByLabel('Yearly, 39 EUR').check()
-  await expect(page.getByRole('alert')).toBeHidden()
+  await expect(page.getByRole('radio')).toHaveCount(0)
   await submit.click()
   await expect(page.getByRole('alert')).toHaveText('Enter a valid email address.')
   const email = page.getByRole('textbox', { name: 'Email', exact: true })
@@ -75,7 +74,7 @@ test('the English waitlist shows validation, success and a friendly error', asyn
   const request = await posted
   expect(request.postDataJSON()).toEqual({
     email: 'ada@example.com',
-    plan: 'yearly',
+    plan: 'once',
     consent: true,
     language: 'en',
     company_website: '',
@@ -85,7 +84,6 @@ test('the English waitlist shows validation, success and a friendly error', asyn
 
   await page.goto('/creator')
   await page.getByRole('textbox', { name: 'Email', exact: true }).fill('fail@example.com')
-  await page.getByLabel('Monthly, 4.99 EUR').check()
   await page.getByRole('checkbox', { name: /Privacy policy/ }).check()
   await page.getByRole('button', { name: 'Reserve my spot' }).click()
   await expect(page.getByRole('alert')).toHaveText("The waitlist isn't available right now. Please try again later.")
@@ -104,17 +102,17 @@ test('the Spanish page mirrors the form and the hreflang', async ({ page }) => {
     'href',
     'https://www.lightframes.si/creator',
   )
-  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Tu flujo creativo, en todos tus dispositivos')
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Un pago, una clave, todos tus dispositivos')
   const article = await page.locator('article').innerText()
   expect(article).not.toContain('—')
   expect(article).toContain('Sin subir nada')
+  expect(article).toContain('29 EUR, un solo pago. Sin suscripción ni cuenta: solo una clave.')
 
   await page.getByRole('textbox', { name: 'Correo', exact: true }).fill('ada@example.com')
-  await page.getByLabel('Mensual, 4,99 EUR').check()
   await page.getByRole('checkbox', { name: /Política de privacidad/ }).check()
   const posted = page.waitForRequest('**/api/waitlist')
   await page.getByRole('button', { name: 'Reservar mi plaza' }).click()
-  expect((await posted).postDataJSON()).toMatchObject({ plan: 'monthly', language: 'es', email: 'ada@example.com' })
+  expect((await posted).postDataJSON()).toMatchObject({ plan: 'once', language: 'es', email: 'ada@example.com' })
   await expect(page.getByRole('status')).toHaveText(/Estás en la lista/)
 })
 
@@ -155,27 +153,42 @@ test('a successful export offers a dismissible creator link', async ({ page }) =
   await expect(page.locator('.creator-hint')).toHaveCount(0)
 })
 
-test('the filmstrip shows Creator above the ad, and its × hides it for good', async ({ page }) => {
+test('Creator takes the place of the ads in the filmstrip and the sidebar', async ({ page }) => {
   test.skip(test.info().project.name === 'mobile-chromium', 'phones have no filmstrip column')
   await page.goto('/es/editor')
-  const card = page.getByRole('complementary', { name: 'Lightframes Creator' })
-  await expect(card).toBeVisible()
-  await expect(card.getByRole('link')).toHaveAttribute('href', '/es/creator?source=filmstrip')
-  await expect(card).toContainText('Próximamente: tus presets y plantillas en todos tus dispositivos.')
+  const cards = page.getByRole('complementary', { name: 'Lightframes Creator' })
+  const filmstrip = page.locator('.filmstrip').getByRole('complementary', { name: 'Lightframes Creator' })
+  await expect(filmstrip).toBeVisible()
+  await expect(filmstrip.getByRole('link')).toHaveAttribute('href', '/es/creator?source=filmstrip')
+  await expect(filmstrip).toContainText('Desbloquea Creator de por vida')
+  const sidebar = page.locator('.sidebar').getByRole('complementary', { name: 'Lightframes Creator' })
+  await expect(sidebar.getByRole('link')).toHaveAttribute('href', '/es/creator?source=sidebar')
+  await expect(sidebar).toContainText('29 EUR')
+  await expect(page.getByText('Patrocinado')).toHaveCount(0)
+  await expect(page.locator('a[href*="amazon."]')).toHaveCount(0)
+  expect(await cards.count()).toBe(2)
+  await page.screenshot({ path: test.info().outputPath('editor-creator.png') })
+})
 
-  // Right above the filmstrip ad.
-  const ad = page.locator('.filmstrip > .pick-slot')
-  const cardBox = (await card.boundingBox())!
-  const adBox = (await ad.boundingBox())!
-  expect(cardBox.y + cardBox.height).toBeLessThanOrEqual(adBox.y)
-  expect(adBox.y - (cardBox.y + cardBox.height)).toBeLessThan(12)
-  await page.screenshot({ path: test.info().outputPath('filmstrip-creator.png') })
-
-  await card.getByRole('button', { name: 'Ocultar Creator' }).click()
-  await expect(card).toHaveCount(0)
-  await page.reload()
-  await expect(page.getByRole('button', { name: 'Abrir fotos', exact: true })).toBeVisible()
-  await expect(page.getByRole('complementary', { name: 'Lightframes Creator' })).toHaveCount(0)
+test('phones: a floating Creator button on the photo instead of the promo card', async ({ page }) => {
+  test.skip(test.info().project.name !== 'mobile-chromium', 'the floating button is for phones')
+  await page.addInitScript(() => localStorage.setItem('lightframes:survey', '{"status":"never"}'))
+  await page.goto('/es/editor')
+  await page.getByRole('button', { name: /Pagoda/ }).click()
+  const fab = page.locator('a.creator-fab')
+  await expect(fab).toBeVisible()
+  await expect(fab).toHaveAttribute('href', '/es/creator?source=fab')
+  await expect(fab).toHaveText(/Creator de por vida/)
+  const box = await fab.boundingBox()
+  const stage = await page.locator('.phone-dock').boundingBox()
+  expect(box && stage && box.x - stage.x < 40 && box.y - stage.y < 40).toBeTruthy()
+  // Opening a tool shows no promo card under its sections, and Retouch & AI carries the Creator gradient.
+  await page.getByRole('button', { name: 'Herramientas de edición' }).click()
+  const tools = page.getByRole('list', { name: 'Herramientas de edición' })
+  await expect(tools.locator('.creator-text')).toHaveText('Retoque e IA')
+  await tools.getByRole('button', { name: 'Retoque e IA', exact: true }).click()
+  await expect(page.locator('.sheet-extras .pick-slot--creator')).toHaveCount(0)
+  await expect(fab).toBeVisible()
 })
 
 test('on larger screens the start page leaves GitHub, coffee and feedback to the right column', async ({ page }) => {
@@ -191,7 +204,7 @@ test('on larger screens the start page leaves GitHub, coffee and feedback to the
   await expect(footer.getByRole('button', { name: 'Feedback' })).toBeVisible()
 })
 
-test('the site header links to Creator, and the page lists an ad-free editor', async ({ page }) => {
+test('the site header links to Creator, and the page lists 4× upscale', async ({ page }) => {
   await page.goto('/es/blog')
   const nav = page.getByRole('navigation', { name: 'Principal' })
   const link = nav.getByRole('link', { name: 'Creator' })
@@ -202,7 +215,7 @@ test('the site header links to Creator, and the page lists an ad-free editor', a
     'aria-current',
     'page',
   )
-  await expect(page.getByRole('heading', { name: 'Editor sin anuncios, en todos tus dispositivos' })).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'Ampliar con IA a 4× (gratis llega a 2×)' })).toBeVisible()
   await page.screenshot({ path: test.info().outputPath('creator-page.png'), fullPage: true })
 
   await page.goto('/blog')

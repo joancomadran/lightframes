@@ -35,6 +35,8 @@
       "source": "/sitemap.xml",
       "destination": "/sitemap-index.xml",
       "permanent": true
-    }
+    },
+    { "source": "/gear", "destination": "/", "permanent": true },
+    { "source": "/es/equipo", "destination": "/es", "permanent": true }
   ]
 }

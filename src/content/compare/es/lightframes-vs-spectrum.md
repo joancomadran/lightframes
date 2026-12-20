@@ -6,7 +6,7 @@ description: "Lightframes o Spectrum para RAW en el navegador: presets .xmp y .l
 h1: "Lightframes o Spectrum"
 lead: "Spectrum encaja si quieres un editor RAW gratis en el navegador que importa presets .xmp y .lrtemplate y LUTs .cube, exporta la foto completa por teselas y además tiene una app gratis para iPhone y iPad. Lightframes encaja si quieres el código MIT, borrar objetos y un collage con un carrusel continuo, con un tope de 8192 px y sin importar .lrtemplate. Spectrum dice que las fotos no se suben, y no consta el borrado de objetos, un collage ni una licencia open source del editor."
 order: 9
-updated: 2026-12-06
+updated: 2026-12-20
 faq:
   - q: "¿Spectrum sube los RAW?"
     a: "No, según su [página del editor RAW](https://spectrum-editor.app/raw-editor). Los revela el navegador, y Spectrum dice que no tiene un servidor que reciba fotos. Lightframes va por la misma regla: sin subir nada."
@@ -31,7 +31,7 @@ Lightroom y Camera Raw son marcas de Adobe. Lightframes es independiente y no es
 | **Collage / carrusel** | Sí. Un collage de hasta 9 fotos y un carrusel continuo de Instagram de 2 a 10 diapositivas cortadas de una sola tira. | No consta. |
 | **Subidas** | Sin subir nada. Las fotos se quedan en el navegador. Los ajustes y los presets se guardan en IndexedDB en ese equipo. Las visitas usan Vercel Web Analytics sin cookies. La primera descarga de borrar objetos muestra tu IP a Hugging Face, como cualquier descarga. | Sin subidas. La [portada](https://spectrum-editor.app/) dice que el navegador abre, edita y exporta las fotos y que no se suben. La página About dice que un recuento de visitas solo se envía si aceptas, y que un informe de error anónimo se puede desactivar. |
 | **Código abierto / licencia** | [MIT](https://github.com/joancomadran/lightframes). Código en GitHub. | No consta para el editor. La [página About](https://spectrum-editor.app/about) dice que se apoya en bibliotecas open source, entre ellas LibRaw y Skia, y las lista en Ajustes. Una licencia de Spectrum no consta. |
-| **Precio** | Gratis. Sin cuenta y sin plan de pago. | Gratis. La página del editor RAW dice que no hay versión de pago, ni cuenta, ni publicidad, y que la app de iPhone y iPad es gratis. |
+| **Precio** | Gratis. Sin cuenta. Creator, una clave opcional de pago único en desarrollo, añade ampliar con IA a 4× e IA en lotes. | Gratis. La página del editor RAW dice que no hay versión de pago, ni cuenta, ni publicidad, y que la app de iPhone y iPad es gratis. |
 | **Sin conexión / PWA** | PWA instalable. La edición sigue sin conexión cuando la app ya se ha cargado. | Sí, después de la primera visita. Chrome, Edge y Android pueden instalarlo como una app. iPhone y iPad usan la app de la App Store. No usa la palabra PWA. |
 | **Plataformas** | Chrome, Edge, Brave, Firefox y Safari actuales, Chromebook incluido. La interfaz del editor está en inglés. El sitio está en inglés y en español. | Chrome, Edge, Firefox o Safari, en un ordenador o un teléfono Android. Una app aparte y gratis para iPhone y iPad. También abre HEIC, TIFF y JPEG. |
 

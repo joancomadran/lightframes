@@ -3,7 +3,6 @@ import { expect, test } from '@playwright/test'
 test.beforeEach(async ({ page }) => {
   await page.addInitScript(() => {
     localStorage.setItem('lightframes:survey', '{"status":"never"}')
-    localStorage.setItem('lightframes:creator-card', '1')
   })
 })
 

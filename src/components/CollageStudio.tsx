@@ -28,7 +28,8 @@ import {
 } from '../lib/collage'
 import type { PhotoSession } from '../types/edits'
 import { stepRotate } from '../types/edits'
-import { AdSlot } from './AdSlot'
+import { CreatorPromo } from './CreatorPromo'
+import { openProDialog, usePro } from '../hooks/usePro'
 import { AspectPicker } from './AspectPicker'
 import { CollageExportControls } from './CollageExportControls'
 import {
@@ -213,6 +214,7 @@ export function CollageStudio({ photos, doc, onChange, onFormatChange, onOpen, o
   const [selectedCell, setSelectedCell] = useState<number | null>(null)
   const [dropTarget, setDropTarget] = useState<number | null>(null)
   const { strings: tx, t } = useEditorLang()
+  const creator = usePro()
   const exportMessages = useMemo(
     () => ({
       exportedOne: tx.exportedOne,
@@ -782,19 +784,35 @@ export function CollageStudio({ photos, doc, onChange, onFormatChange, onOpen, o
               </div>
               {COLLAGE_LAYOUTS[count]!.length > 1 && (
                 <div className="collage-layouts" role="group" aria-label={t('Layout')}>
-                  {COLLAGE_LAYOUTS[count]!.map((l) => (
-                    <button
-                      key={l.id}
-                      type="button"
-                      className={l.id === layout.id ? 'collage-layouts__btn collage-layouts__btn--active' : 'collage-layouts__btn'}
-                      aria-pressed={l.id === layout.id}
-                      title={t(l.label)}
-                      aria-label={t(l.label)}
-                      onClick={() => setLayout(l.id)}
-                    >
-                      <LayoutIcon layout={l} ratio={ratio} />
-                    </button>
-                  ))}
+                  {COLLAGE_LAYOUTS[count]!.map((l) => {
+                    // Creator layouts without a key: marked in gold, and a click says what Creator is.
+                    const locked = Boolean(l.creator) && !creator
+                    const name = l.creator ? t('{layout} (Creator)').replace('{layout}', t(l.label)) : t(l.label)
+                    return (
+                      <button
+                        key={l.id}
+                        type="button"
+                        className={[
+                          'collage-layouts__btn',
+                          l.id === layout.id && 'collage-layouts__btn--active',
+                          locked && 'collage-layouts__btn--creator',
+                        ]
+                          .filter(Boolean)
+                          .join(' ')}
+                        aria-pressed={l.id === layout.id}
+                        title={name}
+                        aria-label={name}
+                        onClick={() => (locked ? openProDialog('collageLayout') : setLayout(l.id))}
+                      >
+                        <LayoutIcon layout={l} ratio={ratio} />
+                        {locked && (
+                          <span className="collage-layouts__mark" aria-hidden="true">
+                            ✦
+                          </span>
+                        )}
+                      </button>
+                    )
+                  })}
                 </div>
               )}
               <div className="crop-info">
@@ -1009,7 +1027,7 @@ export function CollageStudio({ photos, doc, onChange, onFormatChange, onOpen, o
           }
         />
 
-        <AdSlot id="sidebar" height={250} />
+        <CreatorPromo source="sidebar" height={250} />
       </aside>
       )}
     </div>

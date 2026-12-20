@@ -981,14 +981,15 @@ function applyLocalAdjustments(imageData: ImageData, items: LocalAdjustment[], c
         contrast += w * adj.contrast
         saturation += w * adj.saturation
         temperature += w * adj.temperature
-        whiten += w * (adj.whiten ?? 0)
+        // Whitening is not averaged with the other masks: a face or subject mask over the
+        // same teeth would otherwise water it down. The strongest whitening mask wins.
+        whiten = Math.max(whiten, Math.min(1, w) * (adj.whiten ?? 0))
       }
       if (weight <= 0) continue
       exposure /= weight
       contrast /= weight
       saturation /= weight
       temperature /= weight
-      whiten /= weight
       const mask = Math.min(1, weight)
 
       const i = (y * width + x) * 4
@@ -1011,7 +1012,7 @@ function applyLocalAdjustments(imageData: ImageData, items: LocalAdjustment[], c
       g = luma + (g - luma) * (1 + s)
       b = luma + (b - luma) * (1 + s)
 
-      if (whiten > 0) [r, g, b] = whitenPixel(r, g, b, (whiten / 100) * mask)
+      if (whiten > 0) [r, g, b] = whitenPixel(r, g, b, whiten / 100)
 
       data[i] = clamp01(r) * 255
       data[i + 1] = clamp01(g) * 255
@@ -1021,33 +1022,33 @@ function applyLocalAdjustments(imageData: ImageData, items: LocalAdjustment[], c
 }
 
 /**
- * Teeth whitening on one sRGB-encoded pixel (0–1). Only light, yellowish,
- * not-too-saturated pixels respond — teeth and eye whites — so a brush that
- * spills onto lips (red, saturated) or skin (darker, orange) barely changes
- * them. The yellow cast is neutralised, then the pixel is lifted a little
- * and slightly desaturated.
+ * Teeth whitening on one sRGB-encoded pixel (0–1). Hue does the sorting: teeth sit
+ * around yellow (≈45°), skin nearer 20° and lips and gums near red, so a brush that
+ * spills onto them barely changes them. Saturation only shuts out strong colours:
+ * the yellowest teeth are the ones that need it most. The yellow cast is neutralised,
+ * then the pixel is lifted and desaturated.
  */
-function whitenPixel(r: number, g: number, b: number, amount: number): [number, number, number] {
+export function whitenPixel(r: number, g: number, b: number, amount: number): [number, number, number] {
   const max = Math.max(r, g, b)
   const min = Math.min(r, g, b)
   const luma = LUMA_R * r + LUMA_G * g + LUMA_B * b
   const sat = max > 0 ? (max - min) / max : 0
-  // Hue close to yellow (≈45°, skin sits nearer 20°); greys count fully, they have no hue to judge.
+  // Greys count fully: they have no hue to judge.
   let hueWeight = 1
   if (sat > 0.08) {
     const { h } = rgbToHsl(r, g, b)
     hueWeight = 1 - smoothstep(12, 24, Math.abs(h - 45))
   }
   // Teeth in the shade of the lips are darker than they look: let them in from fairly low.
-  const teeth = smoothstep(0.2, 0.4, luma) * (1 - smoothstep(0.32, 0.58, sat)) * hueWeight
-  const k = amount * teeth
+  const teeth = smoothstep(0.15, 0.35, luma) * (1 - smoothstep(0.55, 0.8, sat)) * hueWeight
+  const k = Math.min(1, amount) * teeth
   if (k <= 0) return [r, g, b]
   // Pull blue up to the red/green average: that is what "yellow" is missing.
   const yellow = Math.max(0, (r + g) / 2 - b)
   b += yellow * k
-  const lift = 0.18 * k * (1 - luma)
+  const lift = 0.22 * k * (1 - luma)
   const l2 = LUMA_R * r + LUMA_G * g + LUMA_B * b
-  const desat = 0.45 * k
+  const desat = 0.6 * k
   return [
     r + (l2 - r) * desat + lift,
     g + (l2 - g) * desat + lift,

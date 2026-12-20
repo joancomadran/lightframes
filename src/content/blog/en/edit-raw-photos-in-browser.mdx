@@ -14,7 +14,7 @@ faq:
   - q: "My camera's RAW opens, but it looks just like the JPEG. Why?"
     a: "If LibRaw can't develop that file, Lightframes edits the embedded JPEG instead. Converting the file to DNG usually helps. If it doesn't, please open an issue with the camera model."
 published: 2026-10-20
-updated: 2026-11-10
+updated: 2026-12-20
 author: Lightframes
 tags: ["raw", "guides"]
 tools: ["raw-editor", "raw-to-jpg", "presets", "batch"]
@@ -66,7 +66,7 @@ These three run locally, on a decoded RAW as well as on JPEG and PNG:
 
 - **Object removal.** In the Retouch panel, Remove fills the area you paint with an on-device inpainting model. See [remove objects from photos](/tools/remove-objects-from-photos). The step-by-step is in [remove objects from photos online](/blog/remove-objects-from-photos-online).
 - **Background removal.** In Retouch, under Background, Remove finds the subject with an on-device model. You can export a transparent PNG, a solid colour or a blur. The same model drives subject masks in the Local panel. See the [background remover](/tools/background-remover).
-- **AI upscale.** At export, 2× or 4× super-resolution runs on your device, on the photo developed from the RAW. See the [AI image upscaler](/tools/ai-image-upscaler).
+- **AI upscale.** At export, 2× super-resolution (4× with Creator) runs on your device, on the photo developed from the RAW. See the [AI image upscaler](/tools/ai-image-upscaler).
 
 While you edit, the preview is a half-size RAW decode, and that is what object removal and background removal see. Export decodes the RAW again at full resolution and applies those edits. If you turn on AI upscale, that step runs on the full-resolution photo. If LibRaw cannot develop a particular file, the editor uses the camera's embedded JPEG instead, and the AI tools run on that JPEG.
 
@@ -132,7 +132,7 @@ Open the export dialog with **Ctrl/Cmd+E**. You can pick:
 - **A size preset:** Original (full resolution), Web (2048 px long edge), or Instagram sizes: 4:5 at 1080 × 1350, 1:1 at 1080 × 1080, and Story at 1080 × 1920. You can also set your own long edge. The Instagram sizes fit the whole photo inside the frame, with a border colour you choose, instead of cropping it.
 - **Format and quality:** JPEG, PNG or WebP, with a quality slider.
 - **A filename pattern,** such as {"{name}"}-edited, where {"{name}"} is the original file's name.
-- **Optional extras:** a text watermark, and AI upscaling at 2× or 4×, which also runs on your device (see the [AI image upscaler](/tools/ai-image-upscaler)). Putting that same text mark on every file in the export, including straight from RAW, is in [batch watermark photos](/blog/batch-watermark-photos).
+- **Optional extras:** a text watermark, and AI upscaling at 2× (4× with Creator), which also runs on your device (see the [AI image upscaler](/tools/ai-image-upscaler)). Putting that same text mark on every file in the export, including straight from RAW, is in [batch watermark photos](/blog/batch-watermark-photos).
 
 Select several photos in the filmstrip before exporting and each one is developed with its own edits; they download together as a single ZIP.
 

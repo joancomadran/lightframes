@@ -164,7 +164,6 @@ test('sending reports the outcome and analytics never see the text or email', as
 test('copy exists in English and Spanish', () => {
   assert.equal(editorCopy('en').feedback.link, "What's missing?")
   assert.equal(editorCopy('es').feedback.link, '¿Qué echas en falta?')
-  assert.equal(editorCopy('es').support.removeAds, 'Oculta los anuncios apoyando Lightframes')
 })
 
 test('how they heard about Lightframes rides along in the email, and only a known source', async () => {

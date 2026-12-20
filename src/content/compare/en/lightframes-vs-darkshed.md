@@ -6,7 +6,7 @@ description: "Lightframes or DarkShed for a free Lightroom alternative: a hosted
 h1: "Lightframes vs DarkShed"
 lead: "Pick DarkShed if you want a free MIT editor you run yourself, with .xmp, .lrtemplate and .cube import, masks, and a batch ZIP, on your computer or a phone on the same network. Pick Lightframes if you want to open a site with nothing to download, remove an object, and export a collage or a seamless carousel. DarkShed says photos are never uploaded, including to your own server, and it does not state object removal or a collage."
 order: 12
-updated: 2026-12-06
+updated: 2026-12-20
 faq:
   - q: "Does DarkShed upload photos?"
     a: "Its homepage says no. RAW decoding and rendering happen on the device, and photos are never uploaded, not even to your own server. Lightframes is a hosted site with the same rule for the photo: no uploads."
@@ -31,7 +31,7 @@ Lightroom and Camera Raw are trademarks of Adobe. Lightframes is independent and
 | **Collage / carousel** | Yes. A collage of up to 9 photos, and a seamless Instagram carousel of 2 to 10 slides cut from one strip. | Not stated. |
 | **Uploads** | No uploads. Photos stay in the browser. Edits and presets are stored in IndexedDB on that device. Page visits use cookieless Vercel Web Analytics. The first object-removal download shows your IP to Hugging Face, like any download. | No uploads. The homepage says photos are never uploaded, not even to your own server. |
 | **Open source / licence** | [MIT](https://github.com/joancomadran/lightframes). Source on GitHub. | MIT, stated on the homepage. The page marks the app as beta. |
-| **Price** | Free. No account and no paid tier. | Free. No account and no ads. A Ko-fi link is optional. A paid tier is not stated. |
+| **Price** | Free. No account. Creator, an optional one-time key in development, adds 4× AI upscale and AI on batches. | Free. No account and no ads. A Ko-fi link is optional. A paid tier is not stated. |
 | **Offline / PWA** | Installable PWA. Editing works offline after the app has loaded. | You start it on your own computer, or with Docker, so the editor is not a hosted site. The homepage does not use the words offline or PWA. On iPhone or iPad it says to add the local address to the home screen. |
 | **Platforms** | Current Chrome, Edge, Brave, Firefox and Safari, including Chromebooks. The editor interface is English. The site is English and Spanish. | Download for Mac (Apple silicon or Intel), Windows or Linux. Docker is documented. A touch layout for iPhone and iPad, reached from the address the desktop app shows. |
 

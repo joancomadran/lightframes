@@ -4,7 +4,7 @@ slug: cookies
 title: "Política de cookies"
 description: "Lightframes no usa cookies analíticas ni publicitarias. Qué guarda el editor en tu dispositivo para conservar tu trabajo y funcionar sin conexión."
 h1: "Política de cookies"
-updated: 2026-12-19
+updated: 2026-12-20
 schemaType: WebPage
 ---
 
@@ -30,7 +30,7 @@ Todos los elementos siguientes son **propios** (pertenecen a lightframes.si), lo
 | `lightframes:filmstrip-layout` | localStorage | Recuerda la disposición elegida para la tira de miniaturas. | Hasta que borres los datos del sitio | Propia |
 | `lightframes:preview-background` | localStorage | Recuerda el color de fondo elegido para la vista previa. | Hasta que borres los datos del sitio | Propia |
 | `lightframes:paste-groups` | localStorage | Recuerda qué grupos de ajustes se aplican al pegar ediciones. | Hasta que borres los datos del sitio | Propia |
-| `lightframes-pro-key` | localStorage | Tu clave Pro, si activas una. Se comprueba en tu dispositivo y nunca se envía a ningún sitio. | Hasta que la quites en el diálogo Pro o borres los datos del sitio | Propia |
+| `lightframes-pro-key` | localStorage | Tu clave de Creator, si activas una. Se comprueba en tu dispositivo y nunca se envía a ningún sitio. | Hasta que la quites en el diálogo de Creator o borres los datos del sitio | Propia |
 | `lightframes-models` | Cache Storage | Conserva los modelos de IA (eliminación de fondo, ampliación y borrado de objetos) tras su primera descarga, para no volver a descargarlos. | Hasta que borres los datos del sitio | Propia |
 | `lightframes-lab-models` | Cache Storage | Conserva el modelo de reducción de ruido con IA tras su primera descarga, para no volver a descargarlo. | Hasta que borres los datos del sitio | Propia |
 | `workbox-precache-…` | Cache Storage | Copia de los archivos de la aplicación para que el editor cargue rápido y funcione sin conexión. | Se renueva con cada actualización; hasta que borres los datos del sitio | Propia |
@@ -45,11 +45,11 @@ Todos los elementos siguientes son **propios** (pertenecen a lightframes.si), lo
 - **Analítica.** Utilizamos Vercel Web Analytics para obtener estadísticas agregadas de visitas. Según Vercel, no utiliza cookies. <!-- TODO legal review: confirmar que Vercel Web Analytics no almacena nada en el dispositivo. -->
 - **Fuentes tipográficas.** Las tipografías de la web se sirven desde el propio dominio lightframes.si; no se hace ninguna petición a Google Fonts ni a otro servicio de fuentes.
 - **Descarga del modelo de IA.** El modelo de borrado de objetos se descarga desde huggingface.co. La descarga se realiza sin enviar ni aceptar cookies.
-- **Enlaces a otros sitios.** Si haces clic en un enlace a Amazon.es (enlaces de afiliado), Buy Me a Coffee o GitHub, esos sitios pueden instalar sus propias cookies **en su propio dominio**, conforme a sus respectivas políticas de cookies. Lightframes no instala ni lee esas cookies. Ver una página de Lightframes no carga imágenes ni scripts de Amazon. Como Afiliado de Amazon, obtengo ingresos por las compras adscritas que cumplen los requisitos aplicables, y Amazon solo puede usar cookies para atribuir una compra después de que hagas clic en un enlace de afiliado.
+- **Enlaces a otros sitios.** Si haces clic en un enlace a Buy Me a Coffee o GitHub, esos sitios pueden instalar sus propias cookies **en su propio dominio**, conforme a sus respectivas políticas de cookies. Lightframes no instala ni lee esas cookies.
 
 ## Publicidad
 
-La web reserva espacios para anuncios, pero **actualmente no hay ninguna red publicitaria activa** ni se utilizan cookies publicitarias.
+La web **no muestra anuncios**: no hay ninguna red publicitaria activa ni se utilizan cookies publicitarias.
 
 <!-- TODO legal review: sustituir esta sección por el listado real de cookies y el mecanismo de consentimiento si se activa una red publicitaria. -->
 Si en el futuro activamos un servicio de publicidad (por ejemplo, Google AdSense), actualizaremos antes esta política y una plataforma de gestión del consentimiento te pedirá permiso **antes** de utilizar cualquier cookie o tecnología similar que no sea estrictamente necesaria. Podrás aceptarlas, rechazarlas o configurarlas, y cambiar tu decisión en cualquier momento con la misma facilidad con que la tomaste.

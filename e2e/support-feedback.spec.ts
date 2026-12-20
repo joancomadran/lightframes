@@ -1,40 +1,5 @@
 import { expect, test, type Page } from '@playwright/test'
 
-async function visibleAds(page: Page) {
-  if (test.info().project.name === 'mobile-chromium') {
-    // Phones show the ad at the end of each tool sheet.
-    await page.getByRole('button', { name: 'Open sample photo Pagoda' }).click()
-    await expect(page.locator('.toolbar__status')).toHaveText('Loaded 1 image')
-    await page.getByRole('button', { name: 'Editing tools' }).click()
-    await page.getByRole('list', { name: 'Editing tools' }).getByRole('button', { name: 'Adjust', exact: true }).click()
-  }
-  const slots = page.locator('.pick-slot--affiliate').filter({ visible: true })
-  await slots.first().scrollIntoViewIfNeeded()
-  await expect(slots.first()).toBeVisible()
-  return slots
-}
-
-test('the X on every ad offers a coffee, and "I have supported" hides the ads for good', async ({ page }) => {
-  await page.goto('/editor')
-  const slots = await visibleAds(page)
-  const count = await slots.count()
-  for (let i = 0; i < count; i += 1) {
-    await expect(slots.nth(i).getByRole('button', { name: 'Hide ads by supporting Lightframes' })).toBeVisible()
-  }
-
-  await slots.first().getByRole('button', { name: 'Hide ads by supporting Lightframes' }).click()
-  const dialog = page.getByRole('dialog', { name: 'Hide the ads' })
-  await expect(dialog.getByRole('link', { name: 'Buy me a coffee' })).toHaveAttribute('href', 'https://buymeacoffee.com/devcoma')
-  await dialog.getByRole('button', { name: "I've supported, hide ads" }).click()
-  await expect(dialog.getByRole('status')).toHaveText('Ads hidden. Thank you for supporting Lightframes!')
-  await dialog.getByRole('button', { name: 'Close' }).last().click()
-  await expect(page.locator('.pick-slot')).toHaveCount(0)
-
-  await page.reload()
-  await expect(page.getByRole('button', { name: /Open sample photo/ }).first()).toBeVisible()
-  await expect(page.locator('.pick-slot')).toHaveCount(0)
-})
-
 test('"What\'s missing?" sends the answer and an optional email, never more', async ({ page }) => {
   const posts: unknown[] = []
   await page.route('**/api/feedback', async (route) => {

@@ -10,7 +10,6 @@ const SECTIONS = {
   tools: { en: '/tools', es: '/es/herramientas' },
   blog: { en: '/blog', es: '/es/blog' },
   faq: { en: '/faq', es: '/es/preguntas-frecuentes' },
-  gear: { en: '/gear', es: '/es/equipo' },
   pages: { en: '', es: '/es' },
   compare: { en: '/compare', es: '/es/comparar' },
   platforms: { en: '/for', es: '/es/para' },
@@ -50,7 +49,7 @@ export const ui = {
     langName: 'English',
     ogImageAlt: 'Lightframes, the free photo editor that runs in your browser',
     skip: 'Skip to content',
-    nav: { tools: 'Tools', blog: 'Blog', faq: 'FAQ', gear: 'Gear', about: 'About', creator: 'Creator' },
+    nav: { tools: 'Tools', blog: 'Blog', faq: 'FAQ', about: 'About', creator: 'Creator' },
     openEditor: 'Open the editor',
     openEditorShort: 'Open editor',
     starGithub: 'Star on GitHub',
@@ -68,8 +67,6 @@ export const ui = {
       privacy: 'Privacy',
       cookies: 'Cookies',
       terms: 'Legal notice & terms',
-      affiliate:
-        'Some gear links are Amazon affiliate links: as an Amazon Associate, Lightframes earns from qualifying purchases.',
     },
     tool: {
       steps: 'How to do it',
@@ -126,14 +123,6 @@ export const ui = {
       description: 'Answers about Lightframes: price, privacy, RAW formats, exporting, offline use, presets and on-device AI.',
       h1: 'Frequently asked questions',
     },
-    gearPage: {
-      title: 'Photography gear for editing and backup',
-      description:
-        'Gear that makes editing and backing up photos easier: SD cards, portable SSDs, card readers, calibrators and lenses.',
-      h1: 'Gear',
-      lead: 'Things that make shooting, importing and backing up less painful. Links go to Amazon.es.',
-      cta: 'See on Amazon',
-    },
     notFound: {
       title: 'Page not found',
       h1: 'This page isn’t here',
@@ -183,7 +172,7 @@ export const ui = {
     langName: 'Español',
     ogImageAlt: 'Lightframes, el editor de fotos gratis que funciona en el navegador',
     skip: 'Saltar al contenido',
-    nav: { tools: 'Herramientas', blog: 'Blog', faq: 'Preguntas', gear: 'Equipo', about: 'Sobre', creator: 'Creator' },
+    nav: { tools: 'Herramientas', blog: 'Blog', faq: 'Preguntas', about: 'Sobre', creator: 'Creator' },
     openEditor: 'Abrir el editor',
     openEditorShort: 'Abrir editor',
     starGithub: 'Dale una estrella en GitHub',
@@ -201,8 +190,6 @@ export const ui = {
       privacy: 'Privacidad',
       cookies: 'Cookies',
       terms: 'Aviso legal',
-      affiliate:
-        'Como Afiliado de Amazon, obtengo ingresos por las compras adscritas que cumplen los requisitos aplicables.',
     },
     tool: {
       steps: 'Cómo hacerlo',
@@ -260,14 +247,6 @@ export const ui = {
       description:
         'Respuestas sobre Lightframes: precio, privacidad, formatos RAW, exportación, uso sin conexión, presets e IA en el dispositivo.',
       h1: 'Preguntas frecuentes',
-    },
-    gearPage: {
-      title: 'Equipo fotográfico para editar y hacer copias',
-      description:
-        'Equipo que facilita editar y guardar copias de tus fotos: tarjetas SD, SSD portátiles, lectores, calibradores y objetivos.',
-      h1: 'Equipo',
-      lead: 'Cosas que hacen más fácil disparar, importar y guardar copias. Los enlaces van a Amazon.es.',
-      cta: 'Ver en Amazon',
     },
     notFound: {
       title: 'Página no encontrada',

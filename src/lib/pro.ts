@@ -1,7 +1,8 @@
 /*
- * Lightframes Pro: a one-time unlock, checked on the device.
+ * Lightframes Creator: a one-time unlock, checked on the device. The code calls
+ * it "pro" (names, storage key, analytics events): that was its first name.
  *
- * A Pro key is a small payload signed with Ed25519. The browser checks the
+ * A Creator key is a small payload signed with Ed25519. The browser checks the
  * signature against PRO_PUBLIC_KEY with WebCrypto: no server, no account and
  * nothing sent anywhere. The key holds no name or email, only a random id and
  * the day it was issued. `scripts/pro-key.mjs` makes keys with the private key.
@@ -13,7 +14,9 @@
 /** Raw Ed25519 public key, base64url. Its private half signs keys and never ships. */
 export const PRO_PUBLIC_KEY = '9O6qDm3mDRRaXJWApP197nvQ4FNQlEEwgVeWqKQqiSc'
 
-export const PRO_KEY_PREFIX = 'LF-PRO-'
+/** New keys start with LF-CREATOR-. LF-PRO- is the first name and still works. */
+export const PRO_KEY_PREFIX = 'LF-CREATOR-'
+const PRO_KEY_PREFIXES = [PRO_KEY_PREFIX, 'LF-PRO-']
 
 /** Without Pro, an AI-denoised export is at most this long on its long edge. */
 export const FREE_DENOISE_EDGE = 2048
@@ -41,8 +44,9 @@ function fromBase64Url(text: string): Uint8Array<ArrayBuffer> | null {
 /** Split a pasted key into its signed bytes, signature and payload. Spaces and line breaks are ignored. */
 export function parseProKey(key: string): { signed: Uint8Array<ArrayBuffer>; signature: Uint8Array<ArrayBuffer>; payload: ProPayload } | null {
   const compact = key.replace(/\s+/g, '')
-  if (!compact.startsWith(PRO_KEY_PREFIX)) return null
-  const [body, sig, extra] = compact.slice(PRO_KEY_PREFIX.length).split('.')
+  const prefix = PRO_KEY_PREFIXES.find((candidate) => compact.startsWith(candidate))
+  if (!prefix) return null
+  const [body, sig, extra] = compact.slice(prefix.length).split('.')
   if (!body || !sig || extra !== undefined) return null
   const signed = fromBase64Url(body)
   const signature = fromBase64Url(sig)
@@ -147,7 +151,7 @@ export function resetProForTests(): void {
 
 /* ------------------------------------------------------------------ limits */
 
-/** What stops an AI denoise export from running as asked without Pro. */
+/** What stops an AI denoise export from running as asked without Creator. */
 export type DenoiseLimit = 'size' | 'batch' | 'strength'
 
 /**
@@ -168,4 +172,25 @@ export function denoiseForExport(
   if (edge > FREE_DENOISE_EDGE) limited.push('size')
   if (Math.abs(options.denoise - DEFAULT_DENOISE_STRENGTH) > 0.001) limited.push('strength')
   return { denoise: DEFAULT_DENOISE_STRENGTH, maxEdge: Math.min(options.maxEdge, FREE_DENOISE_EDGE), limited }
+}
+
+/** What stops an AI upscale from running as asked without Creator. */
+export type UpscaleLimit = 'upscale4' | 'upscaleBatch'
+
+/** Without Creator, AI upscale goes up to this factor. */
+export const FREE_UPSCALE = 2
+
+/**
+ * The AI upscale an export really uses. Without Creator: at most 2×, and one
+ * photo at a time (a batch exports without upscaling; the dialog says so first).
+ */
+export function upscaleForExport(
+  upscale: 1 | 2 | 4,
+  pro: boolean,
+  photos: number,
+): { upscale: 1 | 2 | 4; limited: UpscaleLimit[] } {
+  if (upscale === 1 || pro) return { upscale, limited: [] }
+  if (photos > 1) return { upscale: 1, limited: ['upscaleBatch'] }
+  if (upscale > FREE_UPSCALE) return { upscale: FREE_UPSCALE, limited: ['upscale4'] }
+  return { upscale, limited: [] }
 }

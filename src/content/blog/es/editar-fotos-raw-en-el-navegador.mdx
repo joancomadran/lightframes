@@ -14,7 +14,7 @@ faq:
   - q: "Mi RAW se abre, pero se ve igual que el JPEG. ¿Por qué?"
     a: "Si LibRaw no puede revelar ese archivo, Lightframes edita el JPEG incrustado. Convertirlo a DNG suele solucionarlo. Si no, abre una incidencia en GitHub (https://github.com/joancomadran/lightframes/issues) indicando el modelo de cámara."
 published: 2026-10-20
-updated: 2026-11-10
+updated: 2026-12-20
 author: Lightframes
 tags: ["raw", "guias"]
 tools: ["raw-editor", "raw-to-jpg", "presets", "batch"]
@@ -66,7 +66,7 @@ Estas tres funcionan en local, tanto sobre un RAW revelado como sobre JPEG y PNG
 
 - **Eliminar objetos.** En el panel Retouch, Remove rellena la zona que pintas con un modelo de retoque que corre en tu equipo. Guía: [borrar objetos de una foto](/es/herramientas/borrar-objetos-foto).
 - **Quitar el fondo.** En Retouch, dentro de Background, Remove detecta el sujeto con un modelo en tu equipo. Puedes exportar un PNG transparente, un color sólido o un desenfoque. El mismo modelo alimenta las máscaras de sujeto del panel Local. Guía: [quitar el fondo](/es/herramientas/quitar-fondo-foto).
-- **Ampliar con IA.** Al exportar, la superresolución a 2× o 4× se hace en tu equipo, sobre la foto revelada a partir del RAW. Guía: [ampliar foto con IA](/es/herramientas/ampliar-foto-ia).
+- **Ampliar con IA.** Al exportar, la superresolución a 2× (4× con Creator) se hace en tu equipo, sobre la foto revelada a partir del RAW. Guía: [ampliar foto con IA](/es/herramientas/ampliar-foto-ia).
 
 Mientras editas, la vista previa es un revelado RAW a la mitad de tamaño, y eso es lo que ven la eliminación de objetos y la del fondo. La exportación vuelve a revelar el RAW a resolución completa y aplica esos ajustes. Si activas la ampliación con IA, ese paso se hace sobre la foto a tamaño completo. Si LibRaw no consigue revelar un archivo, el editor usa el JPEG incrustado de la cámara y las herramientas de IA trabajan sobre ese JPEG.
 
@@ -132,7 +132,7 @@ Abre el cuadro de exportación con **Ctrl/Cmd+E**. Puedes elegir:
 - **Un tamaño predefinido:** Original (resolución completa), Web (2048 px en el lado largo) o tamaños de Instagram: 4:5 a 1080 × 1350, 1:1 a 1080 × 1080 e historia a 1080 × 1920. También puedes fijar tú el lado largo. Los tamaños de Instagram encajan la foto entera en el marco, con un borde del color que elijas, en lugar de recortarla.
 - **Formato y calidad:** JPEG, PNG o WebP, con control de calidad.
 - **Un patrón de nombre,** como {"{name}"}-edited, donde {"{name}"} es el nombre del archivo original.
-- **Extras opcionales:** marca de agua de texto y ampliación con IA a 2× o 4×, que también se hace en tu equipo (mira [ampliar foto con IA](/es/herramientas/ampliar-foto-ia)). Cómo poner ese mismo texto en cada archivo de la exportación, también partiendo de RAW, está en [poner marca de agua a varias fotos](/es/blog/marca-de-agua-varias-fotos).
+- **Extras opcionales:** marca de agua de texto y ampliación con IA a 2× (4× con Creator), que también se hace en tu equipo (mira [ampliar foto con IA](/es/herramientas/ampliar-foto-ia)). Cómo poner ese mismo texto en cada archivo de la exportación, también partiendo de RAW, está en [poner marca de agua a varias fotos](/es/blog/marca-de-agua-varias-fotos).
 
 Si seleccionas varias fotos en la tira antes de exportar, cada una se revela con sus propios ajustes y se descargan juntas en un único ZIP.
 

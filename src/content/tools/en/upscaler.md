@@ -2,11 +2,11 @@
 key: upscaler
 slug: ai-image-upscaler
 title: "Free AI Image Upscaler, No Upload"
-description: "Enlarge photos 2× or 4× with AI in your browser. Real-ESRGAN runs on your device, so nothing is uploaded. Free, no account, up to 8192 px on the long edge."
+description: "Enlarge photos 2× with AI in your browser, free and with no account, or 4× with Creator. Real-ESRGAN runs on your device, so nothing is uploaded."
 h1: "Upscale photos with AI, right in your browser"
-lead: "Lightframes enlarges a photo 2× or 4× with an AI super-resolution model as you export it, adding sharp detail instead of plain blur. The model runs on your device, so the photo is never uploaded, and it's free with no account."
+lead: "Lightframes enlarges a photo with an AI super-resolution model as you export it, adding sharp detail instead of plain blur. 2× is free with no account; 4× and batches come with Creator, an optional one-time key. The model runs on your device, so the photo is never uploaded."
 label: "AI upscaler"
-summary: "Enlarge photos 2× or 4× with Real-ESRGAN on your own device, up to 8192 px, with your edits applied first."
+summary: "Enlarge photos 2× free, or 4× with Creator, with Real-ESRGAN on your own device, up to 8192 px, with your edits applied first."
 order: 7
 keywords:
   - "ai image upscaler"
@@ -19,25 +19,25 @@ steps:
   - name: "Open and edit your photo"
     text: "Open the editor, click Open photos and make any edits you want. Upscaling runs last, on the finished photo."
   - name: "Open the Export dialog"
-    text: "Click Export in the toolbar or press Ctrl/Cmd+E. To upscale several photos, select them in the filmstrip first."
+    text: "Click Export in the toolbar or press Ctrl/Cmd+E. To upscale several photos at once with Creator, select them in the filmstrip first."
   - name: "Leave room in the size"
     text: "Under Size, choose Original or set Long edge high enough. The upscale never goes past that size or 8192 px."
   - name: "Turn on AI upscale"
-    text: "Set AI upscale to 2× or 4×. The first time, a 5 MB model downloads and is kept for later."
+    text: "Set AI upscale to 2× (or 4× with Creator). The first time, a 5 MB model downloads and is kept for later."
   - name: "Export"
     text: "Pick JPEG, PNG or WebP and click Export. Progress shows while the photo is processed tile by tile."
 faq:
-  - q: "Is this AI upscaler really free?"
-    a: "Yes. Lightframes is free and open source, with no account, no credits and no watermark. Upscaling runs on your own device, so there is no server cost to pass on."
+  - q: "Is this AI upscaler free?"
+    a: "2× is free, with no account, no credits and no watermark. 4× and upscaling a whole batch at once come with Creator, an optional one-time key that is in development: no subscription and no account. Upscaling runs on your own device either way."
   - q: "Are my photos uploaded to be upscaled?"
     a: "No. The Real-ESRGAN model (about 5 MB) is downloaded once and runs inside your browser. Your photo is processed on your device and saved straight to your downloads."
   - q: "How big can the result be?"
-    a: "Up to 4× the size of the edited photo, limited to 8192 px on the long edge and about 40 megapixels in total. The export size you choose also caps it, so set Size to Original if you want the full enlargement."
+    a: "Up to 2× the size of the edited photo for free, or 4× with Creator, limited to 8192 px on the long edge and about 40 megapixels in total. The export size you choose also caps it, so set Size to Original if you want the full enlargement."
   - q: "Why didn't my photo get bigger?"
     a: "The upscale stops at the export size you picked. If the photo is already as large as the Long edge setting (or the IG 4:5, IG 1:1 or Story frame), there is nothing to enlarge, so Lightframes skips the step."
   - q: "Can I upscale many photos at once?"
-    a: "Yes. Select the photos in the filmstrip, open Export and turn on AI upscale; each photo is upscaled in turn and several files download together as one ZIP. Large photos take longer, so batches of big files can take a while."
-updated: 2026-10-20
+    a: "With Creator. Select the photos in the filmstrip, open Export and turn on AI upscale; each photo is upscaled in turn and several files download together as one ZIP. Without Creator, upscale one photo at a time. Large photos take longer, so batches of big files can take a while."
+updated: 2026-12-20
 ---
 
 ## What the AI upscaler does
@@ -61,13 +61,13 @@ Two details make the result look more natural:
 
 | Setting | What it means |
 | --- | --- |
-| **AI upscale: Off / 2× / 4×** | The enlargement you ask for. A 2× result is made from the 4× model output, which keeps more detail than a plain 2× resize. |
+| **AI upscale: Off / 2× / 4×** | The enlargement you ask for. 4× needs Creator. A 2× result is made from the 4× model output, which keeps more detail than a plain 2× resize. |
 | **Size: Original** | Allows up to 8192 px on the long edge, so the full factor usually applies. |
 | **Size: Web / Long edge** | The upscale stops at this size. A 1000 px photo exported at Web (2048 px) is enlarged about 2×, even if you picked 4×. |
 | **IG 4:5, IG 1:1, Story** | The upscale stops at the frame's size (1080 px wide), then the photo is fitted onto it with a border. |
 | **Hard limits** | 8192 px on the long edge and about 40 megapixels in total, to stay within what browsers can hold in memory. Below a 1.1× gain, the step is skipped. |
 
-Some examples, with Size set to Original:
+Some examples, with Size set to Original and Creator for 4×:
 
 - 1200 × 800 at 4× → 4800 × 3200
 - 2000 × 1500 at 4× → about 7300 × 5480 (capped by the 40 MP limit)
@@ -79,7 +79,7 @@ Some examples, with Size set to Original:
 - **Do noise reduction and sharpening lightly.** The model already cleans noise and sharpens edges; strong settings on top can look overdone.
 - **Use PNG or high-quality JPEG** for prints, so compression doesn't undo the new detail.
 - **Check the size first.** If nothing seems to change, raise Long edge or choose Original.
-- **Batch it.** Select several photos in the filmstrip and export them together; each one is upscaled in turn.
+- **Batch it with Creator.** Select several photos in the filmstrip and export them together; each one is upscaled in turn.
 
 ## Limitations
 

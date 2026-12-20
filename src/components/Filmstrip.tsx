@@ -2,8 +2,7 @@ import { useRef, useState } from 'react'
 import { useEditorLang } from '../hooks/useEditorLang'
 import { isEdited, type FilmstripFilter } from '../hooks/useEditorSession'
 import type { PhotoSession } from '../types/edits'
-import { AdSlot } from './AdSlot'
-import { CreatorCard } from './CreatorCard'
+import { CreatorPromo } from './CreatorPromo'
 
 type FilmstripProps = {
   photos: PhotoSession[]
@@ -322,8 +321,7 @@ export function Filmstrip({
         })}
       </ul>
 
-      <CreatorCard />
-      <AdSlot id="filmstrip" height={90} />
+      <CreatorPromo source="filmstrip" height={110} />
     </aside>
   )
 }

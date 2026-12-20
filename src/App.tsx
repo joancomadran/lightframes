@@ -1,5 +1,5 @@
 import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react'
-import { AdSlot } from './components/AdSlot'
+import { CreatorFab, CreatorPromo } from './components/CreatorPromo'
 import { AdjustmentsPanel } from './components/AdjustmentsPanel'
 import { BackgroundPanel } from './components/BackgroundPanel'
 import { LensBlurPanel } from './components/LensBlurPanel'
@@ -13,14 +13,15 @@ import { ConfirmDialog } from './components/ConfirmDialog'
 import { ExportDialog } from './components/ExportDialog'
 import { InfoTip } from './components/InfoTip'
 import { DenoisePanel } from './components/DenoisePanel'
-import { ProDialog } from './components/ProDialog'
+import { openProDialog, usePro } from './hooks/usePro'
+import { FREE_UPSCALE } from './lib/pro'
+import { ProBadge, ProDialog } from './components/ProDialog'
 import { preloadDenoiser } from './lib/denoise'
 import {
   currentDenoisePending,
   currentDenoisePreview,
   getDenoisePreview,
   hideDenoisePreview,
-  runDenoisePreview,
   setDenoiseShowAfter,
   subscribeDenoisePreview,
 } from './lib/denoisePreview'
@@ -53,7 +54,6 @@ import { PresetsPanel } from './components/PresetsPanel'
 import { PreviewCanvas, type PreviewApi } from './components/PreviewCanvas'
 import { ShortcutsDialog } from './components/ShortcutsDialog'
 import { StarNudge } from './components/StarNudge'
-import { SupportDialog } from './components/SupportDialog'
 import { SurveyDialog } from './components/SurveyDialog'
 import { UpdateBanner } from './components/UpdateBanner'
 import { APP_VERSION } from './lib/appUpdate'
@@ -107,6 +107,7 @@ export default function App() {
     modeRef.current = mode
   })
   const session = useEditorSession({ keyboard: mode === 'edit' })
+  const creator = usePro()
   const { sessionReady, restoredStudio, rememberStudio } = session
   const photoCount = session.photos.length
   const [collage, setCollage] = useState<CollageDoc | null>(null)
@@ -677,7 +678,8 @@ export default function App() {
                   : null
               }
               healOverlay={
-                canEdit && session.panelFocus === 'heal'
+                // The noise reduction preview sits in the same panel: while it is on the photo, it wins.
+                canEdit && session.panelFocus === 'heal' && !denoisePreview && !denoisePending
                   ? {
                       spots: edits.heal,
                       selectedId: selectedSpot,
@@ -742,9 +744,6 @@ export default function App() {
                       showAfter: denoiseState.showAfter,
                       strength: denoiseState.strength,
                       onShowAfter: setDenoiseShowAfter,
-                      onMove: (center) => {
-                        if (session.activePhoto) void runDenoisePreview(session.activePhoto, center)
-                      },
                       onClose: hideDenoisePreview,
                     }
                   : null
@@ -802,7 +801,12 @@ export default function App() {
               onAddPhotos={session.handleOpen}
               onPhotosTray={setPhotosTrayOpen}
               filmstrip={filmstrip}
-              overlay={canEdit && !histogramHidden ? histogramPanel : null}
+              overlay={
+                <>
+                  {canEdit && !histogramHidden && histogramPanel}
+                  <CreatorFab />
+                </>
+              }
               exit={
                 canEdit && photoTool
                   ? {
@@ -819,6 +823,7 @@ export default function App() {
                   ...PANELS.filter((panel) => panel.id !== 'crop').map(({ id }) => ({
                     id,
                     label: copy.panels[id],
+                    creator: id === 'heal',
                     icon: <PanelIcon id={id} size={18} />,
                     active: sheetOpen && id === session.panelFocus,
                     onSelect: () => selectPanel(id),
@@ -884,7 +889,7 @@ export default function App() {
                   onClick={() => selectPanel(id)}
                 >
                   <PanelIcon id={id} />
-                  <span className="panel-tab__label">{label}</span>
+                  <span className={id === 'heal' ? 'panel-tab__label creator-text' : 'panel-tab__label'}>{label}</span>
                 </button>
               )})}
             </div>
@@ -919,18 +924,6 @@ export default function App() {
                   onTogglePicker={() => setPickingWhiteBalance((v) => !v)}
                   onBegin={begin}
                   onCommit={commit}
-                  detailExtra={
-                    <DenoisePanel
-                      photo={session.activePhoto ?? null}
-                      disabled={!canEdit}
-                      onExport={(denoise) => {
-                        preloadDenoiser()
-                        session.setExportOptions((prev) => ({ ...prev, denoise }))
-                        setExportDialogKey((key) => key + 1)
-                        session.setExportOpen(true)
-                      }}
-                    />
-                  }
                 />
               )}
 
@@ -1042,12 +1035,23 @@ export default function App() {
                   onCommit={commit}
                 />
                 </Section>
-                <Section id="upscale" label={copy.panels.sections.upscale}>
-                  <section className="panel" aria-label={copy.panels.upscaleTitle}>
-                  <div className="adjust-group upscale-card">
+                {/* Both Creator tools in one block, with one Creator mark for the pair. */}
+                <Section id="creator" label={copy.panels.sections.creator} creator>
+                  <div className="panel creator-zone">
+                  <div className="creator-zone__head">
+                    {creator ? (
+                      <span className="pro-badge pro-badge--static">
+                        <span aria-hidden="true">✦</span>
+                        {copy.pro.badge}
+                      </span>
+                    ) : (
+                      <ProBadge source="panel" />
+                    )}
+                  </div>
+                  <section className="adjust-group upscale-card" aria-label={copy.panels.upscaleTitle}>
                     <div className="adjust-group__header">
                       <div className="heading-tip">
-                        <h3 className="adjust-group__title">{copy.panels.upscaleTitle}</h3>
+                        <h3 className="adjust-group__title creator-text">{copy.panels.upscaleTitle}</h3>
                         <InfoTip label={copy.panels.upscaleAbout}>{copy.panels.upscaleText}</InfoTip>
                       </div>
                     </div>
@@ -1056,9 +1060,11 @@ export default function App() {
                         <button
                           key={factor}
                           type="button"
-                          className="btn btn--sm"
+                          className={!creator && factor > FREE_UPSCALE ? 'btn btn--sm btn--creator' : 'btn btn--sm'}
                           disabled={!canEdit}
                           onClick={() => {
+                            // 4× without a key: say what Creator is instead of opening the export.
+                            if (!creator && factor > FREE_UPSCALE) return openProDialog('upscale4')
                             preloadModel('upscale')
                             session.setExportOptions((prev) => ({ ...prev, upscale: factor }))
                             setExportDialogKey((key) => key + 1)
@@ -1066,11 +1072,26 @@ export default function App() {
                           }}
                         >
                           {copy.panels.upscaleButton(factor)}
+                          {!creator && factor > FREE_UPSCALE && (
+                            <span className="creator-mark" aria-hidden="true">
+                              ✦
+                            </span>
+                          )}
                         </button>
                       ))}
                     </div>
-                  </div>
                   </section>
+                  <DenoisePanel
+                    photo={session.activePhoto ?? null}
+                    disabled={!canEdit}
+                    onExport={(denoise) => {
+                      preloadDenoiser()
+                      session.setExportOptions((prev) => ({ ...prev, denoise }))
+                      setExportDialogKey((key) => key + 1)
+                      session.setExportOpen(true)
+                    }}
+                  />
+                  </div>
                 </Section>
                 </Sections>
               )}
@@ -1134,10 +1155,9 @@ export default function App() {
                 />
               )}
 
-              {/* Phones hide the sidebar footer, so the ad and support links close each panel instead. */}
+              {/* Phones hide the sidebar footer, so the support links close each panel instead. Creator floats on the photo. */}
               {phone && (
                 <div className="sheet-extras">
-                  <AdSlot id="sidebar" height={96} />
                   <div className="sheet-extras__links">
                     <GithubStar />
                     <DonateButton />
@@ -1148,7 +1168,7 @@ export default function App() {
             </div>
             </SheetTabsContext.Provider>
 
-            <AdSlot id="sidebar" height={250} />
+            <CreatorPromo source="sidebar" height={250} />
             <div className="sidebar__github">
               <GithubStar compact />
               <DonateButton compact />
@@ -1238,7 +1258,6 @@ export default function App() {
       <StarNudge />
       <SurveyDialog />
       <FeedbackDialog />
-      <SupportDialog />
       <ProDialog />
     </div>
   )

@@ -1144,25 +1144,6 @@ a.github-star {
   color: var(--text);
 }
 
-.gear-pill {
-  display: inline-flex;
-  align-items: center;
-  padding: 0.2rem 0.6rem;
-  border: 1px solid var(--line-strong);
-  border-radius: 999px;
-  background: none;
-  font-size: 0.78rem;
-  color: var(--text);
-  transition: border-color 0.15s ease, background 0.15s ease;
-}
-
-@media (hover: hover) {
-  .gear-pill:hover {
-    border-color: rgba(232, 239, 228, 0.35);
-    background: var(--bg-elevated);
-  }
-}
-
 .github-star > svg:last-child {
   color: #f5c84c;
 }
@@ -1181,106 +1162,6 @@ a.github-star {
 @media (hover: hover) {
   .preview__empty-note a:hover {
     color: var(--text);
-  }
-}
-
-/* Creator teaser at the foot of the filmstrip, right above the ad. */
-.filmstrip > .creator-card {
-  position: relative;
-  flex-shrink: 0;
-  margin: auto 0.55rem 0;
-  /* Gradient border: the card colour fills the padding box, the gradient shows through the transparent border. */
-  border: 1px solid transparent;
-  border-radius: var(--radius);
-  background:
-    linear-gradient(var(--bg-elevated), var(--bg-elevated)) padding-box,
-    linear-gradient(135deg, rgba(200, 245, 96, 0.75), rgba(127, 232, 176, 0.35) 45%, rgba(143, 211, 255, 0.55) 80%, rgba(196, 181, 253, 0.6)) border-box;
-  box-shadow:
-    0 0 14px -4px rgba(160, 240, 160, 0.28),
-    0 0 26px -10px rgba(143, 211, 255, 0.3);
-  transition: box-shadow 0.2s ease;
-}
-
-@media (hover: hover) {
-  .filmstrip > .creator-card:hover {
-    box-shadow:
-      0 0 18px -4px rgba(160, 240, 160, 0.4),
-      0 0 32px -10px rgba(143, 211, 255, 0.45);
-  }
-}
-
-.filmstrip > .creator-card + .pick-slot {
-  margin-top: 0.45rem;
-}
-
-.creator-card__link {
-  display: flex;
-  flex-direction: column;
-  gap: 0.2rem;
-  padding: 0.6rem 1.9rem 0.65rem 0.7rem;
-  color: var(--text);
-  text-decoration: none;
-}
-
-.creator-card__tag {
-  align-self: flex-start;
-  background: linear-gradient(100deg, #c8f560 0%, #7fe8b0 45%, #8fd3ff 80%, #c4b5fd 100%);
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
-  font-size: 0.66rem;
-  font-weight: 600;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
-}
-
-.creator-card__text {
-  font-size: 0.78rem;
-  line-height: 1.35;
-}
-
-.creator-card__cta {
-  margin-top: 0.15rem;
-  color: var(--accent);
-  font-size: 0.76rem;
-  font-weight: 600;
-}
-
-.creator-card__close {
-  position: absolute;
-  top: 0.2rem;
-  right: 0.2rem;
-  width: 1.6rem;
-  height: 1.6rem;
-  border: 0;
-  border-radius: 6px;
-  background: transparent;
-  color: var(--text-muted);
-  font: 600 0.95rem/1 var(--font-ui);
-  cursor: pointer;
-}
-
-@media (hover: hover) {
-  .creator-card__link:hover .creator-card__cta {
-    text-decoration: underline;
-    text-underline-offset: 0.15em;
-  }
-
-  .creator-card__close:hover {
-    color: var(--text);
-    background: var(--bg-hover);
-  }
-}
-
-.creator-card__close:focus-visible {
-  color: var(--text);
-  background: var(--bg-hover);
-}
-
-/* Short windows keep the room for photos. */
-@media (max-height: 640px) {
-  .filmstrip > .creator-card {
-    display: none;
   }
 }
 
@@ -1305,7 +1186,7 @@ a.github-star {
   overflow-y: auto;
 }
 
-/* Sidebar ad: medium rectangle on tall screens, a banner on shorter ones. */
+/* Sidebar Creator card: tall on tall screens, a banner on shorter ones. */
 .sidebar > .pick-slot {
   margin: 0;
   border: none;
@@ -1482,6 +1363,14 @@ a.github-star {
 
 .info-tip__body a {
   color: var(--accent);
+}
+
+.info-tip__line {
+  display: block;
+}
+
+.info-tip__line + .info-tip__line {
+  margin-top: 0.4rem;
 }
 
 .info-tip--open .info-tip__body,
@@ -2089,36 +1978,164 @@ a.github-star {
   min-width: 0;
 }
 
+.denoise-card__progress {
+  display: grid;
+  gap: 0.35rem;
+  margin-top: 0.5rem;
+  font-variant-numeric: tabular-nums;
+}
+
 .denoise-card__error,
 .pro-dialog__error {
   color: #f0a070;
 }
 
 .pro-badge {
+  --creator-gold: #f5d36b;
   display: inline-flex;
   align-items: center;
-  padding: 0.12rem 0.45rem;
-  border: 1px solid rgba(200, 245, 96, 0.45);
+  gap: 0.25em;
+  padding: 0.14rem 0.5rem;
+  border: 0;
   border-radius: 999px;
-  background: rgba(200, 245, 96, 0.12);
-  color: var(--accent);
+  background: linear-gradient(135deg, var(--accent), var(--creator-gold));
+  box-shadow: 0 0 0 1px rgba(245, 211, 107, 0.35), 0 2px 10px rgba(200, 245, 96, 0.25);
+  color: var(--accent-ink);
   font: inherit;
   font-size: 0.68rem;
-  font-weight: 700;
+  font-weight: 800;
   letter-spacing: 0.04em;
   line-height: 1.3;
   text-transform: uppercase;
+  white-space: nowrap;
   vertical-align: middle;
   cursor: pointer;
 }
 
 .pro-badge:hover {
-  background: rgba(200, 245, 96, 0.22);
+  filter: brightness(1.08);
+  box-shadow: 0 0 0 1px rgba(245, 211, 107, 0.6), 0 2px 14px rgba(200, 245, 96, 0.4);
 }
 
 .pro-badge:focus-visible {
   outline: 2px solid var(--accent);
   outline-offset: 2px;
+}
+
+/* Retouch & AI: AI upscale and AI noise reduction share one Creator block. */
+.creator-zone {
+  margin: 0.75rem;
+  padding: 0.7rem 0.75rem 0.8rem;
+  border: 1px solid transparent;
+  border-radius: calc(var(--radius) + 2px);
+  background:
+    linear-gradient(160deg, rgba(200, 245, 96, 0.06), rgba(245, 211, 107, 0.04)) padding-box,
+    linear-gradient(#0b0e0a, #0b0e0a) padding-box,
+    linear-gradient(140deg, rgba(200, 245, 96, 0.55), rgba(245, 211, 107, 0.55)) border-box;
+}
+
+.creator-zone__head {
+  display: flex;
+  margin-bottom: 0.55rem;
+}
+
+.creator-zone .denoise-card {
+  margin-top: 0.85rem;
+  padding-top: 0.85rem;
+  border-top: 1px solid rgba(245, 211, 107, 0.18);
+}
+
+.pro-badge--static {
+  cursor: default;
+}
+
+.pro-badge--static:hover {
+  filter: none;
+}
+
+/* The name of a Creator feature: the badge's lime-to-gold gradient, on the text itself. */
+.creator-text {
+  background: linear-gradient(100deg, var(--accent), #f5d36b);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  font-weight: 700;
+}
+
+/* Export dialog, AI section: two rows, the strength with a key, and one Creator line without one. */
+.creator-strip {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  width: 100%;
+  margin-top: 0.2rem;
+  padding: 0.45rem 0.65rem;
+  border: 1px solid transparent;
+  border-radius: var(--radius);
+  /* The tint sits on a solid layer, so the gradient border does not show through it. */
+  background:
+    linear-gradient(100deg, rgba(200, 245, 96, 0.07), rgba(245, 211, 107, 0.07)) padding-box,
+    linear-gradient(#0b0e0a, #0b0e0a) padding-box,
+    linear-gradient(100deg, rgba(200, 245, 96, 0.5), rgba(245, 211, 107, 0.5)) border-box;
+  color: var(--text);
+  font: inherit;
+  font-size: 0.76rem;
+  text-align: left;
+  cursor: pointer;
+}
+
+.creator-strip:hover {
+  background:
+    linear-gradient(100deg, rgba(200, 245, 96, 0.12), rgba(245, 211, 107, 0.12)) padding-box,
+    linear-gradient(#0b0e0a, #0b0e0a) padding-box,
+    linear-gradient(100deg, var(--accent), #f5d36b) border-box;
+}
+
+.creator-strip__star {
+  color: #f5d36b;
+}
+
+.creator-strip__text {
+  flex: 1 1 auto;
+  min-width: 0;
+  color: var(--text-muted);
+}
+
+.creator-strip__cta {
+  flex: none;
+  background: linear-gradient(100deg, var(--accent), #f5d36b);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  font-weight: 800;
+}
+
+/* A Creator button (4× in the Retouch & AI tab) for someone without a key. */
+.btn--creator {
+  border-color: #f5d36b;
+  color: #f5d36b;
+  box-shadow: 0 0 8px -2px rgba(245, 211, 107, 0.45);
+}
+
+/* A Creator option in a segmented control, for someone without a key: tinted, with a star. */
+.segmented__btn--creator,
+.segmented__btn--creator:hover:not(:disabled) {
+  color: #f5d36b;
+  background: rgba(245, 211, 107, 0.08);
+  /* Inset so the Creator border does not change the button's size. */
+  box-shadow:
+    inset 0 0 0 1px #f5d36b,
+    0 0 8px -2px rgba(245, 211, 107, 0.45);
+}
+
+.segmented__btn--creator:hover:not(:disabled) {
+  background: rgba(245, 211, 107, 0.16);
+}
+
+.creator-mark {
+  margin-left: 0.2em;
+  color: #f5d36b;
+  font-size: 0.8em;
 }
 
 .pro-badge--large {
@@ -3230,227 +3247,109 @@ a.github-star {
   color: var(--text-muted);
 }
 
-.pick-slot__label {
-  font-size: 0.65rem;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-}
-
-.pick-slot__hint {
-  font-size: 0.75rem;
-  opacity: 0.7;
-}
-
-.pick-slot--affiliate {
+.pick-slot--creator {
   container-type: size;
-  border: 1px solid rgba(200, 245, 96, 0.35);
-  background: linear-gradient(160deg, rgba(200, 245, 96, 0.1), rgba(200, 245, 96, 0.02) 60%);
+  border: 1px solid transparent;
+  background:
+    linear-gradient(160deg, #1c2414, #141a12 70%) padding-box,
+    linear-gradient(135deg, #c8f560, #f5d36b 45%, rgba(143, 211, 255, 0.6) 80%, rgba(196, 181, 253, 0.7)) border-box;
+  box-shadow:
+    0 0 16px -4px rgba(200, 245, 96, 0.35),
+    0 0 28px -10px rgba(245, 211, 107, 0.35);
   overflow: hidden;
 }
 
-/* The sidebar slot is normally flush; the affiliate card floats so it reads as an ad, not a panel. */
-.sidebar > .pick-slot--affiliate {
+/* The sidebar slot is normally flush; the Creator card floats so it reads as a card, not a panel. */
+.sidebar > .pick-slot--creator {
   margin: auto 0.55rem 0.55rem;
-  border: 1px solid rgba(200, 245, 96, 0.35);
+  border: 1px solid transparent;
   border-radius: var(--radius);
 }
 
-.pick-card {
-  position: relative;
+.creator-promo {
   width: 100%;
   height: 100%;
   display: flex;
   flex-direction: column;
-  align-items: center;
   justify-content: center;
-  gap: 0.5rem;
-  padding: 0.75rem;
-  text-align: center;
+  gap: 0.4rem;
+  padding: 0.8rem 0.9rem;
   color: var(--text);
   text-decoration: none;
-  transition: background 0.15s ease;
 }
 
-.pick-card__badge {
-  position: absolute;
-  top: 0.4rem;
-  left: 0.4rem;
-  padding: 0.05rem 0.35rem;
-  border-radius: 4px;
-  background: var(--accent);
-  color: #111;
-  font-size: 0.6rem;
-  font-weight: 700;
-  letter-spacing: 0.06em;
+.creator-promo__tag {
+  align-self: flex-start;
+  padding: 0.12rem 0.5rem;
+  border-radius: 999px;
+  background: linear-gradient(135deg, #c8f560, #f5d36b);
+  color: var(--accent-ink);
+  font-size: 0.66rem;
+  font-weight: 800;
+  letter-spacing: 0.05em;
   text-transform: uppercase;
 }
 
-.pick-card__media {
-  flex-shrink: 0;
+.creator-promo__title {
+  font: 700 1.05rem/1.2 var(--font-display, inherit);
+}
+
+.creator-promo__list {
   display: grid;
-  place-items: center;
-  width: 84px;
-  height: 84px;
-  border-radius: 8px;
-  background: rgba(255, 255, 255, 0.06);
-}
-
-.pick-card__media svg,
-.pick-card__media img {
-  width: 80%;
-  height: 80%;
-  object-fit: contain;
-}
-
-.pick-card__body {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
   gap: 0.2rem;
-  min-width: 0;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: 0.78rem;
+  line-height: 1.3;
 }
 
-.pick-card__title {
-  font-size: 0.85rem;
-  font-weight: 600;
-  line-height: 1.2;
+.creator-promo__list li::before {
+  content: '✦ ';
+  color: #f5d36b;
 }
 
-.pick-card__detail {
-  font-size: 0.75rem;
-  line-height: 1.35;
+.creator-promo__price {
   color: var(--text-muted);
+  font-size: 0.72rem;
 }
 
-.pick-card__cta {
-  margin-top: 0.3rem;
-  padding: 0.25rem 0.7rem;
+.creator-promo__cta {
+  align-self: flex-start;
+  margin-top: 0.1rem;
+  padding: 0.3rem 0.75rem;
   border-radius: 999px;
   background: var(--accent);
-  color: #111;
-  font-size: 0.72rem;
-  font-weight: 600;
-}
-
-/* Corner X on every ad: opens "support Lightframes to hide the ads". */
-.pick-slot--affiliate {
-  position: relative;
-}
-
-.pick-slot__remove {
-  position: absolute;
-  top: 0.3rem;
-  right: 0.3rem;
-  z-index: 1;
-  display: inline-flex;
-  align-items: center;
-  gap: 0.3rem;
-  min-width: 1.35rem;
-  height: 1.35rem;
-  padding: 0 0.35rem;
-  justify-content: center;
-  border: none;
-  border-radius: 999px;
-  background: rgba(0, 0, 0, 0.55);
-  color: var(--text-muted);
-  font-size: 0.85rem;
-  line-height: 1;
-  text-decoration: none;
-  transition: color 0.15s ease, background 0.15s ease;
-}
-
-.pick-slot__remove-text {
-  display: none;
-  font-size: 0.66rem;
-  font-weight: 600;
-  white-space: nowrap;
-}
-
-.pick-slot__remove:hover,
-.pick-slot__remove:focus-visible {
-  background: rgba(0, 0, 0, 0.8);
-  color: var(--accent);
-}
-
-.pick-slot__remove:hover .pick-slot__remove-text,
-.pick-slot__remove:focus-visible .pick-slot__remove-text {
-  display: inline;
-}
-
-/* Narrow slots (the filmstrip) have no room for the sentence: the X keeps it in its tooltip and label. */
-@container (max-width: 240px) {
-  .pick-slot__remove:hover .pick-slot__remove-text,
-  .pick-slot__remove:focus-visible .pick-slot__remove-text {
-    display: none;
-  }
-}
-
-/* House ad: a deliberately blank card inviting advertisers, so it must not look like a product. */
-.pick-slot--house,
-.sidebar > .pick-slot--house {
-  border: 1px dashed var(--line-strong);
-  background: rgba(0, 0, 0, 0.2);
-}
-
-.pick-slot--house .pick-card__cta {
-  border: 1px solid var(--accent);
-  background: transparent;
-  color: var(--accent);
+  color: var(--accent-ink);
+  font-size: 0.76rem;
+  font-weight: 700;
 }
 
 @media (hover: hover) {
-  .pick-card:hover {
-    background: rgba(200, 245, 96, 0.06);
-  }
-
-  .pick-card:hover .pick-card__cta {
+  .creator-promo:hover .creator-promo__cta {
     background: #d4fa7a;
-  }
-
-  .pick-slot--house .pick-card:hover .pick-card__cta {
-    background: var(--accent);
-    color: #111;
   }
 }
 
-/* Banner-height slots (filmstrip, short sidebars): picture left, text right. */
-@container (max-height: 140px) {
-  .pick-card {
-    flex-direction: row;
-    justify-content: flex-start;
-    gap: 0.6rem;
-    padding: 0.5rem 0.6rem;
-    text-align: left;
+/* Banner-height slots (filmstrip, phone sheets, short sidebars): tag, title and button only. */
+@container (max-height: 160px) {
+  .creator-promo {
+    gap: 0.25rem;
+    padding: 0.5rem 0.7rem;
   }
 
-  .pick-card__media {
-    width: 56px;
-    height: 56px;
+  .creator-promo__title {
+    font-size: 0.9rem;
   }
 
-  .pick-card__body {
-    align-items: flex-start;
-    gap: 0.1rem;
-  }
-
-  .pick-card__title {
-    font-size: 0.78rem;
-  }
-
-  .pick-card__detail {
+  .creator-promo__list,
+  .creator-promo__price {
     display: none;
   }
 
-  .pick-card__cta {
-    margin-top: 0.2rem;
-    padding: 0.15rem 0.55rem;
-    font-size: 0.68rem;
-  }
-
-  .pick-card__badge {
-    top: 0.3rem;
-    left: 0.3rem;
-    font-size: 0.55rem;
+  .creator-promo__cta {
+    padding: 0.18rem 0.6rem;
+    font-size: 0.7rem;
   }
 }
 
@@ -4250,63 +4149,6 @@ select.field option {
   width: min(960px, calc(100vw - 2rem));
 }
 
-.gear {
-  display: flex;
-  flex-direction: column;
-  gap: 0.9rem;
-}
-
-.gear__list {
-  display: grid;
-  gap: 0.35rem;
-  margin: 0.4rem 0 0;
-  padding: 0;
-  list-style: none;
-}
-
-.gear__item {
-  display: grid;
-  grid-template-columns: 1fr auto;
-  column-gap: 0.75rem;
-  padding: 0.55rem 0.7rem;
-  border: 1px solid var(--line-strong);
-  border-radius: var(--radius);
-  color: var(--text);
-  text-decoration: none;
-  transition: border-color 0.15s ease, background 0.15s ease;
-}
-
-.gear__title {
-  font-size: 0.85rem;
-  font-weight: 500;
-}
-
-.gear__detail {
-  grid-row: 2;
-  font-size: 0.75rem;
-  color: var(--text-muted);
-}
-
-.gear__go {
-  grid-row: 1 / 3;
-  grid-column: 2;
-  align-self: center;
-  color: var(--accent);
-}
-
-@media (hover: hover) {
-  .gear__item:hover {
-    border-color: rgba(200, 245, 96, 0.35);
-    background: var(--bg-elevated);
-  }
-}
-
-.gear__note {
-  margin: 0.25rem 0 0;
-  font-size: 0.72rem;
-  color: var(--text-muted);
-}
-
 .demo-video {
   display: block;
   width: 100%;
@@ -4416,7 +4258,8 @@ select.field option {
 
 .export-presets {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+  /* The five sizes in one row. */
+  grid-template-columns: repeat(5, minmax(0, 1fr));
   gap: 0.35rem;
 }
 
@@ -4769,6 +4612,20 @@ kbd {
   text-transform: uppercase;
 }
 
+.beta-badge {
+  flex-shrink: 0;
+  padding: 0.05rem 0.32rem;
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  border-radius: 999px;
+  color: var(--text-muted);
+  font-size: 0.56rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  line-height: 1.4;
+  text-transform: uppercase;
+  cursor: default;
+}
+
 .collage-tray__badge {
   position: absolute;
   top: 0.3rem;
@@ -5116,6 +4973,28 @@ kbd {
 .collage-layouts__btn--active:hover {
   border-color: var(--accent);
   color: var(--accent);
+}
+
+/* A Creator layout without a key: a gold edge and a ✦ in the corner. */
+.collage-layouts__btn--creator {
+  position: relative;
+  border-color: rgba(245, 211, 107, 0.55);
+  background: linear-gradient(140deg, rgba(200, 245, 96, 0.06), rgba(245, 211, 107, 0.08));
+  color: #e6cf86;
+}
+
+.collage-layouts__btn--creator:hover {
+  border-color: #f5d36b;
+  color: #f5d36b;
+}
+
+.collage-layouts__mark {
+  position: absolute;
+  top: 0.1rem;
+  right: 0.22rem;
+  color: #f5d36b;
+  font-size: 0.6rem;
+  line-height: 1;
 }
 
 .collage-swatches {
@@ -5536,7 +5415,6 @@ kbd {
   .filmstrip--sparse,
   .filmstrip__header,
   .filmstrip > .pick-slot,
-  .filmstrip > .creator-card,
   .filmstrip__name {
     display: none;
   }
@@ -6537,6 +6415,15 @@ kbd {
     white-space: nowrap;
   }
 
+  /* The Creator tab holds two tools: each keeps its own name. */
+  .sheet-section .creator-zone .heading-tip > .adjust-group__title {
+    position: static;
+    width: auto;
+    height: auto;
+    overflow: visible;
+    clip-path: none;
+  }
+
   /* What is left of the heading is its buttons (Auto, Reset): a slim row at the right. */
   .sheet-section > .adjust-group > .adjust-group__header:first-child,
   .sheet-section > .adjust-group__header:first-child,
@@ -6884,6 +6771,44 @@ kbd {
     text-align: center;
   }
 
+  /* Creator: a pill pinned top-left on the photo, clear of the histogram. It replaces the promo card on phones. */
+  .creator-fab {
+    position: absolute;
+    top: var(--fab-inset);
+    left: var(--fab-inset);
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3rem;
+    max-width: calc(100% - 10.5rem - 3 * var(--fab-inset));
+    min-height: 1.9rem;
+    padding: 0.2rem 0.6rem 0.2rem 0.45rem;
+    white-space: nowrap;
+    border-radius: 999px;
+    background: linear-gradient(135deg, var(--accent), #f5d36b);
+    box-shadow: 0 0 0 1px rgba(245, 211, 107, 0.5), 0 4px 18px rgba(200, 245, 96, 0.35);
+    color: var(--accent-ink);
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+    line-height: 1.15;
+    text-decoration: none;
+    animation: dock-fade 0.18s ease, creator-fab-glow 2.8s ease-in-out 0.4s infinite;
+  }
+
+  .creator-fab__star {
+    flex: none;
+    font-size: 0.85rem;
+  }
+
+  .creator-fab:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 3px;
+  }
+
+  .phone-dock .pick-slot--creator {
+    display: none;
+  }
+
   /* Histogram: a compact card pinned top-right on the photo. */
   .histogram-panel--floating {
     position: absolute;
@@ -7225,13 +7150,6 @@ kbd {
   .preview__empty-copy {
     font-size: 0.85rem;
     line-height: 1.45;
-  }
-}
-
-/* Phones: the gear list is a desktop extra; the sheet already carries the affiliate card. */
-@media (max-width: 767px) {
-  .gear-pill {
-    display: none;
   }
 }
 
@@ -7784,37 +7702,103 @@ kbd {
   }
 }
 
-/* Lens blur: tap the photo to set the focus. */
+/* AI noise reduction preview, over the whole photo. */
 .denoise-overlay {
   position: absolute;
   z-index: 3;
   pointer-events: none;
 }
 
-.denoise-overlay__square {
+.denoise-overlay__photo {
   position: absolute;
   inset: 0;
   display: grid;
   place-items: center;
-  outline: 1px solid rgba(255, 255, 255, 0.9);
-  box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.5), 0 6px 24px rgba(0, 0, 0, 0.45);
-  cursor: grab;
-  touch-action: none;
-  pointer-events: auto;
 }
 
-.denoise-overlay--dragging .denoise-overlay__square {
-  outline-style: dashed;
-  cursor: grabbing;
+.denoise-overlay__photo--working {
+  background: rgba(12, 16, 14, 0.35);
 }
 
-.denoise-overlay__status {
-  padding: 0.2rem 0.55rem;
-  border-radius: 999px;
-  background: rgba(12, 16, 14, 0.78);
+/* While it downloads or runs: a card in the middle of the photo. */
+.denoise-overlay__loader {
+  display: grid;
+  justify-items: center;
+  gap: 0.55rem;
+  width: min(18rem, calc(100% - 2rem));
+  padding: 1rem 1.1rem 0.9rem;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 12px;
+  background: rgba(12, 16, 14, 0.88);
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
   color: #fff;
-  font-size: 0.72rem;
+  text-align: center;
   pointer-events: none;
+}
+
+.denoise-overlay__spinner {
+  width: 1.6rem;
+  height: 1.6rem;
+  border: 2px solid rgba(255, 255, 255, 0.15);
+  border-top-color: var(--accent);
+  border-radius: 50%;
+  animation: denoise-spin 0.8s linear infinite;
+}
+
+.denoise-overlay__label {
+  font-size: 0.8rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.denoise-overlay__note {
+  color: var(--text-muted);
+  font-size: 0.7rem;
+}
+
+.denoise-meter {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: 4px;
+  overflow: hidden;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.12);
+}
+
+.denoise-meter__fill {
+  display: block;
+  width: 0;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--accent);
+  transition: width 0.25s ease-out;
+}
+
+.denoise-meter--sweep .denoise-meter__fill {
+  width: 35%;
+  animation: denoise-sweep 1.1s ease-in-out infinite;
+}
+
+@keyframes denoise-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes denoise-sweep {
+  from {
+    transform: translateX(-100%);
+  }
+  to {
+    transform: translateX(290%);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .denoise-overlay__spinner,
+  .denoise-meter--sweep .denoise-meter__fill {
+    animation-duration: 2.4s;
+  }
 }
 
 .denoise-overlay__canvas {
@@ -7828,7 +7812,7 @@ kbd {
 .denoise-overlay__bar {
   position: absolute;
   left: 50%;
-  bottom: calc(100% + 0.4rem);
+  top: 0.6rem;
   display: flex;
   align-items: center;
   gap: 0.3rem;
@@ -7857,6 +7841,7 @@ kbd {
   background: rgba(255, 255, 255, 0.14);
 }
 
+/* Lens blur: tap the photo to set the focus. */
 .focus-overlay {
   position: absolute;
   z-index: 3;
@@ -8156,4 +8141,15 @@ kbd {
   font-size: 0.8rem;
   font-weight: 600;
   color: var(--accent);
+}
+
+@keyframes creator-fab-glow {
+  0%, 100% { box-shadow: 0 0 0 1px rgba(245, 211, 107, 0.5), 0 4px 18px rgba(200, 245, 96, 0.35); }
+  50% { box-shadow: 0 0 0 1px rgba(245, 211, 107, 0.8), 0 4px 26px rgba(245, 211, 107, 0.6); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .creator-fab {
+    animation: none;
+  }
 }

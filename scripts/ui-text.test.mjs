@@ -9,7 +9,6 @@ import { ASPECT_PRESETS, EDIT_SLIDERS, GRADE_ZONES, HSL_CHANNELS } from '../src/
 import { COLLAGE_ASPECTS, COLLAGE_LAYOUTS } from '../src/lib/collage.ts'
 import { CAROUSEL_TEMPLATES } from '../src/lib/carousel.ts'
 import { PASTE_GROUPS } from '../src/lib/pasteEdits.ts'
-import { GEAR, SLOT_ADS, isHouseAd } from '../src/lib/affiliate.ts'
 import { BUILTIN_PRESETS } from '../src/lib/builtinPresets.ts'
 
 const root = fileURLToPath(new URL('../', import.meta.url))
@@ -68,10 +67,6 @@ function dataLabels() {
     ...COLLAGE_ASPECTS.flatMap((a) => [a.label, a.hint]),
     ...CAROUSEL_TEMPLATES.flatMap((t) => [t.label, t.hint]),
     ...PASTE_GROUPS.map((g) => g.label),
-    ...GEAR.flatMap((g) => [g.title, ...g.items.flatMap((item) => [item.title, item.detail])]),
-    ...Object.values(SLOT_ADS).flatMap((slot) =>
-      slot.entries.filter((e) => !isHouseAd(e)).flatMap((e) => [e.title, e.detail, e.cta]),
-    ),
     ...BUILTIN_PRESETS.map((p) => p.name),
   ]
   // Option lists defined inside components.

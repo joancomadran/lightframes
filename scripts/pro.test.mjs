@@ -5,9 +5,11 @@ import { issueProKey } from './pro-key.mjs'
 import {
   DEFAULT_DENOISE_STRENGTH,
   FREE_DENOISE_EDGE,
+  FREE_UPSCALE,
   PRO_PUBLIC_KEY,
   denoiseForExport,
   parseProKey,
+  upscaleForExport,
   verifyProKey,
 } from '../src/lib/pro.ts'
 
@@ -27,16 +29,23 @@ test('a key signed by the private half verifies, also with spaces and line break
   assert.deepEqual(Object.keys(parseProKey(key).payload).sort(), ['i', 'p', 't', 'v'])
 })
 
+test('new keys start with LF-CREATOR-, and a key with the old LF-PRO- prefix still verifies', async () => {
+  const { pub, pem } = pair()
+  const key = issueProKey(pem)
+  assert.ok(key.startsWith('LF-CREATOR-'))
+  assert.equal(await verifyProKey(`LF-PRO-${key.slice('LF-CREATOR-'.length)}`, pub), true)
+})
+
 test('a key from another private key, a tampered key or junk does not verify', async () => {
   const { pub } = pair()
   const other = pair()
   const key = issueProKey(other.pem)
   assert.equal(await verifyProKey(key, pub), false)
-  const [body, sig] = key.slice('LF-PRO-'.length).split('.')
+  const [body, sig] = key.slice('LF-CREATOR-'.length).split('.')
   const forged = Buffer.from(JSON.stringify({ v: 1, p: 'pro', i: 'x', t: 1 })).toString('base64url')
   assert.equal(await verifyProKey(`LF-PRO-${forged}.${sig}`, other.pub), false)
   assert.equal(await verifyProKey(`LF-PRO-${body}.${sig}.x`, other.pub), false)
-  for (const junk of ['', 'hello', 'LF-PRO-', 'LF-PRO-abc.def', 'LF-PRO-%%%.$$$']) {
+  for (const junk of ['', 'hello', 'LF-PRO-', 'LF-PRO-abc.def', 'LF-PRO-%%%.$$$', 'LF-CREATOR-', 'LF-CREATOR-abc.def']) {
     assert.equal(await verifyProKey(junk, other.pub), false, junk)
   }
 })
@@ -76,4 +85,14 @@ test('Pro keeps the size, strength and batch asked for; off stays off', () => {
     maxEdge: 8192,
     limited: [],
   })
+})
+
+test('without Creator, AI upscale stops at 2x and skips batches; with it, anything goes', () => {
+  assert.equal(FREE_UPSCALE, 2)
+  assert.deepEqual(upscaleForExport(2, false, 1), { upscale: 2, limited: [] })
+  assert.deepEqual(upscaleForExport(4, false, 1), { upscale: 2, limited: ['upscale4'] })
+  assert.deepEqual(upscaleForExport(2, false, 3), { upscale: 1, limited: ['upscaleBatch'] })
+  assert.deepEqual(upscaleForExport(4, false, 3), { upscale: 1, limited: ['upscaleBatch'] })
+  assert.deepEqual(upscaleForExport(1, false, 3), { upscale: 1, limited: [] })
+  assert.deepEqual(upscaleForExport(4, true, 3), { upscale: 4, limited: [] })
 })

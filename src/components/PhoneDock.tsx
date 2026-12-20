@@ -8,6 +8,8 @@ export type DockItem = {
   active?: boolean
   /** Set apart from the items above it. */
   extra?: boolean
+  /** A tool with Creator features: its name gets the Creator gradient. */
+  creator?: boolean
   onSelect: () => void
 }
 
@@ -132,7 +134,7 @@ export function PhoneDock({ photoCount, filmstrip, overlay, onAddPhotos, action,
                   item.onSelect()
                 }}
               >
-                <span className="phone-dock__tool-label">{item.label}</span>
+                <span className={item.creator ? 'phone-dock__tool-label creator-text' : 'phone-dock__tool-label'}>{item.label}</span>
                 <span className="phone-dock__tool-icon">{item.icon}</span>
               </button>
             </li>

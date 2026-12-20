@@ -99,8 +99,8 @@ const EVENT_LABELS: Record<string, string> = {
   session_restored: 'Recuperan su sesión',
   ai_feature_completed: 'IA completada',
   ai_feature_failed: 'IA fallida',
-  pro_unlock_clicked: 'Pulsan «Desbloquear Pro»',
-  pro_activated: 'Activan una clave Pro',
+  pro_unlock_clicked: 'Pulsan «Desbloquear Creator»',
+  pro_activated: 'Activan una clave de Creator',
 }
 
 const LOAD_FAIL_LABELS: Record<string, string> = {
@@ -154,9 +154,12 @@ const AI_LABELS: Record<string, string> = {
 
 const PRO_LABELS: Record<string, string> = {
   size: 'Al pasar de 2048 px',
-  batch: 'Al exportar un lote',
+  batch: 'Al reducir el ruido de un lote',
   strength: 'Al cambiar la intensidad',
   panel: 'Desde el panel de ruido',
+  upscale4: 'Al pedir ampliar ×4',
+  upscaleBatch: 'Al ampliar un lote',
+  collageLayout: 'Layout de collage',
 }
 
 const PRESET_LABELS: Record<string, string> = {
@@ -171,7 +174,9 @@ const CREATOR_LABELS: Record<string, string> = {
   footer: 'Pie de página',
   header: 'Menú superior',
   filmstrip: 'Tarjeta del carrete',
-  pro: 'Diálogo Pro',
+  sidebar: 'Tarjeta de la barra lateral',
+  fab: 'Botón flotante del móvil',
+  pro: 'Diálogo de Creator del editor',
   direct: 'Directo',
 }
 
@@ -724,7 +729,7 @@ function Dashboard({ stats }: { stats: Stats }) {
           <BarList rows={support} limit={20} empty="Nada todavía." />
           <h3>Clics hacia Creator, por origen</h3>
           <BarList rows={relabel(stats.lists.creator, CREATOR_LABELS)} empty="Nada todavía." />
-          <h3>Piden Pro, por límite</h3>
+          <h3>Piden Creator, por límite</h3>
           <BarList rows={relabel(stats.lists.proUnlock, PRO_LABELS)} empty="Nada todavía." />
         </Card>
 
