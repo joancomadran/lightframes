@@ -21,6 +21,8 @@ import {
 ort.env.wasm.numThreads = 1
 
 const CACHE_NAME = 'lightframes-lab-models'
+/** Tries for one model file before a dropped connection counts as a failure. */
+const DOWNLOAD_ATTEMPTS = 3
 
 function post(reply: LabReply, transfer: Transferable[] = []) {
   ;(self as unknown as Worker).postMessage(reply, transfer)
@@ -66,20 +68,32 @@ async function fetchVerified(
     }
     const fromCache = Boolean(cached)
     if (!cached) {
-      trace(model, 'descargando')
-      const response = await fetch(file.url)
-      if (!response.ok || !response.body) throw new Error(`${model}: download failed (${response.status})`)
-      let loaded = 0
-      const counted = response.body.pipeThrough(
-        new TransformStream<Uint8Array, Uint8Array>({
-          transform(chunk, controller) {
-            loaded += chunk.length
-            onBytes(loaded)
-            controller.enqueue(chunk)
-          },
-        }),
-      )
-      await cache.put(file.url, new Response(counted, { headers: { 'content-type': 'application/octet-stream' } }))
+      // A dropped connection halfway through a 73 MB file makes cache.put() reject with
+      // "network error". Start the download again a few times before giving up.
+      for (let attempt = 1; ; attempt++) {
+        trace(model, attempt === 1 ? 'descargando' : `descargando (intento ${attempt})`)
+        try {
+          const response = await fetch(file.url)
+          if (!response.ok || !response.body) throw new Error(`${model}: download failed (${response.status})`)
+          let loaded = 0
+          const counted = response.body.pipeThrough(
+            new TransformStream<Uint8Array, Uint8Array>({
+              transform(chunk, controller) {
+                loaded += chunk.length
+                onBytes(loaded)
+                controller.enqueue(chunk)
+              },
+            }),
+          )
+          await cache.put(file.url, new Response(counted, { headers: { 'content-type': 'application/octet-stream' } }))
+          break
+        } catch (error) {
+          await cache.delete(file.url).catch(() => false)
+          if (attempt >= DOWNLOAD_ATTEMPTS) throw error
+          onBytes(0)
+          await new Promise((resolve) => setTimeout(resolve, 1000 * attempt))
+        }
+      }
       cached = await cache.match(file.url)
       if (!cached) throw new Error(`${model}: the browser did not keep the download`)
     }
