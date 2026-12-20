@@ -1,7 +1,7 @@
 ---
 key: collage
 slug: photo-collage-maker
-title: "Free Collage Maker Online, No Watermark"
+title: "Free Online Photo Collage Maker, No Watermark"
 description: "Free online photo collage maker for 1 to 9 photos, 40 layouts and borders. JPEG, no watermark, no sign-up, and your photos never leave your device."
 h1: "Make a photo collage online in your browser"
 lead: "Lightframes puts 1 to 9 photos on a slide with 40 layouts, adjustable borders and eight pixel sizes, and exports JPEG slides with no watermark. It's free, needs no sign-up, and your photos never leave your device."
@@ -9,6 +9,7 @@ label: "Collage maker"
 summary: "Grid layouts for 1 to 9 photos per slide, with borders, eight sizes and up to 20 slides for a carousel post."
 order: 9
 keywords:
+  - "free online photo collage maker"
   - "free collage maker online"
   - "photo collage maker online"
   - "collage maker no watermark"
@@ -37,7 +38,7 @@ faq:
     a: "There is no A4 or other paper size. Every slide shares one of eight pixel sizes: 9:16 (1080 × 1920), 3:4 (1080 × 1440), 4:5 (1080 × 1350), 1:1 (1080 × 1080), 4:3 (1440 × 1080), 3:2 (1620 × 1080), 16:9 (1920 × 1080) and 1.91:1 (1080 × 566). The 9:16, 4:5, 1:1 and 1.91:1 sizes match common Instagram story, portrait, square and landscape posts. Export is JPEG at 1×, 2× (the default) or 3× those pixels, or at the photos' own resolution when the browser can draw it. JPEG quality runs from 50% to 100%, and the default is 92%."
   - q: "Are my photos uploaded to make the collage?"
     a: "No. The collage is laid out and exported in your browser. Your photos never leave your device."
-updated: 2026-11-20
+updated: 2026-12-18
 ---
 
 ## What the collage maker is for
