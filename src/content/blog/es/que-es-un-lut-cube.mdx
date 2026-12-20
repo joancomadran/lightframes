@@ -1,8 +1,8 @@
 ---
 key: cube-lut
 slug: que-es-un-lut-cube
-title: "Qué es un LUT .cube y cómo usarlo en fotos"
-description: "Un archivo .cube es un LUT 3D: una tabla de colores RGB. Qué es LUT_3D_SIZE, en qué se diferencia de un preset XMP y cómo usarlo en fotos. No se sube nada."
+title: "Qué es un LUT .cube: archivo y uso gratis"
+description: "Un archivo .cube es un LUT 3D en texto plano. Ábrelo para ver LUT_3D_SIZE o aplícalo gratis a JPEG, PNG, WebP, HEIC o RAW en el navegador, sin subir nada."
 h1: "Qué es un LUT .cube y cómo usarlo en fotos"
 faq:
   - q: "¿Qué es un LUT .cube?"
@@ -15,7 +15,10 @@ faq:
     a: "Sí. Selecciona las fotos en la tira y pulsa el preset del LUT. Todas lo reciben con la Intensity que haya en ese momento. Mover Intensity después solo cambia la foto que estás viendo. También puedes copiar los ajustes y pegar solo el grupo Look (LUT), que deja el resto de ajustes de cada foto, y exportar la selección en un único ZIP. Aplicar el preset sustituye tono, color y máscaras locales por los del preset (neutros, en un .cube sin más) y conserva recorte, giro, retoque y fondo. Un segundo preset con LUT sustituye al primero."
   - q: "¿Dónde consigo LUTs .cube gratis?"
     a: "El pack de presets y LUTs gratis de Lightframes es CC0 e incluye ocho looks, cada uno en .cube y en .xmp. Coastal Mist es un .cube de 33×33×33 (TITLE \"Coastal Mist\") de ese pack. Se importa desde Presets → Import. La página de descarga es https://www.lightframes.si/es/presets-luts-gratis y el archivo es https://www.lightframes.si/downloads/free-presets-pack/coastal-mist/coastal-mist.cube."
+  - q: "¿Cómo abrir un archivo .cube?"
+    a: "Un archivo .cube es texto plano. Puedes abrirlo en cualquier editor de texto (Bloc de notas en Windows, TextEdit en Mac o VS Code) para leer cabeceras como LUT_3D_SIZE y la tabla de valores RGB. Para aplicar el look a una foto, abre un JPEG, PNG, WebP, HEIC o RAW de cámara en Lightframes, entra en Presets, pulsa Import y elige el .cube. Lightframes solo acepta LUT .cube 3D con LUT_3D_SIZE de 2 a 128; los .cube 1D se rechazan. No se sube nada."
 published: 2026-11-11
+updated: 2026-12-19
 author: Lightframes
 tags: ["luts", "guias"]
 tools: ["lut", "presets", "batch"]

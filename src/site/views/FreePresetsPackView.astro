@@ -22,6 +22,7 @@ interface Props {
 const { lang } = Astro.props
 const t = ui[lang]
 const c = freePresetsPack[lang]
+const extra = lang === 'en' ? freePresetsPack.en : null
 const path = freePresetsPackPath[lang]
 const url = absoluteUrl(path)
 const first = c.looks[0]
@@ -152,6 +153,52 @@ const crumbs = [
         }
       </ul>
     </section>
+
+    {
+      extra && (
+        <>
+          <section class="section-block pack-guide" aria-labelledby="guide-title">
+            <h2 id="guide-title">{extra.guideTitle}</h2>
+            <p>{extra.guideLead}</p>
+            <table>
+              <thead>
+                <tr>
+                  {extra.guideHeaders.map((header) => (
+                    <th scope="col">{header}</th>
+                  ))}
+                </tr>
+              </thead>
+              <tbody>
+                {extra.guideRows.map((row) => (
+                  <tr>
+                    <th scope="row">{row.name}</th>
+                    <td>{row.does}</td>
+                    <td>{row.suits}</td>
+                    <td>{row.files}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </section>
+
+          <section class="section-block pack-import" aria-labelledby="import-title">
+            <h2 id="import-title">{extra.importTitle}</h2>
+            <p>{extra.importLead}</p>
+            {extra.importApps.map((app) => (
+              <div class="pack-import__app">
+                <h3>{app.name}</h3>
+                <ol>
+                  {app.steps.map((step) => (
+                    <li>{step}</li>
+                  ))}
+                </ol>
+              </div>
+            ))}
+            <p class="fineprint">{extra.adobeNote}</p>
+          </section>
+        </>
+      )
+    }
 
     <section class="section-block pack-faq" aria-labelledby="faq-title">
       <h2 id="faq-title">{t.tool.faq}</h2>
@@ -420,6 +467,52 @@ const crumbs = [
 
   .pack-faq {
     max-width: 780px;
+  }
+
+  .pack-guide,
+  .pack-import {
+    max-width: 920px;
+  }
+  .pack-guide p,
+  .pack-import p {
+    max-width: 68ch;
+    color: var(--text-muted);
+  }
+  .pack-guide table {
+    display: block;
+    width: 100%;
+    overflow-x: auto;
+    border-collapse: collapse;
+    margin-top: 20px;
+    font-size: 0.95rem;
+  }
+  .pack-guide th,
+  .pack-guide td {
+    padding: 10px 14px 10px 0;
+    border-bottom: 1px solid var(--line-strong);
+    text-align: left;
+    vertical-align: top;
+  }
+  .pack-guide th[scope='row'] {
+    white-space: nowrap;
+    font-weight: 700;
+  }
+  .pack-import__app {
+    margin-top: 28px;
+  }
+  .pack-import__app h3 {
+    font-size: 1.15rem;
+  }
+  .pack-import__app ol {
+    margin: 10px 0 0;
+    padding-left: 1.3em;
+    max-width: 68ch;
+  }
+  .pack-import__app li + li {
+    margin-top: 0.4em;
+  }
+  .pack-import .fineprint {
+    margin-top: 24px;
   }
 
   .pack-related {

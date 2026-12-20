@@ -11,7 +11,7 @@ export const freePresetsPackAlternates = {
   es: freePresetsPackPath.es,
 }
 
-export const freePresetsPackUpdated = new Date('2026-11-05')
+export const freePresetsPackUpdated = new Date('2026-12-19')
 
 export const freePresetsPackZipUrl = '/downloads/lightframes-free-presets-luts.zip'
 
@@ -32,12 +32,12 @@ export const freePresetsPackThumb = { width: 280, height: 350 } as const
 
 export const freePresetsPack = {
   en: {
-    title: 'Free Presets & LUTs Pack — CC0, No Upload',
+    title: 'Free Presets & LUTs Pack: CC0, No Upload',
     description:
       'Download eight original photo looks as Lightroom-compatible .xmp presets and .cube 3D LUTs. Free, CC0, and try them in Lightframes in your browser with no uploads.',
     h1: 'Free presets & LUTs pack',
     lead:
-      'Yes — you can download eight original creative looks for free, each as a Lightroom-compatible .xmp preset and a .cube 3D LUT. They were built for Lightframes, released under CC0, and you can apply them in the browser without uploading your photos.',
+      'Yes: you can download eight original creative looks for free, each as a Lightroom-compatible .xmp preset and a .cube 3D LUT. They were built for Lightframes, released under CC0, and you can apply them in the browser without uploading your photos.',
     license: `License: ${FREE_PACK_LICENSE}. Use, remix and share without attribution.`,
     zipLabel: 'Download the full pack (ZIP)',
     zipUrl: freePresetsPackZipUrl,
@@ -74,20 +74,24 @@ export const freePresetsPack = {
     ],
     faq: [
       {
-        q: 'Are these presets copied from Lightroom or Etsy packs?',
-        a: 'No. Each look is defined in the Lightframes repository and generated programmatically. The .cube LUTs are built from documented colour transforms; the .xmp files use the same numeric settings.',
+        q: 'Can I use these presets and LUTs commercially?',
+        a: `Yes. The pack is released under ${FREE_PACK_LICENSE}. You can use, remix and share the files, including in client and commercial work, without attribution.`,
       },
       {
-        q: 'Do I need Lightroom?',
-        a: 'No. Lightframes applies the looks in your browser without uploads. The .xmp files are only for compatibility if you also use Adobe apps.',
+        q: 'What is the difference between the .xmp and the .cube file?',
+        a: 'Each look ships as both. The .xmp is a Camera Raw develop preset: exposure, contrast, white balance, presence, colour grading, sharpening, noise reduction, vignette and grain. The .cube is a 33x33x33 3D LUT sampled from a documented sRGB transform of the same look. In Lightframes, Try it in Lightframes applies the full look definition, including HSL on Sage Garden and Ember Portrait. Those HSL values are not written into the downloadable .xmp or .cube files.',
+      },
+      {
+        q: 'Which apps can open these files?',
+        a: 'Lightframes imports both the .xmp and the .cube. Lightroom Classic, Lightroom and Adobe Camera Raw import the .xmp develop preset. Photoshop can apply the .cube with a Color Lookup adjustment layer, and DaVinci Resolve can apply the .cube as a 3D LUT. Lightroom and Camera Raw are trademarks of Adobe. Lightframes is not affiliated with Adobe.',
+      },
+      {
+        q: 'How do I batch-apply a look in Lightframes?',
+        a: 'Open the photos, select them in the filmstrip, then click the look in Presets. Every selected photo receives the preset at the Intensity showing at that click. You can also copy edits and paste them onto the selection, then export JPEG, PNG or WebP. Several files download as one ZIP. Photos never leave your device.',
       },
       {
         q: 'Are my photos uploaded?',
-        a: 'No. Downloads are static files from lightframes.si. Editing happens locally in your browser.',
-      },
-      {
-        q: 'Can I use them commercially?',
-        a: `Yes. They are released under ${FREE_PACK_LICENSE}.`,
+        a: 'No. Downloads are static files from lightframes.si. Editing happens locally in your browser, and photos never leave your device.',
       },
     ],
     relatedTitle: 'Related',
@@ -95,6 +99,101 @@ export const freePresetsPack = {
       { label: 'Photo presets in Lightframes', path: '/tools/photo-presets' },
       { label: 'Use .xmp presets without Lightroom', path: '/xmp-presets-without-lightroom' },
       { label: 'Apply .cube LUTs', path: '/tools/apply-lut-to-photo' },
+    ],
+    guideTitle: 'Look-by-look guide',
+    guideLead:
+      'Each look is an original grade defined in this repository. Use the table to pick a starting point, then download the matching .xmp and .cube files or open the look in the editor. Every .cube in this pack uses LUT_3D_SIZE 33, so the table is 33x33x33 samples.',
+    guideHeaders: ['Look', 'What it does', 'Suits', 'Files'],
+    guideRows: [
+      {
+        name: 'Coastal Mist',
+        does: 'Cools the frame, lifts shadows and softens highlights for overcast seaside light.',
+        suits: 'Fog, harbours, muted travel frames and cloudy daylight.',
+        files: 'coastal-mist.xmp and coastal-mist.cube',
+      },
+      {
+        name: 'Golden Hour Glow',
+        does: 'Warms the midtones toward amber, holds highlight rolloff and adds light grain.',
+        suits: 'Sunset streets, warm portraits and late-day outdoor photos.',
+        files: 'golden-hour-glow.xmp and golden-hour-glow.cube',
+      },
+      {
+        name: 'Ink Stone',
+        does: 'Turns the photo monochrome with high contrast, deep blacks, clarity, grain and a vignette.',
+        suits: 'Architecture, street scenes and graphic black-and-white frames.',
+        files: 'ink-stone.xmp and ink-stone.cube',
+      },
+      {
+        name: 'Sage Garden',
+        does: 'Mutes greens, softens contrast and cools the white balance for botanical colour.',
+        suits: 'Plants, parks, gardens and quiet nature scenes.',
+        files: 'sage-garden.xmp and sage-garden.cube',
+      },
+      {
+        name: 'Rose Fade',
+        does: 'Fades contrast, lifts blacks, tints shadows pink and adds film grain.',
+        suits: 'Portraits, lifestyle photos and soft indoor light.',
+        files: 'rose-fade.xmp and rose-fade.cube',
+      },
+      {
+        name: 'Midnight City',
+        does: 'Pushes shadows toward teal and highlights toward amber, with extra contrast for night scenes.',
+        suits: 'City nights, neon streets and mixed artificial light.',
+        files: 'midnight-city.xmp and midnight-city.cube',
+      },
+      {
+        name: 'Ember Portrait',
+        does: 'Warms skin tones, holds highlights and adds sharpening with light noise reduction.',
+        suits: 'Portraits and close-ups that need a warm, finished grade.',
+        files: 'ember-portrait.xmp and ember-portrait.cube',
+      },
+      {
+        name: 'Silver Rain',
+        does: 'Cools and desaturates the frame, lifts exposure and keeps a high-key, wet-day look.',
+        suits: 'Rain, snow, fog and pale winter light.',
+        files: 'silver-rain.xmp and silver-rain.cube',
+      },
+    ],
+    importTitle: 'How to import the files',
+    importLead:
+      'Keep the download buttons above for a single look, or take the ZIP if you want all eight. The steps below cover Lightframes first, then the Adobe apps for the .xmp presets, then Photoshop and DaVinci Resolve for the .cube LUTs.',
+    adobeNote:
+      'Lightroom, Camera Raw and Photoshop are trademarks of Adobe. Lightframes is independent and is not affiliated with Adobe.',
+    importApps: [
+      {
+        name: 'Lightframes',
+        steps: [
+          'Open the editor and load JPEG, PNG, WebP, HEIC or camera RAW photos. Nothing is uploaded.',
+          'Click Try it in Lightframes on a look, or open Presets, click Import and choose the .xmp or .cube file.',
+          'Click the preset, then set Intensity from 0 to 100%. Select several photos in the filmstrip to apply the same look to the whole selection.',
+          'Export JPEG, PNG or WebP. A multi-photo export downloads as one ZIP.',
+        ],
+      },
+      {
+        name: 'Adobe Lightroom and Camera Raw (.xmp)',
+        steps: [
+          'Unzip the pack if you downloaded the ZIP. Each look folder contains one .xmp develop preset.',
+          'In Lightroom Classic, choose File > Import Develop Profiles and Presets and select the .xmp files or the ZIP.',
+          'In Lightroom on the desktop, choose File > Import Profiles & Presets, or use Import Presets from the Presets panel.',
+          'In Camera Raw, Import Profiles and Presets accepts a ZIP. For a single .xmp, copy the file into the Camera Raw Settings folder, then apply it from the Presets panel.',
+        ],
+      },
+      {
+        name: 'Adobe Photoshop',
+        steps: [
+          'To use the develop preset, open the photo in Camera Raw or Filter > Camera Raw Filter, then apply the imported .xmp from Presets.',
+          'To use the LUT, convert the document to RGB if needed, add a Color Lookup adjustment layer, and choose Load 3D LUT for the .cube file.',
+          'Lower the Color Lookup layer opacity if the grade is too strong.',
+        ],
+      },
+      {
+        name: 'DaVinci Resolve (.cube)',
+        steps: [
+          'Copy the .cube files into the Resolve LUT folder, then refresh the LUT list in Preferences.',
+          'Put the photo on a timeline, open the Color page, and apply the 3D LUT on a node or from the LUT browser.',
+          'These pack LUTs are 33x33x33 display-referred grades for photos, not camera log conversion LUTs.',
+        ],
+      },
     ],
   },
   es: {
