@@ -227,6 +227,11 @@ function run(rgba: Uint8ClampedArray<ArrayBuffer>, width: number, height: number
   })
 }
 
+/** The model could not be downloaded (a dropped connection, a corrupted file), as opposed to failing to run. */
+export function isDownloadError(error: unknown): boolean {
+  return error instanceof Error && /download (interrupted|failed|is corrupted|is larger)/.test(error.message)
+}
+
 /**
  * The model's output for an RGBA image, at full strength. Alpha is kept.
  * `rgba` is copied, so the caller keeps its pixels.
@@ -242,7 +247,8 @@ export async function denoiseRgba(
     try {
       result = await run(new Uint8ClampedArray(rgba), width, height, onProgress)
     } catch (error) {
-      if (backend !== 'webgpu') throw error
+      // A failed download is the network, not the GPU: the CPU would only download again.
+      if (backend !== 'webgpu' || isDownloadError(error)) throw error
       console.warn('AI noise reduction: WebGPU failed, retrying on the CPU', error)
       // Some GPUs load the model but fail to run it: the CPU is slower but works.
       backend = 'wasm'

@@ -21,7 +21,7 @@ import {
 ort.env.wasm.numThreads = 1
 
 const CACHE_NAME = 'lightframes-lab-models'
-/** Tries for one model file before a dropped connection counts as a failure. */
+/** Cuts in a row, with no new bytes in between, before a download counts as failed. */
 const DOWNLOAD_ATTEMPTS = 3
 
 function post(reply: LabReply, transfer: Transferable[] = []) {
@@ -37,94 +37,99 @@ async function sha256(bytes: ArrayBuffer): Promise<string> {
   return [...new Uint8Array(digest)].map((b) => b.toString(16).padStart(2, '0')).join('')
 }
 
+const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms))
+
 /**
- * One file of a model, verified. The download streams straight into Cache Storage and is read
- * back once, so a 100 MB model is held in memory once, not as chunks plus a joined copy.
- * Without Cache Storage it is read into one buffer of the known size.
+ * Downloads one file into a buffer of its known size. When the connection drops, it asks for the
+ * rest with a Range request and carries on from the byte where it stopped, so a cut halfway through
+ * 73 MB costs a second, not the whole download. It gives up after DOWNLOAD_ATTEMPTS cuts in a row
+ * with no new bytes in between.
  */
-async function fetchVerified(
+async function download(
   file: LabFile,
   model: LabModelId,
   onBytes: (loaded: number) => void,
-): Promise<Uint8Array> {
-  const cache = await caches.open(CACHE_NAME).catch(() => null)
-  if (cache) {
-    // A small marker entry records that the cached copy already matched its SHA-256,
-    // so later loads skip hashing 100 MB again (Safari copies the buffer to hash it).
-    // A query, not a #fragment: Cache Storage ignores fragments, so a fragment marker
-    // would overwrite the model itself with "ok".
-    const marker = `${file.url}${file.url.includes('?') ? '&' : '?'}lightframes-verified=${file.sha256}`
-    let cached = await cache.match(file.url)
-    if (cached && (await cache.match(marker))) {
-      trace(model, 'leyendo de la caché')
-      const bytes = await cached.arrayBuffer()
-      if (bytes.byteLength === file.bytes) {
-        onBytes(bytes.byteLength)
-        return new Uint8Array(bytes)
+): Promise<Uint8Array<ArrayBuffer>> {
+  const bytes = new Uint8Array(file.bytes)
+  let loaded = 0
+  let failures = 0
+  while (loaded < bytes.length) {
+    const from = loaded
+    try {
+      const response = await fetch(file.url, from > 0 ? { headers: { Range: `bytes=${from}-` } } : undefined)
+      if (!response.ok || !response.body) throw new Error(`download failed (${response.status})`)
+      // A server that ignores Range sends the whole file again: take it from the start.
+      if (from > 0 && response.status !== 206) loaded = 0
+      const reader = response.body.getReader()
+      for (;;) {
+        const { done, value } = await reader.read()
+        if (done) break
+        if (loaded + value.length > bytes.length) throw new Error('the download is larger than expected')
+        bytes.set(value, loaded)
+        loaded += value.length
+        onBytes(loaded)
       }
-      await cache.delete(marker)
-      // That body is spent: read the cached copy again below to check its SHA-256.
-      cached = await cache.match(file.url)
+      if (loaded < bytes.length) throw new Error('the connection closed early')
+    } catch (error) {
+      if (loaded > from) failures = 0
+      failures += 1
+      if (failures >= DOWNLOAD_ATTEMPTS) {
+        throw new Error(`${model}: download interrupted at ${loaded} of ${bytes.length} bytes (${String(error)})`)
+      }
+      trace(model, `descarga cortada en ${loaded} bytes, reintentando`)
+      await wait(1000 * failures)
     }
-    const fromCache = Boolean(cached)
-    if (!cached) {
-      // A dropped connection halfway through a 73 MB file makes cache.put() reject with
-      // "network error". Start the download again a few times before giving up.
-      for (let attempt = 1; ; attempt++) {
-        trace(model, attempt === 1 ? 'descargando' : `descargando (intento ${attempt})`)
-        try {
-          const response = await fetch(file.url)
-          if (!response.ok || !response.body) throw new Error(`${model}: download failed (${response.status})`)
-          let loaded = 0
-          const counted = response.body.pipeThrough(
-            new TransformStream<Uint8Array, Uint8Array>({
-              transform(chunk, controller) {
-                loaded += chunk.length
-                onBytes(loaded)
-                controller.enqueue(chunk)
-              },
-            }),
-          )
-          await cache.put(file.url, new Response(counted, { headers: { 'content-type': 'application/octet-stream' } }))
-          break
-        } catch (error) {
-          await cache.delete(file.url).catch(() => false)
-          if (attempt >= DOWNLOAD_ATTEMPTS) throw error
-          onBytes(0)
-          await new Promise((resolve) => setTimeout(resolve, 1000 * attempt))
+  }
+  return bytes
+}
+
+/**
+ * One file of a model, verified. A copy that already matched its SHA-256 comes from Cache Storage;
+ * otherwise it is downloaded, checked, and then stored. Storing is a bonus: when the browser refuses
+ * it (no space, private window), the model still runs, it is just downloaded again next time.
+ */
+async function fetchVerified(file: LabFile, model: LabModelId, onBytes: (loaded: number) => void): Promise<Uint8Array> {
+  const cache = await caches.open(CACHE_NAME).catch(() => null)
+  // A small marker entry records that the cached copy already matched its SHA-256,
+  // so later loads skip hashing 100 MB again (Safari copies the buffer to hash it).
+  // A query, not a #fragment: Cache Storage ignores fragments, so a fragment marker
+  // would overwrite the model itself with "ok".
+  const marker = `${file.url}${file.url.includes('?') ? '&' : '?'}lightframes-verified=${file.sha256}`
+  if (cache) {
+    try {
+      const cached = await cache.match(file.url)
+      if (cached && (await cache.match(marker))) {
+        trace(model, 'leyendo de la caché')
+        const bytes = await cached.arrayBuffer()
+        if (bytes.byteLength === file.bytes) {
+          onBytes(bytes.byteLength)
+          return new Uint8Array(bytes)
         }
       }
-      cached = await cache.match(file.url)
-      if (!cached) throw new Error(`${model}: the browser did not keep the download`)
+    } catch {
+      // A cache that cannot be read is the same as an empty one.
     }
-    trace(model, 'comprobando SHA-256')
-    const bytes = await cached.arrayBuffer()
-    if (bytes.byteLength !== file.bytes || (await sha256(bytes)) !== file.sha256) {
-      await cache.delete(file.url)
-      // A bad cached copy (an older build overwrote it with its marker): download it once more.
-      if (fromCache) return fetchVerified(file, model, onBytes)
-      throw new Error(`${model}: the download is corrupted, try again`)
-    }
-    await cache.put(marker, new Response('ok')).catch(() => {})
-    onBytes(bytes.byteLength)
-    return new Uint8Array(bytes)
+    await cache.delete(marker).catch(() => false)
+    await cache.delete(file.url).catch(() => false)
   }
 
-  const response = await fetch(file.url)
-  if (!response.ok || !response.body) throw new Error(`${model}: download failed (${response.status})`)
-  const bytes = new Uint8Array(file.bytes)
-  const reader = response.body.getReader()
-  let loaded = 0
-  for (;;) {
-    const { done, value } = await reader.read()
-    if (done) break
-    if (loaded + value.length > bytes.length) throw new Error(`${model}: the download is larger than expected`)
-    bytes.set(value, loaded)
-    loaded += value.length
-    onBytes(loaded)
-  }
-  if (loaded !== bytes.length || (await sha256(bytes.buffer)) !== file.sha256) {
-    throw new Error(`${model}: the download is corrupted, try again`)
+  trace(model, 'descargando')
+  const bytes = await download(file, model, onBytes)
+  trace(model, 'comprobando SHA-256')
+  if ((await sha256(bytes.buffer)) !== file.sha256) throw new Error(`${model}: the download is corrupted, try again`)
+  if (cache) {
+    try {
+      await cache.put(
+        file.url,
+        new Response(bytes, {
+          headers: { 'content-type': 'application/octet-stream' },
+        }),
+      )
+      await cache.put(marker, new Response('ok'))
+    } catch (error) {
+      console.warn(`${model}: could not keep the model in the cache, it will be downloaded again next time`, error)
+      await cache.delete(file.url).catch(() => false)
+    }
   }
   return bytes
 }
@@ -140,7 +145,13 @@ function getSession(model: LabModelId, backend: LabBackend): Promise<ort.Inferen
       const total = spec.model.bytes + (spec.data?.bytes ?? 0)
       let graphBytes = 0
       let dataBytes = 0
-      const report = () => post({ kind: 'progress', model, loaded: graphBytes + dataBytes, total })
+      const report = () =>
+        post({
+          kind: 'progress',
+          model,
+          loaded: graphBytes + dataBytes,
+          total,
+        })
       const started = performance.now()
       const [graph, data] = await Promise.all([
         fetchVerified(spec.model, model, (n) => {
@@ -165,7 +176,12 @@ function getSession(model: LabModelId, backend: LabBackend): Promise<ort.Inferen
       trace(model, `creando la sesión (${backend})`)
       const created = await ort.InferenceSession.create(graph, options)
       trace(model, `sesión lista (${backend})`)
-      post({ kind: 'ready', model, backend, loadMs: Math.round(performance.now() - started) })
+      post({
+        kind: 'ready',
+        model,
+        backend,
+        loadMs: Math.round(performance.now() - started),
+      })
       return created
     })().catch((err: unknown) => {
       sessions.delete(key)
@@ -184,7 +200,11 @@ async function denoise(
   width: number,
   height: number,
   tile: number,
-): Promise<{ data: Uint8ClampedArray<ArrayBuffer>; ms: number; tiles: number }> {
+): Promise<{
+  data: Uint8ClampedArray<ArrayBuffer>
+  ms: number
+  tiles: number
+}> {
   const spec = LAB_MODELS[model]
   if (tile % 8 !== 0 || tile <= 2 * LAB_PAD || (model === 'nafnet' && tile !== LAB_TILE)) {
     throw new Error(`${model}: unsupported tile size ${tile}`)
@@ -212,7 +232,9 @@ async function denoise(
           input[2 * plane + o] = rgba[i + 2]! / 255
         }
       }
-      const feeds = { [spec.input]: new ort.Tensor('float32', input, [1, 3, tile, tile]) }
+      const feeds = {
+        [spec.input]: new ort.Tensor('float32', input, [1, 3, tile, tile]),
+      }
       trace(model, `ejecutando bloque ${done + 1} de ${total} (${tile} px)`)
       const results = await session.run(feeds)
       const result = results[spec.output]!
@@ -239,7 +261,11 @@ async function denoise(
       post({ kind: 'step', id, done, total })
     }
   }
-  return { data: out, ms: Math.round(performance.now() - started), tiles: total }
+  return {
+    data: out,
+    ms: Math.round(performance.now() - started),
+    tiles: total,
+  }
 }
 
 self.onmessage = async (event: MessageEvent<LabRequest>) => {
@@ -260,7 +286,15 @@ self.onmessage = async (event: MessageEvent<LabRequest>) => {
     )
     trace(request.model, 'enviando el resultado a la página')
     post(
-      { kind: 'result', id: request.id, model: request.model, backend: request.backend, data, ms, tiles },
+      {
+        kind: 'result',
+        id: request.id,
+        model: request.model,
+        backend: request.backend,
+        data,
+        ms,
+        tiles,
+      },
       [data.buffer],
     )
   } catch (err) {
