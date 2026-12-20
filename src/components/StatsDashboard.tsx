@@ -97,6 +97,7 @@ const EVENT_LABELS: Record<string, string> = {
   app_installed: 'App instalada',
   launched_standalone: 'Abren la app instalada',
   session_restored: 'Recuperan su sesión',
+  ai_feature_started: 'IA lanzada',
   ai_feature_completed: 'IA completada',
   ai_feature_failed: 'IA fallida',
   pro_unlock_clicked: 'Pulsan «Desbloquear Creator»',
@@ -708,7 +709,9 @@ function Dashboard({ stats }: { stats: Stats }) {
           <BarList rows={stats.lists.batchSizes ?? []} />
         </Card>
 
-        <Card title="IA en el dispositivo">
+        <Card title="IA en el dispositivo" note="Lanzadas cuenta cada vez que alguien la pone en marcha, termine o no.">
+          <h3>Lanzadas</h3>
+          <BarList rows={relabel(stats.lists.aiStarted, AI_LABELS)} empty="Nada todavía." />
           <h3>Completadas</h3>
           <BarList rows={relabel(stats.lists.ai, AI_LABELS)} />
           <h3>Fallidas</h3>

@@ -2,7 +2,7 @@ import { useCallback, useEffect, useId, useRef, useState } from 'react'
 import { useEditorLang } from '../hooks/useEditorLang'
 import { useEscapeToClose } from '../hooks/useEscapeToClose'
 import { openProDialog, subscribeProDialogOpen, usePro } from '../hooks/usePro'
-import { trackProActivated, type ProUnlockSource } from '../lib/analytics'
+import { trackCreatorCtaClick, trackProActivated, type ProUnlockSource } from '../lib/analytics'
 import { activatePro, deactivatePro } from '../lib/pro'
 
 /** A small "Creator" button that opens the dialog, shown next to a locked option. */
@@ -131,6 +131,13 @@ export function ProDialog() {
                   href={lang === 'es' ? '/es/creator?source=pro' : '/creator?source=pro'}
                   target="_blank"
                   rel="noopener"
+                  onClick={() => {
+                    try {
+                      trackCreatorCtaClick('pro')
+                    } catch {
+                      // The link still opens if analytics throws.
+                    }
+                  }}
                 >
                   {text.notify}
                 </a>

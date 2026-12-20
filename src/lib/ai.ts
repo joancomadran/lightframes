@@ -1,4 +1,10 @@
-import { coarseAiReason, trackAiFeatureCompleted, trackAiFeatureFailed, type AiFeature } from './analytics'
+import {
+  coarseAiReason,
+  trackAiFeatureCompleted,
+  trackAiFeatureFailed,
+  trackAiFeatureStarted,
+  type AiFeature,
+} from './analytics'
 import type { AiReply, AiRequest, ModelId } from './aiModels'
 
 /*
@@ -158,6 +164,7 @@ type DistributiveOmit<T, K extends PropertyKey> = T extends unknown ? Omit<T, K>
 export function runModel(job: Job, onProgress?: (fraction: number) => void): Promise<Uint8ClampedArray> {
   const model = job.kind
   const feature = aiFeature(model)
+  trackAiFeatureStarted(feature)
   const promise = new Promise<Uint8ClampedArray>((resolve, reject) => {
     const id = nextId++
     pending.set(id, { model, resolve, reject, onProgress })

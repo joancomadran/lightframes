@@ -112,6 +112,7 @@ export const STATS_QUERIES: readonly Query[] = [
   eventProp('loadFailReasons', 'photo_load_failed', 'reason', 6),
   eventProp('exportFormats', 'export_completed', 'format', 8),
   eventProp('batchSizes', 'export_completed', 'batch_size', 6),
+  eventProp('aiStarted', 'ai_feature_started', 'feature', 6),
   eventProp('ai', 'ai_feature_completed', 'feature', 6),
   eventProp('aiFailed', 'ai_feature_failed', 'feature', 6),
   eventProp('presets', 'preset_applied', 'kind', 6),

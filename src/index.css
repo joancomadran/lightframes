@@ -1967,15 +1967,20 @@ a.github-star {
   margin-top: 0.75rem;
 }
 
+/* The slider takes the full width; the Creator badge sits on its own line under it. The card is
+   narrow, so the label only takes the room it needs and the track gets the rest. */
 .denoise-card__strength {
   display: flex;
-  align-items: center;
-  gap: 0.5rem;
+  flex-direction: column;
+  gap: 0.35rem;
 }
 
-.denoise-card__strength > :first-child {
-  flex: 1 1 auto;
-  min-width: 0;
+.denoise-card__strength .cslider {
+  grid-template-columns: auto minmax(0, 1fr) 2.6rem;
+}
+
+.denoise-card__strength > .pro-badge {
+  align-self: flex-start;
 }
 
 .denoise-card__progress {

@@ -460,6 +460,11 @@ export function trackLocalTool(type: string | undefined): void {
   trackToolUsed(type === 'subject' ? 'subject_mask' : 'local')
 }
 
+/** Someone launched an on-device AI feature: interest, whether or not it then completes. */
+export function trackAiFeatureStarted(feature: AiFeature): void {
+  emit('ai_feature_started', { feature })
+}
+
 export function trackAiFeatureCompleted(feature: AiFeature): void {
   emit('ai_feature_completed', { feature })
 }

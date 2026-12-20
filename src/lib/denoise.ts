@@ -1,4 +1,4 @@
-import { coarseAiReason, trackAiFeatureCompleted, trackAiFeatureFailed } from './analytics'
+import { coarseAiReason, trackAiFeatureCompleted, trackAiFeatureFailed, trackAiFeatureStarted } from './analytics'
 import { LAB_MODELS, LAB_TILE, LAB_TILE_SMALL, type LabBackend, type LabModelId, type LabReply, type LabRequest } from './denoiseLab'
 
 /*
@@ -242,6 +242,7 @@ export async function denoiseRgba(
   height: number,
   onProgress?: (fraction: number) => void,
 ): Promise<Uint8ClampedArray> {
+  trackAiFeatureStarted('denoise')
   try {
     let result: Uint8ClampedArray
     try {
