@@ -16,9 +16,11 @@ import { DenoisePanel } from './components/DenoisePanel'
 import { ProDialog } from './components/ProDialog'
 import { preloadDenoiser } from './lib/denoise'
 import {
+  currentDenoisePending,
   currentDenoisePreview,
   getDenoisePreview,
-  setDenoisePreview,
+  hideDenoisePreview,
+  runDenoisePreview,
   setDenoiseShowAfter,
   subscribeDenoisePreview,
 } from './lib/denoisePreview'
@@ -158,6 +160,7 @@ export default function App() {
   const denoiseState = useSyncExternalStore(subscribeDenoisePreview, getDenoisePreview, getDenoisePreview)
   // Shown on the photo only while it matches the photo and edits it was made from.
   const denoisePreview = canEdit ? currentDenoisePreview(denoiseState, session.activePhoto) : null
+  const denoisePending = canEdit ? currentDenoisePending(denoiseState, session.activePhoto) : null
   // Picking the lens blur focus only makes sense while its tool is open and the blur is on.
   const pickingFocus =
     pickingFocusRaw && canEdit && session.panelFocus === 'heal' && Boolean(edits.lensBlur && edits.lensBlur.amount > 0)
@@ -732,13 +735,17 @@ export default function App() {
                   : null
               }
               denoiseOverlay={
-                denoisePreview
+                denoisePreview || denoisePending
                   ? {
                       preview: denoisePreview,
+                      pending: denoisePending,
                       showAfter: denoiseState.showAfter,
                       strength: denoiseState.strength,
                       onShowAfter: setDenoiseShowAfter,
-                      onClose: () => setDenoisePreview(null),
+                      onMove: (center) => {
+                        if (session.activePhoto) void runDenoisePreview(session.activePhoto, center)
+                      },
+                      onClose: hideDenoisePreview,
                     }
                   : null
               }

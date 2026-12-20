@@ -1,24 +1,19 @@
-import { useEffect, useRef, useState, useSyncExternalStore } from 'react'
+import { useState, useSyncExternalStore } from 'react'
 import { useEditorLang } from '../hooks/useEditorLang'
-import { loadExportSource } from '../hooks/useEditorSession'
-import { DENOISE_DOWNLOAD_MB, denoiseRgba, getDenoiseCrash, getDenoiseStatus, subscribeDenoise } from '../lib/denoise'
+import { DENOISE_DOWNLOAD_MB, getDenoiseCrash, getDenoiseStatus, subscribeDenoise } from '../lib/denoise'
 import {
   currentDenoisePreview,
   getDenoisePreview,
-  setDenoisePreview,
+  runDenoisePreview,
   setDenoisePreviewStrength,
   subscribeDenoisePreview,
 } from '../lib/denoisePreview'
 import { DEFAULT_DENOISE_STRENGTH, FREE_DENOISE_EDGE } from '../lib/pro'
-import { exportEditedImage } from '../lib/renderPipeline'
-import { DEFAULT_EXPORT_OPTIONS, type PhotoSession } from '../types/edits'
+import type { PhotoSession } from '../types/edits'
 import { InfoTip } from './InfoTip'
 import { usePro } from '../hooks/usePro'
 import { ProBadge } from './ProDialog'
 import { Slider } from './Slider'
-
-/** Side of the square crop the preview denoises: a few tiles, quick even on the CPU. */
-const PREVIEW_CROP = 384
 
 type DenoisePanelProps = {
   photo: PhotoSession | null
@@ -28,45 +23,10 @@ type DenoisePanelProps = {
 }
 
 /**
- * The middle of the photo, rendered with its edits at the free export size, as RGBA, with where
- * it sits in that render (the canvas shows the same framing at another scale).
- */
-async function centreCrop(photo: PhotoSession) {
-  const source = await loadExportSource(photo)
-  const { blob } = await exportEditedImage(
-    source,
-    photo.edits,
-    {
-      ...DEFAULT_EXPORT_OPTIONS,
-      format: 'png',
-      maxEdge: FREE_DENOISE_EDGE,
-      frame: null,
-      upscale: 1,
-      denoise: 0,
-      watermark: { ...DEFAULT_EXPORT_OPTIONS.watermark, enabled: false },
-    },
-    photo.name,
-  )
-  const bitmap = await createImageBitmap(blob)
-  const width = Math.min(PREVIEW_CROP, bitmap.width)
-  const height = Math.min(PREVIEW_CROP, bitmap.height)
-  const canvas = document.createElement('canvas')
-  canvas.width = width
-  canvas.height = height
-  const ctx = canvas.getContext('2d', { willReadFrequently: true })
-  if (!ctx) throw new Error('Could not read the photo')
-  const x = Math.floor((bitmap.width - width) / 2)
-  const y = Math.floor((bitmap.height - height) / 2)
-  ctx.drawImage(bitmap, -x, -y)
-  const frame = { frameWidth: bitmap.width, frameHeight: bitmap.height }
-  bitmap.close()
-  return { data: ctx.getImageData(0, 0, width, height).data, x, y, width, height, ...frame }
-}
-
-/**
  * AI noise reduction, in the Detail section: runs a preview on a crop of the photo, shown on the
- * canvas over the spot it came from (DenoiseOverlay), then an export with noise reduction on.
- * The strength is Pro.
+ * canvas over the spot it came from (DenoiseOverlay, which also moves it), then an export with
+ * noise reduction on. Anyone can try the strength on the preview; exporting at another strength
+ * than the standard one is Pro.
  */
 export function DenoisePanel({ photo, disabled, onExport }: DenoisePanelProps) {
   const { copy } = useEditorLang()
@@ -74,37 +34,12 @@ export function DenoisePanel({ photo, disabled, onExport }: DenoisePanelProps) {
   const pro = usePro()
   const status = useSyncExternalStore(subscribeDenoise, getDenoiseStatus, getDenoiseStatus)
   const previewState = useSyncExternalStore(subscribeDenoisePreview, getDenoisePreview, getDenoisePreview)
-  const [busy, setBusy] = useState(false)
-  const [failed, setFailed] = useState(false)
   const [crash] = useState(getDenoiseCrash)
-  const [strength, setStrength] = useState(DEFAULT_DENOISE_STRENGTH)
-  const runRef = useRef(0)
+  const { busy, failed, strength } = previewState
 
   const shown = currentDenoisePreview(previewState, photo)
   const effective = pro ? strength : DEFAULT_DENOISE_STRENGTH
-
-  // The canvas mixes the preview at the strength set here.
-  useEffect(() => setDenoisePreviewStrength(effective), [effective])
-
-  const runPreview = async () => {
-    if (!photo || busy) return
-    const { id, edits } = photo
-    const run = ++runRef.current
-    setBusy(true)
-    setFailed(false)
-    try {
-      const crop = await centreCrop(photo)
-      const after = await denoiseRgba(crop.data, crop.width, crop.height)
-      if (run !== runRef.current) return
-      const { data: before, ...place } = crop
-      setDenoisePreview({ photoId: id, edits, ...place, before, after })
-    } catch (error) {
-      console.warn('AI noise reduction failed', error)
-      if (run === runRef.current) setFailed(true)
-    } finally {
-      if (run === runRef.current) setBusy(false)
-    }
-  }
+  const exportsAtStandard = !pro && Math.abs(strength - DEFAULT_DENOISE_STRENGTH) > 0.001
 
   const progress =
     busy && status.phase === 'downloading'
@@ -123,22 +58,28 @@ export function DenoisePanel({ photo, disabled, onExport }: DenoisePanelProps) {
         {!pro && <ProBadge source="panel" />}
       </div>
 
-      {shown && <p className="field-hint">{text.onPhoto}</p>}
+      {shown && (
+        <p className="field-hint">
+          {text.onPhoto} {text.moveSquare}
+        </p>
+      )}
 
       {shown && (
         <div className="denoise-card__strength">
           <Slider
             label={text.strength}
-            value={Math.round(effective * 100)}
+            value={Math.round(strength * 100)}
             min={10}
             max={100}
             step={5}
-            disabled={!pro}
             format={(v) => `${v}%`}
-            onChange={(v) => setStrength(v / 100)}
+            onChange={(v) => setDenoisePreviewStrength(v / 100)}
           />
           {!pro && <ProBadge source="strength" />}
         </div>
+      )}
+      {shown && exportsAtStandard && (
+        <p className="field-hint">{text.tryStrength(Math.round(DEFAULT_DENOISE_STRENGTH * 100))}</p>
       )}
 
       {progress && (
@@ -163,7 +104,12 @@ export function DenoisePanel({ photo, disabled, onExport }: DenoisePanelProps) {
           type="button"
           className="btn btn--sm"
           disabled={disabled || !photo || busy}
-          onClick={() => void runPreview()}
+          onClick={() => {
+            if (!photo) return
+            // Again: the same spot as last time on this photo, even after an edit.
+            const last = previewState.preview?.photoId === photo.id ? previewState.preview : null
+            void runDenoisePreview(photo, last ? { x: last.x + last.width / 2, y: last.y + last.height / 2 } : undefined)
+          }}
         >
           {shown ? text.previewAgain : text.preview}
         </button>
