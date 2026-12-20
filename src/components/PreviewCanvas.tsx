@@ -34,6 +34,7 @@ import { getAiVersion, subscribeAi } from '../lib/ai'
 import { ensureCutout, getCutout, setSourceKey } from '../lib/cutout'
 import { ensureDepth, getDepth } from '../lib/depth'
 import { FocusOverlay, type FocusOverlayConfig } from './FocusOverlay'
+import { DenoiseOverlay, type DenoiseOverlayConfig } from './DenoiseOverlay'
 import { ensurePatches } from '../lib/inpaint'
 import { decodeObjectUrl } from '../lib/photoLoad'
 import { loadRawPreview } from '../lib/rawDecode'
@@ -110,6 +111,8 @@ type PreviewCanvasProps = {
   focusOverlay?: FocusOverlayConfig | null
   /** When set, push, bloat, pinch and twirl the photo with a brush. */
   liquifyOverlay?: LiquifyOverlayConfig | null
+  /** The noise reduction preview, drawn over the spot of the photo it came from. */
+  denoiseOverlay?: DenoiseOverlayConfig | null
   /** Mask to tint red over the image (mask overlay, O). */
   maskTint?: LocalAdjustment | null
   /** A square guide grid over the photo, for judging straight lines. */
@@ -220,6 +223,7 @@ export function PreviewCanvas({
   refineOverlay = null,
   focusOverlay = null,
   liquifyOverlay = null,
+  denoiseOverlay = null,
   maskTint = null,
   showGrid = false,
   onPickWhiteBalance = null,
@@ -1142,6 +1146,17 @@ export function PreviewCanvas({
             pickSource={findHealSource}
           />
         )}
+        {denoiseOverlay &&
+          !cropOverlay &&
+          !maskOverlay &&
+          !healOverlay &&
+          !refineOverlay &&
+          !focusOverlay &&
+          !liquifyOverlay &&
+          !compareMode &&
+          !holdingBefore &&
+          !onPickWhiteBalance &&
+          contentSize.w > 0 && <DenoiseOverlay frame={overlayFrame} config={denoiseOverlay} />}
         {liquifyOverlay && sourceDims && !compareMode && !onPickWhiteBalance && contentSize.w > 0 && (
           <LiquifyOverlay
             frame={overlayFrame}

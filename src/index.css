@@ -2078,24 +2078,6 @@ a.github-star {
   margin-top: 0.75rem;
 }
 
-.denoise-card__preview {
-  display: grid;
-  gap: 0.45rem;
-  justify-items: center;
-  margin: 0.4rem 0 0.2rem;
-}
-
-.denoise-card__canvas {
-  display: block;
-  width: 100%;
-  max-width: 384px;
-  aspect-ratio: auto;
-  border: 1px solid var(--line-strong);
-  border-radius: var(--radius);
-  background: var(--bg-void);
-  image-rendering: auto;
-}
-
 .denoise-card__strength {
   display: flex;
   align-items: center;
@@ -7803,6 +7785,52 @@ kbd {
 }
 
 /* Lens blur: tap the photo to set the focus. */
+.denoise-overlay {
+  position: absolute;
+  z-index: 3;
+  pointer-events: none;
+  outline: 1px solid rgba(255, 255, 255, 0.9);
+  box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.5), 0 6px 24px rgba(0, 0, 0, 0.45);
+}
+
+.denoise-overlay__canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.denoise-overlay__bar {
+  position: absolute;
+  left: 50%;
+  bottom: calc(100% + 0.4rem);
+  display: flex;
+  align-items: center;
+  gap: 0.3rem;
+  padding: 0.2rem;
+  border-radius: 999px;
+  background: rgba(12, 16, 14, 0.78);
+  transform: translateX(-50%);
+  white-space: nowrap;
+  pointer-events: auto;
+}
+
+.denoise-overlay__close {
+  width: 1.6rem;
+  height: 1.6rem;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: #fff;
+  font-size: 1.05rem;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.denoise-overlay__close:hover,
+.denoise-overlay__close:focus-visible {
+  background: rgba(255, 255, 255, 0.14);
+}
+
 .focus-overlay {
   position: absolute;
   z-index: 3;

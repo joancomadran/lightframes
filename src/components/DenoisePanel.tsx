@@ -1,7 +1,14 @@
 import { useEffect, useRef, useState, useSyncExternalStore } from 'react'
 import { useEditorLang } from '../hooks/useEditorLang'
 import { loadExportSource } from '../hooks/useEditorSession'
-import { DENOISE_DOWNLOAD_MB, denoiseRgba, getDenoiseCrash, getDenoiseStatus, mixDenoised, subscribeDenoise } from '../lib/denoise'
+import { DENOISE_DOWNLOAD_MB, denoiseRgba, getDenoiseCrash, getDenoiseStatus, subscribeDenoise } from '../lib/denoise'
+import {
+  currentDenoisePreview,
+  getDenoisePreview,
+  setDenoisePreview,
+  setDenoisePreviewStrength,
+  subscribeDenoisePreview,
+} from '../lib/denoisePreview'
 import { DEFAULT_DENOISE_STRENGTH, FREE_DENOISE_EDGE } from '../lib/pro'
 import { exportEditedImage } from '../lib/renderPipeline'
 import { DEFAULT_EXPORT_OPTIONS, type PhotoSession } from '../types/edits'
@@ -13,16 +20,6 @@ import { Slider } from './Slider'
 /** Side of the square crop the preview denoises: a few tiles, quick even on the CPU. */
 const PREVIEW_CROP = 384
 
-/** A preview belongs to one photo with one set of edits; any edit hides it until it is run again. */
-type Preview = {
-  photoId: string
-  edits: PhotoSession['edits']
-  width: number
-  height: number
-  before: Uint8ClampedArray
-  after: Uint8ClampedArray
-}
-
 type DenoisePanelProps = {
   photo: PhotoSession | null
   disabled?: boolean
@@ -30,8 +27,11 @@ type DenoisePanelProps = {
   onExport: (strength: number) => void
 }
 
-/** The middle of the photo, rendered with its edits at the free export size, as RGBA. */
-async function centreCrop(photo: PhotoSession): Promise<{ data: Uint8ClampedArray; width: number; height: number }> {
+/**
+ * The middle of the photo, rendered with its edits at the free export size, as RGBA, with where
+ * it sits in that render (the canvas shows the same framing at another scale).
+ */
+async function centreCrop(photo: PhotoSession) {
   const source = await loadExportSource(photo)
   const { blob } = await exportEditedImage(
     source,
@@ -55,42 +55,36 @@ async function centreCrop(photo: PhotoSession): Promise<{ data: Uint8ClampedArra
   canvas.height = height
   const ctx = canvas.getContext('2d', { willReadFrequently: true })
   if (!ctx) throw new Error('Could not read the photo')
-  ctx.drawImage(bitmap, -Math.floor((bitmap.width - width) / 2), -Math.floor((bitmap.height - height) / 2))
+  const x = Math.floor((bitmap.width - width) / 2)
+  const y = Math.floor((bitmap.height - height) / 2)
+  ctx.drawImage(bitmap, -x, -y)
+  const frame = { frameWidth: bitmap.width, frameHeight: bitmap.height }
   bitmap.close()
-  return { data: ctx.getImageData(0, 0, width, height).data, width, height }
+  return { data: ctx.getImageData(0, 0, width, height).data, x, y, width, height, ...frame }
 }
 
 /**
- * AI noise reduction, in the Detail section: a before / after preview on a crop
- * of the photo, then an export with noise reduction on. The strength is Pro.
+ * AI noise reduction, in the Detail section: runs a preview on a crop of the photo, shown on the
+ * canvas over the spot it came from (DenoiseOverlay), then an export with noise reduction on.
+ * The strength is Pro.
  */
 export function DenoisePanel({ photo, disabled, onExport }: DenoisePanelProps) {
   const { copy } = useEditorLang()
   const text = copy.denoise
   const pro = usePro()
   const status = useSyncExternalStore(subscribeDenoise, getDenoiseStatus, getDenoiseStatus)
-  const [preview, setPreview] = useState<Preview | null>(null)
+  const previewState = useSyncExternalStore(subscribeDenoisePreview, getDenoisePreview, getDenoisePreview)
   const [busy, setBusy] = useState(false)
   const [failed, setFailed] = useState(false)
   const [crash] = useState(getDenoiseCrash)
-  const [showAfter, setShowAfter] = useState(true)
   const [strength, setStrength] = useState(DEFAULT_DENOISE_STRENGTH)
-  const canvasRef = useRef<HTMLCanvasElement>(null)
   const runRef = useRef(0)
 
-  const shown = preview && photo && preview.photoId === photo.id && preview.edits === photo.edits ? preview : null
+  const shown = currentDenoisePreview(previewState, photo)
   const effective = pro ? strength : DEFAULT_DENOISE_STRENGTH
 
-  useEffect(() => {
-    const canvas = canvasRef.current
-    if (!canvas || !shown) return
-    canvas.width = shown.width
-    canvas.height = shown.height
-    const pixels: Uint8ClampedArray<ArrayBuffer> = showAfter
-      ? mixDenoised(shown.before, shown.after, effective, new Uint8ClampedArray(shown.before.length))
-      : new Uint8ClampedArray(shown.before)
-    canvas.getContext('2d')?.putImageData(new ImageData(pixels, shown.width, shown.height), 0, 0)
-  }, [shown, showAfter, effective])
+  // The canvas mixes the preview at the strength set here.
+  useEffect(() => setDenoisePreviewStrength(effective), [effective])
 
   const runPreview = async () => {
     if (!photo || busy) return
@@ -102,8 +96,8 @@ export function DenoisePanel({ photo, disabled, onExport }: DenoisePanelProps) {
       const crop = await centreCrop(photo)
       const after = await denoiseRgba(crop.data, crop.width, crop.height)
       if (run !== runRef.current) return
-      setPreview({ photoId: id, edits, width: crop.width, height: crop.height, before: crop.data, after })
-      setShowAfter(true)
+      const { data: before, ...place } = crop
+      setDenoisePreview({ photoId: id, edits, ...place, before, after })
     } catch (error) {
       console.warn('AI noise reduction failed', error)
       if (run === runRef.current) setFailed(true)
@@ -129,29 +123,7 @@ export function DenoisePanel({ photo, disabled, onExport }: DenoisePanelProps) {
         {!pro && <ProBadge source="panel" />}
       </div>
 
-      {shown && (
-        <figure className="denoise-card__preview">
-          <canvas
-            ref={canvasRef}
-            className="denoise-card__canvas"
-            role="img"
-            aria-label={showAfter ? text.after : text.before}
-          />
-          <span className="segmented segmented--compact denoise-card__toggle" role="group" aria-label={text.title}>
-            {([false, true] as const).map((after) => (
-              <button
-                key={String(after)}
-                type="button"
-                className={showAfter === after ? 'segmented__btn segmented__btn--active' : 'segmented__btn'}
-                aria-pressed={showAfter === after}
-                onClick={() => setShowAfter(after)}
-              >
-                {after ? text.after : text.before}
-              </button>
-            ))}
-          </span>
-        </figure>
-      )}
+      {shown && <p className="field-hint">{text.onPhoto}</p>}
 
       {shown && (
         <div className="denoise-card__strength">
