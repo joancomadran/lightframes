@@ -1,9 +1,9 @@
 ---
 key: browser-onnx
 slug: ia-en-el-navegador-editar-fotos
-title: "IA en el navegador para editar fotos"
-description: "IA en el navegador para editar fotos con ONNX Runtime Web (IS-Net, Real-ESRGAN y MI-GAN). Tus fotos se quedan en tu dispositivo y no se sube nada."
-h1: "¿Cómo edita Lightframes las fotos con IA dentro del navegador?"
+title: "Editar fotos con IA en el navegador sin subirlas"
+description: "Cómo editar fotos con IA en el navegador sin subirlas: quitar fondo (IS-Net), ampliar ×4 (Real-ESRGAN) y borrar objetos (MI-GAN) con ONNX Runtime Web."
+h1: "Cómo editar fotos con IA en el navegador sin subirlas"
 faq:
   - q: "¿La foto se sube a algún servidor cuando uso la IA?"
     a: "No. No se sube nada. La página entrega los píxeles a un Web Worker con postMessage. Lo único que se descarga son los modelos: IS-Net y Real-ESRGAN desde /models/ de este sitio, y MI-GAN desde una URL fijada de Hugging Face la primera vez que borras un objeto. La imagen no va en esa petición. Tus fotos se quedan en tu dispositivo."
@@ -16,11 +16,14 @@ faq:
   - q: "¿Por qué la primera vez tarda, y qué pasa en un móvil?"
     a: "La primera vez que usas una herramienta se descarga su modelo y se comprueba el hash. Después se reutiliza Cache Storage si los bytes siguen coincidiendo. El repositorio no publica tiempos: la ampliación va en un hilo WASM salvo que arranque la sesión WebGPU. La imagen ampliada tiene tope de 8192 px en el lado largo y de 40.000.000 de píxeles. La segmentación siempre prepara una entrada de 1024×1024. En un dispositivo con menos memoria hay menos sitio para el modelo y para esa salida; el código no trata el móvil aparte."
 published: 2026-11-12
+updated: 2026-12-21
 author: Lightframes
 tags: ["guias", "ia"]
 tools: ["background-remover", "upscaler", "remove-objects"]
 keywords:
   - IA en el navegador para editar fotos
+  - editar fotos con IA en el navegador sin subirlas
+  - editor de fotos con IA sin subir archivos
   - modelos ONNX en el navegador
   - quitar fondo con IA sin subir la foto
   - ampliar foto Real-ESRGAN navegador
@@ -30,7 +33,7 @@ keywords:
 
 import EditorCta from '../../../site/components/EditorCta.astro'
 
-**La IA con la que editas en Lightframes no sale del navegador.** Quitar el fondo, ampliar y borrar un objeto cargan un modelo ONNX y hacen la inferencia en un Web Worker, con ONNX Runtime Web. Los píxeles se los pasa la propia página. No se sube nada: tus fotos se quedan en tu dispositivo. El editor es gratis y el código es [MIT](https://github.com/joancomadran/lightframes). Si partes de un RAW, el revelado también es local; el recorrido está en [editar fotos RAW en el navegador](/es/blog/editar-fotos-raw-en-el-navegador).
+**Puedes editar fotos con IA directamente en el navegador sin subirlas a ningún servidor.** En Lightframes, quitar el fondo, ampliar y borrar un objeto cargan un modelo ONNX y hacen la inferencia en un Web Worker, con ONNX Runtime Web. Los píxeles se los pasa la propia página. No se sube nada: tus fotos se quedan en tu dispositivo. El editor es gratis y el código es [MIT](https://github.com/joancomadran/lightframes). Si partes de un RAW, el revelado también es local; el recorrido está en [editar fotos RAW en el navegador](/es/blog/editar-fotos-raw-en-el-navegador).
 
 <EditorCta lang="es" label="Abrir el editor gratis" />
 

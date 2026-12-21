@@ -49,8 +49,6 @@ The first use of object removal or AI noise reduction downloads its AI model (MI
 
 Page visits are counted with Vercel Web Analytics, which does not use cookies and does not receive your photos.
 
-The editor and the [gear page](https://www.lightframes.si/gear) include links to Amazon.es. As an Amazon Associate, Lightframes earns from qualifying purchases. The cards are drawings in the page: they do not load images or scripts from Amazon. Amazon is contacted only when you click a link.
-
 ## Self-host
 
 Node.js 20+. The production build is a static `dist/` folder. Any static host can serve it.
