@@ -1,3 +1,4 @@
+import { isAppleTouchDevice } from './canvasLimits.js'
 import { fileExtension, trackPhotoLoadFailed } from './analytics'
 import { RAW_EXTENSIONS } from './rawDecode'
 
@@ -367,9 +368,26 @@ export function canShareFiles(files: File[]): boolean {
  * Desktop, and any browser that cannot share files, keeps the direct download.
  */
 export function prefersExportHandoff(): boolean {
+  // iPhone and iPad always: an iPad with a trackpad reports a fine pointer, and a
+  // download from the home screen app fails there, so the share sheet is the way out.
+  if (isAppleTouchDevice()) return true
   try {
     if (typeof matchMedia !== 'function') return false
     return matchMedia('(pointer: coarse)').matches || matchMedia('(max-width: 767px)').matches
+  } catch {
+    return false
+  }
+}
+
+/**
+ * True in the iPhone or iPad home screen app, where a file download is refused
+ * ("this browser does not support it"). Save goes through the share sheet there.
+ */
+export function downloadsBlocked(): boolean {
+  if (!isAppleTouchDevice()) return false
+  try {
+    if ((navigator as Navigator & { standalone?: boolean }).standalone === true) return true
+    return typeof matchMedia === 'function' && matchMedia('(display-mode: standalone)').matches
   } catch {
     return false
   }

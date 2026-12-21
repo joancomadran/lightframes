@@ -139,8 +139,26 @@ const MAX_ZOOM = 8
 const ZOOM_STEP = 1.25
 /** How long a finger rests on the photo before it shows the unedited version. */
 const HOLD_MS = 280
-// iPhone Safari only supports fullscreen for <video>.
-const canFullscreen = typeof document !== 'undefined' && Boolean(document.fullscreenEnabled)
+type WebkitFullscreenDocument = Document & {
+  webkitFullscreenEnabled?: boolean
+  webkitFullscreenElement?: Element | null
+  webkitExitFullscreen?: () => void
+}
+type WebkitFullscreenElement = HTMLElement & { webkitRequestFullscreen?: () => void }
+
+/**
+ * The browser's own fullscreen. iPhone Safari only has it for <video>, older
+ * iPadOS only with the webkit prefix, and the home screen app not at all: there
+ * the preview fills the app window instead, which has no browser bars.
+ */
+const nativeFullscreen =
+  typeof document !== 'undefined' &&
+  Boolean(document.fullscreenEnabled || (document as WebkitFullscreenDocument).webkitFullscreenEnabled)
+
+function fullscreenElement(): Element | null {
+  const doc = document as WebkitFullscreenDocument
+  return document.fullscreenElement ?? doc.webkitFullscreenElement ?? null
+}
 const PREVIEW_FAST = 960
 const PREVIEW_IDLE = 1800
 const BACKGROUND_KEY = 'lightframes:preview-background'
@@ -285,7 +303,10 @@ export function PreviewCanvas({
   const [viewportSize, setViewportSize] = useState<Size>({ w: 0, h: 0 })
   const [maxEdge, setMaxEdge] = useState(PREVIEW_IDLE)
   const [background, setBackground] = useState<PreviewBackground>(loadBackground)
-  const [fullscreen, setFullscreen] = useState(false)
+  const [nativeOn, setNativeOn] = useState(false)
+  // Fills the app window where the browser has no fullscreen (iPhone, the iPad home screen app).
+  const [windowFill, setWindowFill] = useState(false)
+  const fullscreen = nativeOn || windowFill
   const [sourceVersion, setSourceVersion] = useState(0)
   /** Full-size dimensions of the loaded source (spot removal maps through them). */
   const [sourceDims, setSourceDims] = useState<Size | null>(null)
@@ -553,19 +574,48 @@ export function PreviewCanvas({
   }, [])
 
   const toggleFullscreen = useCallback(() => {
-    if (!canFullscreen) return
-    if (document.fullscreenElement) {
-      void document.exitFullscreen()
+    if (windowFill || !nativeFullscreen) {
+      setWindowFill((on) => !on)
+      return
+    }
+    const doc = document as WebkitFullscreenDocument
+    if (fullscreenElement()) {
+      if (document.exitFullscreen) void document.exitFullscreen()
+      else doc.webkitExitFullscreen?.()
+      return
+    }
+    const root = rootRef.current as WebkitFullscreenElement | null
+    if (!root) return
+    if (root.requestFullscreen) {
+      // Refused (an iframe without permission, say): fill the window instead.
+      root.requestFullscreen().catch(() => setWindowFill(true))
+    } else if (root.webkitRequestFullscreen) {
+      root.webkitRequestFullscreen()
     } else {
-      void rootRef.current?.requestFullscreen()
+      setWindowFill(true)
+    }
+  }, [windowFill])
+
+  useEffect(() => {
+    if (!nativeFullscreen) return
+    const onChange = () => setNativeOn(fullscreenElement() === rootRef.current)
+    document.addEventListener('fullscreenchange', onChange)
+    document.addEventListener('webkitfullscreenchange', onChange)
+    return () => {
+      document.removeEventListener('fullscreenchange', onChange)
+      document.removeEventListener('webkitfullscreenchange', onChange)
     }
   }, [])
 
+  // Without the browser's fullscreen, Esc leaves the filled window, as it would leave real fullscreen.
   useEffect(() => {
-    const onChange = () => setFullscreen(document.fullscreenElement === rootRef.current)
-    document.addEventListener('fullscreenchange', onChange)
-    return () => document.removeEventListener('fullscreenchange', onChange)
-  }, [])
+    if (!windowFill) return
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setWindowFill(false)
+    }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [windowFill])
 
   useEffect(() => {
     if (!src) return
@@ -1036,7 +1086,7 @@ export function PreviewCanvas({
   return (
     <div
       ref={rootRef}
-      className={`preview preview--bg-${background}${fullscreen ? ' preview--fullscreen' : ''}`}
+      className={`preview preview--bg-${background}${fullscreen ? ' preview--fullscreen' : ''}${windowFill ? ' preview--window-fill' : ''}`}
     >
       {loadError ? (
         <div className="preview__badge preview__badge--error">{copy.preview.couldNotShow}</div>
@@ -1150,7 +1200,9 @@ export function PreviewCanvas({
           !compareMode &&
           !holdingBefore &&
           !onPickWhiteBalance &&
-          contentSize.w > 0 && <DenoiseOverlay frame={overlayFrame} config={denoiseOverlay} />}
+          contentSize.w > 0 && (
+            <DenoiseOverlay frame={overlayFrame} config={denoiseOverlay} clipLeft={splitActive ? splitPos : 0} />
+          )}
         {liquifyOverlay && sourceDims && !compareMode && !onPickWhiteBalance && contentSize.w > 0 && (
           <LiquifyOverlay
             frame={overlayFrame}
@@ -1278,38 +1330,36 @@ export function PreviewCanvas({
             aria-hidden="true"
           />
         </button>
-        {canFullscreen && (
-          <button
-            type="button"
-            className="btn btn--ghost btn--sm btn--icon"
-            onClick={toggleFullscreen}
-            title={fullscreen ? t('Exit full screen (F / Esc)') : t('Full screen (F)')}
-            aria-label={fullscreen ? t('Exit full screen') : t('Full screen')}
-            aria-pressed={fullscreen}
-          >
-            {fullscreen ? (
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-                <path
-                  d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"
-                  stroke="currentColor"
-                  strokeWidth="2"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                />
-              </svg>
-            ) : (
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-                <path
-                  d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"
-                  stroke="currentColor"
-                  strokeWidth="2"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                />
-              </svg>
-            )}
-          </button>
-        )}
+        <button
+          type="button"
+          className="btn btn--ghost btn--sm btn--icon"
+          onClick={toggleFullscreen}
+          title={fullscreen ? t('Exit full screen (F / Esc)') : t('Full screen (F)')}
+          aria-label={fullscreen ? t('Exit full screen') : t('Full screen')}
+          aria-pressed={fullscreen}
+        >
+          {fullscreen ? (
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <path
+                d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"
+                stroke="currentColor"
+                strokeWidth="2"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              />
+            </svg>
+          ) : (
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <path
+                d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"
+                stroke="currentColor"
+                strokeWidth="2"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              />
+            </svg>
+          )}
+        </button>
         <span className="preview__controls-sep" aria-hidden="true" />
         <PrivacyBadge />
       </div>

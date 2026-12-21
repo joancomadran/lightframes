@@ -29,7 +29,7 @@ type ToolbarProps = {
   children?: ReactNode
 }
 
-type ToolbarMode = 'edit' | 'collage' | 'parallax'
+type ToolbarMode = 'edit' | 'collage' | 'design' | 'parallax'
 
 const MODES: { id: ToolbarMode; icon: ReactNode }[] = [
   {
@@ -50,6 +50,16 @@ const MODES: { id: ToolbarMode; icon: ReactNode }[] = [
         <rect x="3" y="3" width="8" height="18" rx="1.5" />
         <rect x="13" y="3" width="8" height="8" rx="1.5" />
         <rect x="13" y="13" width="8" height="8" rx="1.5" />
+      </>
+    ),
+  },
+  {
+    id: 'design',
+    icon: (
+      <>
+        <path d="M4 7V5h16v2" />
+        <path d="M12 5v14" />
+        <path d="M9 19h6" />
       </>
     ),
   },
@@ -103,8 +113,8 @@ export function Toolbar({
   const { copy } = useEditorLang()
   const tx = copy.toolbar
   const editing = mode === 'edit'
-  const modeLabel = { edit: tx.edit, collage: tx.collage, parallax: tx.parallax }
-  const modeTitle = { edit: tx.editTitle, collage: tx.collageTitle, parallax: tx.parallaxTitle }
+  const modeLabel = { edit: tx.edit, collage: tx.collage, design: tx.design, parallax: tx.parallax }
+  const modeTitle = { edit: tx.editTitle, collage: tx.collageTitle, design: tx.designTitle, parallax: tx.parallaxTitle }
   const { state: installState, install } = useInstallPrompt()
   const [menuOpen, setMenuOpen] = useState(false)
   // The launch hint duplicates the empty state, so the compact status chip skips it.

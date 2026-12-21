@@ -84,6 +84,12 @@ export function pwa() {
               options: { cacheName: 'inpaint-runtime', expiration: { maxEntries: 2 } },
             },
             {
+              // Text studio fonts are not precached (~1.6 MB): keep each one once a design has used it
+              urlPattern: ({ url }) => url.pathname.startsWith('/_astro/') && url.pathname.endsWith('.woff2'),
+              handler: 'CacheFirst',
+              options: { cacheName: 'design-fonts', expiration: { maxEntries: 80 } },
+            },
+            {
               // Demo photos are fetched on demand, then kept for offline use
               urlPattern: ({ url }) => url.pathname.startsWith('/samples/'),
               handler: 'CacheFirst',

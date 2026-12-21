@@ -90,9 +90,9 @@ export function ExportDialog({ open, initial, selectionCount, onClose, onExport 
 
   if (!open) return null
   const preset = presetFor(options, sizePresets)
-  // Without Creator: AI on one photo at a time, upscale up to 2×; the export applies the noise reduction limits.
+  // Without Creator: AI upscale on one photo at a time, up to 2×, and no noise reduction in the export.
   const batchLocked = !pro && selectionCount > 1
-  const denoiseOn = options.denoise > 0 && !batchLocked
+  const denoiseOn = options.denoise > 0 && pro
   // One line says what Creator would change here: the batch, or what it adds.
   const creatorNote: { text: string; source: ProUnlockSource } = batchLocked
     ? { text: ex.creatorBatch, source: 'upscaleBatch' }
@@ -205,7 +205,7 @@ export function ExportDialog({ open, initial, selectionCount, onClose, onExport 
             <span className="creator-text">{dn.option}</span>
             <span className="segmented segmented--compact" role="group" aria-label={dn.option}>
               {([false, true] as const).map((on) => {
-                const locked = on && batchLocked
+                const locked = on && !pro
                 return (
                   <button
                     key={String(on)}
@@ -214,7 +214,7 @@ export function ExportDialog({ open, initial, selectionCount, onClose, onExport 
                     aria-pressed={denoiseOn === on}
                     aria-label={locked ? `${ex.on}, ${copy.pro.badge}` : undefined}
                     onClick={() => {
-                      if (locked) return openProDialog('batch')
+                      if (locked) return openProDialog('denoiseExport')
                       if (on) preloadDenoiser()
                       patch({ denoise: on ? options.denoise || DEFAULT_DENOISE_STRENGTH : 0 })
                     }}
@@ -226,12 +226,12 @@ export function ExportDialog({ open, initial, selectionCount, onClose, onExport 
               })}
             </span>
           </div>
-          {/* Without a key the strength is fixed, so there is nothing to show. */}
+          {/* Without a key the export has no noise reduction, so there is no strength to set. */}
           {pro && denoiseOn && (
             <Slider
               label={dn.strength}
               value={Math.round(options.denoise * 100)}
-              min={10}
+              min={5}
               max={100}
               step={5}
               format={(v) => `${v}%`}

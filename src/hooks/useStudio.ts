@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import type { CollageRenderPhoto } from '../lib/collage'
 import { coarseExportReason, trackExportFailed } from '../lib/analytics'
-import { downloadBlob } from '../lib/files'
+import { canShareFiles, downloadBlob, downloadsBlocked, prefersExportHandoff } from '../lib/files'
 import { zipFiles } from '../lib/zip'
 
 /** Slides download as themselves when there's one, as one ZIP when there are several. */
@@ -125,14 +125,6 @@ export function createExportLoader(photoById: Map<string, PhotoSession>) {
   }
 }
 
-function canShareFiles(files: File[]): boolean {
-  try {
-    return typeof navigator.canShare === 'function' && navigator.canShare({ files })
-  } catch {
-    return false
-  }
-}
-
 /**
  * Runs an export and hands the files over: downloads on desktop; on phones the
  * share sheet (straight into Instagram), which needs a fresh tap once rendering is done.
@@ -160,7 +152,7 @@ export function useSlideExport(onNotify: Notify, coarsePointer: boolean, message
       setProgress({ done: 0, total: 1 })
       try {
         const files = await render((done, total) => setProgress({ done, total }))
-        if (coarsePointer && canShareFiles(files)) {
+        if ((coarsePointer || prefersExportHandoff()) && canShareFiles(files)) {
           setReady(files)
         } else {
           await downloadFiles(files)
@@ -190,8 +182,18 @@ export function useSlideExport(onNotify: Notify, coarsePointer: boolean, message
 
   const save = async () => {
     if (!ready) return
-    await downloadFiles(ready)
-    setReady(null)
+    // The iPhone and iPad home screen app refuses downloads; its share sheet has Save Image.
+    if (downloadsBlocked()) {
+      await share()
+      return
+    }
+    try {
+      await downloadFiles(ready)
+      setReady(null)
+    } catch (error) {
+      trackExportFailed('jpeg', coarseExportReason(error))
+      onNotify(messages.exportFailed, 'error')
+    }
   }
 
   return { progress, ready, run, share, save }

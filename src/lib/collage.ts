@@ -1,5 +1,6 @@
 import type { EditParams, PhotoSession, RotateDegrees } from '../types/edits'
 import { cellDrawSize, coverWindow as coverWindowImpl } from './collageCover.js'
+import { deviceCanvasLimits } from './canvasLimits.js'
 import { paintCollageCell } from './collageExportPaint.js'
 import { prepareBase, type RenderSource } from './imageProcessing'
 import { developBase } from './renderPipeline'
@@ -350,7 +351,12 @@ export async function developForBox(
 ): Promise<HTMLCanvasElement | null> {
   const full = croppedSize(source, photo.edits)
   const need = Math.max((w * zoom) / full.w, (h * zoom) / full.h)
-  const maxEdge = Math.max(64, Math.ceil(full.long * Math.min(1, need * 1.05)))
+  // The tile is a canvas too, so it must fit the browser's canvas area (16.7M px on iPhone and iPad).
+  const fitArea = Math.sqrt(deviceCanvasLimits().area / Math.max(1, full.w * full.h))
+  const maxEdge = Math.max(
+    64,
+    Math.min(Math.ceil(full.long * Math.min(1, need * 1.05)), Math.floor(full.long * fitArea)),
+  )
   const base = prepareBase(source, photo.edits, maxEdge)
   if (!base) return null
   const developed = await developBase(base, photo.edits)
@@ -414,9 +420,23 @@ export async function renderCollageSlide({
     if (!tile) continue
 
     paintCollageCell(ctx, tile, x0, y0, w, h, cell)
+    releaseCanvas(tile)
   }
 
-  return canvasToBlob(canvas, mime, quality)
+  try {
+    return await canvasToBlob(canvas, mime, quality)
+  } finally {
+    releaseCanvas(canvas)
+  }
+}
+
+/**
+ * iPhone and iPad Safari count every canvas against a fixed memory budget until
+ * it is garbage collected; zeroing the size hands the memory back at once.
+ */
+function releaseCanvas(canvas: HTMLCanvasElement): void {
+  canvas.width = 0
+  canvas.height = 0
 }
 
 export function canvasToBlob(canvas: HTMLCanvasElement, mime = 'image/jpeg', quality = 0.92): Promise<Blob> {

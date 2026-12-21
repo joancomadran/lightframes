@@ -1,5 +1,7 @@
 import type { PhotoSession } from '../types/edits'
+import { FilmstripFilterSelect } from './Filmstrip'
 import { useEditorLang, type CollageExportStrings } from '../hooks/useEditorLang'
+import { matchesFilter, type FilmstripFilter } from '../hooks/useEditorSession'
 import { PHOTO_MIME, SWATCH_COLORS, type StudioFormat, type useSlideExport } from '../hooks/useStudio'
 
 export function ExportStatus({
@@ -106,19 +108,25 @@ export function ColorSwatches({
 
 /** The photos column: tap to place, or drag onto the canvas. */
 export function PhotoTray({
-  photos,
+  photos: allPhotos,
   usedIds,
+  filter,
+  onFilterChange,
   onPick,
   onOpen,
   pickTitle,
 }: {
   photos: PhotoSession[]
   usedIds: Set<string>
+  /** The filmstrip's filter: what is filtered in the editor is filtered here too. */
+  filter: FilmstripFilter
+  onFilterChange: (filter: FilmstripFilter) => void
   onPick: (photoId: string) => void
   onOpen: () => void
   pickTitle: string
 }) {
   const { copy, t } = useEditorLang()
+  const photos = filter === 'all' ? allPhotos : allPhotos.filter((photo) => matchesFilter(photo, filter))
   return (
     <aside className="filmstrip collage-tray" aria-label={copy.filmstrip.photos}>
       <div className="filmstrip__header">
@@ -127,8 +135,19 @@ export function PhotoTray({
           {copy.filmstrip.add}
         </button>
       </div>
+      {allPhotos.length > 0 && (
+        <div className="filmstrip__filter">
+          <FilmstripFilterSelect filter={filter} onChange={onFilterChange} />
+          <span className="filmstrip__count">
+            {photos.length}/{allPhotos.length}
+          </span>
+        </div>
+      )}
       <ul className="filmstrip__list">
-        {photos.length === 0 && <li className="filmstrip__empty">{copy.filmstrip.empty}</li>}
+        {allPhotos.length === 0 && <li className="filmstrip__empty">{copy.filmstrip.empty}</li>}
+        {allPhotos.length > 0 && photos.length === 0 && (
+          <li className="filmstrip__empty">{copy.filmstrip.noMatch}</li>
+        )}
         {photos.map((photo) => {
           const used = usedIds.has(photo.id)
           return (
@@ -154,6 +173,11 @@ export function PhotoTray({
                 </span>
                 <span className="filmstrip__meta">
                   <span className="filmstrip__name">{photo.name}</span>
+                  {photo.rating > 0 && (
+                    <span className="filmstrip__stars" aria-label={t('{n} stars').replace('{n}', String(photo.rating))}>
+                      {'★'.repeat(photo.rating)}
+                    </span>
+                  )}
                 </span>
               </button>
             </li>

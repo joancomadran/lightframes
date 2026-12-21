@@ -4,7 +4,6 @@ import { generateKeyPairSync } from 'node:crypto'
 import { issueProKey } from './pro-key.mjs'
 import {
   DEFAULT_DENOISE_STRENGTH,
-  FREE_DENOISE_EDGE,
   FREE_UPSCALE,
   PRO_PUBLIC_KEY,
   denoiseForExport,
@@ -54,33 +53,23 @@ test('the shipped public key is a 32-byte Ed25519 key', () => {
   assert.equal(Buffer.from(PRO_PUBLIC_KEY, 'base64url').length, 32)
 })
 
-test('without Pro, denoise exports one photo at the free size and strength', () => {
+test('without Creator, an export has no noise reduction', () => {
   const full = { denoise: 0.5, maxEdge: 8192, frame: null }
-  assert.deepEqual(denoiseForExport(full, false, 1), {
-    denoise: DEFAULT_DENOISE_STRENGTH,
-    maxEdge: FREE_DENOISE_EDGE,
-    limited: ['size', 'strength'],
-  })
-  assert.deepEqual(denoiseForExport({ ...full, denoise: DEFAULT_DENOISE_STRENGTH, maxEdge: 1600 }, false, 1), {
-    denoise: DEFAULT_DENOISE_STRENGTH,
+  assert.deepEqual(denoiseForExport(full, false), { denoise: 0, maxEdge: 8192, limited: ['creator'] })
+  assert.deepEqual(denoiseForExport({ ...full, denoise: DEFAULT_DENOISE_STRENGTH, maxEdge: 1600 }, false), {
+    denoise: 0,
     maxEdge: 1600,
-    limited: [],
+    limited: ['creator'],
   })
-  assert.deepEqual(denoiseForExport(full, false, 3), { denoise: 0, maxEdge: 8192, limited: ['batch'] })
-  // An Instagram frame is under the free size whatever maxEdge says.
-  assert.deepEqual(
-    denoiseForExport({ denoise: DEFAULT_DENOISE_STRENGTH, maxEdge: 8192, frame: { width: 1080, height: 1350 } }, false, 1).limited,
-    [],
-  )
 })
 
-test('Pro keeps the size, strength and batch asked for; off stays off', () => {
-  assert.deepEqual(denoiseForExport({ denoise: 0.4, maxEdge: 8192, frame: null }, true, 5), {
+test('Creator keeps the strength asked for; off stays off', () => {
+  assert.deepEqual(denoiseForExport({ denoise: 0.4, maxEdge: 8192, frame: null }, true), {
     denoise: 0.4,
     maxEdge: 8192,
     limited: [],
   })
-  assert.deepEqual(denoiseForExport({ denoise: 0, maxEdge: 8192, frame: null }, false, 5), {
+  assert.deepEqual(denoiseForExport({ denoise: 0, maxEdge: 8192, frame: null }, false), {
     denoise: 0,
     maxEdge: 8192,
     limited: [],

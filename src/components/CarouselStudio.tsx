@@ -35,6 +35,7 @@ import {
 } from '../hooks/useStudio'
 import { StudioExportBar } from './CollageExportControls'
 import { useEditorLang } from '../hooks/useEditorLang'
+import type { FilmstripFilter } from '../hooks/useEditorSession'
 import { ColorSwatches, ExportStatus, FormatSwitch, PhotoTray } from './StudioShared'
 
 type CarouselStudioProps = {
@@ -44,6 +45,9 @@ type CarouselStudioProps = {
   onFormatChange: (format: StudioFormat) => void
   onOpen: () => void
   onNotify: Notify
+  /** The filmstrip's filter, shared with the photo tray. */
+  filter: FilmstripFilter
+  onFilterChange: (filter: FilmstripFilter) => void
   apiRef?: { current: StudioApi | null }
 }
 
@@ -293,7 +297,7 @@ function SwipePreview({
   )
 }
 
-export function CarouselStudio({ photos, doc, onChange, onFormatChange, onOpen, onNotify, apiRef }: CarouselStudioProps) {
+export function CarouselStudio({ photos, doc, onChange, onFormatChange, onOpen, onNotify, filter, onFilterChange, apiRef }: CarouselStudioProps) {
   const coarsePointer = useMediaQuery(COARSE_QUERY)
   // Phones give the canvas the whole screen; photos and settings open from floating buttons.
   const phone = useMediaQuery(PHONE_QUERY)
@@ -619,6 +623,8 @@ export function CarouselStudio({ photos, doc, onChange, onFormatChange, onOpen, 
     <PhotoTray
       photos={photos}
       usedIds={usedSet}
+      filter={filter}
+      onFilterChange={onFilterChange}
       onPick={(id) => addFrame(id)}
       onOpen={onOpen}
       pickTitle={t('Add to the slide in view')}

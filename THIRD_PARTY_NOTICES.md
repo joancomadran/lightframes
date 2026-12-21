@@ -28,3 +28,12 @@ AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
 LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
+
+## Text studio fonts
+
+The Text studio bundles these typefaces from the Fontsource packages (`@fontsource/*` and
+`@fontsource-variable/*`) and serves them from Lightframes itself: Inter, Montserrat,
+Poppins, Figtree, Bricolage Grotesque, Oswald, Bebas Neue, Anton, Abril Fatface,
+Playfair Display, Lora, DM Serif Display, Dancing Script, Pacifico, Caveat and Space Mono.
+Each is licensed under the SIL Open Font License, Version 1.1
+(https://openfontlicense.org). The license text ships in each package's `LICENSE` file.

@@ -36,6 +36,7 @@ export const EDITOR_TOOLS = [
   'carousel',
   'panorama',
   'parallax',
+  'design',
   'upscale',
   'denoise',
   'histogram',
@@ -576,7 +577,15 @@ export function trackCreatorView(source: string): void {
 }
 
 /** Where someone asked for Creator (named Pro in code): a limit they hit, or the denoise panel. */
-export type ProUnlockSource = 'size' | 'batch' | 'strength' | 'panel' | 'upscale4' | 'upscaleBatch' | 'collageLayout'
+export type ProUnlockSource =
+  | 'size'
+  | 'batch'
+  | 'strength'
+  | 'panel'
+  | 'denoiseExport'
+  | 'upscale4'
+  | 'upscaleBatch'
+  | 'collageLayout'
 
 export function trackProUnlockClicked(source: ProUnlockSource): void {
   emit('pro_unlock_clicked', { source, ...visitProp() })

@@ -52,6 +52,16 @@ export function assetReferences(source, fromUrl) {
 }
 
 /**
+ * The interface's own fonts. Every other font file is a Text studio font (~1.6 MB in all):
+ * those are fetched the first time a design uses them and kept by a runtime cache.
+ */
+const UI_FONT = /(?:^|\/)(?:figtree|bricolage-grotesque)-[^/]*\.woff2$/
+
+export function isOnDemandFont(url) {
+  return url.endsWith('.woff2') && !UI_FONT.test(url)
+}
+
+/**
  * Dist-relative URLs the editor needs offline, including the shell HTML files
  * (still with `.html`, matching the files on disk). Lazy chunks are omitted so
  * their wasm stays out of the precache.
@@ -75,7 +85,7 @@ export function collectEditorPrecacheUrls(readFile, isLazy = () => false) {
       continue
     }
     for (const next of assetReferences(source, url)) {
-      if (urls.has(next)) continue
+      if (urls.has(next) || isOnDemandFont(next)) continue
       const nextSource = next.endsWith('.js') ? readFile(next) : null
       if (nextSource != null && isLazy(next, nextSource)) continue
       urls.add(next)

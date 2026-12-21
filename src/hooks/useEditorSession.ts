@@ -24,6 +24,7 @@ import { noteExportDone } from "../lib/survey";
 import {
   canShareFiles,
   downloadBlob,
+  downloadsBlocked,
   fetchSampleImage,
   fetchSampleImages,
   filesFromDrop,
@@ -1501,7 +1502,7 @@ export function useEditorSession({
       setExportOptions(options);
       // The dialog already shows the free limits; this keeps them whatever reaches here.
       const creator = isPro();
-      const limits = denoiseForExport(options, creator, targets.length);
+      const limits = denoiseForExport(options, creator);
       const upscale = upscaleForExport(options.upscale, creator, targets.length).upscale;
       if (upscale > 1) trackToolUsed("upscale");
       if (limits.denoise > 0) trackToolUsed("denoise");
@@ -1622,6 +1623,11 @@ export function useEditorSession({
   const saveExportHandoff = useCallback(async () => {
     const files = exportHandoff?.files;
     if (!files || files.length === 0) return;
+    // The iPhone and iPad home screen app refuses downloads; its share sheet has Save Image.
+    if (downloadsBlocked()) {
+      await shareExportHandoff();
+      return;
+    }
     try {
       if (files.length === 1) {
         downloadBlob(files[0]!, files[0]!.name);
@@ -1636,7 +1642,7 @@ export function useEditorSession({
     } catch {
       showToast(copy.status.exportFailed, "error");
     }
-  }, [completeExportHandoff, exportHandoff, showToast]);
+  }, [completeExportHandoff, exportHandoff, shareExportHandoff, showToast]);
 
   const addLocal = useCallback(
     (

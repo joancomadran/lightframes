@@ -21,8 +21,7 @@ import {
   currentDenoisePending,
   currentDenoisePreview,
   getDenoisePreview,
-  hideDenoisePreview,
-  setDenoiseShowAfter,
+  refreshDenoisePreview,
   subscribeDenoisePreview,
 } from './lib/denoisePreview'
 import { preloadModel } from './lib/ai'
@@ -68,6 +67,7 @@ import { useSheetSwipe } from './hooks/useSheetSwipe'
 import type { StudioApi, StudioFormat } from './hooks/useStudio'
 import { createCarouselDoc, type CarouselDoc } from './lib/carousel'
 import { createCollageDoc, type CollageDoc } from './lib/collage'
+import { createDesignDoc, loadDesignDoc, saveDesignDoc, type DesignDoc } from './lib/design'
 import { trackToolUsed } from './lib/analytics'
 import { dismissGuidedStep, shouldShowGuidedStep, subscribeGuidedExport } from './lib/guidedStep'
 import { aspectRatioFor, fitCropInImage, type FrameSize } from './lib/crop'
@@ -83,11 +83,33 @@ import {
   type UprightMode,
 } from './types/edits'
 
-export type AppMode = 'edit' | 'collage' | 'parallax'
+export type AppMode = 'edit' | 'collage' | 'design' | 'parallax'
+
+const SKIP_REMOVE_CONFIRM_KEY = 'lightframes:skip-remove-confirm'
+
+/** True once someone ticked “Don't ask again” when removing a photo. */
+function skipsRemoveConfirm(): boolean {
+  try {
+    return localStorage.getItem(SKIP_REMOVE_CONFIRM_KEY) === '1'
+  } catch {
+    return false
+  }
+}
+
+function skipRemoveConfirm(): void {
+  try {
+    localStorage.setItem(SKIP_REMOVE_CONFIRM_KEY, '1')
+  } catch {
+    // Storage unavailable: the dialog keeps asking.
+  }
+}
 
 const ParallaxStudio = lazy(() =>
   import('./components/ParallaxStudio').then((mod) => ({ default: mod.ParallaxStudio })),
 )
+
+// The Text studio and its fonts load on first use.
+const DesignStudio = lazy(() => import('./components/DesignStudio').then((mod) => ({ default: mod.DesignStudio })))
 
 const HISTOGRAM_KEY = 'lightframes:phone-histogram'
 
@@ -117,6 +139,8 @@ export default function App() {
   const sawPhotos = useRef(false)
   const studioApi = useRef<StudioApi | null>(null)
   const parallaxApi = useRef<ParallaxStudioApi | null>(null)
+  const designApi = useRef<StudioApi | null>(null)
+  const [design, setDesign] = useState<DesignDoc | null>(loadDesignDoc)
   const canEdit = Boolean(session.activePhoto)
   const edits = session.activePhoto?.edits ?? DEFAULT_EDITS
   const [histogram, setHistogram] = useState<{
@@ -137,12 +161,21 @@ export default function App() {
   // Photos waiting for confirmation before they leave the workspace.
   const [removeIds, setRemoveIds] = useState<string[] | null>(null)
   const closeRemove = useCallback(() => setRemoveIds(null), [])
+  const removeNow = (ids: string[]) => {
+    if (ids.length >= session.photos.length) {
+      setCollage(null)
+      setCarousel(null)
+    }
+    session.removePhotos(ids)
+  }
   /** The clicked photo, or the whole selection when it is part of one. */
   const requestRemove = (id?: string) => {
     const selected = session.selectedIds
     const target = id ?? session.activeId
     if (!target) return
-    setRemoveIds(selected.length > 1 && selected.includes(target) ? selected : [target])
+    const ids = selected.length > 1 && selected.includes(target) ? selected : [target]
+    if (skipsRemoveConfirm()) removeNow(ids)
+    else setRemoveIds(ids)
   }
   const requestRemoveRef = useRef(requestRemove)
   requestRemoveRef.current = requestRemove
@@ -161,7 +194,14 @@ export default function App() {
   const denoiseState = useSyncExternalStore(subscribeDenoisePreview, getDenoisePreview, getDenoisePreview)
   // Shown on the photo only while it matches the photo and edits it was made from.
   const denoisePreview = canEdit ? currentDenoisePreview(denoiseState, session.activePhoto) : null
-  const denoisePending = canEdit ? currentDenoisePending(denoiseState, session.activePhoto) : null
+  // A run after an edit shows the photo as it is meanwhile, not a loader over it.
+  const denoisePending =
+    canEdit && !denoiseState.quiet ? currentDenoisePending(denoiseState, session.activePhoto) : null
+  // Applied noise reduction stays on through edits: it runs again once they rest.
+  const denoisePhoto = canEdit ? (session.activePhoto ?? null) : null
+  useEffect(() => {
+    refreshDenoisePreview(denoisePhoto)
+  }, [denoisePhoto, denoisePhoto?.edits, denoiseState.applied, denoiseState.strength, denoiseState.failed])
   // Picking the lens blur focus only makes sense while its tool is open and the blur is on.
   const pickingFocus =
     pickingFocusRaw && canEdit && session.panelFocus === 'heal' && Boolean(edits.lensBlur && edits.lensBlur.amount > 0)
@@ -460,6 +500,18 @@ export default function App() {
     window.history.replaceState({}, '', next ? `${path}?${next}` : path)
   }, [])
 
+  // A first visit, or one after clearing the workspace, starts on the photo being edited.
+  const activePhotoId = session.activePhoto?.id ?? null
+  useEffect(() => {
+    if (mode === 'design' && !design) setDesign(createDesignDoc(activePhotoId))
+  }, [mode, design, activePhotoId])
+
+  // Saved locally a moment after the last change, not on every step of a drag.
+  useEffect(() => {
+    const timer = window.setTimeout(() => saveDesignDoc(design), 400)
+    return () => window.clearTimeout(timer)
+  }, [design])
+
   const updateCollage = useCallback((update: (doc: CollageDoc) => CollageDoc) => {
     trackToolUsed('collage')
     setCollage((doc) => (doc ? update(doc) : doc))
@@ -550,7 +602,7 @@ export default function App() {
       <Toolbar
         mode={mode}
         onModeChange={changeMode}
-        canExport={mode === 'collage' ? studioHasPhotos : canEdit}
+        canExport={mode === 'collage' ? studioHasPhotos : mode === 'design' ? Boolean(design) : canEdit}
         canEdit={canEdit}
         canPaste={Boolean(session.pastePlan?.targets.length)}
         canUndo={session.canUndo}
@@ -566,6 +618,7 @@ export default function App() {
         onPaste={session.openPaste}
         onExport={() => {
           if (mode === 'collage') studioApi.current?.exportSlides()
+          else if (mode === 'design') designApi.current?.exportSlides()
           else if (mode === 'parallax') parallaxApi.current?.exportMp4()
           else session.setExportOpen(true)
         }}
@@ -583,8 +636,21 @@ export default function App() {
           onFormatChange={openStudio}
           onOpen={() => session.handleOpen()}
           onNotify={session.showToast}
+          filter={session.filmstripFilter}
+          onFilterChange={session.setFilmstripFilter}
           apiRef={studioApi}
         />
+      ) : mode === 'design' && design ? (
+        <Suspense fallback={<div className="workspace" role="region" aria-label={copy.design.region} />}>
+          <DesignStudio
+            photos={session.photos}
+            doc={design}
+            onChange={setDesign}
+            onOpen={() => session.handleOpen()}
+            onNotify={session.showToast}
+            apiRef={designApi}
+          />
+        </Suspense>
       ) : mode === 'parallax' ? (
         <Suspense
           fallback={<div className="workspace" role="region" aria-label={copy.parallax.region} />}
@@ -606,6 +672,8 @@ export default function App() {
           onFormatChange={openStudio}
           onOpen={() => session.handleOpen()}
           onNotify={session.showToast}
+          filter={session.filmstripFilter}
+          onFilterChange={session.setFilmstripFilter}
           apiRef={studioApi}
         />
       ) : (
@@ -741,10 +809,7 @@ export default function App() {
                   ? {
                       preview: denoisePreview,
                       pending: denoisePending,
-                      showAfter: denoiseState.showAfter,
                       strength: denoiseState.strength,
-                      onShowAfter: setDenoiseShowAfter,
-                      onClose: hideDenoisePreview,
                     }
                   : null
               }
@@ -1210,6 +1275,7 @@ export default function App() {
           session.clearWorkspace()
           setCollage(null)
           setCarousel(null)
+          setDesign(null)
           closeClear()
         }}
       >
@@ -1223,15 +1289,11 @@ export default function App() {
         open={removeIds !== null}
         title={copy.confirm.removeTitle(removeIds?.length ?? 1)}
         confirmLabel={copy.confirm.remove(removeIds?.length ?? 1)}
+        dontAskLabel={copy.confirm.dontAskAgain}
         onCancel={closeRemove}
-        onConfirm={() => {
-          if (removeIds) {
-            if (removeIds.length >= session.photos.length) {
-              setCollage(null)
-              setCarousel(null)
-            }
-            session.removePhotos(removeIds)
-          }
+        onConfirm={(dontAskAgain) => {
+          if (dontAskAgain) skipRemoveConfirm()
+          if (removeIds) removeNow(removeIds)
           closeRemove()
         }}
       >

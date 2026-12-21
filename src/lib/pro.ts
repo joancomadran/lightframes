@@ -18,10 +18,7 @@ export const PRO_PUBLIC_KEY = '9O6qDm3mDRRaXJWApP197nvQ4FNQlEEwgVeWqKQqiSc'
 export const PRO_KEY_PREFIX = 'LF-CREATOR-'
 const PRO_KEY_PREFIXES = [PRO_KEY_PREFIX, 'LF-PRO-']
 
-/** Without Pro, an AI-denoised export is at most this long on its long edge. */
-export const FREE_DENOISE_EDGE = 2048
-
-/** Without Pro the strength is fixed here; Pro can change it. */
+/** The strength noise reduction starts at, on the photo and in the export. */
 export const DEFAULT_DENOISE_STRENGTH = 0.8
 
 const STORAGE_KEY = 'lightframes-pro-key'
@@ -152,26 +149,20 @@ export function resetProForTests(): void {
 /* ------------------------------------------------------------------ limits */
 
 /** What stops an AI denoise export from running as asked without Creator. */
-export type DenoiseLimit = 'size' | 'batch' | 'strength'
+export type DenoiseLimit = 'creator'
 
 /**
- * The denoise settings an export really uses. Without Pro: one photo at a time,
- * the long edge capped at FREE_DENOISE_EDGE and the default strength. A batch
- * without Pro exports without denoise (the dialog asks for Pro before that).
+ * The denoise settings an export really uses. Exporting with noise reduction is
+ * Creator: without a key the export has none (the dialog asks for Creator before
+ * that). Anyone can still try it on the photo in the editor.
  */
 export function denoiseForExport(
-  options: { denoise: number; maxEdge: number; frame: { width: number; height: number } | null },
+  options: { denoise: number; maxEdge: number },
   pro: boolean,
-  photos: number,
 ): { denoise: number; maxEdge: number; limited: DenoiseLimit[] } {
   if (options.denoise <= 0) return { denoise: 0, maxEdge: options.maxEdge, limited: [] }
   if (pro) return { denoise: Math.min(1, options.denoise), maxEdge: options.maxEdge, limited: [] }
-  if (photos > 1) return { denoise: 0, maxEdge: options.maxEdge, limited: ['batch'] }
-  const limited: DenoiseLimit[] = []
-  const edge = options.frame ? Math.max(options.frame.width, options.frame.height) : options.maxEdge
-  if (edge > FREE_DENOISE_EDGE) limited.push('size')
-  if (Math.abs(options.denoise - DEFAULT_DENOISE_STRENGTH) > 0.001) limited.push('strength')
-  return { denoise: DEFAULT_DENOISE_STRENGTH, maxEdge: Math.min(options.maxEdge, FREE_DENOISE_EDGE), limited }
+  return { denoise: 0, maxEdge: options.maxEdge, limited: ['creator'] }
 }
 
 /** What stops an AI upscale from running as asked without Creator. */

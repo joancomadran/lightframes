@@ -40,6 +40,7 @@ import {
 import { PhoneDock, PhoneSheetHead, SettingsIcon } from './PhoneDock'
 import { Slider } from './Slider'
 import { useEditorLang } from '../hooks/useEditorLang'
+import type { FilmstripFilter } from '../hooks/useEditorSession'
 import {
   createExportLoader,
   PHOTO_MIME,
@@ -62,6 +63,9 @@ type CollageStudioProps = {
   /** Opens the file picker; resolves with the photos it added. */
   onOpen: () => Promise<PhotoSession[]>
   onNotify: Notify
+  /** The filmstrip's filter, shared with the photo tray. */
+  filter: FilmstripFilter
+  onFilterChange: (filter: FilmstripFilter) => void
   apiRef?: { current: StudioApi | null }
 }
 
@@ -204,7 +208,7 @@ type Drag = {
   preview: Preview | undefined
 }
 
-export function CollageStudio({ photos, doc, onChange, onFormatChange, onOpen, onNotify, apiRef }: CollageStudioProps) {
+export function CollageStudio({ photos, doc, onChange, onFormatChange, onOpen, onNotify, filter, onFilterChange, apiRef }: CollageStudioProps) {
   const coarsePointer = useMediaQuery(COARSE_QUERY)
   // Phones give the canvas the whole screen; photos and settings open from floating buttons.
   const phone = useMediaQuery(PHONE_QUERY)
@@ -497,6 +501,8 @@ export function CollageStudio({ photos, doc, onChange, onFormatChange, onOpen, o
     <PhotoTray
       photos={photos}
       usedIds={usedSet}
+      filter={filter}
+      onFilterChange={onFilterChange}
       onPick={(id) => placePhoto(id)}
       onOpen={onOpen}
       pickTitle={

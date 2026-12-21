@@ -37,6 +37,45 @@ const FILTER_IDS: FilmstripFilter[] = [
   'stars-5',
 ]
 
+/** The filmstrip's filter, shared with the collage and carousel photo trays. */
+export function FilmstripFilterSelect({
+  filter,
+  onChange,
+}: {
+  filter: FilmstripFilter
+  onChange: (filter: FilmstripFilter) => void
+}) {
+  const strip = useEditorLang().copy.filmstrip
+  const filterLabel: Record<FilmstripFilter, string> = {
+    all: strip.all,
+    edited: strip.edited,
+    unedited: strip.unedited,
+    picks: strip.picks,
+    unflagged: strip.unflagged,
+    rejected: strip.rejected,
+    'stars-1': '★ 1+',
+    'stars-2': '★ 2+',
+    'stars-3': '★ 3+',
+    'stars-4': '★ 4+',
+    'stars-5': '★ 5',
+  }
+  return (
+    <select
+      className="field field--sm"
+      value={filter}
+      onChange={(e) => onChange(e.target.value as FilmstripFilter)}
+      aria-label={strip.show}
+      title={strip.filterTitle}
+    >
+      {FILTER_IDS.map((id) => (
+        <option key={id} value={id}>
+          {filterLabel[id]}
+        </option>
+      ))}
+    </select>
+  )
+}
+
 /** Touch has no ⌘/Shift: a long press adds a photo to the selection instead. */
 const LONG_PRESS_MS = 450
 const LAYOUT_KEY = 'lightframes:filmstrip-layout'
@@ -68,19 +107,6 @@ export function Filmstrip({
 }: FilmstripProps) {
   const { copy, t } = useEditorLang()
   const strip = copy.filmstrip
-  const filterLabel: Record<FilmstripFilter, string> = {
-    all: strip.all,
-    edited: strip.edited,
-    unedited: strip.unedited,
-    picks: strip.picks,
-    unflagged: strip.unflagged,
-    rejected: strip.rejected,
-    'stars-1': '★ 1+',
-    'stars-2': '★ 2+',
-    'stars-3': '★ 3+',
-    'stars-4': '★ 4+',
-    'stars-5': '★ 5',
-  }
   const pressRef = useRef<{ id: string; timer: number; x: number; y: number; fired: boolean } | null>(null)
   const [layout, setLayout] = useState(loadLayout)
   const toggleLayout = () => {
@@ -125,19 +151,7 @@ export function Filmstrip({
 
       {totalCount > 0 && (
         <div className="filmstrip__filter">
-          <select
-            className="field field--sm"
-            value={filter}
-            onChange={(e) => onFilterChange(e.target.value as FilmstripFilter)}
-            aria-label={strip.show}
-            title={strip.filterTitle}
-          >
-            {FILTER_IDS.map((id) => (
-              <option key={id} value={id}>
-                {filterLabel[id]}
-              </option>
-            ))}
-          </select>
+          <FilmstripFilterSelect filter={filter} onChange={onFilterChange} />
           <span className="filmstrip__count">
             {photos.length}/{totalCount}
           </span>
