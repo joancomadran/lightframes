@@ -12,7 +12,7 @@
  */
 
 /** Raw Ed25519 public key, base64url. Its private half signs keys and never ships. */
-export const PRO_PUBLIC_KEY = '9O6qDm3mDRRaXJWApP197nvQ4FNQlEEwgVeWqKQqiSc'
+export const PRO_PUBLIC_KEY = 'qYFiyJ1ctENNtQjSvO0yQ3qQy2F6rM4UsGnHPtvzQ3I'
 
 /** New keys start with LF-CREATOR-. LF-PRO- is the first name and still works. */
 export const PRO_KEY_PREFIX = 'LF-CREATOR-'

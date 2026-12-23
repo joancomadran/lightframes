@@ -6,7 +6,7 @@ import { freePresetsPack, freePresetsPackPath } from './freePresetsPack'
 
 /**
  * llms.txt (https://llmstxt.org): a plain summary of the site for AI assistants, built from the collections.
- * The Creator waitlist (/creator, /es/creator) is a noindex experiment and is left out on purpose.
+ * Creator (/creator, /es/creator) is a public product page and is listed with the key pages.
  */
 
 const url = (path: string) => new URL(path, SITE.url).href
@@ -23,7 +23,7 @@ const SUMMARY = `> Lightframes is a free, open-source (MIT) photo editor that ru
 
 const FACTS = [
   `- Editor: ${url(EDITOR_PATH)}`,
-  '- Price: free. No ads. An optional one-time Creator key (29 EUR, not on sale yet) adds AI upscale 4×, AI on batches and extra collage layouts. Donations are welcome.',
+  '- Price: free. No ads. An optional one-time Creator key (29 EUR) adds AI upscale 4×, AI on batches and extra collage layouts. Donations are welcome.',
   `- Source code: ${SITE.github} (MIT license)`,
   `- Author: ${SITE.name} (${SITE.url})`,
   '- Languages: site in English and Spanish (/es/); the editor interface is in English.',
@@ -59,6 +59,8 @@ export async function llmsTxt(): Promise<string> {
     `- [${freePresetsPack.es.h1}](${url(freePresetsPackPath.es)}): ${freePresetsPack.es.lead}`,
     `- [Home](${url(href('home', 'en'))}) / [Inicio](${url(href('home', 'es'))})`,
     `- [Editor](${url(EDITOR_PATH)})`,
+    `- [Creator](${url('/creator')}): one-time 29 EUR key for AI upscale 4×, AI on batches and full-size noise reduction.`,
+    `- [Creator en español](${url('/es/creator')}): clave de pago único de 29 EUR.`,
     '',
     '## Hubs',
     '',

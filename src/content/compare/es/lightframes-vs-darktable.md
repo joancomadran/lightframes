@@ -24,7 +24,7 @@ Lightroom y Camera Raw son marcas de Adobe. Lightframes es independiente y no es
 
 | | **Lightframes** | **darktable** |
 | --- | --- | --- |
-| **Precio** | Gratis. Sin cuenta. Creator, una clave opcional de pago único en desarrollo, añade ampliar con IA a 4× e IA en lotes. | Gratis. |
+| **Precio** | Gratis. Sin cuenta. Creator, una clave opcional de pago único, añade ampliar con IA a 4× e IA en lotes. | Gratis. |
 | **Licencia** | [MIT](https://github.com/joancomadran/lightframes) | GNU GPL, versión 3 o posterior, en las [cabeceras del código](https://github.com/darktable-org/darktable/blob/master/src/is_supported_platform.h) |
 | **Dónde funciona** | Chrome, Edge, Brave, Firefox y Safari actuales, Chromebook incluido. Se puede instalar como PWA. La interfaz del editor está en inglés. | Linux, macOS, Windows, BSD y Solaris, según la [página de funciones](https://www.darktable.org/about/features/). Las builds actuales de macOS piden 13.5 o posterior y son solo Apple silicon; no hay versión oficial para Mac Intel ([instalación](https://www.darktable.org/install/)). |
 | **RAW** | Sí. LibRaw en WebAssembly abre ARW, CR2, CR3, NEF, NRW, DNG, RAF, ORF, RW2, PEF y SRW. La vista previa es un revelado a mitad de tamaño y 16 bits; la exportación vuelve a revelar el sensor, hasta 8192 px en el lado largo, y si LibRaw no puede, usa el JPEG incrustado. | Sí. La [página de funciones](https://www.darktable.org/about/features/) cita formatos estándar, RAW y HDR como JPEG, CR2, NEF y RAF. El soporte por cámara está en la [página de cámaras](https://www.darktable.org/resources/camera-support/). |

@@ -1,37 +1,13 @@
-import { expect, test, type Page } from '@playwright/test'
+import { expect, test } from '@playwright/test'
 
 /** The "what for" question has its own spec (support-feedback); here an export brings the thank-you. */
 test.beforeEach(async ({ page }) => {
   await page.addInitScript(() => localStorage.setItem('lightframes:survey', '{"status":"never"}'))
 })
 
-async function mockWaitlist(page: Page) {
-  await page.route('**/api/waitlist', async (route) => {
-    const body = route.request().postDataJSON() as { email?: string }
-    if (body.email === 'fail@example.com') {
-      await route.fulfill({
-        status: 503,
-        contentType: 'application/json',
-        body: JSON.stringify({ ok: false, error: 'unavailable' }),
-      })
-      return
-    }
-    if (body.email === 'down@example.com') {
-      await route.abort('failed')
-      return
-    }
-    await route.fulfill({
-      status: 200,
-      contentType: 'application/json',
-      body: JSON.stringify({ ok: true }),
-    })
-  })
-}
-
-test('the English waitlist shows validation, success and a friendly error', async ({ page }) => {
-  await mockWaitlist(page)
+test('the English Creator page is indexable and opens Polar checkout', async ({ page }) => {
   await page.goto('/creator')
-  await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', /noindex/)
+  await expect(page.locator('meta[name="robots"]')).toHaveCount(0)
   await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href', 'https://www.lightframes.si/creator')
   await expect(page.locator('link[rel="alternate"][hreflang="es"]')).toHaveAttribute(
     'href',
@@ -51,52 +27,29 @@ test('the English waitlist shows validation, success and a friendly error', asyn
   expect(article).not.toMatch(/sync/i)
   await expect(page.getByRole('heading', { name: /AI noise reduction at full size/ })).toBeVisible()
 
-  await page.getByRole('link', { name: 'Reserve my spot' }).click()
-  await expect(page).toHaveURL(/\/creator#reserve$/)
+  const buy = page.getByRole('link', { name: 'Buy Creator' }).first()
+  await expect(buy).toHaveAttribute('href', /buy\.polar\.sh\/polar_cl_ikZd8PvJCcaHu8sNCLNpzsm4QdjXPzaENrzsP3lAur2/)
+  await expect(buy).toHaveAttribute('data-polar-checkout', '')
 
-  // Messages follow the order of the form: email, then consent. Focus lands on the field to fix.
-  const submit = page.getByRole('button', { name: 'Reserve my spot' })
-  await expect(page.getByRole('radio')).toHaveCount(0)
-  await submit.click()
-  await expect(page.getByRole('alert')).toHaveText('Enter a valid email address.')
-  const email = page.getByRole('textbox', { name: 'Email', exact: true })
-  await expect(email).toBeFocused()
-  await expect(email).toHaveAttribute('aria-invalid', 'true')
-
-  await email.fill('ada@example.com')
-  await expect(email).not.toHaveAttribute('aria-invalid', 'true')
-  await submit.click()
-  await expect(page.getByRole('alert')).toHaveText('Please agree to the privacy policy to join the list.')
-
-  await page.getByRole('checkbox', { name: /Privacy policy/ }).check()
-  const posted = page.waitForRequest('**/api/waitlist')
-  await submit.click()
-  const request = await posted
-  expect(request.postDataJSON()).toEqual({
-    email: 'ada@example.com',
-    plan: 'once',
-    consent: true,
-    language: 'en',
-    company_website: '',
-  })
-  await expect(page.getByRole('status')).toHaveText(/You're on the list/)
-  await expect(submit).toBeHidden()
-
-  await page.goto('/creator')
-  await page.getByRole('textbox', { name: 'Email', exact: true }).fill('fail@example.com')
-  await page.getByRole('checkbox', { name: /Privacy policy/ }).check()
-  await page.getByRole('button', { name: 'Reserve my spot' }).click()
-  await expect(page.getByRole('alert')).toHaveText("The waitlist isn't available right now. Please try again later.")
-
-  await page.getByRole('textbox', { name: 'Email', exact: true }).fill('down@example.com')
-  await page.getByRole('button', { name: 'Reserve my spot' }).click()
-  await expect(page.getByRole('alert')).toHaveText("We couldn't save your email. Please try again in a moment.")
+  await page.getByRole('button', { name: 'I already have a key' }).click()
+  const key = page.getByRole('textbox', { name: 'Creator key' })
+  await expect(key).toBeFocused()
+  await page.getByRole('button', { name: 'Activate and open the editor' }).click()
+  await expect(page.getByRole('alert')).toHaveText('That key is not valid. Check that you pasted all of it.')
+  await expect(key).toHaveAttribute('aria-invalid', 'true')
 })
 
-test('the Spanish page mirrors the form and the hreflang', async ({ page }) => {
-  await mockWaitlist(page)
+test('checkout success asks the buyer to paste the emailed key', async ({ page }) => {
+  await page.goto('/creator?checkout=success&checkout_id=demo')
+  const banner = page.getByRole('status').filter({ hasText: 'Payment received' })
+  await expect(banner).toBeVisible()
+  await expect(banner).toContainText('support@lightframes.si')
+  await expect(page.getByRole('textbox', { name: 'Creator key' })).toBeVisible()
+})
+
+test('the Spanish page mirrors checkout, activation and hreflang', async ({ page }) => {
   await page.goto('/es/creator?source=footer')
-  await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', /noindex/)
+  await expect(page.locator('meta[name="robots"]')).toHaveCount(0)
   await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href', 'https://www.lightframes.si/es/creator')
   await expect(page.locator('link[rel="alternate"][hreflang="en"]')).toHaveAttribute(
     'href',
@@ -107,25 +60,21 @@ test('the Spanish page mirrors the form and the hreflang', async ({ page }) => {
   expect(article).not.toContain('—')
   expect(article).toContain('Sin subir nada')
   expect(article).toContain('29 EUR, un solo pago. Sin suscripción ni cuenta: solo una clave.')
-
-  await page.getByRole('textbox', { name: 'Correo', exact: true }).fill('ada@example.com')
-  await page.getByRole('checkbox', { name: /Política de privacidad/ }).check()
-  const posted = page.waitForRequest('**/api/waitlist')
-  await page.getByRole('button', { name: 'Reservar mi plaza' }).click()
-  expect((await posted).postDataJSON()).toMatchObject({ plan: 'once', language: 'es', email: 'ada@example.com' })
-  await expect(page.getByRole('status')).toHaveText(/Estás en la lista/)
+  await expect(page.getByRole('link', { name: 'Comprar Creator' }).first()).toHaveAttribute(
+    'href',
+    /buy\.polar\.sh\/polar_cl_ikZd8PvJCcaHu8sNCLNpzsm4QdjXPzaENrzsP3lAur2/,
+  )
+  await page.goto('/es/creator?checkout=success&checkout_id=demo')
+  await expect(page.getByRole('status').filter({ hasText: 'Pago recibido' })).toBeVisible()
 })
 
-test('the footer links to the waitlist without replacing other project links', async ({ page }) => {
+test('the footer links to Creator without replacing other project links', async ({ page }) => {
   await page.goto('/')
   const footer = page.getByRole('contentinfo')
-  await expect(footer.getByRole('link', { name: 'Creator (in development)' })).toHaveAttribute(
-    'href',
-    '/creator?source=footer',
-  )
+  await expect(footer.getByRole('link', { name: 'Creator' })).toHaveAttribute('href', '/creator?source=footer')
   await expect(footer.getByRole('link', { name: 'Privacy' })).toHaveAttribute('href', '/privacy')
   await page.goto('/es')
-  await expect(page.getByRole('contentinfo').getByRole('link', { name: 'Creator (en desarrollo)' })).toHaveAttribute(
+  await expect(page.getByRole('contentinfo').getByRole('link', { name: 'Creator' })).toHaveAttribute(
     'href',
     '/es/creator?source=footer',
   )
@@ -143,7 +92,7 @@ test('a successful export offers a dismissible creator link', async ({ page }) =
 
   const hint = page.locator('.creator-hint')
   await expect(hint.getByRole('link')).toHaveAttribute('href', '/creator?source=export')
-  await expect(hint.getByRole('link')).toContainText('Reserve a spot')
+  await expect(hint.getByRole('link')).toContainText('Buy Creator')
   await hint.getByRole('button', { name: 'Dismiss' }).click()
   await expect(hint).toHaveCount(0)
 

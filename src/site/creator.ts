@@ -10,19 +10,36 @@ export const creatorAlternates = {
   es: creatorPath.es,
 }
 
-export const creatorUpdated = new Date('2026-12-19')
+export const creatorUpdated = new Date('2026-12-23')
+
+/** Polar checkout link for Lightframes Creator, 29 EUR once. */
+export const CREATOR_CHECKOUT_URL =
+  'https://buy.polar.sh/polar_cl_ikZd8PvJCcaHu8sNCLNpzsm4QdjXPzaENrzsP3lAur2'
+
+export const CREATOR_PRODUCT_ID = '2df54b9f-05f6-40fb-b642-a0641e6627e5'
+
+export const CREATOR_SUPPORT_EMAIL = 'support@lightframes.si'
+
+/** Hosted Polar checkout, used as the embed target and as the no-script fallback. */
+export function creatorCheckoutUrl(lang: Lang): string {
+  const url = new URL(CREATOR_CHECKOUT_URL)
+  url.searchParams.set('theme', 'dark')
+  if (lang === 'es') url.searchParams.set('locale', 'es')
+  return url.toString()
+}
 
 export const creator = {
   en: {
-    title: 'Creator, in development',
+    title: 'Creator: one key, every device',
     description:
-      'Lightframes Creator, in development: AI upscale 4×, AI on whole batches and full-size noise reduction. 29 EUR once. No subscription, no account, just a key.',
+      'Buy Lightframes Creator once: AI upscale 4×, AI on whole batches and full-size noise reduction. 29 EUR, no subscription, just a key. Early adopter price.',
     h1: 'One payment, one key, every device',
-    lead: 'Lightframes Creator is a planned one-time purchase. You get a key, paste it in the editor on your computer, phone or tablet, and it unlocks AI upscale 4×, AI on whole batches and AI noise reduction at full size. It is in development. Nothing is charged now.',
-    flag: 'In development',
+    lead: 'Lightframes Creator is a one-time purchase. You pay 29 EUR, we email a key, and you paste it here or in the editor on your computer, phone or tablet. It unlocks AI upscale 4×, AI on whole batches and AI noise reduction at full size. Original photos stay on your device.',
+    flag: 'Available now',
     price: '29 EUR, one payment. No subscription, no account: just a key. Early adopter price.',
-    notCharged: 'Reserving a spot does not charge you. It only adds your email to the waitlist.',
-    formAnchor: 'reserve',
+    notCharged: 'Polar takes the payment. Your key arrives by email from support@lightframes.si.',
+    formAnchor: 'buy',
+    activateAnchor: 'activate',
     visual: {
       label: 'Illustration: the editor with the same Creator key on a computer and on a phone',
       caption: 'Illustration. The looks come from the free Lightframes pack.',
@@ -49,34 +66,43 @@ export const creator = {
       'The free editor keeps working with no account, as today.',
       'No ads in the editor, with or without Creator.',
     ],
-    formTitle: 'Reserve a spot',
+    formTitle: 'Buy Creator',
     steps: [
-      'Leave your email.',
-      'We email you when Creator launches, with your early adopter price.',
-      'Nothing is charged now, and you can leave the list whenever you want.',
+      'Pay 29 EUR once with Polar. No subscription.',
+      'We email your Creator key from support@lightframes.si.',
+      'Paste the key here or in the editor. It works on every device.',
     ],
-    emailLabel: 'Email',
-    emailPlaceholder: 'you@example.com',
-    offer: { name: 'Creator', amount: '29', unit: 'EUR, one payment', note: 'No subscription and no account. You get a key and paste it in the editor.', badge: 'Early adopter' },
-    consentBefore: 'I agree to Lightframes storing my email with Resend so they can tell me when Creator launches. ',
-    privacyLabel: 'Privacy policy',
-    submit: 'Reserve my spot',
-    pending: 'Saving…',
-    success: "You're on the list. We'll email you when Creator launches. Nothing has been charged.",
-    messages: {
-      invalid: 'Enter a valid email address.',
-      consent: 'Please agree to the privacy policy to join the list.',
-      unavailable: "The waitlist isn't available right now. Please try again later.",
-      failed: "We couldn't save your email. Please try again in a moment.",
-      rate: 'Too many attempts. Please wait a minute and try again.',
-      browser: "This browser can't send the form. Message @dev_coma on X and we'll add you.",
+    offer: {
+      name: 'Creator',
+      amount: '29',
+      unit: 'EUR, one payment',
+      note: 'No subscription and no account. You get a key and paste it here or in the editor.',
+      badge: 'Early adopter',
     },
-    noscript: 'JavaScript is required to join the waitlist. You can also message @dev_coma on X.',
+    submit: 'Buy Creator',
+    pending: 'Opening checkout…',
+    haveKey: 'I already have a key',
+    activateTitle: 'Activate Creator',
+    activateLead: 'Paste the LF-CREATOR- key from your email. It is checked on this device and never sent to us.',
+    keyLabel: 'Creator key',
+    keyPlaceholder: 'LF-CREATOR-…',
+    activate: 'Activate and open the editor',
+    checking: 'Checking…',
+    invalid: 'That key is not valid. Check that you pasted all of it.',
+    activated: 'Creator is active on this device. Opening the editor…',
+    activeTitle: 'Creator active on this device',
+    activeLead: 'AI upscale 4×, AI on whole batches and full-size noise reduction are unlocked in the editor.',
+    openEditor: 'Open the editor',
+    successTitle: 'Payment received',
+    success:
+      'Your Creator license key has been sent by email from support@lightframes.si. If it is not in your inbox, check spam. Paste the key below to unlock Creator on this device.',
+    fallback: 'If checkout does not open, use this Polar payment link.',
+    noscript: 'JavaScript is needed to open checkout on this page. You can still pay with the Polar link, then paste your key in the editor.',
     faqTitle: 'Questions',
     faq: [
       {
         q: 'Is Creator available now?',
-        a: 'No. It is in development. Reserving a spot only adds your email to the waitlist. You will not be charged. At launch it is one payment of 29 EUR: no subscription, no account, just a key.',
+        a: 'Yes. Creator is one payment of 29 EUR: no subscription, no account, just a key. After you pay, the key arrives by email from support@lightframes.si.',
       },
       {
         q: 'Will my photos be uploaded?',
@@ -87,21 +113,22 @@ export const creator = {
         a: 'Yes. Paste the same key in the editor on your computer, phone or tablet. There is no account to sign in to, and the free editor keeps working without one.',
       },
       {
-        q: 'Can I leave the list?',
-        a: 'Yes. Message [@dev_coma](https://x.com/dev_coma) on X to unsubscribe or ask for your email to be deleted.',
+        q: 'Where do I paste the key?',
+        a: 'On this page, under Activate Creator, or in the editor with Unlock Creator. If the email is missing, check spam for a message from support@lightframes.si.',
       },
     ],
   },
   es: {
-    title: 'Creator, en desarrollo',
+    title: 'Creator: una clave, tus dispositivos',
     description:
-      'Creator, en desarrollo: ampliar con IA a 4×, IA en lotes y ruido con IA a tamaño completo. 29 EUR una vez. Sin suscripción ni cuenta: una clave.',
+      'Compra Lightframes Creator una vez: ampliar con IA a 4×, IA en lotes y ruido a tamaño completo. 29 EUR, sin suscripción, solo una clave. Precio de lanzamiento.',
     h1: 'Un pago, una clave, todos tus dispositivos',
-    lead: 'Lightframes Creator es una compra única prevista. Recibes una clave, la pegas en el editor de tu ordenador, móvil o tableta, y desbloquea ampliar con IA a 4×, la IA en lotes enteros y la reducción de ruido con IA a tamaño completo. Está en desarrollo. Ahora no se cobra nada.',
-    flag: 'En desarrollo',
+    lead: 'Lightframes Creator es una compra única. Pagas 29 EUR, te enviamos una clave por correo y la pegas aquí o en el editor de tu ordenador, móvil o tableta. Desbloquea ampliar con IA a 4×, la IA en lotes enteros y la reducción de ruido con IA a tamaño completo. Las fotos originales se quedan en tu dispositivo.',
+    flag: 'Ya disponible',
     price: '29 EUR, un solo pago. Sin suscripción ni cuenta: solo una clave. Precio de primeros usuarios.',
-    notCharged: 'Reservar una plaza no te cobra nada. Solo añade tu correo a la lista de espera.',
-    formAnchor: 'reservar',
+    notCharged: 'El pago lo gestiona Polar. La clave llega por correo desde support@lightframes.si.',
+    formAnchor: 'comprar',
+    activateAnchor: 'activar',
     visual: {
       label: 'Ilustración: el editor con la misma clave de Creator en un ordenador y en un móvil',
       caption: 'Ilustración. Los looks son del pack gratuito de Lightframes.',
@@ -128,34 +155,43 @@ export const creator = {
       'El editor gratis sigue funcionando sin cuenta, como ahora.',
       'El editor no tiene anuncios, con o sin Creator.',
     ],
-    formTitle: 'Reservar una plaza',
+    formTitle: 'Comprar Creator',
     steps: [
-      'Dejas tu correo.',
-      'Te escribimos cuando Creator se lance, con tu precio de primeros usuarios.',
-      'Ahora no se cobra nada y puedes salir de la lista cuando quieras.',
+      'Pagas 29 EUR una vez con Polar. Sin suscripción.',
+      'Te enviamos la clave de Creator desde support@lightframes.si.',
+      'Pegas la clave aquí o en el editor. Vale en todos tus dispositivos.',
     ],
-    emailLabel: 'Correo',
-    emailPlaceholder: 'tu@correo.com',
-    offer: { name: 'Creator', amount: '29', unit: 'EUR, un solo pago', note: 'Sin suscripción y sin cuenta. Recibes una clave y la pegas en el editor.', badge: 'Primeros usuarios' },
-    consentBefore: 'Acepto que Lightframes guarde mi correo con Resend para avisarme cuando se lance Creator. ',
-    privacyLabel: 'Política de privacidad',
-    submit: 'Reservar mi plaza',
-    pending: 'Guardando…',
-    success: 'Estás en la lista. Te escribiremos cuando Creator se lance. No se ha cobrado nada.',
-    messages: {
-      invalid: 'Escribe un correo válido.',
-      consent: 'Acepta la política de privacidad para apuntarte.',
-      unavailable: 'La lista de espera no está disponible ahora. Prueba más tarde.',
-      failed: 'No hemos podido guardar tu correo. Prueba de nuevo en un momento.',
-      rate: 'Demasiados intentos. Espera un minuto y vuelve a probar.',
-      browser: 'Este navegador no puede enviar el formulario. Escríbenos por X a @dev_coma y te apuntamos.',
+    offer: {
+      name: 'Creator',
+      amount: '29',
+      unit: 'EUR, un solo pago',
+      note: 'Sin suscripción y sin cuenta. Recibes una clave y la pegas aquí o en el editor.',
+      badge: 'Primeros usuarios',
     },
-    noscript: 'Hace falta JavaScript para apuntarte. También puedes escribir a @dev_coma en X.',
+    submit: 'Comprar Creator',
+    pending: 'Abriendo el pago…',
+    haveKey: 'Ya tengo una clave',
+    activateTitle: 'Activar Creator',
+    activateLead: 'Pega la clave LF-CREATOR- del correo. Se comprueba en este dispositivo y no se nos envía.',
+    keyLabel: 'Clave de Creator',
+    keyPlaceholder: 'LF-CREATOR-…',
+    activate: 'Activar y abrir el editor',
+    checking: 'Comprobando…',
+    invalid: 'Esa clave no es válida. Comprueba que la has pegado entera.',
+    activated: 'Creator está activo en este dispositivo. Abriendo el editor…',
+    activeTitle: 'Creator activo en este dispositivo',
+    activeLead: 'Ampliar con IA a 4×, la IA en lotes enteros y el ruido a tamaño completo quedan desbloqueados en el editor.',
+    openEditor: 'Abrir el editor',
+    successTitle: 'Pago recibido',
+    success:
+      'Tu clave de licencia Creator se ha enviado por correo desde support@lightframes.si. Si no la ves, mira en spam. Pega la clave abajo para desbloquear Creator en este dispositivo.',
+    fallback: 'Si el pago no se abre, usa este enlace de Polar.',
+    noscript: 'Hace falta JavaScript para abrir el pago en esta página. Aun así puedes pagar con el enlace de Polar y pegar la clave en el editor.',
     faqTitle: 'Preguntas',
     faq: [
       {
         q: '¿Creator ya está disponible?',
-        a: 'No. Está en desarrollo. Reservar una plaza solo añade tu correo a la lista de espera. No se te cobra nada. Cuando salga, será un solo pago de 29 EUR: sin suscripción, sin cuenta, solo una clave.',
+        a: 'Sí. Creator es un solo pago de 29 EUR: sin suscripción, sin cuenta, solo una clave. Después del pago, la clave llega por correo desde support@lightframes.si.',
       },
       {
         q: '¿Se suben mis fotos?',
@@ -166,8 +202,8 @@ export const creator = {
         a: 'Sí. Pega la misma clave en el editor de tu ordenador, móvil o tableta. No hay cuenta con la que iniciar sesión, y el editor gratis sigue funcionando sin ella.',
       },
       {
-        q: '¿Puedo salir de la lista?',
-        a: 'Sí. Escríbenos por X a [@dev_coma](https://x.com/dev_coma) para darte de baja o pedir que borremos tu correo.',
+        q: '¿Dónde pego la clave?',
+        a: 'En esta página, en Activar Creator, o en el editor con Desbloquear Creator. Si no llega el correo, mira en spam un mensaje de support@lightframes.si.',
       },
     ],
   },

@@ -2,6 +2,13 @@
 
 .creator {
   overflow-x: clip;
+  --danger: #f0a8a0;
+  --danger-soft: rgba(240, 168, 160, 0.12);
+  --danger-line: rgba(240, 168, 160, 0.4);
+}
+
+.creator [hidden] {
+  display: none !important;
 }
 
 @media (prefers-reduced-motion: no-preference) {
@@ -65,13 +72,17 @@
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 14px 22px;
+  gap: 14px 16px;
   margin-top: 30px;
 }
 
+.cr-hero__actions .button {
+  min-height: 52px;
+}
+
 .cr-hero__price {
-  flex: 1 1 15rem;
-  max-width: 23rem;
+  margin-top: 18px;
+  max-width: 36rem;
   font-weight: 700;
   line-height: 1.35;
 }
@@ -668,7 +679,7 @@
 
 .cr-plan--single {
   border-color: var(--accent);
-  background: #151c12;
+  background: var(--bg-elevated);
   box-shadow: inset 0 0 0 1px var(--accent);
 }
 
@@ -692,8 +703,9 @@
   font: 400 1rem/1.4 var(--font-ui);
 }
 
-.cr-field input::placeholder {
-  color: #7b877c;
+.cr-field input::placeholder,
+.cr-key-input::placeholder {
+  color: var(--text-muted);
 }
 
 .cr-field input:focus-visible {
@@ -702,8 +714,9 @@
 }
 
 .cr-field input[aria-invalid='true'],
+.cr-key-input[aria-invalid='true'],
 .cr-consent input[aria-invalid='true'] {
-  border-color: #f0a8a0;
+  border-color: var(--danger);
 }
 
 .cr-consent {
@@ -772,9 +785,9 @@
 
 .cr-form__error {
   padding: 12px 14px;
-  border: 1px solid rgba(240, 168, 160, 0.4);
+  border: 1px solid var(--danger-line);
   border-radius: 10px;
-  background: rgba(240, 168, 160, 0.1);
+  background: var(--danger-soft);
   font-size: 0.9375rem;
 }
 
@@ -829,8 +842,150 @@
   padding-bottom: 32px;
 }
 
+.cr-anchor {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+}
+
+.cr-success {
+  margin-top: 20px;
+  padding: 20px 22px;
+  border: 1px solid var(--accent);
+  border-radius: 16px;
+  background: var(--bg-elevated);
+}
+
+.cr-success h2 {
+  font-size: clamp(1.35rem, 2.4vw, 1.7rem);
+}
+
+.cr-success h2:focus {
+  outline: none;
+}
+
+.cr-success h2:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+
+.cr-success p {
+  margin-top: 10px;
+  max-width: 62ch;
+  color: var(--text-muted);
+}
+
+.cr-buy,
+.cr-activate__form .button,
+.cr-active__card .button {
+  width: 100%;
+  margin-top: 18px;
+}
+
+.cr-card .button:focus-visible,
+.cr-hero__actions .button:focus-visible,
+.cr-activate__form .button:focus-visible,
+.cr-active__card .button:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+
+.cr-card .button:hover,
+.cr-hero__actions .button--ghost:hover {
+  border-color: var(--accent);
+}
+
+.cr-card .button:disabled,
+.cr-activate__form .button:disabled {
+  opacity: 0.65;
+  cursor: progress;
+}
+
+.cr-activate,
+.cr-active {
+  padding-top: clamp(48px, 7vw, 80px);
+}
+
+.cr-activate {
+  display: grid;
+  gap: 28px;
+}
+
+.cr-activate__lead,
+.cr-active__card p {
+  margin-top: 14px;
+  max-width: 52ch;
+  color: var(--text-muted);
+}
+
+.cr-activate__form {
+  display: grid;
+  gap: 14px;
+}
+
+.cr-key-input {
+  width: 100%;
+  min-height: 96px;
+  padding: 14px 16px;
+  border: 1px solid var(--line-strong);
+  border-radius: 10px;
+  background: var(--bg-void);
+  color: var(--text);
+  font: 400 1rem/1.45 var(--font-ui);
+  resize: vertical;
+}
+
+.cr-key-input:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.cr-form__success--compact {
+  padding: 8px 0 0;
+  font-size: 1rem;
+}
+
+.cr-form__success--compact::before {
+  width: 40px;
+  height: 40px;
+  background-size: 22px;
+}
+
+.cr-active__card {
+  display: grid;
+  gap: 8px;
+  justify-items: start;
+}
+
+.cr-active__card .button {
+  width: auto;
+  min-width: min(100%, 16rem);
+}
+
+.cr-fallback a,
+.cr-form__note a {
+  color: var(--text);
+  word-break: break-all;
+}
+
+@media (max-width: 719px) {
+  .cr-hero__actions .button,
+  .cr-buy,
+  .cr-activate__form .button,
+  .cr-active__card .button {
+    width: 100%;
+  }
+
+  .cr-key-input,
+  .cr-field input {
+    font-size: 16px;
+  }
+}
+
 @media (min-width: 940px) {
   .cr-reserve,
+  .cr-activate,
   .cr-faq {
     grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
     align-items: start;

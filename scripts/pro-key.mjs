@@ -6,7 +6,7 @@
  *   node scripts/pro-key.mjs issue <private.pem>    prints one new Creator key
  *
  * The private key never goes in the repository. Keep it in a password manager;
- * the shop's webhook will read it from an environment variable.
+ * Polar's webhook reads it from PRO_PRIVATE_KEY.
  */
 import { createPrivateKey, generateKeyPairSync, randomBytes, sign } from 'node:crypto'
 import { existsSync, readFileSync, writeFileSync } from 'node:fs'

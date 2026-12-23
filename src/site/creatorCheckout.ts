@@ -1,0 +1,223 @@
+import { creatorSource, trackCreatorCtaClick, trackCreatorView, trackProActivated, type CreatorSource } from '../lib/analytics'
+import { activatePro, isPro, subscribePro } from '../lib/pro'
+
+const EMBED_SRC = 'https://cdn.jsdelivr.net/npm/@polar-sh/checkout@0.6.2/dist/embed.global.js'
+
+type PolarEmbed = {
+  init: () => void
+}
+
+declare global {
+  interface Window {
+    Polar?: { EmbedCheckout?: PolarEmbed }
+  }
+}
+
+export function creatorSourceFromLocation(search: string): CreatorSource {
+  try {
+    if (typeof URLSearchParams !== 'function') return 'direct'
+    return creatorSource(new URLSearchParams(search).get('source'))
+  } catch {
+    return 'direct'
+  }
+}
+
+function checkoutSucceeded(search: string): boolean {
+  try {
+    return new URLSearchParams(search).get('checkout') === 'success'
+  } catch {
+    return false
+  }
+}
+
+function editorHref(lang: string): string {
+  return lang === 'es' ? '/es/editor' : '/editor'
+}
+
+function setBusy(button: HTMLButtonElement, busy: boolean): void {
+  const pending = button.getAttribute('data-label-pending')
+  if (busy) {
+    button.disabled = true
+    button.setAttribute('aria-busy', 'true')
+    if (pending) {
+      button.setAttribute('data-label-idle', button.textContent ?? '')
+      button.textContent = pending
+    }
+    return
+  }
+  button.disabled = false
+  button.removeAttribute('aria-busy')
+  const idle = button.getAttribute('data-label-idle')
+  if (idle !== null) {
+    button.textContent = idle
+    button.removeAttribute('data-label-idle')
+  }
+}
+
+function show(el: Element | null, visible: boolean): void {
+  if (el instanceof HTMLElement) el.hidden = !visible
+}
+
+function renderState(root: HTMLElement): void {
+  const active = isPro()
+  show(root.querySelector('[data-creator-buy]'), !active)
+  show(root.querySelector('[data-creator-activate]'), !active)
+  show(root.querySelector('[data-creator-active]'), active)
+}
+
+function loadEmbed(): Promise<boolean> {
+  if (window.Polar?.EmbedCheckout) {
+    window.Polar.EmbedCheckout.init()
+    return Promise.resolve(true)
+  }
+  return new Promise((resolve) => {
+    const existing = document.querySelector(`script[src="${EMBED_SRC}"]`)
+    const script = existing instanceof HTMLScriptElement ? existing : document.createElement('script')
+    const done = (ok: boolean) => {
+      if (ok) {
+        try {
+          window.Polar?.EmbedCheckout?.init()
+        } catch {
+          resolve(false)
+          return
+        }
+      }
+      resolve(ok && Boolean(window.Polar?.EmbedCheckout))
+    }
+    script.addEventListener('load', () => done(true), { once: true })
+    script.addEventListener('error', () => done(false), { once: true })
+    if (!(existing instanceof HTMLScriptElement)) {
+      script.src = EMBED_SRC
+      script.defer = true
+      script.dataset.autoInit = ''
+      document.head.appendChild(script)
+    } else if (window.Polar?.EmbedCheckout) {
+      done(true)
+    }
+  })
+}
+
+async function onActivate(form: HTMLFormElement): Promise<void> {
+  const input = form.querySelector('[data-creator-key]')
+  const error = form.querySelector('[data-creator-error]')
+  const success = form.querySelector('[data-creator-activated]')
+  const button = form.querySelector('[data-creator-activate-submit]')
+  if (!(input instanceof HTMLTextAreaElement) || !(button instanceof HTMLButtonElement)) return
+
+  const key = input.value
+  if (!key.trim()) {
+    input.setAttribute('aria-invalid', 'true')
+    if (error instanceof HTMLElement) {
+      error.hidden = false
+      error.textContent = form.getAttribute('data-msg-invalid') || ''
+    }
+    input.focus()
+    return
+  }
+
+  input.removeAttribute('aria-invalid')
+  if (error instanceof HTMLElement) error.hidden = true
+  setBusy(button, true)
+  const ok = await activatePro(key)
+  if (!ok) {
+    setBusy(button, false)
+    input.setAttribute('aria-invalid', 'true')
+    if (error instanceof HTMLElement) {
+      error.hidden = false
+      error.textContent = form.getAttribute('data-msg-invalid') || ''
+    }
+    input.focus()
+    return
+  }
+
+  try {
+    trackProActivated()
+  } catch {
+    // Activation still stands if analytics throws.
+  }
+  if (success instanceof HTMLElement) success.hidden = false
+  const lang = form.getAttribute('data-lang') === 'es' ? 'es' : 'en'
+  window.setTimeout(() => {
+    window.location.assign(editorHref(lang))
+  }, 700)
+}
+
+/** Checkout embed, success return, and key activation on /creator and /es/creator. */
+export function initCreatorCheckout(source: CreatorSource = creatorSourceFromLocation(window.location.search)): void {
+  try {
+    trackCreatorView(source)
+    const root = document.querySelector('[data-creator-root]')
+    if (!(root instanceof HTMLElement)) return
+
+    const success = checkoutSucceeded(window.location.search)
+    const banner = root.querySelector('[data-checkout-success]')
+    if (success) {
+      show(banner, true)
+      const activate = root.querySelector('[data-creator-activate]')
+      if (activate instanceof HTMLElement) activate.hidden = false
+    }
+
+    subscribePro(() => renderState(root))
+    renderState(root)
+
+    const keyToggle = root.querySelector('[data-creator-have-key]')
+    const activatePanel = root.querySelector('[data-creator-activate]')
+    const keyInput = root.querySelector('[data-creator-key]')
+    if (keyToggle instanceof HTMLButtonElement && activatePanel instanceof HTMLElement) {
+      keyToggle.addEventListener('click', () => {
+        activatePanel.hidden = false
+        keyToggle.setAttribute('aria-expanded', 'true')
+        if (keyInput instanceof HTMLTextAreaElement) keyInput.focus()
+        activatePanel.scrollIntoView({ block: 'nearest' })
+      })
+    }
+
+    if (success && keyInput instanceof HTMLTextAreaElement && !isPro()) {
+      keyInput.focus()
+    }
+
+    const form = root.querySelector('[data-creator-activate-form]')
+    if (form instanceof HTMLFormElement) {
+      form.addEventListener('input', () => {
+        const error = form.querySelector('[data-creator-error]')
+        const input = form.querySelector('[data-creator-key]')
+        if (error instanceof HTMLElement) error.hidden = true
+        if (input instanceof HTMLTextAreaElement) input.removeAttribute('aria-invalid')
+      })
+      form.addEventListener('submit', (event) => {
+        event.preventDefault()
+        void onActivate(form)
+      })
+    }
+
+    let noted = false
+    for (const link of root.querySelectorAll('[data-polar-checkout]')) {
+      link.addEventListener('click', () => {
+        if (noted) return
+        noted = true
+        try {
+          trackCreatorCtaClick(source)
+        } catch {
+          // Checkout still opens if analytics throws.
+        }
+      })
+    }
+
+    void loadEmbed().then((ok) => {
+      const fallback = root.querySelector('[data-creator-fallback]')
+      if (!ok) show(fallback, true)
+      for (const control of root.querySelectorAll('[data-creator-buy-button]')) {
+        if (control instanceof HTMLAnchorElement && ok) {
+          control.removeAttribute('data-checkout-fallback')
+        }
+      }
+    })
+
+    if (success) {
+      const heading = root.querySelector('[data-checkout-success] h2')
+      if (heading instanceof HTMLElement) heading.focus()
+    }
+  } catch {
+    // The landing stays readable if this script hits an API the browser lacks.
+  }
+}

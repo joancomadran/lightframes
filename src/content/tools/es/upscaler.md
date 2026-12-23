@@ -28,7 +28,7 @@ steps:
     text: "Elige JPEG, PNG o WebP y pulsa Export. Verás el progreso mientras la foto se procesa por bloques."
 faq:
   - q: "¿Es gratis ampliar fotos con IA en Lightframes?"
-    a: "El 2× es gratis, sin cuenta, sin créditos y sin marca de agua. El 4× y ampliar un lote entero a la vez van con Creator, una clave opcional de pago único que está en desarrollo: sin suscripción y sin cuenta. En los dos casos, la ampliación se hace en tu propio dispositivo."
+    a: "El 2× es gratis, sin cuenta, sin créditos y sin marca de agua. El 4× y ampliar un lote entero a la vez van con Creator, una clave opcional de pago único: sin suscripción y sin cuenta. En los dos casos, la ampliación se hace en tu propio dispositivo."
   - q: "¿Se suben mis fotos para ampliarlas?"
     a: "No. El modelo Real-ESRGAN (unos 5 MB) se descarga una vez y se ejecuta dentro del navegador. Tu foto se procesa en tu dispositivo y se guarda directamente en tus descargas."
   - q: "¿Hasta qué tamaño puedo ampliar una foto?"

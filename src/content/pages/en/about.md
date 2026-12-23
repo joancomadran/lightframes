@@ -51,7 +51,7 @@ The app itself is written in TypeScript with React, and the whole thing is a set
 
 Running the site costs money and building it takes time. Lightframes has no ads and no affiliate links. It is funded in two low-key ways:
 
-- **Creator, an optional one-time key.** It adds extras such as 4× AI upscale, AI on whole batches and extra collage layouts. It is [not on sale yet](/creator); everything free stays free.
+- **Creator, an optional one-time key.** It adds extras such as 4× AI upscale, AI on whole batches and extra collage layouts. You can [buy Creator](/creator) for 29 EUR once; everything free stays free.
 - **Optional donations.** If the editor saves you time, you can [support the project](https://buymeacoffee.com/devcoma).
 
 None of these involve your photos. The site counts page visits with Vercel Web Analytics, which doesn't see the pictures you open in the editor.

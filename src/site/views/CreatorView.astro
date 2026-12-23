@@ -4,10 +4,9 @@ import FaqList from '../components/FaqList.astro'
 import Logo from '../components/Logo.astro'
 import { FREE_PACK_LOOKS } from '../../lib/freePackPresets'
 import { absoluteUrl } from '../config'
-import { pagePath } from '../content'
 import { editorPath, href, ui, type Lang } from '../i18n'
 import Base from '../layouts/Base.astro'
-import { creator, creatorAlternates, creatorPath, creatorUpdated } from '../creator'
+import { creator, creatorAlternates, creatorCheckoutUrl, creatorPath, creatorUpdated } from '../creator'
 import { breadcrumbs, faqPage, webPage } from '../schema'
 import '../styles/creator.css'
 
@@ -20,12 +19,11 @@ const t = ui[lang]
 const c = creator[lang]
 const path = creatorPath[lang]
 const url = absoluteUrl(path)
-const privacy = await pagePath('privacy', lang)
+const checkoutUrl = creatorCheckoutUrl(lang)
 const crumbs = [
   { name: t.home, path: href('home', lang) },
   { name: 'Creator', path },
 ]
-const messages = c.messages
 
 /**
  * The hero scene reuses the stills of the free pack (scripts/build-free-pack.mjs), so every look on
@@ -46,8 +44,6 @@ const looks = LOOK_IDS.flatMap((id) => {
     : []
 })
 const cycling = looks.slice(0, CYCLING)
-
-/** One price, paid once. The waitlist still records it as `plan: 'once'`. */
 const offer = c.offer
 ---
 
@@ -57,26 +53,50 @@ const offer = c.offer
   description={c.description}
   path={path}
   alternates={creatorAlternates}
-  noindex
   schema={[
     webPage({ url, name: c.h1, description: c.description, lang, updated: creatorUpdated }),
     breadcrumbs(crumbs),
     faqPage(url, c.faq),
   ]}
 >
-  <article class="creator">
+  <article class="creator" data-creator-root data-lang={lang}>
     <div class="wrap cr-top">
       <Breadcrumbs lang={lang} items={crumbs} />
     </div>
+
+    <div class="wrap">
+      <div
+        class="cr-success"
+        data-checkout-success
+        hidden
+        role="status"
+        aria-live="polite"
+      >
+        <h2 tabindex="-1">{c.successTitle}</h2>
+        <p>{c.success}</p>
+      </div>
+    </div>
+
     <div class="wrap cr-hero">
       <header class="cr-hero__text">
         <p class="cr-flag"><span class="cr-flag__dot" aria-hidden="true"></span>{c.flag}</p>
         <h1>{c.h1}</h1>
         <p class="cr-lead">{c.lead}</p>
         <div class="cr-hero__actions">
-          <a class="button button--primary button--large" href={`#${c.formAnchor}`}>{c.submit}</a>
-          <p class="cr-hero__price">{c.price}</p>
+          <a
+            class="button button--primary button--large"
+            href={checkoutUrl}
+            data-polar-checkout
+            data-polar-checkout-theme="dark"
+            data-creator-buy-button
+          >
+            {c.submit}
+          </a>
+          <button class="button button--ghost button--large" type="button" data-creator-have-key aria-expanded="false" aria-controls={c.activateAnchor}>
+            {c.haveKey}
+          </button>
         </div>
+        <p class="cr-hero__price">{c.price}</p>
         <p class="cr-hero__note">{c.notCharged}</p>
       </header>
 
@@ -249,6 +269,8 @@ const offer = c.offer
     </section>
 
     <section class="wrap cr-reserve" id={c.formAnchor} aria-labelledby="creator-form-title">
+      <span id="reserve" class="cr-anchor" aria-hidden="true"></span>
+      <span id="reservar" class="cr-anchor" aria-hidden="true"></span>
       <div class="cr-reserve__pitch">
         <h2 id="creator-form-title">{c.formTitle}</h2>
         <p class="cr-reserve__price">{c.price}</p>
@@ -257,74 +279,85 @@ const offer = c.offer
         </ol>
       </div>
 
-      <div class="cr-card">
-        <form
-          class="cr-form"
-          data-creator-form
-          data-lang={lang}
-          data-msg-invalid={messages.invalid}
-          data-msg-consent={messages.consent}
-          data-msg-unavailable={messages.unavailable}
-          data-msg-failed={messages.failed}
-          data-msg-rate={messages.rate}
-          data-msg-browser={messages.browser}
-          novalidate
+      <div class="cr-card" data-creator-buy>
+        <div class="cr-plan cr-plan--single">
+          <span class="cr-plan__name">
+            {offer.name}
+            <em>{offer.badge}</em>
+          </span>
+          <span class="cr-plan__price">
+            <b>{offer.amount}</b> {offer.unit}
+          </span>
+          <span class="cr-plan__note">{offer.note}</span>
+        </div>
+        <a
+          class="button button--primary button--large cr-buy"
+          href={checkoutUrl}
+          data-polar-checkout
+          data-polar-checkout-theme="dark"
+          data-creator-buy-button
         >
-          <p class="cr-form__success" data-creator-success hidden role="status">{c.success}</p>
-          <div class="cr-form__fields" data-creator-fields>
-            <div class="creator-hp" aria-hidden="true">
-              <label>
-                Company website
-                <input type="text" name="company_website" tabindex="-1" autocomplete="off" />
-              </label>
-            </div>
+          {c.submit}
+        </a>
+        <p class="cr-form__note">{c.notCharged}</p>
+        <p class="cr-form__note" data-creator-fallback hidden>
+          {c.fallback}{' '}
+          <a href={checkoutUrl}>{checkoutUrl}</a>
+        </p>
+        <noscript>
+          <p class="cr-form__note">{c.noscript}</p>
+          <p class="cr-form__note"><a href={checkoutUrl}>{c.submit}</a></p>
+        </noscript>
+      </div>
+    </section>
 
-            <input type="hidden" name="plan" value="once" />
-            <div class="cr-plan cr-plan--single">
-              <span class="cr-plan__name">
-                {offer.name}
-                <em>{offer.badge}</em>
-              </span>
-              <span class="cr-plan__price">
-                <b>{offer.amount}</b> {offer.unit}
-              </span>
-              <span class="cr-plan__note">{offer.note}</span>
-            </div>
+    <section class="wrap cr-activate" id={c.activateAnchor} data-creator-activate aria-labelledby="creator-activate-title">
+      <div>
+        <h2 id="creator-activate-title">{c.activateTitle}</h2>
+        <p class="cr-activate__lead">{c.activateLead}</p>
+      </div>
+      <form
+        class="cr-card cr-activate__form"
+        data-creator-activate-form
+        data-lang={lang}
+        data-msg-invalid={c.invalid}
+        novalidate
+      >
+        <label class="cr-field" for="creator-key">
+          <span>{c.keyLabel}</span>
+        </label>
+        <textarea
+          id="creator-key"
+          class="cr-key-input"
+          data-creator-key
+          name="key"
+          rows="3"
+          spellcheck="false"
+          autocomplete="off"
+          autocapitalize="off"
+          placeholder={c.keyPlaceholder}
+          aria-describedby="creator-key-error creator-key-success"
+        ></textarea>
+        <p class="cr-form__error" id="creator-key-error" data-creator-error hidden role="alert" aria-live="polite"></p>
+        <p class="cr-form__success cr-form__success--compact" id="creator-key-success" data-creator-activated hidden role="status" aria-live="polite">
+          {c.activated}
+        </p>
+        <button
+          class="button button--primary button--large"
+          type="submit"
+          data-creator-activate-submit
+          data-label-pending={c.checking}
+        >
+          {c.activate}
+        </button>
+      </form>
+    </section>
 
-            <label class="cr-field">
-              <span>{c.emailLabel}</span>
-              <input
-                type="email"
-                name="email"
-                autocomplete="email"
-                inputmode="email"
-                maxlength="320"
-                placeholder={c.emailPlaceholder}
-                required
-              />
-            </label>
-
-            <label class="cr-consent">
-              <input type="checkbox" name="consent" required />
-              <span>
-                {c.consentBefore}
-                <a href={privacy}>{c.privacyLabel}</a>
-              </span>
-            </label>
-
-            <p class="cr-form__error" data-creator-error hidden role="alert"></p>
-            <button
-              class="button button--primary button--large"
-              type="submit"
-              data-creator-submit
-              data-label-pending={c.pending}
-            >
-              {c.submit}
-            </button>
-            <p class="cr-form__note">{c.notCharged}</p>
-          </div>
-        </form>
-        <noscript><p class="cr-form__note">{c.noscript}</p></noscript>
+    <section class="wrap cr-active" data-creator-active hidden aria-labelledby="creator-active-title">
+      <div class="cr-card cr-active__card">
+        <h2 id="creator-active-title">{c.activeTitle}</h2>
+        <p>{c.activeLead}</p>
+        <a class="button button--primary button--large" href={editorPath(lang)}>{c.openEditor}</a>
       </div>
     </section>
 
@@ -333,8 +366,9 @@ const offer = c.offer
       <FaqList items={c.faq} openFirst />
     </section>
   </article>
+  <script defer src="https://cdn.jsdelivr.net/npm/@polar-sh/checkout@0.6.2/dist/embed.global.js"></script>
   <script>
-    import { initCreatorForm } from '../creatorForm'
-    initCreatorForm()
+    import { initCreatorCheckout } from '../creatorCheckout'
+    initCreatorCheckout()
   </script>
 </Base>
