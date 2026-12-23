@@ -74,6 +74,11 @@ const offer = c.offer
           <p class="cr-flag"><span class="cr-flag__dot" aria-hidden="true"></span>{c.flag}</p>
           <h1 id="creator-hero-title">{c.h1}</h1>
           <p class="cr-lead">{c.lead}</p>
+          <p class="cr-hero__price">
+            <span class="cr-hero__amount">{c.heroAmount}</span>
+            <span class="cr-hero__term">{c.heroTerm}</span>
+            <span class="cr-hero__early">{c.heroBadge}</span>
+          </p>
           <div class="cr-hero__actions">
             <a
               class="button button--primary button--large"
@@ -88,8 +93,7 @@ const offer = c.offer
               {c.haveKey}
             </button>
           </div>
-          <p class="cr-hero__price">{c.price}</p>
-          <p class="cr-hero__note">{c.notCharged}</p>
+          <p class="cr-hero__note">{c.heroNote}</p>
         </header>
       </div>
     </section>
