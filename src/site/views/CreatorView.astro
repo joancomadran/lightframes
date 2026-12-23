@@ -1,8 +1,6 @@
 ---
 import Breadcrumbs from '../components/Breadcrumbs.astro'
 import FaqList from '../components/FaqList.astro'
-import Logo from '../components/Logo.astro'
-import { FREE_PACK_LOOKS } from '../../lib/freePackPresets'
 import { absoluteUrl } from '../config'
 import { editorPath, href, ui, type Lang } from '../i18n'
 import Base from '../layouts/Base.astro'
@@ -24,26 +22,6 @@ const crumbs = [
   { name: t.home, path: href('home', lang) },
   { name: 'Creator', path },
 ]
-
-/**
- * The hero scene reuses the stills of the free pack (scripts/build-free-pack.mjs), so every look on
- * screen is a real Lightframes export. The first four take turns; the last two only fill the panel.
- */
-const LOOK_IDS = ['golden-hour-glow', 'midnight-city', 'ink-stone', 'rose-fade', 'coastal-mist', 'sage-garden']
-const CYCLING = 4
-const looks = LOOK_IDS.flatMap((id) => {
-  const look = FREE_PACK_LOOKS.find((entry) => entry.id === id)
-  return look
-    ? [
-        {
-          name: lang === 'es' ? look.nameEs : look.name,
-          preview: `/site/looks/free-pack/${id}.jpg`,
-          thumb: `/site/looks/free-pack/${id}-thumb.jpg`,
-        },
-      ]
-    : []
-})
-const cycling = looks.slice(0, CYCLING)
 const offer = c.offer
 ---
 
@@ -60,10 +38,6 @@ const offer = c.offer
   ]}
 >
   <article class="creator" data-creator-root data-lang={lang}>
-    <div class="wrap cr-top">
-      <Breadcrumbs lang={lang} items={crumbs} />
-    </div>
-
     <div class="wrap">
       <div
         class="cr-success"
@@ -77,111 +51,48 @@ const offer = c.offer
       </div>
     </div>
 
-    <div class="wrap cr-hero">
-      <header class="cr-hero__text">
-        <p class="cr-flag"><span class="cr-flag__dot" aria-hidden="true"></span>{c.flag}</p>
-        <h1>{c.h1}</h1>
-        <p class="cr-lead">{c.lead}</p>
-        <div class="cr-hero__actions">
-          <a
-            class="button button--primary button--large"
-            href={checkoutUrl}
-            data-polar-checkout
-            data-polar-checkout-theme="dark"
-            data-creator-buy-button
-          >
-            {c.submit}
-          </a>
-          <button class="button button--ghost button--large" type="button" data-creator-have-key aria-expanded="false" aria-controls={c.activateAnchor}>
-            {c.haveKey}
-          </button>
-        </div>
-        <p class="cr-hero__price">{c.price}</p>
-        <p class="cr-hero__note">{c.notCharged}</p>
-      </header>
-
-      <figure class="cr-stage">
-        <div class="cr-scene" role="img" aria-label={c.visual.label}>
-          <div class="cr-desk">
-            <div class="cr-desk__bar">
-              <Logo />
-              <span class="cr-desk__name">Lightframes</span>
-              <span class="cr-key"><i></i>{c.visual.key}</span>
-            </div>
-            <div class="cr-desk__body">
-              <div class="cr-photo">
-                {
-                  cycling.map((look, i) => (
-                    <img
-                      class="cr-look"
-                      style={`--i:${i}`}
-                      src={look.preview}
-                      alt=""
-                      width="960"
-                      height="1439"
-                      loading={i === 0 ? 'eager' : 'lazy'}
-                      fetchpriority={i === 0 ? 'high' : undefined}
-                      decoding="async"
-                    />
-                  ))
-                }
-              </div>
-              <div class="cr-panel">
-                <p class="cr-panel__head">
-                  <span>{c.visual.panel}</span>
-                  <span>{FREE_PACK_LOOKS.length}</span>
-                </p>
-                <ul class="cr-tiles">
-                  {
-                    looks.map((look, i) => (
-                      <li class:list={['cr-tile', i < CYCLING && 'cr-tile--cycling']} style={`--i:${i}`}>
-                        <img src={look.thumb} alt="" width="280" height="350" loading="lazy" decoding="async" />
-                        <span>{look.name}</span>
-                      </li>
-                    ))
-                  }
-                </ul>
-              </div>
-            </div>
+    <section class="cr-hero" aria-labelledby="creator-hero-title">
+      <picture class="cr-hero__media" aria-hidden="true">
+        <source media="(min-width: 768px)" srcset="/images/creator/creator-hero-desktop.webp" type="image/webp" />
+        <source media="(min-width: 768px)" srcset="/images/creator/creator-hero-desktop.jpg" type="image/jpeg" />
+        <source srcset="/images/creator/creator-hero-mobile.webp" type="image/webp" />
+        <img
+          src="/images/creator/creator-hero-mobile.jpg"
+          alt=""
+          aria-hidden="true"
+          width="720"
+          height="1280"
+          loading="eager"
+          fetchpriority="high"
+          decoding="async"
+        />
+      </picture>
+      <div class="cr-hero__scrim" aria-hidden="true"></div>
+      <div class="wrap cr-hero__inner">
+        <Breadcrumbs lang={lang} items={crumbs} />
+        <header class="cr-hero__text">
+          <p class="cr-flag"><span class="cr-flag__dot" aria-hidden="true"></span>{c.flag}</p>
+          <h1 id="creator-hero-title">{c.h1}</h1>
+          <p class="cr-lead">{c.lead}</p>
+          <div class="cr-hero__actions">
+            <a
+              class="button button--primary button--large"
+              href={checkoutUrl}
+              data-polar-checkout
+              data-polar-checkout-theme="dark"
+              data-creator-buy-button
+            >
+              {c.submit}
+            </a>
+            <button class="button button--ghost button--large" type="button" data-creator-have-key aria-expanded="false" aria-controls={c.activateAnchor}>
+              {c.haveKey}
+            </button>
           </div>
-
-          <div class="cr-phone">
-            <div class="cr-phone__screen">
-              <div class="cr-phone__bar">
-                <Logo />
-                <span class="cr-key"><i></i>{c.visual.key}</span>
-              </div>
-              <div class="cr-photo">
-                {
-                  cycling.map((look, i) => (
-                    <img
-                      class="cr-look"
-                      style={`--i:${i}`}
-                      src={look.preview}
-                      alt=""
-                      width="960"
-                      height="1439"
-                      loading="lazy"
-                      decoding="async"
-                    />
-                  ))
-                }
-              </div>
-              <ul class="cr-strip">
-                {
-                  cycling.map((look, i) => (
-                    <li class="cr-tile cr-tile--cycling" style={`--i:${i}`}>
-                      <img src={look.thumb} alt="" width="280" height="350" loading="lazy" decoding="async" />
-                    </li>
-                  ))
-                }
-              </ul>
-            </div>
-          </div>
-        </div>
-        <figcaption>{c.visual.caption}</figcaption>
-      </figure>
-    </div>
+          <p class="cr-hero__price">{c.price}</p>
+          <p class="cr-hero__note">{c.notCharged}</p>
+        </header>
+      </div>
+    </section>
 
     <section class="wrap cr-section" aria-labelledby="creator-included">
       <h2 id="creator-included">{c.includedTitle}</h2>

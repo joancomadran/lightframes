@@ -142,12 +142,20 @@ async function onActivate(form: HTMLFormElement): Promise<void> {
   }, 700)
 }
 
+function syncCreatorHeader(): void {
+  const header = document.querySelector('.site-header')
+  if (!(header instanceof HTMLElement)) return
+  document.documentElement.style.setProperty('--creator-header', `${Math.round(header.getBoundingClientRect().height)}px`)
+}
+
 /** Checkout embed, success return, and key activation on /creator and /es/creator. */
 export function initCreatorCheckout(source: CreatorSource = creatorSourceFromLocation(window.location.search)): void {
   try {
     trackCreatorView(source)
     const root = document.querySelector('[data-creator-root]')
     if (!(root instanceof HTMLElement)) return
+    syncCreatorHeader()
+    window.addEventListener('resize', syncCreatorHeader)
 
     const success = checkoutSucceeded(window.location.search)
     const banner = root.querySelector('[data-checkout-success]')
@@ -215,7 +223,16 @@ export function initCreatorCheckout(source: CreatorSource = creatorSourceFromLoc
 
     if (success) {
       const heading = root.querySelector('[data-checkout-success] h2')
-      if (heading instanceof HTMLElement) heading.focus()
+      if (heading instanceof HTMLElement) {
+        // Programmatic focus announces the payment. Keep the ring for keyboard use only.
+        heading.dataset.quietFocus = ''
+        heading.focus({ preventScroll: true })
+        const release = () => {
+          delete heading.dataset.quietFocus
+        }
+        heading.addEventListener('blur', release, { once: true })
+        heading.addEventListener('keydown', release, { once: true })
+      }
     }
   } catch {
     // The landing stays readable if this script hits an API the browser lacks.

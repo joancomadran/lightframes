@@ -1,4 +1,4 @@
-/* Creator waitlist. Imported by CreatorView only, so no other page carries these rules. */
+/* Creator sale page. Imported by CreatorView only, so no other page carries these rules. */
 
 .creator {
   overflow-x: clip;
@@ -17,16 +17,67 @@
   }
 }
 
-.cr-top {
-  padding-top: 24px;
-}
-
-/* Hero */
+/* Hero: one viewport of photography, with the copy on the dark side. */
 
 .cr-hero {
-  display: grid;
-  gap: 44px;
-  padding-block: 28px 8px;
+  --hero-ink: #0c0e0c;
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  align-items: flex-start;
+  min-height: calc(100svh - var(--creator-header, calc(var(--header-h) + 2.75rem + env(safe-area-inset-top, 0px))));
+  overflow: hidden;
+  background: var(--hero-ink);
+  color: var(--text);
+}
+
+.cr-hero__media,
+.cr-hero__scrim {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.cr-hero__media img {
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  object-fit: cover;
+  object-position: center bottom;
+}
+
+.cr-hero__scrim {
+  background:
+    linear-gradient(
+      to bottom,
+      var(--hero-ink) 0%,
+      rgba(12, 14, 12, 0.96) 46%,
+      rgba(12, 14, 12, 0.78) 62%,
+      rgba(12, 14, 12, 0.28) 78%,
+      transparent 90%
+    ),
+    linear-gradient(to top, var(--hero-ink) 0%, rgba(12, 14, 12, 0.78) 12%, transparent 28%);
+}
+
+.cr-hero__inner {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-start;
+  width: 100%;
+  min-height: inherit;
+  padding-top: 18px;
+  padding-bottom: 28px;
+}
+
+.cr-hero .breadcrumbs {
+  margin-bottom: 22px;
+}
+
+.cr-hero__text {
+  max-width: 34rem;
 }
 
 .cr-flag {
@@ -80,6 +131,10 @@
   min-height: 52px;
 }
 
+.cr-hero__actions .button--ghost {
+  background: rgba(12, 14, 12, 0.88);
+}
+
 .cr-hero__price {
   margin-top: 18px;
   max-width: 36rem;
@@ -94,314 +149,6 @@
   color: var(--text-muted);
 }
 
-@media (min-width: 1000px) {
-  .cr-hero {
-    grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
-    align-items: center;
-    gap: 64px;
-    padding-block: 40px 24px;
-  }
-}
-
-/* Hero scene: one library, two screens. Sizes are in cqw so the whole drawing scales as one piece. */
-
-.cr-stage {
-  min-width: 0;
-  margin: 0;
-}
-
-.cr-stage figcaption {
-  margin-top: 14px;
-  font-size: 0.8125rem;
-  color: var(--text-muted);
-}
-
-.cr-scene {
-  position: relative;
-  aspect-ratio: 100 / 66;
-  container-type: inline-size;
-}
-
-.cr-scene::before {
-  content: '';
-  position: absolute;
-  inset: -12% -8% -6%;
-  background: radial-gradient(ellipse 55% 50% at 55% 45%, rgba(200, 245, 96, 0.11), transparent 70%);
-  pointer-events: none;
-}
-
-.cr-desk {
-  position: absolute;
-  top: 0;
-  right: 0;
-  display: grid;
-  grid-template-rows: auto minmax(0, 1fr);
-  width: 89cqw;
-  height: 58cqw;
-  overflow: hidden;
-  border: 1px solid var(--line-strong);
-  border-radius: 1.9cqw;
-  background: var(--bg-app);
-  box-shadow: 0 5cqw 12cqw -5cqw rgba(0, 0, 0, 0.85);
-}
-
-.cr-desk__bar,
-.cr-phone__bar {
-  display: flex;
-  align-items: center;
-  gap: 1.2cqw;
-  height: 5.8cqw;
-  padding-inline: 2cqw;
-  border-bottom: 1px solid var(--line);
-}
-
-.cr-desk__bar .logo {
-  width: 3.2cqw;
-  height: 3.2cqw;
-}
-
-.cr-desk__name {
-  font: 700 2cqw/1 var(--font-display);
-  letter-spacing: -0.01em;
-}
-
-.cr-key {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.9cqw;
-  margin-left: auto;
-  padding: 0.6cqw 1.4cqw 0.6cqw 1.1cqw;
-  border: 1px solid var(--line);
-  border-radius: 999px;
-  color: var(--text-muted);
-  font-size: 1.65cqw;
-  font-weight: 600;
-  line-height: 1.2;
-  white-space: nowrap;
-}
-
-.cr-key i {
-  width: 1cqw;
-  height: 1cqw;
-  border-radius: 50%;
-  background: var(--accent);
-}
-
-.cr-desk__body {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) 31cqw;
-  min-height: 0;
-}
-
-.cr-photo {
-  position: relative;
-  min-height: 0;
-  overflow: hidden;
-  background: #000;
-}
-
-.cr-look {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  max-width: none;
-  object-fit: cover;
-  object-position: 62% 42%;
-  opacity: 0;
-}
-
-.cr-look:first-child {
-  opacity: 1;
-}
-
-.cr-panel {
-  min-height: 0;
-  padding: 1.9cqw 2cqw;
-  border-left: 1px solid var(--line);
-  background: var(--bg-panel);
-}
-
-.cr-panel__head {
-  display: flex;
-  justify-content: space-between;
-  color: var(--text-muted);
-  font-size: 1.5cqw;
-  font-weight: 600;
-  line-height: 1.2;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-}
-
-.cr-tiles,
-.cr-strip {
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.cr-tiles {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 1.5cqw 1.4cqw;
-  margin-top: 1.7cqw;
-}
-
-.cr-tile img {
-  width: 100%;
-  aspect-ratio: 5 / 4;
-  object-fit: cover;
-  object-position: 60% 40%;
-  border-radius: 0.9cqw;
-  box-shadow: 0 0 0 2px transparent;
-}
-
-.cr-tile span {
-  display: block;
-  margin-top: 0.7cqw;
-  overflow: hidden;
-  color: var(--text-muted);
-  font-size: 1.55cqw;
-  line-height: 1.25;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.cr-tile--cycling:first-child img {
-  box-shadow: 0 0 0 2px var(--accent);
-}
-
-.cr-phone {
-  position: absolute;
-  bottom: 0;
-  left: 0;
-  width: 26cqw;
-  height: 52cqw;
-  padding: 0.9cqw;
-  border: 1px solid var(--line-strong);
-  border-radius: 4.2cqw;
-  background: #070a08;
-  box-shadow:
-    0 4cqw 9cqw -3cqw rgba(0, 0, 0, 0.9),
-    0 0 0 1px rgba(0, 0, 0, 0.6);
-}
-
-.cr-phone__screen {
-  display: grid;
-  grid-template-rows: auto minmax(0, 1fr) auto;
-  height: 100%;
-  overflow: hidden;
-  border-radius: 3.3cqw;
-  background: var(--bg-app);
-}
-
-.cr-phone__bar {
-  height: 5.4cqw;
-  padding-inline: 1.7cqw 1.4cqw;
-}
-
-.cr-phone__bar .logo {
-  width: 2.7cqw;
-  height: 2.7cqw;
-}
-
-.cr-phone .cr-key {
-  padding: 0.45cqw 1.1cqw 0.45cqw 0.9cqw;
-  font-size: 1.4cqw;
-}
-
-.cr-phone .cr-look {
-  object-position: 68% 40%;
-}
-
-.cr-strip {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 0.9cqw;
-  padding: 1.4cqw 1.3cqw 1.9cqw;
-  border-top: 1px solid var(--line);
-  background: var(--bg-panel);
-}
-
-.cr-strip .cr-tile img {
-  aspect-ratio: 1;
-  border-radius: 0.7cqw;
-}
-
-/* Below this width the preset names are too small to read, so the tiles carry the panel alone. */
-@container (max-width: 460px) {
-  .cr-tile span,
-  .cr-desk__name {
-    display: none;
-  }
-
-  .cr-tile img {
-    aspect-ratio: 1;
-  }
-
-  .cr-key {
-    font-size: 2cqw;
-  }
-
-  .cr-phone .cr-key {
-    font-size: 1.7cqw;
-  }
-}
-
-/* Both devices cycle through the same looks: the same editor, with the same key. */
-@media (prefers-reduced-motion: no-preference) {
-  .cr-flag__dot {
-    animation: cr-pulse 2.4s ease-out infinite;
-  }
-
-  .cr-look {
-    animation: cr-look 12s linear infinite;
-    animation-delay: calc((var(--i) - 4) * 3s);
-  }
-
-  .cr-tile--cycling img {
-    animation: cr-pick 12s linear infinite;
-    animation-delay: calc((var(--i) - 4) * 3s);
-  }
-
-  .cr-key i {
-    animation: cr-pulse 3s ease-out infinite;
-  }
-}
-
-/* Each look holds until the next one is fully in, so the photo never dips to black between two. */
-@keyframes cr-look {
-  0% {
-    opacity: 0;
-  }
-  3% {
-    opacity: 1;
-  }
-  28% {
-    opacity: 1;
-  }
-  31% {
-    opacity: 0;
-  }
-  100% {
-    opacity: 0;
-  }
-}
-
-@keyframes cr-pick {
-  0%,
-  25% {
-    box-shadow: 0 0 0 2px var(--accent);
-  }
-  26%,
-  99.9% {
-    box-shadow: 0 0 0 2px transparent;
-  }
-  100% {
-    box-shadow: 0 0 0 2px var(--accent);
-  }
-}
-
 @keyframes cr-pulse {
   0% {
     box-shadow: 0 0 0 0 rgba(200, 245, 96, 0.55);
@@ -409,6 +156,108 @@
   35%,
   100% {
     box-shadow: 0 0 0 7px rgba(200, 245, 96, 0);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .cr-flag__dot {
+    animation: cr-pulse 2.4s ease-out infinite;
+  }
+}
+
+@media (max-width: 767px) {
+  .cr-hero__inner {
+    padding-top: 10px;
+    padding-bottom: 16px;
+  }
+
+  .cr-hero h1 {
+    max-width: 16ch;
+    font-size: clamp(1.7rem, 7.4vw, 2rem);
+    line-height: 1.04;
+  }
+
+  .cr-hero .breadcrumbs {
+    margin-bottom: 8px;
+  }
+
+  .cr-flag {
+    margin-bottom: 8px;
+    padding-block: 4px;
+  }
+
+  .cr-lead {
+    margin-top: 8px;
+    font-size: 0.9375rem;
+    line-height: 1.38;
+    text-shadow: 0 1px 16px rgba(12, 14, 12, 0.92);
+  }
+
+  .cr-hero__actions {
+    gap: 8px;
+    margin-top: 12px;
+  }
+
+  .cr-hero__actions .button {
+    min-height: 46px;
+  }
+
+  .cr-hero__price {
+    margin-top: 10px;
+    font-size: 0.9375rem;
+    text-shadow: 0 1px 16px rgba(12, 14, 12, 0.95);
+  }
+
+  .cr-hero__note {
+    margin-top: 6px;
+    color: #e4ebe0;
+    font-size: 0.8125rem;
+    line-height: 1.35;
+    text-shadow: 0 1px 16px rgba(12, 14, 12, 0.98);
+  }
+
+  .cr-hero__scrim {
+    background:
+      linear-gradient(
+        to bottom,
+        var(--hero-ink) 0%,
+        rgba(12, 14, 12, 0.94) 42%,
+        rgba(12, 14, 12, 0.72) 56%,
+        rgba(12, 14, 12, 0.28) 68%,
+        rgba(12, 14, 12, 0.06) 80%,
+        transparent 90%
+      ),
+      linear-gradient(to top, var(--hero-ink) 0%, rgba(12, 14, 12, 0.42) 8%, transparent 18%);
+  }
+}
+
+@media (min-width: 768px) {
+  .cr-hero {
+    align-items: center;
+    min-height: calc(100svh - var(--creator-header, calc(var(--header-h) + env(safe-area-inset-top, 0px))));
+  }
+
+  .cr-hero__media img {
+    object-position: right center;
+  }
+
+  .cr-hero__scrim {
+    background:
+      linear-gradient(
+        to right,
+        var(--hero-ink) 0%,
+        rgba(12, 14, 12, 0.94) 34%,
+        rgba(12, 14, 12, 0.62) 52%,
+        rgba(12, 14, 12, 0.18) 72%,
+        transparent 88%
+      ),
+      linear-gradient(to top, var(--hero-ink) 0%, rgba(12, 14, 12, 0.55) 12%, transparent 28%);
+  }
+
+  .cr-hero__inner {
+    justify-content: center;
+    min-height: inherit;
+    padding-block: 48px 64px;
   }
 }
 
@@ -861,11 +710,12 @@
   font-size: clamp(1.35rem, 2.4vw, 1.7rem);
 }
 
-.cr-success h2:focus {
+.cr-success h2:focus:not(:focus-visible),
+.cr-success h2[data-quiet-focus]:focus {
   outline: none;
 }
 
-.cr-success h2:focus-visible {
+.cr-success h2:focus-visible:not([data-quiet-focus]) {
   outline: 2px solid var(--accent);
   outline-offset: 3px;
 }
