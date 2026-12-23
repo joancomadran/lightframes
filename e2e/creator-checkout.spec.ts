@@ -17,7 +17,7 @@ test('the English Creator page is indexable and opens Polar checkout', async ({ 
     'href',
     'https://www.lightframes.si/creator',
   )
-  await expect(page.getByRole('heading', { level: 1 })).toHaveText('One payment, one key, every device')
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('One payment. Lifetime access.')
   const article = await page.locator('article').innerText()
   expect(article).not.toContain('—')
   expect(article).toContain('No uploads')
@@ -55,7 +55,7 @@ test('the Spanish page mirrors checkout, activation and hreflang', async ({ page
     'href',
     'https://www.lightframes.si/creator',
   )
-  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Un pago, una clave, todos tus dispositivos')
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Un pago. Acceso de por vida.')
   const article = await page.locator('article').innerText()
   expect(article).not.toContain('—')
   expect(article).toContain('Sin subir nada')

@@ -33,7 +33,7 @@ export const creator = {
     title: 'Creator: one key, every device',
     description:
       'Buy Lightframes Creator once: AI upscale 4×, AI on whole batches and full-size noise reduction. 29 EUR, no subscription, just a key. Early adopter price.',
-    h1: 'One payment, one key, every device',
+    h1: 'One payment. Lifetime access.',
     lead: 'AI upscale 4×, batch AI, full-size denoise, and future Creator features included. No subscription, no account; photos stay on your device.',
     flag: 'Available now',
     heroAmount: '29 €',
@@ -126,7 +126,7 @@ export const creator = {
     title: 'Creator: una clave, tus dispositivos',
     description:
       'Compra Lightframes Creator una vez: ampliar con IA a 4×, IA en lotes y ruido a tamaño completo. 29 EUR, sin suscripción, solo una clave. Precio de lanzamiento.',
-    h1: 'Un pago, una clave, todos tus dispositivos',
+    h1: 'Un pago. Acceso de por vida.',
     lead: 'IA 4×, IA por lotes, reducción de ruido completa y futuras funciones Creator incluidas. Sin suscripción ni cuenta; tus fotos no salen del dispositivo.',
     flag: 'Ya disponible',
     heroAmount: '29 €',

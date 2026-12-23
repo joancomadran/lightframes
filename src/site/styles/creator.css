@@ -192,13 +192,25 @@
 }
 
 @media (max-width: 767px) {
+  .cr-hero {
+    align-items: flex-end;
+  }
+
   .cr-hero__media img {
-    object-position: center 65%;
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    width: 100%;
+    height: 148%;
+    object-fit: cover;
+    object-position: center 88%;
   }
 
   .cr-hero__inner {
-    padding-top: 4px;
-    padding-bottom: 16px;
+    justify-content: flex-end;
+    padding-top: 12px;
+    padding-bottom: calc(72px + env(safe-area-inset-bottom, 0px));
   }
 
   .cr-hero h1,
@@ -272,10 +284,11 @@
   .cr-hero__scrim {
     background: linear-gradient(
       to bottom,
-      rgba(12, 14, 12, 0.25) 0%,
-      rgba(12, 14, 12, 0.16) 38%,
-      rgba(12, 14, 12, 0.1) 72%,
-      rgba(12, 14, 12, 0.42) 88%,
+      transparent 0%,
+      transparent 34%,
+      rgba(12, 14, 12, 0.18) 48%,
+      rgba(12, 14, 12, 0.58) 64%,
+      rgba(12, 14, 12, 0.86) 82%,
       var(--hero-ink) 100%
     );
   }
