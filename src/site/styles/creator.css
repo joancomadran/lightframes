@@ -113,7 +113,7 @@
 
 .cr-lead {
   margin-top: 18px;
-  max-width: 36ch;
+  max-width: 44ch;
   font-size: clamp(1.0625rem, 1.5vw, 1.2rem);
   line-height: 1.4;
   color: #e7eee4;
@@ -226,8 +226,8 @@
 
   .cr-lead {
     margin-top: 8px;
-    max-width: 34ch;
-    font-size: 1rem;
+    max-width: none;
+    font-size: 0.9rem;
     line-height: 1.35;
   }
 

@@ -34,7 +34,7 @@ export const creator = {
     description:
       'Buy Lightframes Creator once: AI upscale 4×, AI on whole batches and full-size noise reduction. 29 EUR, no subscription, just a key. Early adopter price.',
     h1: 'One payment, one key, every device',
-    lead: 'AI upscale 4×, batch AI and full-size denoise. No subscription, no account, photos stay on your device.',
+    lead: 'AI upscale 4×, batch AI, full-size denoise, and future Creator features included. No subscription, no account; photos stay on your device.',
     flag: 'Available now',
     heroAmount: '29 €',
     heroTerm: 'one-time payment',
@@ -80,7 +80,7 @@ export const creator = {
       name: 'Creator',
       amount: '29',
       unit: 'EUR, one payment',
-      note: 'No subscription and no account. You get a key and paste it here or in the editor.',
+      note: 'No subscription and no account. You get a key and paste it here or in the editor. Includes future Creator features.',
       badge: 'Early adopter',
     },
     submit: 'Buy Creator',
@@ -106,7 +106,7 @@ export const creator = {
     faq: [
       {
         q: 'Is Creator available now?',
-        a: 'Yes. Creator is one payment of 29 EUR: no subscription, no account, just a key. After you pay, the key arrives by email from support@lightframes.si.',
+        a: 'Yes. Creator is one payment of 29 EUR: no subscription, no account, just a key. Future Creator features are included, with no extra payment. After you pay, the key arrives by email from support@lightframes.si.',
       },
       {
         q: 'Will my photos be uploaded?',
@@ -127,7 +127,7 @@ export const creator = {
     description:
       'Compra Lightframes Creator una vez: ampliar con IA a 4×, IA en lotes y ruido a tamaño completo. 29 EUR, sin suscripción, solo una clave. Precio de lanzamiento.',
     h1: 'Un pago, una clave, todos tus dispositivos',
-    lead: 'IA 4×, IA por lotes y reducción de ruido completa. Sin suscripción ni cuenta; tus fotos no salen del dispositivo.',
+    lead: 'IA 4×, IA por lotes, reducción de ruido completa y futuras funciones Creator incluidas. Sin suscripción ni cuenta; tus fotos no salen del dispositivo.',
     flag: 'Ya disponible',
     heroAmount: '29 €',
     heroTerm: 'pago único',
@@ -173,7 +173,7 @@ export const creator = {
       name: 'Creator',
       amount: '29',
       unit: 'EUR, un solo pago',
-      note: 'Sin suscripción y sin cuenta. Recibes una clave y la pegas aquí o en el editor.',
+      note: 'Sin suscripción y sin cuenta. Recibes una clave y la pegas aquí o en el editor. Incluye futuras funciones Creator.',
       badge: 'Primeros usuarios',
     },
     submit: 'Comprar Creator',
@@ -199,7 +199,7 @@ export const creator = {
     faq: [
       {
         q: '¿Creator ya está disponible?',
-        a: 'Sí. Creator es un solo pago de 29 EUR: sin suscripción, sin cuenta, solo una clave. Después del pago, la clave llega por correo desde support@lightframes.si.',
+        a: 'Sí. Creator es un solo pago de 29 EUR: sin suscripción, sin cuenta, solo una clave. Las futuras funciones Creator están incluidas, sin pago extra. Después del pago, la clave llega por correo desde support@lightframes.si.',
       },
       {
         q: '¿Se suben mis fotos?',
