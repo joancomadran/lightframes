@@ -28,7 +28,7 @@ steps:
     text: "Pick JPEG, PNG or WebP and click Export. Progress shows while the photo is processed tile by tile."
 faq:
   - q: "Is this AI upscaler free?"
-    a: "2× is free, with no account, no credits and no watermark. 4× and upscaling a whole batch at once come with Creator, an optional one-time key that is in development: no subscription and no account. Upscaling runs on your own device either way."
+    a: "2× is free, with no account, no credits and no watermark. 4× and upscaling a whole batch at once come with Creator, an optional one-time key: no subscription and no account. Upscaling runs on your own device either way."
   - q: "Are my photos uploaded to be upscaled?"
     a: "No. The Real-ESRGAN model (about 5 MB) is downloaded once and runs inside your browser. Your photo is processed on your device and saved straight to your downloads."
   - q: "How big can the result be?"

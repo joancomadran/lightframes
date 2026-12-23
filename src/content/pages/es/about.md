@@ -51,7 +51,7 @@ La app está escrita en TypeScript con React y, al final, es un conjunto de arch
 
 Mantener la web cuesta dinero y desarrollarla lleva tiempo. Lightframes no tiene anuncios ni enlaces de afiliado. Se financia de dos formas discretas:
 
-- **Creator, una clave opcional de pago único.** Añade extras como ampliar con IA a 4×, IA en lotes enteros y diseños de collage extra. [Aún no está a la venta](/es/creator); todo lo gratis sigue siendo gratis.
+- **Creator, una clave opcional de pago único.** Añade extras como ampliar con IA a 4×, IA en lotes enteros y diseños de collage extra. Puedes [comprar Creator](/es/creator) por 29 EUR una vez; todo lo gratis sigue siendo gratis.
 - **Donaciones voluntarias.** Si el editor te ahorra tiempo, puedes [apoyar el proyecto](https://buymeacoffee.com/devcoma).
 
 Nada de esto tiene que ver con tus fotos. La web cuenta las visitas con Vercel Web Analytics, que no ve las imágenes que abres en el editor.

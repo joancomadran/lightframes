@@ -21,7 +21,7 @@ npm run build    # astro check + build → dist/
 | `/blog/rss.xml` | `/es/blog/rss.xml` | generado |
 | `/faq` | `/es/preguntas-frecuentes` | `src/content/faq/{en,es}.json` (las 6 primeras salen también en la home) |
 | `/about`, `/changelog`, `/privacy`, `/cookies`, `/terms` | `/es/sobre-lightframes`, `/es/novedades`, `/es/privacidad`, `/es/cookies`, `/es/terminos` | `src/content/pages/{en,es}/*.md` |
-| `/creator` | `/es/creator` | `src/site/creator.ts`. Experimento de lista de espera, `noindex`, fuera del sitemap y de `llms.txt` |
+| `/creator` | `/es/creator` | `src/site/creator.ts`. Página de compra de Creator, indexable, en el sitemap y en `llms.txt` |
 | `/sitemap-index.xml`, `/robots.txt`, `/llms.txt`, `/llms-full.txt` | | generados en el build |
 
 ## Frontmatter

@@ -711,8 +711,8 @@ const en = {
       'Extra collage layouts: golden ratio, spotlight, staggered and more',
       'Coming: brand kit, advanced carousel templates, and a backup file for your styles',
     ],
-    notOnSale: 'Creator is not on sale yet. If you already have a key, paste it below.',
-    notify: 'Tell me when it launches',
+    notOnSale: 'Buy Creator on the Creator page, or paste a key you already have.',
+    notify: 'Buy Creator',
     keyLabel: 'Creator key',
     keyPlaceholder: 'LF-CREATOR-…',
     activate: 'Activate',
@@ -723,7 +723,7 @@ const en = {
     close: 'Close',
   },
   creator: {
-    hint: 'Creator is in development: AI upscale 4× and AI on whole batches, for one payment. No account, just a key. Reserve a spot.',
+    hint: 'Creator: AI upscale 4× and AI on whole batches, for one payment. No account, just a key. Buy Creator.',
     dismiss: 'Dismiss',
     promo: {
       label: 'Lightframes Creator',
@@ -1500,8 +1500,8 @@ const es: EditorCopy = {
       'Diseños de collage extra: proporción áurea, foco central, escalonados y más',
       'Próximamente: kit de marca, plantillas avanzadas de carrusel y un archivo de copia de tus estilos',
     ],
-    notOnSale: 'Creator aún no está a la venta. Si ya tienes una clave, pégala abajo.',
-    notify: 'Avísame cuando salga',
+    notOnSale: 'Compra Creator en la página de Creator, o pega una clave que ya tengas.',
+    notify: 'Comprar Creator',
     keyLabel: 'Clave de Creator',
     keyPlaceholder: 'LF-CREATOR-…',
     activate: 'Activar',
@@ -1512,7 +1512,7 @@ const es: EditorCopy = {
     close: 'Cerrar',
   },
   creator: {
-    hint: 'Creator está en desarrollo: ampliar con IA a 4× e IA en lotes enteros, con un solo pago. Sin cuenta, solo una clave. Reserva tu plaza.',
+    hint: 'Creator: ampliar con IA a 4× e IA en lotes enteros, con un solo pago. Sin cuenta, solo una clave. Comprar Creator.',
     dismiss: 'Cerrar',
     promo: {
       label: 'Lightframes Creator',

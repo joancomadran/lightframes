@@ -34,9 +34,9 @@ const valid = {
   company_website: '',
 }
 
-test('sitemap skips the creator experiment, the 404 and API routes', () => {
-  assert.equal(includeInSitemap('https://www.lightframes.si/creator'), false)
-  assert.equal(includeInSitemap('https://www.lightframes.si/es/creator'), false)
+test('sitemap includes Creator and skips the 404 and API routes', () => {
+  assert.equal(includeInSitemap('https://www.lightframes.si/creator'), true)
+  assert.equal(includeInSitemap('https://www.lightframes.si/es/creator'), true)
   assert.equal(includeInSitemap('https://www.lightframes.si/404'), false)
   assert.equal(includeInSitemap('https://www.lightframes.si/api/waitlist'), false)
   assert.equal(includeInSitemap('https://www.lightframes.si/privacy'), true)

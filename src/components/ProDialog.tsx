@@ -17,8 +17,8 @@ export function ProBadge({ source }: { source: ProUnlockSource }) {
 }
 
 /**
- * What Creator adds, and a field for a key. Creator is not on sale yet: the dialog
- * says so and links to the Creator page to be told when it launches.
+ * What Creator adds, and a field for a key. The dialog links to the Creator page
+ * to buy a key, and accepts a key the buyer already has.
  */
 export function ProDialog() {
   const { copy, lang } = useEditorLang()

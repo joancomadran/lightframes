@@ -2,11 +2,11 @@
   "items": [
     {
       "q": "Is Lightframes really free?",
-      "a": "Yes. Editing, RAW, presets, batch export and the AI tools are free, with no trial, no credits, no ads and no watermark on exports. Creator, an optional one-time key in development, adds 4× AI upscale, AI on whole batches and full-size AI noise reduction. No subscription and no account."
+      "a": "Yes. Editing, RAW, presets, batch export and the AI tools are free, with no trial, no credits, no ads and no watermark on exports. Creator, an optional one-time key, adds 4× AI upscale, AI on whole batches and full-size AI noise reduction. No subscription and no account."
     },
     {
       "q": "How is Lightframes free? What's the catch?",
-      "a": "Lightframes runs on your own device, so it has almost no server costs to cover, and your photos are not uploaded. There are no ads and no affiliate links. Creator, an optional one-time key, will help pay for it once it is on sale. Optional donations help too, and the code is open source under the MIT licence so anyone can check what it does."
+      "a": "Lightframes runs on your own device, so it has almost no server costs to cover, and your photos are not uploaded. There are no ads and no affiliate links. Creator, an optional one-time key, helps pay for it. Optional donations help too, and the code is open source under the MIT licence so anyone can check what it does."
     },
     {
       "q": "Are my photos uploaded to a server?",

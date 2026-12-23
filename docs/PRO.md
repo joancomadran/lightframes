@@ -37,13 +37,14 @@ node scripts/pro-key.mjs issue /path/to/private.pem   # prints one key
 node scripts/pro-key.mjs keygen /path/to/new.pem      # new pair: update PRO_PUBLIC_KEY, old keys stop working
 ```
 
-The private key is never committed. Keep it in a password manager; the shop's webhook will read it from a Vercel
-environment variable.
+The private key is never committed. Keep it in a password manager. Polar's webhook reads it from the Vercel
+environment variable `PRO_PRIVATE_KEY` and emails the key through Resend.
 
 The code is open source, so this is not DRM: it keeps paying easy, not impossible to get around.
 
-## Not done yet
+## Selling
 
-Selling: a merchant of record (for EU VAT) whose webhook calls a Vercel Function that issues a key and emails it.
-Until then the Creator dialog says it is not on sale and links to /creator, which is a waitlist. `pro_unlock_clicked` (by limit) and
-`pro_activated` show demand on /stats.
+Polar is the merchant of record. Checkout opens from `/creator` and `/es/creator`. `POST /api/polar/webhook`
+verifies the Standard Webhooks signature, and on `order.paid` for the Creator product it signs a key and emails
+it from `support@lightframes.si`. The buyer pastes the key on the Creator page or in the editor dialog.
+`pro_unlock_clicked` (by limit) and `pro_activated` stay on /stats.
