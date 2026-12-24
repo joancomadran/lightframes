@@ -23,6 +23,7 @@ const crumbs = [
   { name: 'Creator', path },
 ]
 const offer = c.offer
+const [heroLead, heroRest] = c.h1.split('. ')
 ---
 
 <Base
@@ -72,7 +73,7 @@ const offer = c.offer
         <Breadcrumbs lang={lang} items={crumbs} />
         <header class="cr-hero__text">
           <p class="cr-flag"><span class="cr-flag__dot" aria-hidden="true"></span>{c.flag}</p>
-          <h1 id="creator-hero-title">{c.h1}</h1>
+          <h1 id="creator-hero-title">{heroLead}. <br />{heroRest}</h1>
           <p class="cr-lead">{c.lead}</p>
           <p class="cr-hero__price">
             <span class="cr-hero__amount">{c.heroAmount}</span>
