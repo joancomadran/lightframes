@@ -1,10 +1,11 @@
 #!/usr/bin/env node
 /** Scripted MCP client session used to produce a human-readable transcript. */
-import { mkdir, copyFile, writeFile } from 'node:fs/promises'
+import { mkdir, writeFile } from 'node:fs/promises'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { Client } from '@modelcontextprotocol/client'
 import { StdioClientTransport } from '@modelcontextprotocol/client/stdio'
+import sharp from 'sharp'
 
 const here = dirname(fileURLToPath(import.meta.url))
 const pkg = join(here, '..')
@@ -16,7 +17,7 @@ const work = join(artifacts, 'transcript-work')
 await mkdir(work, { recursive: true })
 const input = join(work, 'original.jpg')
 const output = join(work, 'export.jpg')
-await copyFile(sample, input)
+await sharp(sample).modulate({ brightness: 0.35 }).jpeg({ quality: 90 }).toFile(input)
 
 const lines = []
 const log = (line) => {
@@ -52,7 +53,7 @@ await call('get_stats')
 await call('preview')
 await call('auto_edit')
 await call('apply_adjustments', { contrast: 12, vibrance: 18 })
-await call('apply_preset', { id: 'freepack:coastal-mist', intensity: 60 })
+await call('apply_preset', { id: 'builtin:vintage', intensity: 80 })
 await call('undo')
 await call('batch_apply', { auto_edit: true, preset: { id: 'builtin:nordic', intensity: 50 } })
 await call('export', { path: output, format: 'jpeg', quality: 90 })

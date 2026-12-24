@@ -29,7 +29,7 @@
     { "name": "preview", "description": "Small JPEG preview; sent to the AI provider unless previews are disabled" },
     { "name": "auto_edit", "description": "Heuristic auto tone and white balance" },
     { "name": "apply_adjustments", "description": "Partial Lightframes EditParams sliders" },
-    { "name": "apply_preset", "description": "Built-in filters, CC0 looks, or a user .xmp/.cube path" },
+    { "name": "apply_preset", "description": "Stack a built-in filter, CC0 look, or .xmp/.cube path on the current edits" },
     { "name": "list_presets", "description": "List built-in and CC0 presets" },
     { "name": "undo", "description": "Undo the last edit" },
     { "name": "batch_apply", "description": "Apply the same edit to many images" },

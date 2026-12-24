@@ -46,6 +46,12 @@ export const applyPresetSchema = z.object({
     .max(100)
     .optional()
     .describe('Preset strength from 0 to 100. Default 100.'),
+  reset: z
+    .boolean()
+    .optional()
+    .describe(
+      'If true, clear current slider and look edits before applying the preset. Default false: stack the preset on the current edits so auto_edit corrections stay.',
+    ),
 })
 
 export const batchApplySchema = z.object({

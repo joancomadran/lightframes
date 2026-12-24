@@ -55,6 +55,25 @@ export function autoEditParams(canvas: RasterCanvas, current: EditParams): EditP
   return mergeEdits(withWb, tone)
 }
 
+export function channelMeans(image: DevelopedImage): { r: number; g: number; b: number; luminance: number } {
+  let r = 0
+  let g = 0
+  let b = 0
+  const pixels = image.width * image.height
+  for (let i = 0; i < image.data.length; i += 4) {
+    r += image.data[i]!
+    g += image.data[i + 1]!
+    b += image.data[i + 2]!
+  }
+  const n = pixels || 1
+  return {
+    r: r / n,
+    g: g / n,
+    b: b / n,
+    luminance: statsFromDeveloped(image).meanLuminance,
+  }
+}
+
 export function statsFromDeveloped(image: DevelopedImage): {
   histogram: { r: number[]; g: number[]; b: number[]; lum: number[] }
   clipping: { shadowPixels: number; highlightPixels: number; totalPixels: number; shadowPct: number; highlightPct: number }

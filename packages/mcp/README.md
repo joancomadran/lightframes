@@ -110,13 +110,15 @@ The bundle vendors `sharp` and `@napi-rs/canvas` for that platform. Linux users 
 | `preview` | ~512 px JPEG as MCP image content |
 | `auto_edit` | Heuristic auto white balance, then auto tone |
 | `apply_adjustments` | Partial basic `EditParams` (see the tool schema for names and ranges) |
-| `apply_preset` | Built-in filter, CC0 look, or `.xmp` / `.cube` path, with intensity 0–100 |
+| `apply_preset` | Built-in filter, CC0 look, or `.xmp` / `.cube` path, with intensity 0–100. Stacks on the current edits by default. Pass `reset: true` to clear sliders first, matching the web editor. |
 | `list_presets` | Built-in and CC0 preset ids |
 | `undo` | Undo the last edit on an image |
 | `batch_apply` | Same edit on many images |
 | `export` | Full-resolution JPEG, PNG or WebP to a path |
 
 Session state is in memory for the life of the server process.
+
+`apply_preset` adds the preset’s slider, HSL and grading offsets onto the current edits, then applies intensity. That way `auto_edit` followed by a look keeps the auto corrections. The web editor replaces the look instead; pass `reset: true` for that behavior. Rotate, crop and retouch stay as they are either way.
 
 ## Develop
 

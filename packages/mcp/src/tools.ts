@@ -140,13 +140,16 @@ export class LightframesTools {
     })
   }
 
-  applyPreset(args: { image?: string; id?: string; path?: string; intensity?: number }) {
+  applyPreset(args: { image?: string; id?: string; path?: string; intensity?: number; reset?: boolean }) {
     return this.run(async () => {
       const photo = this.store.get(args.image)
       const preset = await loadPreset({ id: args.id, path: args.path })
       this.store.pushHistory(photo)
-      photo.edits = applyPresetToEdits(photo.edits, preset, args.intensity ?? 100)
-      return textResult({ ...photoSummary(photo), preset: { id: preset.id, name: preset.name } })
+      photo.edits = applyPresetToEdits(photo.edits, preset, args.intensity ?? 100, args.reset === true)
+      return textResult({
+        ...photoSummary(photo),
+        preset: { id: preset.id, name: preset.name, stacked: args.reset !== true },
+      })
     })
   }
 
@@ -170,7 +173,7 @@ export class LightframesTools {
   batchApply(args: {
     images?: string[]
     adjustments?: Record<string, unknown>
-    preset?: { id?: string; path?: string; intensity?: number }
+    preset?: { id?: string; path?: string; intensity?: number; reset?: boolean }
     auto_edit?: boolean
   }) {
     return this.run(async () => {
@@ -195,7 +198,14 @@ export class LightframesTools {
         this.store.pushHistory(photo)
         if (args.auto_edit) photo.edits = autoEditParams(photo.decoded.canvas, photo.edits)
         if (args.adjustments) photo.edits = applyAdjustmentPatch(photo.edits, args.adjustments)
-        if (preset) photo.edits = applyPresetToEdits(photo.edits, preset, args.preset?.intensity ?? 100)
+        if (preset) {
+          photo.edits = applyPresetToEdits(
+            photo.edits,
+            preset,
+            args.preset?.intensity ?? 100,
+            args.preset?.reset === true,
+          )
+        }
         results.push(photoSummary(photo))
       }
       return textResult({ count: results.length, images: results })

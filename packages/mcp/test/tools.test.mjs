@@ -34,8 +34,14 @@ test('open, auto_edit, preset, undo and export stay in memory until export', asy
   const auto = parse(await tools.autoEdit())
   assert.notEqual(auto.json.edits.exposure, 0)
 
+  const autoExposure = auto.json.edits.exposure
   const preset = parse(await tools.applyPreset({ id: 'vintage', intensity: 80 }))
   assert.equal(preset.json.preset.id, 'builtin:vintage')
+  assert.equal(preset.json.preset.stacked, true)
+  assert.ok(
+    Math.abs(preset.json.edits.exposure - (autoExposure + 0.35 * 0.8)) < 0.02,
+    `stacked vintage should keep auto exposure, got ${preset.json.edits.exposure} from ${autoExposure}`,
+  )
 
   const undone = parse(await tools.undo())
   assert.equal(undone.json.undoDepth, 1)

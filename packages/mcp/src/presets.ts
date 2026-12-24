@@ -6,8 +6,12 @@ import { FREE_PACK_PRESETS } from '../../../src/lib/freePackPresets.ts'
 import { extractXmpPresetName, parseXmpToEdits } from '../../../src/lib/xmpPreset.ts'
 import {
   DEFAULT_EDITS,
+  EDIT_SLIDERS,
+  GRADE_ZONES,
+  HSL_CHANNELS,
   blendEdits,
   cloneEdits,
+  isNeutralToneCurve,
   type EditParams,
   type Preset,
 } from '../../../src/types/edits.ts'
@@ -74,20 +78,84 @@ export async function loadPreset(options: { id?: string; path?: string }): Promi
   return found
 }
 
-/** Same blend the editor uses: start from defaults, keep the photo's framing. */
-export function applyPresetToEdits(current: EditParams, preset: Preset, intensity: number): EditParams {
+function clamp(value: number, min: number, max: number): number {
+  return Math.min(max, Math.max(min, value))
+}
+
+function keepFraming(target: EditParams, current: EditParams): EditParams {
+  target.rotate = current.rotate
+  target.crop = cloneEdits(current).crop
+  target.heal = cloneEdits(current).heal
+  target.liquify = cloneEdits(current).liquify
+  target.background = { ...current.background }
+  delete target.lens
+  delete target.transform
+  delete target.lensBlur
+  if (current.lens) target.lens = { ...current.lens }
+  if (current.transform) target.transform = cloneEdits(current).transform
+  if (current.lensBlur) target.lensBlur = cloneEdits(current).lensBlur
+  return target
+}
+
+/** Full-strength look with the preset stacked onto `base` slider values. */
+function stackPresetOnto(base: EditParams, preset: Preset): EditParams {
+  const target = cloneEdits(base)
+  for (const slider of EDIT_SLIDERS) {
+    const delta = preset.edits[slider.key] - DEFAULT_EDITS[slider.key]
+    target[slider.key] = clamp(base[slider.key] + delta, slider.min, slider.max)
+  }
+  for (const channel of HSL_CHANNELS) {
+    const from = base.hsl[channel.id]
+    const add = preset.edits.hsl[channel.id]
+    target.hsl[channel.id] = {
+      hue: clamp(from.hue + add.hue, -100, 100),
+      saturation: clamp(from.saturation + add.saturation, -100, 100),
+      luminance: clamp(from.luminance + add.luminance, -100, 100),
+    }
+  }
+  for (const zone of GRADE_ZONES) {
+    const from = base.colorGrading[zone.id]
+    const add = preset.edits.colorGrading[zone.id]
+    target.colorGrading[zone.id] = {
+      hue: add.saturation > 0 ? add.hue : from.hue,
+      saturation: clamp(from.saturation + add.saturation, 0, 100),
+      luminance: clamp(from.luminance + add.luminance, -100, 100),
+    }
+  }
+  target.colorGrading.blending = clamp(
+    base.colorGrading.blending + (preset.edits.colorGrading.blending - DEFAULT_EDITS.colorGrading.blending),
+    0,
+    100,
+  )
+  target.colorGrading.balance = clamp(
+    base.colorGrading.balance + (preset.edits.colorGrading.balance - DEFAULT_EDITS.colorGrading.balance),
+    -100,
+    100,
+  )
+  if (!isNeutralToneCurve(preset.edits.toneCurve)) {
+    target.toneCurve = cloneEdits(preset.edits).toneCurve
+  }
+  if (preset.edits.lut) {
+    target.lut = cloneEdits(preset.edits).lut
+    target.lutMix = preset.edits.lutMix ?? 1
+  }
+  return target
+}
+
+/**
+ * Apply a preset on top of the current edits.
+ * Default stacks the look so auto_edit corrections stay in place.
+ * `reset: true` starts from default sliders first, matching the web editor.
+ * Framing (rotate, crop, heal, liquify, background, lens) is always kept.
+ */
+export function applyPresetToEdits(
+  current: EditParams,
+  preset: Preset,
+  intensity: number,
+  reset = false,
+): EditParams {
   const amount = Math.min(100, Math.max(0, intensity)) / 100
-  const blended = blendEdits(DEFAULT_EDITS, preset.edits, amount)
-  blended.rotate = current.rotate
-  blended.crop = cloneEdits(current).crop
-  blended.heal = cloneEdits(current).heal
-  blended.liquify = cloneEdits(current).liquify
-  blended.background = { ...current.background }
-  delete blended.lens
-  delete blended.transform
-  delete blended.lensBlur
-  if (current.lens) blended.lens = { ...current.lens }
-  if (current.transform) blended.transform = cloneEdits(current).transform
-  if (current.lensBlur) blended.lensBlur = cloneEdits(current).lensBlur
-  return blended
+  const base = reset ? cloneEdits(DEFAULT_EDITS) : cloneEdits(current)
+  const stacked = stackPresetOnto(base, preset)
+  return keepFraming(blendEdits(base, stacked, amount), current)
 }

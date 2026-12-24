@@ -29,6 +29,7 @@ export function createLightframesServer(tools = new LightframesTools()): McpServ
         `${PRIVACY_WARNING}${previewNote} ` +
         'Open a JPEG, PNG or WebP with open_image. RAW and HEIC are not supported yet. ' +
         'Use get_stats, auto_edit, apply_adjustments, apply_preset, undo, batch_apply and export. ' +
+        'apply_preset stacks on the current edits by default, so auto_edit then a preset keeps the auto corrections. Pass reset true to start from default sliders first. ' +
         'Edits stay in memory until export writes a new file. Originals are never overwritten unless export path equals the source.',
     },
   )
@@ -86,7 +87,7 @@ export function createLightframesServer(tools = new LightframesTools()): McpServ
     'apply_preset',
     {
       description:
-        'Apply a built-in filter, a CC0 look, or a user .xmp / .cube file. intensity is 0–100 (default 100).',
+        'Apply a built-in filter, a CC0 look, or a user .xmp / .cube file. intensity is 0–100 (default 100). Stacks on the current edits unless reset is true.',
       inputSchema: applyPresetSchema,
     },
     async (args) => tools.applyPreset(args),
