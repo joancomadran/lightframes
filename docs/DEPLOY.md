@@ -11,7 +11,7 @@ The build is skipped only when every changed path is outside the site:
 - Markdown at the repo root, including `README.md` and `AGENTS.md`
 - `docs/`, `.github/`, `.cursor/`, and editor config (`.vscode/`, `.idea/`, `.zed/`, `.editorconfig`)
 - `LICENSE`
-- Tooling that is not deployed: `e2e/`, `promo/`, `scripts/`, `playwright.config.ts`, `.oxlintrc.json`, `.env.example`, `.gitignore`
+- Tooling that is not deployed: `e2e/`, `promo/`, `scripts/`, `packages/`, `playwright.config.ts`, `.oxlintrc.json`, `.env.example`, `.gitignore`
 
 Any other path builds. These always build, even inside a directory listed above:
 

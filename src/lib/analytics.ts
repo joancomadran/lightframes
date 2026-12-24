@@ -411,6 +411,19 @@ export function trackReferralAnswered(source: string): void {
   emit('referral_answered', { source })
 }
 
+/** Optional follow-ups on the thank-you step. Only the chosen option is sent. */
+export function trackWhyAnswered(choice: string): void {
+  emit('why_answered', { choice })
+}
+
+export function trackCloudAiAnswered(choice: string): void {
+  emit('cloud_ai_answered', { choice })
+}
+
+export function trackCloudPlanAnswered(choice: string): void {
+  emit('cloud_plan_answered', { choice })
+}
+
 export function trackSurveyDismissed(choice: 'later' | 'never'): void {
   emit('survey_dismissed', { choice })
 }

@@ -1,7 +1,7 @@
 import type { Lang } from '../site/i18n'
 import type { FeedbackSource } from './analytics'
 import { trackFeedbackOpened, trackFeedbackSent } from './analytics'
-import type { ReferralSource, SurveyUse } from './survey'
+import type { CloudAiChoice, CloudPlanChoice, ReferralSource, SurveyUse, WhyChoice } from './survey'
 
 export const FEEDBACK_MAX_LENGTH = 2_000
 
@@ -37,6 +37,10 @@ export type FeedbackInput = {
   use?: SurveyUse
   /** The "How did you hear about us?" answer, if one was given. */
   referral?: ReferralSource
+  /** Optional thank-you answers, if given. */
+  why?: WhyChoice
+  cloudAi?: CloudAiChoice
+  cloudPlan?: CloudPlanChoice
   /** Hidden honeypot. People leave it empty. */
   company_website: string
 }

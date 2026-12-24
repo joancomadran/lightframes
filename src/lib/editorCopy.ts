@@ -746,7 +746,7 @@ const en = {
     emailLabel: 'Email, if you want a reply (optional)',
     emailPlaceholder: 'you@example.com',
     privacy:
-      'Only your text, what you use Lightframes for and how you heard of it (if you said), the language, phone or computer, and the app version are sent. No photos.',
+      'Only your text, what you use Lightframes for, how you heard of it, and any optional survey answers you gave, plus the language, phone or computer, and the app version are sent. No photos.',
     send: 'Send',
     sending: 'Sending…',
     thanks: 'Thank you! I read every answer.',
@@ -777,6 +777,30 @@ const en = {
     referralLabel: 'How did you hear about Lightframes?',
     referralPlaceholder: 'Choose one',
     referralThanks: '✓ Noted',
+    optionalPlaceholder: 'Optional',
+    noAnswer: 'No answer',
+    whyLabel: 'Why did you choose Lightframes?',
+    why: {
+      free: 'Free, no signup',
+      local: "Photos aren't uploaded",
+      once: 'One-time payment',
+      ai: 'Local AI (upscale, denoise)',
+      presets: 'Presets and LUTs',
+      raw: 'RAW support',
+    },
+    cloudAiLabel:
+      'Would you use cloud AI like Google Nano Banana, which sends your photo to Google, to change the background or retouch with text?',
+    cloudAi: {
+      yes: 'Yes, no problem',
+      local_only: 'Only if it runs locally',
+      no: 'No',
+    },
+    cloudPlanLabel:
+      'A Pro plan for cloud AI (Google Nano Banana) to change backgrounds or retouch with text: would you pay for it?',
+    cloudPlan: {
+      pay: "Yes, I'd pay for it (€9.99/mo · 100 credits)",
+      none: "I wouldn't use it",
+    },
     referrals: {
       google: 'Google',
       chatgpt: 'ChatGPT',
@@ -1534,7 +1558,7 @@ const es: EditorCopy = {
     emailLabel: 'Correo, si quieres respuesta (opcional)',
     emailPlaceholder: 'tu@correo.com',
     privacy:
-      'Solo se envía tu texto, para qué usas Lightframes y cómo nos conociste (si lo has dicho), el idioma, si es móvil u ordenador y la versión de la app. Ninguna foto.',
+      'Solo se envía tu texto, para qué usas Lightframes, cómo nos conociste y las respuestas opcionales de la encuesta (si las has dado), el idioma, si es móvil u ordenador y la versión de la app. Ninguna foto.',
     send: 'Enviar',
     sending: 'Enviando…',
     thanks: '¡Gracias! Leo todas las respuestas.',
@@ -1565,6 +1589,30 @@ const es: EditorCopy = {
     referralLabel: '¿Cómo nos has conocido?',
     referralPlaceholder: 'Elige una opción',
     referralThanks: '✓ Anotado',
+    optionalPlaceholder: 'Opcional',
+    noAnswer: 'Sin respuesta',
+    whyLabel: '¿Por qué elegiste Lightframes?',
+    why: {
+      free: 'Gratis y sin registro',
+      local: 'Porque las fotos no se suben',
+      once: 'Pago único sin suscripción',
+      ai: 'IA local (ampliar, quitar ruido)',
+      presets: 'Presets y LUTs',
+      raw: 'Abrir RAW',
+    },
+    cloudAiLabel:
+      '¿Usarías IA en la nube como Google Nano Banana, que envía tu foto a Google, para cambiar el fondo o retocar con texto?',
+    cloudAi: {
+      yes: 'Sí, sin problema',
+      local_only: 'Solo si funciona en local',
+      no: 'No',
+    },
+    cloudPlanLabel:
+      'Un plan Pro de IA en la nube (Google Nano Banana) para cambiar fondos o retocar con texto: ¿lo pagarías?',
+    cloudPlan: {
+      pay: 'Sí, lo pagaría (9,99 €/mes · 100 créditos)',
+      none: 'No lo usaría',
+    },
     referrals: {
       google: 'Google',
       chatgpt: 'ChatGPT',
