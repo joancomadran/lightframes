@@ -1,0 +1,101 @@
+---
+key: remove-noise-from-photos
+slug: quitar-ruido-fotos-sin-perder-nitidez
+title: "Quitar ruido a una foto sin perder nitidez"
+description: "Cómo quitar ruido a fotos RAW y JPEG en el navegador sin perder detalle: controles de luminancia y color, e IA local (SCUNet). No se sube nada."
+h1: "Cómo quitar ruido a una foto sin perder nitidez"
+published: 2026-12-24
+author: Lightframes
+tags: ["guias", "raw", "ia"]
+tools: ["raw-editor", "raw-to-jpg", "batch", "upscaler"]
+keywords:
+  - como quitar ruido a una foto sin perder nitidez
+  - quitar ruido foto online gratis
+  - reducir ruido foto raw sin lightroom
+  - quitar grano a una foto sin perder calidad
+  - reduccion de ruido ia navegador
+faq:
+  - q: "¿Cómo quitar el ruido de una foto sin Lightroom?"
+    a: "Abre tu archivo RAW o JPEG en Lightframes (/editor), despliega la sección Detail y empieza subiendo Color Noise Reduction para limpiar las manchas verdes y magenta. Después añade un poco de Noise Reduction para el grano monocromo, o pulsa Apply en AI Noise Reduction para ejecutar el modelo SCUNet en tu propio navegador. Lightroom es una marca de Adobe. Lightframes no está afiliado a Adobe."
+  - q: "¿Se suben mis fotos a un servidor para la reducción de ruido con IA?"
+    a: "No. No se sube nada. La primera vez que la usas, el navegador descarga desde Hugging Face el modelo abierto SCUNet (unos 77 MB, licencia Apache-2.0), comprueba su suma SHA-256 y lo guarda en caché local. Tanto los controles clásicos como la IA se ejecutan en tu dispositivo."
+  - q: "¿Es gratis reducir el ruido en Lightframes?"
+    a: "Los controles clásicos de Noise Reduction, Color Noise Reduction y Sharpening son totalmente gratis, con exportación a resolución completa (hasta 8192 px) y sin crear cuenta. También puedes probar gratis la vista previa de AI Noise Reduction sobre toda tu foto y ajustar su intensidad; exportar la foto final con la reducción de ruido por IA aplicada requiere una clave de Lightframes Creator (pago único, sin suscripción)."
+  - q: "¿Funciona con archivos RAW de Canon, Sony, Nikon y Fujifilm?"
+    a: "Sí. Lightframes revela .cr3, .cr2, .nef, .nrw, .arw, .dng, .raf, .orf, .rw2, .pef y .srw en el navegador mediante LibRaw compilado a WebAssembly, además de JPEG, PNG y WebP. Partir del RAW da un resultado más limpio porque reduces el ruido sobre datos lineales de 16 bits antes de comprimir a JPEG."
+  - q: "¿Por qué la foto queda borrosa o con efecto plástico al quitar el ruido?"
+    a: "Pasa cuando subes demasiado la reducción de ruido de luminancia o dejas la intensidad de la IA al 100%. Mantén Color Noise Reduction más alto que la luminancia, baja el deslizador Strength de la IA (empieza en 80% y baja en pasos del 5% hasta 0%) hasta recuperar textura natural, y remata con un punto de Sharpening."
+  - q: "¿Funciona la reducción de ruido con IA en el móvil o sin tarjeta gráfica dedicada?"
+    a: "Sí. Lightframes usa WebGPU cuando el navegador lo soporta y cambia automáticamente a la CPU (WebAssembly) si no está disponible. En escritorio procesa teselas de 256 px y en móviles de 128 px para no agotar la memoria de la pestaña."
+---
+
+import EditorCta from '../../../site/components/EditorCta.astro'
+
+Para quitar ruido a una foto sin perder nitidez (y sin depender de Lightroom), abre tu RAW o JPEG en [Lightframes](/editor), despliega la sección **Detail** y elimina primero las manchas de color con **Color Noise Reduction**. Si el grano es moderado, añade un toque suave de **Noise Reduction** (luminancia) y recupera bordes con **Sharpening**. Si la foto tiene mucho ruido de ISO alto, pulsa **Apply** en **AI Noise Reduction** para ejecutar el modelo abierto SCUNet directamente en tu navegador. No se sube nada: las fotos se quedan en tu equipo.
+
+Lightroom es una marca de Adobe. Lightframes no está afiliado a Adobe. Si también estás valorando programas de escritorio, tienes nuestra comparativa de [alternativas gratis a Lightroom](/es/blog/alternativas-gratis-a-lightroom).
+
+## Los dos tipos de ruido (y por qué importa el orden)
+
+El ruido digital que aparece al disparar con ISO alto, en interiores oscuros o al levantar sombras no es un solo defecto. Tratarlo como si lo fuera es lo que convierte una foto nítida en una imagen lavada y con aspecto de plástico.
+
+- **Ruido de color (crominancia):** son manchas verdes, rojas y magenta en las sombras y zonas lisas. Molesta mucho a la vista, pero limpiarlo apenas resta nitidez porque el ojo percibe el detalle fino sobre todo por la luminosidad, no por el color.
+- **Ruido de luminancia:** es grano monocromo (puntos claros y oscuros). En dosis bajas resulta natural, parecido al grano analógico. Si te pasas suavizándolo, borras poros de la piel, pelo, telas y follaje.
+
+Limpia siempre el ruido de color antes de tocar la luminancia. Muchas veces, en cuanto desaparecen las manchas magenta y verdes, el grano fino que queda resulta limpio y apenas hace falta suavizar la luminancia.
+
+## Paso a paso: reducir el ruido desde el navegador
+
+### 1. Abre el archivo RAW (o el JPEG si no tienes otro)
+
+Arrastra tu foto a [Lightframes](/editor). Si disparaste en RAW (`.cr3`, `.cr2`, `.nef`, `.arw`, `.dng`, `.raf`, `.orf`, `.rw2`, `.pef`, `.srw`), trabaja con ese archivo en lugar del JPEG de la cámara. Lightframes revela los datos del sensor en RGB lineal de 16 bits con LibRaw en WebAssembly (consulta la guía sobre [editar fotos RAW en el navegador](/es/blog/editar-fotos-raw-en-el-navegador)), así que limpias ruido real del sensor y no bloques de compresión JPEG de 8 bits.
+
+### 2. Ajusta exposición y sombras antes de limpiar el ruido
+
+Corrige primero **Exposure**, **Shadows** y **Blacks**. Al levantar sombras oscuras aflora ruido que antes quedaba oculto. Si reduces el ruido al principio y aclaras las sombras después, volverá a aparecer grano y tendrás que repetir el paso.
+
+### 3. Opción A: controles clásicos de Detail (gratis, al instante y exportación completa)
+
+En el panel **Detail** tienes tres deslizadores en tiempo real:
+
+1. **Color Noise Reduction:** súbelo hasta que desaparezcan las manchas verdes y moradas en las zonas oscuras. Como actúa sobre el color, aguanta valores más altos sin emborronar los bordes.
+2. **Noise Reduction** (luminancia): súbelo poco a poco fijándote en las texturas finas (ojos, pelo, ladrillo, hojas). Para en cuanto el granulado duro se suavice, antes de que la piel o el cielo se vean cerosos.
+3. **Sharpening:** añade un ajuste moderado al final para devolver definición a los contornos reales.
+
+Estos controles son no destructivos, van en tiempo real y se exportan gratis a resolución completa (hasta 8192 px en el lado largo), también sobre sesiones enteras con el [editor de fotos por lotes](/es/herramientas/editar-fotos-por-lotes).
+
+### 4. Opción B: reducción de ruido con IA (Beta, SCUNet en tu dispositivo)
+
+Cuando una foto viene de un concierto, una boda en interior o una escena nocturna a ISO muy alto y los controles clásicos borran demasiado detalle, usa **AI Noise Reduction** en esa misma sección **Detail**:
+
+1. Pulsa **Apply**. La primera vez, el navegador descarga desde Hugging Face el modelo abierto **SCUNet** (`color_real_psnr`, licencia Apache-2.0, unos 77 MB), verifica su firma SHA-256 y lo guarda en caché local. Tu foto nunca sale del equipo.
+2. Lightframes ejecuta el modelo en un Web Worker con ONNX Runtime Web usando **WebGPU** cuando el navegador lo permite, o **CPU (WebAssembly)** como respaldo automático (más detalles en [IA en el navegador para editar fotos](/es/blog/ia-en-el-navegador-editar-fotos)). Procesa la imagen en teselas de 256 px en escritorio y de 128 px en móvil para controlar el uso de memoria.
+3. Cuando termina la vista previa (sobre toda la foto a 1024 px en el lado largo), ajusta **Strength** de 0% a 100% (arranca en 80%, en pasos del 5%) para mezclar la imagen limpia con un punto de textura natural.
+4. Usa **Before / After** en la barra inferior para comprobar que no se ha perdido detalle importante.
+
+Cualquiera puede probar la reducción de ruido con IA sobre su propia foto y ajustar la intensidad en pantalla. Exportar el archivo a tamaño completo con la reducción de ruido por IA aplicada requiere una clave de [Lightframes Creator](/es/creator) (pago único verificado en local en el navegador, sin suscripción ni cuenta).
+
+## Controles clásicos frente a reducción de ruido con IA
+
+| Caso | Qué conviene usar | Exportación |
+| --- | --- | --- |
+| ISO moderado (800 a 3200), sobre todo manchas de color | **Color Noise Reduction** clásico + toque ligero de **Noise Reduction** | Gratis, resolución completa (hasta 8192 px) |
+| Lote grande de 50+ fotos de un evento | Controles clásicos copiados a todo el lote | Gratis, descarga por lotes en ZIP |
+| ISO muy alto (6400+), foto nocturna o sombras muy levantadas | **AI Noise Reduction (SCUNet)** entre 60% y 85% | Vista previa gratis; exportación IA completa con [Creator](/es/creator) |
+| Foto con ruido y poca resolución que además necesitas ampliar | Quitar ruido primero y ampliar después con [ampliar foto con IA](/es/herramientas/ampliar-foto-ia) | Según herramienta |
+
+## Por qué el RAW aguanta mejor la reducción de ruido que el JPEG
+
+El JPEG que genera la cámara ya lleva enfoque aplicado de fábrica y compresión con pérdida de 8 bits. Eso significa que el ruido se ha reforzado antes de guardarse y se ha mezclado con bloques de compresión de 8x8 píxeles.
+
+Un RAW conserva la lectura lineal del sensor sin comprimir. Al abrirlo en el [editor de fotos RAW online](/es/herramientas/editor-fotos-raw) puedes ajustar el balance de blancos, recuperar sombras y limpiar el ruido antes de pasarlo a 8 bits al [convertir RAW a JPG](/es/herramientas/convertir-raw-a-jpg).
+
+## Errores frecuentes que arruinan la nitidez
+
+- **Dejar la luminancia o la IA al 100%.** Una piel o un cielo completamente lisos delatan el retoque al instante. Baja **Strength** a un rango entre 65% y 85% para conservar algo de textura real.
+- **Enfocar antes de quitar el ruido.** El enfoque sube el contraste de cada mota de ruido y luego cuesta mucho más limpiarlo. Reduce el ruido primero y enfoca al final.
+- **Evaluar el resultado sin comparar de cerca.** En vista encajada se escapan tanto las manchas de color como el efecto acuarela. Revisa caras y sombras con **Before / After** antes de exportar.
+- **Intentar tapar ruido de color con luminancia.** Quitar manchas moradas a base de suavizar luminancia destroza el detalle de toda la foto. Ataca primero el color.
+- **No tener en cuenta el tamaño final.** Reducir una foto ruidosa de 24 MP a 2048 px para web ya disimula buena parte del grano fino. Para web casi siempre hace falta menos reducción de ruido que para imprimir en grande.
+
+<EditorCta lang="es" label="Quitar ruido a tu foto: sin subir archivos" editorQuery="?intent=raw" />

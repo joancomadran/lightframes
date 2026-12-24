@@ -1,0 +1,101 @@
+---
+key: remove-noise-from-photos
+slug: remove-noise-from-photos-without-lightroom
+title: "Remove noise from photos without Lightroom"
+description: "How to remove noise from RAW and JPEG photos in your browser: luminance, colour sliders and on-device AI denoising (SCUNet). Nothing is uploaded."
+h1: "How to remove noise from photos without Lightroom"
+published: 2026-12-24
+author: Lightframes
+tags: ["guides", "raw", "ai"]
+tools: ["raw-editor", "raw-to-jpg", "batch", "upscaler"]
+keywords:
+  - how to remove noise from photos without lightroom
+  - remove noise from raw photo online free
+  - denoise photo online without uploading
+  - ai noise reduction in browser
+  - reduce high iso noise without losing detail
+faq:
+  - q: "How do I remove noise from a photo without Lightroom?"
+    a: "Open your RAW or JPEG file in Lightframes (/editor), expand the Detail section, and start with Color Noise Reduction to clear green and magenta blotches. Then add gentle Noise Reduction for monochrome grain, or click Apply under AI Noise Reduction to run the SCUNet model locally in your browser. Lightroom is a trademark of Adobe. Lightframes is not affiliated with Adobe."
+  - q: "Are my photos uploaded to a server for AI noise reduction?"
+    a: "No. Nothing is uploaded. On first use, the browser downloads the open-source SCUNet model (about 77 MB, Apache-2.0) from Hugging Face, verifies its SHA-256 hash and caches it locally. Both the classic Detail sliders and the AI denoiser run on your device."
+  - q: "Is noise reduction free in Lightframes?"
+    a: "The classic Noise Reduction, Color Noise Reduction and Sharpening sliders are completely free, with full-resolution export up to 8192 px and no account. You can also preview AI Noise Reduction on your whole photo for free and adjust its strength; exporting a full-resolution file with AI noise reduction applied requires a Lightframes Creator key (one-time payment, no subscription)."
+  - q: "Does it work on RAW files from Canon, Sony, Nikon and Fujifilm?"
+    a: "Yes. Lightframes decodes .cr3, .cr2, .nef, .nrw, .arw, .dng, .raf, .orf, .rw2, .pef and .srw files in the browser with LibRaw compiled to WebAssembly, as well as standard JPEG, PNG and WebP files. Starting from a RAW file gives cleaner results because you denoise 16-bit linear data before JPEG compression."
+  - q: "Why does my photo look blurry or plastic after denoising?"
+    a: "That happens when luminance noise reduction or AI strength is pushed too high. Keep Color Noise Reduction higher than luminance, lower the AI Strength slider (it starts at 80% and steps in 5% increments down to 0%) until natural fine texture returns, and finish with a small amount of Sharpening."
+  - q: "Does AI noise reduction work on phones or without a GPU?"
+    a: "Yes. Lightframes uses WebGPU when the browser supports it and falls back to the CPU via WebAssembly automatically. Desktop browsers process 256 px tiles and phones process 128 px tiles to stay within mobile memory limits."
+---
+
+import EditorCta from '../../../site/components/EditorCta.astro'
+
+To remove noise from a photo without Lightroom, open the RAW or JPEG in [Lightframes](/editor), open the **Detail** section, and clean colour blotches first with **Color Noise Reduction**. For moderate ISO grain, follow with a light touch of **Noise Reduction** (luminance) and **Sharpening**. For heavy low-light noise, click **Apply** in **AI Noise Reduction** to run the open-source SCUNet model right in your browser. Nothing is uploaded: your photos stay on your device.
+
+Lightroom is a trademark of Adobe. Lightframes is not affiliated with Adobe. If you are comparing full desktop suites as well, see our guide to [free Lightroom alternatives](/blog/free-lightroom-alternatives).
+
+## The two kinds of noise (and why order matters)
+
+Digital noise from high ISO, long exposures or lifted shadows is not one single flaw. Treating both components the same way is what turns detailed photos into smooth, plastic-looking images.
+
+- **Colour (chroma) noise** shows up as red, green and magenta speckles in dark areas and flat midtones. Your eye hates colour blotches, and removing them barely hurts sharpness because human vision reads fine detail mostly from brightness, not colour.
+- **Luminance noise** is monochrome grain (bright and dark specks). A small amount looks natural, similar to film grain. Pushing luminance smoothing too far erases skin pores, hair, fabric weave and foliage.
+
+Always remove colour noise before touching luminance noise. Often, once the magenta and green speckles disappear, the remaining fine monochrome grain looks clean enough that you barely need luminance smoothing at all.
+
+## Step-by-step: remove noise in your browser
+
+### 1. Open your RAW or JPEG file
+
+Drop your photo into [Lightframes](/editor). If you shot in RAW (`.cr3`, `.cr2`, `.nef`, `.arw`, `.dng`, `.raf`, `.orf`, `.rw2`, `.pef`, `.srw`), open the RAW rather than the camera's JPEG. Lightframes decodes RAW sensor data in 16-bit linear RGB via LibRaw WebAssembly (see [how to edit RAW photos in the browser](/blog/edit-raw-photos-in-browser)), so you are cleaning real sensor noise instead of fighting 8-bit JPEG compression blocks.
+
+### 2. Set exposure and shadows before denoising
+
+Adjust **Exposure**, **Shadows** and **Blacks** first. Lifting dark shadows reveals noise that was hidden when the frame was darker. If you denoise first and brighten shadows afterwards, you will expose fresh grain and have to redo the work.
+
+### 3. Method A: Classic Detail sliders (free, instant, full-res export)
+
+In the **Detail** panel, use the three real-time sliders:
+
+1. **Color Noise Reduction**: raise it until the green and purple speckles in the shadows vanish. Because it targets chroma channels, you can usually push this further without softening edges.
+2. **Noise Reduction** (luminance): raise it slowly while inspecting fine texture (eyes, hair, brick, leaves). Stop as soon as the harsh speckling softens, before flat surfaces start to look waxy.
+3. **Sharpening**: add a modest amount last to restore crispness along real edges.
+
+These sliders run non-destructively in real time and export for free at full resolution (up to 8192 px on the long edge), including across a whole session in the [batch photo editor](/tools/batch-photo-editor).
+
+### 4. Method B: AI Noise Reduction (Beta, on-device SCUNet)
+
+When a photo was shot at very high ISO (concerts, indoor events, night streets) and classic sliders blur too much detail, use **AI Noise Reduction** in the same **Detail** section:
+
+1. Click **Apply**. On first use, the browser downloads the open-source **SCUNet** (`color_real_psnr`, Apache-2.0) weights (about 77 MB) from Hugging Face, verifies the SHA-256 checksum and caches them locally. Your photo is never sent anywhere.
+2. Lightframes runs the model in a Web Worker via ONNX Runtime Web using **WebGPU** when available, or **CPU (WebAssembly)** as an automatic fallback (read more about [running AI image models in the browser](/blog/run-ai-image-models-in-the-browser)). It processes the image in 256 px tiles on desktop and 128 px tiles on phones to keep memory use safe.
+3. Once the preview finishes (rendered across the full photo at 1024 px on the long edge), use the **Strength** slider (0% to 100%, starting at 80% in 5% steps) to blend the clean result with a bit of natural texture.
+4. Toggle **Before / After** in the bottom bar to check that fine details stayed intact.
+
+Anyone can test AI Noise Reduction on their own photo and tune the strength on screen. Exporting the full-resolution file with AI noise reduction applied requires a [Lightframes Creator](/creator) key (a one-time payment verified locally in your browser, with no subscription or account).
+
+## Classic sliders vs AI noise reduction
+
+| Situation | Best option | Export |
+| --- | --- | --- |
+| Moderate ISO (800 to 3200), mainly colour blotches | Classic **Color Noise Reduction** + light **Noise Reduction** | Free, full resolution (up to 8192 px) |
+| Large batch of 50+ event photos | Classic sliders copied across the batch | Free, batch ZIP export |
+| Very high ISO (6400+), night photography, heavy shadow recovery | **AI Noise Reduction (SCUNet)** at 60% to 85% strength | Free preview on canvas; full-res AI export with [Creator](/creator) |
+| Low-resolution noisy image that also needs enlargement | Denoise first, then enlarge with the [AI image upscaler](/tools/ai-image-upscaler) | Depends on tool |
+
+## Why RAW denoises better than JPEG
+
+Camera JPEGs bake in the manufacturer's sharpening and 8-bit lossy compression. That means noise gets sharpened into chunky artifacts and compressed into 8x8 blocks before you ever open the file.
+
+A RAW file holds un-compressed linear sensor measurements. Opening it in the [online RAW photo editor](/tools/raw-photo-editor) lets you fix white balance, recover shadows and reduce noise before the image is ever quantised to an 8-bit JPEG via [RAW to JPG conversion](/tools/raw-to-jpg).
+
+## Common mistakes that ruin sharpness
+
+- **Pushing luminance or AI strength to 100%.** Completely smooth skin or sky looks artificial. Dial AI **Strength** back to 65% to 85% so a hint of organic texture remains.
+- **Sharpening before denoising.** Sharpening boosts contrast on every noise speck first, making it much harder to clean afterwards. Always denoise before sharpening.
+- **Judging noise while zoomed out.** A full-screen fit hides both colour blotches and waxy over-smoothing. Check faces and shadow transitions with **Before / After** before exporting.
+- **Leaving heavy colour noise untreated.** Trying to hide purple shadow speckles with luminance smoothing destroys detail across the whole frame. Clean colour noise first.
+- **Exporting for web at huge dimensions without checking.** Downscaling a noisy 24 MP photo to 2048 px for web already hides a large share of fine grain. You often need less noise reduction for web delivery than for large prints.
+
+<EditorCta lang="en" label="Remove noise from your photo: no upload" editorQuery="?intent=raw" />
