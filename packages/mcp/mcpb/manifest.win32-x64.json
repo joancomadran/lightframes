@@ -1,0 +1,52 @@
+{
+  "manifest_version": "0.3",
+  "name": "lightframes-mcp",
+  "display_name": "Lightframes",
+  "version": "0.1.0",
+  "description": "Edit local photos with the Lightframes engine. Originals stay on this computer; previews may be sent to the AI provider.",
+  "long_description": "Local MCP server for Lightframes. Opens JPEG, PNG and WebP files, applies the same develop engine as the web editor, and exports to disk. Preview images are returned to the connected AI client and may be sent to that provider (for example Anthropic). Set LIGHTFRAMES_MCP_NO_PREVIEW=1 to disable previews. RAW and HEIC are not supported yet. No telemetry and no network calls.",
+  "author": {
+    "name": "Lightframes",
+    "url": "https://www.lightframes.si"
+  },
+  "homepage": "https://www.lightframes.si",
+  "license": "MIT",
+  "icon": "icon.png",
+  "server": {
+    "type": "node",
+    "entry_point": "server/index.js",
+    "mcp_config": {
+      "command": "node",
+      "args": ["${__dirname}/server/index.js"],
+      "env": {
+        "LIGHTFRAMES_MCP_NO_PREVIEW": "${user_config.no_preview}"
+      }
+    }
+  },
+  "tools": [
+    { "name": "open_image", "description": "Open a JPEG, PNG, WebP file or a folder of them" },
+    { "name": "get_stats", "description": "Histogram, clipping, mean luminance and EXIF without GPS" },
+    { "name": "preview", "description": "Small JPEG preview; sent to the AI provider unless previews are disabled" },
+    { "name": "auto_edit", "description": "Heuristic auto tone and white balance" },
+    { "name": "apply_adjustments", "description": "Partial Lightframes EditParams sliders" },
+    { "name": "apply_preset", "description": "Built-in filters, CC0 looks, or a user .xmp/.cube path" },
+    { "name": "list_presets", "description": "List built-in and CC0 presets" },
+    { "name": "undo", "description": "Undo the last edit" },
+    { "name": "batch_apply", "description": "Apply the same edit to many images" },
+    { "name": "export", "description": "Write a full-resolution JPEG, PNG or WebP" }
+  ],
+  "keywords": ["photo", "lightframes", "editor", "preset"],
+  "compatibility": {
+    "claude_desktop": ">=0.10.0",
+    "platforms": ["win32"],
+    "runtimes": { "node": ">=20.0.0" }
+  },
+  "user_config": {
+    "no_preview": {
+      "type": "boolean",
+      "title": "Disable previews",
+      "description": "When enabled, preview is off and the model works from stats only. Preview images would otherwise be sent to the AI provider.",
+      "default": false
+    }
+  }
+}

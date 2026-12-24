@@ -34,3 +34,7 @@ dist-ssr
 # Playwright output
 test-results/
 playwright-report/
+
+# Local MCP package artifacts
+packages/mcp/dist-mcpb/
+packages/mcp/test-output/

@@ -42,7 +42,8 @@ path_is_outside_site() {
     docs | docs/* | .github | .github/* | .cursor | .cursor/* \
       | .vscode | .vscode/* | .idea | .idea/* | .zed | .zed/* \
       | .devcontainer | .devcontainer/* \
-      | e2e | e2e/* | promo | promo/* | scripts | scripts/*)
+      | e2e | e2e/* | promo | promo/* | scripts | scripts/* \
+      | packages | packages/*)
       return 0
       ;;
   esac

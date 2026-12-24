@@ -56,6 +56,21 @@ function finish(cwd) {
   rmSync(cwd, { recursive: true, force: true })
 }
 
+test('packages/mcp-only change skips', () => {
+  const cwd = initRepo()
+  try {
+    const base = git(cwd, ['rev-parse', 'HEAD'])
+    write(cwd, 'packages/mcp/src/index.ts', 'export {}\n')
+    write(cwd, 'packages/mcp/README.md', 'mcp\n')
+    commit(cwd, 'mcp package only')
+    const result = run(cwd, { VERCEL_GIT_PREVIOUS_SHA: base })
+    assert.equal(result.status, 0, result.stderr)
+    assert.match(result.stderr, /vercel-ignore: skip/)
+  } finally {
+    finish(cwd)
+  }
+})
+
 test('docs-only change skips', () => {
   const cwd = initRepo()
   try {

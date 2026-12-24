@@ -79,6 +79,10 @@ A Chromium browser (Chrome, Edge, Brave) is the best bet for opening a folder an
 - IndexedDB for the session and presets, with a `localStorage` backup of presets
 - MIT license
 
+## Local MCP server
+
+`packages/mcp` is a stdio MCP server (`lightframes-mcp`) so Claude Desktop and Cursor can edit photos with this engine on your computer. It is not published to npm. See [`packages/mcp/README.md`](packages/mcp/README.md) for install steps, the Claude Desktop `.mcpb` bundles, and the preview privacy warning.
+
 ## Offline use
 
 1. Open the production build once while online. The service worker precaches the app, including the LibRaw WASM and the self-hosted font files.
