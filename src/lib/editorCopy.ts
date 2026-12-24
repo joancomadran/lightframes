@@ -778,6 +778,7 @@ const en = {
     referralPlaceholder: 'Choose one',
     referralThanks: '✓ Noted',
     optionalPlaceholder: 'Optional',
+    noAnswer: 'No answer',
     whyLabel: 'Why did you choose Lightframes?',
     why: {
       free: 'Free, no signup',
@@ -1589,6 +1590,7 @@ const es: EditorCopy = {
     referralPlaceholder: 'Elige una opción',
     referralThanks: '✓ Anotado',
     optionalPlaceholder: 'Opcional',
+    noAnswer: 'Sin respuesta',
     whyLabel: '¿Por qué elegiste Lightframes?',
     why: {
       free: 'Gratis y sin registro',

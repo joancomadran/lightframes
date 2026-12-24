@@ -8125,18 +8125,13 @@ kbd {
   justify-content: center;
 }
 
-/* Thank-you follow-ups: every option is visible, one choice, tap again to clear. */
-.modal.star-nudge.survey .star-nudge__card {
-  width: min(520px, 100%);
-  gap: 0.5rem;
-}
-
+/* Thank-you follow-ups: one custom listbox per optional question. */
 .survey__referral {
   display: flex;
   flex-direction: column;
-  gap: 0.28rem;
+  gap: 0.3rem;
   width: 100%;
-  margin-bottom: 0.45rem;
+  margin-bottom: 0.7rem;
   text-align: left;
 }
 
@@ -8147,54 +8142,158 @@ kbd {
   gap: 0.5rem;
 }
 
-.survey__choices {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.35rem;
-}
-
-.survey__choice {
-  appearance: none;
-  min-height: 2.75rem;
-  max-width: 100%;
-  border: 1px solid var(--line-strong);
-  background: var(--bg-elevated);
-  color: var(--text);
-  border-radius: 999px;
-  padding: 0.28rem 0.65rem;
-  font-size: 0.76rem;
-  font-weight: 500;
-  line-height: 1.25;
-  text-align: left;
-  white-space: normal;
-  overflow-wrap: anywhere;
-}
-
-@media (hover: hover) {
-  .survey__choice:hover:not(:disabled) {
-    background: var(--bg-hover);
-    border-color: var(--accent);
-  }
-
-  .survey__choice--on:hover:not(:disabled) {
-    background: var(--accent);
-    border-color: transparent;
-  }
-}
-
-.survey__choice--on,
-.survey__choice--on:hover:not(:disabled) {
-  background: var(--accent);
-  color: var(--accent-ink);
-  border-color: transparent;
-  font-weight: 600;
-}
-
 .survey__referral-thanks {
   flex: none;
   font-size: 0.75rem;
   font-weight: 600;
   color: var(--accent);
+}
+
+.select {
+  width: 100%;
+}
+
+.select__trigger {
+  appearance: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.6rem;
+  width: 100%;
+  min-height: 44px;
+  padding: 0.4rem 0.7rem;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius);
+  background: var(--bg-elevated);
+  color: var(--text);
+  text-align: left;
+  transition: border-color 0.12s ease, background-color 0.12s ease;
+}
+
+.select__trigger--empty .select__value {
+  color: var(--text-muted);
+}
+
+.select__value {
+  min-width: 0;
+  line-height: 1.3;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+.select__chevron {
+  flex: none;
+  color: var(--text-muted);
+  transition: transform 0.16s ease;
+}
+
+.select__trigger[aria-expanded='true'] {
+  border-color: var(--accent);
+}
+
+.select__trigger[aria-expanded='true'] .select__chevron {
+  transform: rotate(180deg);
+  color: var(--text);
+}
+
+@media (hover: hover) {
+  .select__trigger:hover {
+    background: var(--bg-hover);
+    border-color: var(--accent);
+  }
+}
+
+.select__panel {
+  position: fixed;
+  z-index: 60;
+  display: flex;
+  flex-direction: column;
+  gap: 0.1rem;
+  padding: 0.3rem;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  border: 1px solid var(--line-strong);
+  border-radius: 10px;
+  background: color-mix(in srgb, var(--bg-elevated) 96%, transparent);
+  backdrop-filter: blur(16px);
+  box-shadow: 0 16px 48px rgba(0, 0, 0, 0.5);
+  transform-origin: top center;
+  animation: select-in 0.16s ease-out;
+}
+
+.select__panel--up {
+  transform-origin: bottom center;
+  animation-name: select-in-up;
+}
+
+.select__panel:focus {
+  outline: none;
+}
+
+.select__option {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.6rem;
+  min-height: 44px;
+  padding: 0.4rem 0.65rem;
+  border-radius: var(--radius);
+  color: var(--text);
+  cursor: pointer;
+}
+
+.select__option-label {
+  min-width: 0;
+  line-height: 1.3;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+.select__option--clear {
+  color: var(--text-muted);
+}
+
+.select__option--active {
+  background: var(--bg-hover);
+}
+
+.select__option--selected {
+  color: var(--accent);
+}
+
+.select__option--selected.select__option--active {
+  background: color-mix(in srgb, var(--accent) 12%, var(--bg-hover));
+}
+
+.select__check {
+  flex: none;
+  color: var(--accent);
+}
+
+@keyframes select-in {
+  from {
+    opacity: 0;
+    transform: translateY(-4px) scale(0.98);
+  }
+}
+
+@keyframes select-in-up {
+  from {
+    opacity: 0;
+    transform: translateY(4px) scale(0.98);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .select__chevron,
+  .select__trigger {
+    transition: none;
+  }
+
+  .select__panel,
+  .select__panel--up {
+    animation: none;
+  }
 }
 
 @keyframes creator-fab-glow {
