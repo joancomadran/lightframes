@@ -234,7 +234,7 @@ export const CLOUD_AI_CHOICES = ['yes', 'local_only', 'no'] as const
 export type CloudAiChoice = (typeof CLOUD_AI_CHOICES)[number]
 
 export const CLOUD_PLAN_STORAGE_KEY = 'lightframes:cloud-plan'
-export const CLOUD_PLAN_CHOICES = ['none', 'monthly_150', 'monthly_120_byok', 'monthly_300'] as const
+export const CLOUD_PLAN_CHOICES = ['pay', 'none'] as const
 export type CloudPlanChoice = (typeof CLOUD_PLAN_CHOICES)[number]
 
 function isChoice<T extends string>(value: unknown, choices: readonly T[]): value is T {

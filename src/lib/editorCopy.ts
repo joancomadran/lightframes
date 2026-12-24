@@ -797,10 +797,8 @@ const en = {
     cloudPlanLabel:
       'A Pro plan for cloud AI (Google Nano Banana) to change backgrounds or retouch with text: which would you pick?',
     cloudPlan: {
+      pay: "Yes, I'd pay for it (€9.99/mo · 100 credits)",
       none: "I wouldn't use it",
-      monthly_150: '€9.99/month with 150 edits',
-      monthly_120_byok: '€9.99/month with 120 edits + bring my own Google key',
-      monthly_300: '€19/month with 300 edits',
     },
     referrals: {
       google: 'Google',
@@ -1610,10 +1608,8 @@ const es: EditorCopy = {
     cloudPlanLabel:
       'Un plan Pro de IA en la nube (Google Nano Banana) para cambiar fondos o retocar con texto: ¿cuál elegirías?',
     cloudPlan: {
+      pay: 'Sí, lo pagaría (9,99 €/mes · 100 créditos)',
       none: 'No lo usaría',
-      monthly_150: '9,99 €/mes con 150 ediciones',
-      monthly_120_byok: '9,99 €/mes con 120 ediciones + usar mi propia clave de Google',
-      monthly_300: '19 €/mes con 300 ediciones',
     },
     referrals: {
       google: 'Google',

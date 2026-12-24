@@ -77,10 +77,8 @@ const CLOUD_AIS = {
 type CloudAi = keyof typeof CLOUD_AIS
 
 const CLOUD_PLANS = {
+  pay: 'Sí, lo pagaría (9,99 €/mes · 100 créditos)',
   none: 'No lo usaría',
-  monthly_150: '9,99 €/mes con 150 ediciones',
-  monthly_120_byok: '9,99 €/mes con 120 ediciones + su propia clave de Google',
-  monthly_300: '19 €/mes con 300 ediciones',
 } as const
 type CloudPlan = keyof typeof CLOUD_PLANS
 

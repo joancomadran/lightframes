@@ -205,17 +205,17 @@ test('optional thank-you answers are kept once, sent as the option only, and cop
   const events = capture()
   answerWhy('local', store)
   answerCloudAi('local_only', store)
-  answerCloudPlan('monthly_120_byok', store)
+  answerCloudPlan('pay', store)
   assert.equal(store.data[WHY_STORAGE_KEY], 'local')
   assert.equal(store.data[CLOUD_AI_STORAGE_KEY], 'local_only')
-  assert.equal(store.data[CLOUD_PLAN_STORAGE_KEY], 'monthly_120_byok')
+  assert.equal(store.data[CLOUD_PLAN_STORAGE_KEY], 'pay')
   answerWhy('local', store)
   answerCloudAi('local_only', store)
-  answerCloudPlan('monthly_120_byok', store)
+  answerCloudPlan('pay', store)
   assert.deepEqual(events, [
     { name: 'why_answered', props: { choice: 'local' } },
     { name: 'cloud_ai_answered', props: { choice: 'local_only' } },
-    { name: 'cloud_plan_answered', props: { choice: 'monthly_120_byok' } },
+    { name: 'cloud_plan_answered', props: { choice: 'pay' } },
   ])
   assert.equal(readWhy(memory({ [WHY_STORAGE_KEY]: 'spy' })), undefined)
   assert.equal(readCloudAi(memory({ [CLOUD_AI_STORAGE_KEY]: 'maybe' })), undefined)
@@ -230,6 +230,13 @@ test('optional thank-you answers are kept once, sent as the option only, and cop
     for (const choice of CLOUD_AI_CHOICES) assert.ok(copy.cloudAi[choice], `${lang} cloudAi ${choice}`)
     for (const choice of CLOUD_PLAN_CHOICES) assert.ok(copy.cloudPlan[choice], `${lang} cloudPlan ${choice}`)
   }
+  assert.deepEqual([...CLOUD_PLAN_CHOICES], ['pay', 'none'])
+  assert.equal(editorCopy('es').survey.cloudPlan.pay, 'Sí, lo pagaría (9,99 €/mes · 100 créditos)')
+  assert.equal(editorCopy('es').survey.cloudPlan.none, 'No lo usaría')
+  assert.equal(editorCopy('en').survey.cloudPlan.pay, "Yes, I'd pay for it (€9.99/mo · 100 credits)")
+  assert.equal(editorCopy('en').survey.cloudPlan.none, "I wouldn't use it")
+  assert.equal(editorCopy('es').survey.cloudPlan.monthly_150, undefined)
+  assert.equal(editorCopy('en').survey.cloudPlan.monthly_200, undefined)
   assert.equal(editorCopy('es').survey.whyLabel, '¿Por qué elegiste Lightframes?')
   assert.equal(editorCopy('en').survey.whyLabel, 'Why did you choose Lightframes?')
   setAnalyticsTransportForTests(null)

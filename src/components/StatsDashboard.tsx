@@ -138,10 +138,8 @@ const CLOUD_AI_LABELS: Record<string, string> = {
 }
 
 const CLOUD_PLAN_LABELS: Record<string, string> = {
+  pay: 'Sí, lo pagaría (9,99 €/mes · 100 créditos)',
   none: 'No lo usaría',
-  monthly_150: '9,99 €/mes · 150 ediciones',
-  monthly_120_byok: '9,99 €/mes · 120 + su clave',
-  monthly_300: '19 €/mes · 300 ediciones',
 }
 
 const REFERRAL_LABELS: Record<string, string> = {
