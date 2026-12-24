@@ -27,6 +27,10 @@ export type Feedback = {
   use?: Use
   /** How the visitor heard about Lightframes, from the same card. */
   referral?: Referral
+  /** Optional thank-you answers from the same card. */
+  why?: Why
+  cloudAi?: CloudAi
+  cloudPlan?: CloudPlan
 }
 
 /** Spanish labels: the email goes to the maintainer. `short` heads the subject line. */
@@ -54,6 +58,31 @@ const REFERRALS = {
   other: 'Otro',
 } as const
 type Referral = keyof typeof REFERRALS
+
+const WHYS = {
+  free: 'Gratis y sin registro',
+  local: 'Porque las fotos no se suben',
+  once: 'Pago único sin suscripción',
+  ai: 'IA local (ampliar, quitar ruido)',
+  presets: 'Presets y LUTs',
+  raw: 'Abrir RAW',
+} as const
+type Why = keyof typeof WHYS
+
+const CLOUD_AIS = {
+  yes: 'Sí, sin problema',
+  local_only: 'Solo si funciona en local',
+  no: 'No',
+} as const
+type CloudAi = keyof typeof CLOUD_AIS
+
+const CLOUD_PLANS = {
+  none: 'No lo usaría',
+  monthly_150: '9,99 €/mes con 150 ediciones',
+  monthly_120_byok: '9,99 €/mes con 120 ediciones + su propia clave de Google',
+  monthly_300: '19 €/mes con 300 ediciones',
+} as const
+type CloudPlan = keyof typeof CLOUD_PLANS
 
 export function resetFeedbackForTests(): void {
   limiter.reset()
@@ -100,6 +129,13 @@ export function readFeedback(value: unknown): Feedback | null {
   if (typeof record.referral === 'string' && Object.hasOwn(REFERRALS, record.referral)) {
     feedback.referral = record.referral as Referral
   }
+  if (typeof record.why === 'string' && Object.hasOwn(WHYS, record.why)) feedback.why = record.why as Why
+  if (typeof record.cloudAi === 'string' && Object.hasOwn(CLOUD_AIS, record.cloudAi)) {
+    feedback.cloudAi = record.cloudAi as CloudAi
+  }
+  if (typeof record.cloudPlan === 'string' && Object.hasOwn(CLOUD_PLANS, record.cloudPlan)) {
+    feedback.cloudPlan = record.cloudPlan as CloudPlan
+  }
   return feedback
 }
 
@@ -121,6 +157,9 @@ function details(feedback: Feedback): [string, string][] {
   return [
     ['Para qué lo usa', feedback.use ? USES[feedback.use].long : 'No ha respondido'],
     ['Cómo nos conoció', feedback.referral ? REFERRALS[feedback.referral] : 'No ha respondido'],
+    ['Por qué eligió Lightframes', feedback.why ? WHYS[feedback.why] : 'No ha respondido'],
+    ['IA en la nube', feedback.cloudAi ? CLOUD_AIS[feedback.cloudAi] : 'No ha respondido'],
+    ['Plan Pro de IA en la nube', feedback.cloudPlan ? CLOUD_PLANS[feedback.cloudPlan] : 'No ha respondido'],
     ['Desde', feedback.source === 'export' ? 'Pregunta tras exportar' : 'Enlace «¿Qué echas en falta?»'],
     ['Idioma', feedback.language === 'es' ? 'Español' : 'Inglés'],
     ['Dispositivo', feedback.device === 'phone' ? 'Móvil' : 'Ordenador'],

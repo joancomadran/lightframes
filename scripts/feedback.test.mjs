@@ -166,6 +166,21 @@ test('copy exists in English and Spanish', () => {
   assert.equal(editorCopy('es').feedback.link, '¿Qué echas en falta?')
 })
 
+test('optional thank-you answers ride along in the email, and only known ones', async () => {
+  resetFeedbackForTests()
+  const { calls, fetchImpl } = recorder()
+  await handleFeedback(
+    request({ ...valid, why: 'local', cloudAi: 'no', cloudPlan: 'none' }),
+    { fetchImpl, env },
+  )
+  assert.match(calls[0].body.text, /Por qué eligió Lightframes: Porque las fotos no se suben/)
+  assert.match(calls[0].body.text, /IA en la nube: No/)
+  assert.match(calls[0].body.text, /Plan Pro de IA en la nube: No lo usaría/)
+  await handleFeedback(request({ ...valid, why: 'toString', cloudAi: '<b>', cloudPlan: 'gold' }), { fetchImpl, env })
+  assert.match(calls[1].body.text, /Por qué eligió Lightframes: No ha respondido/)
+  assert.equal(readFeedback({ ...valid, why: '<b>' }).why, undefined)
+})
+
 test('how they heard about Lightframes rides along in the email, and only a known source', async () => {
   resetFeedbackForTests()
   const { calls, fetchImpl } = recorder()

@@ -81,6 +81,9 @@ const EVENT_LABELS: Record<string, string> = {
   survey_answered: 'Encuesta respondida',
   survey_dismissed: 'Encuesta cerrada',
   referral_answered: 'Dicen cómo nos conocieron',
+  why_answered: 'Dicen por qué eligieron Lightframes',
+  cloud_ai_answered: 'Dicen si usarían IA en la nube',
+  cloud_plan_answered: 'Eligen un plan Pro de IA en la nube',
   feedback_opened: 'Abren «¿Qué echas en falta?»',
   feedback_sent: 'Envían feedback',
   star_nudge_shown: 'Aviso de estrella mostrado',
@@ -117,6 +120,28 @@ const SURVEY_LABELS: Record<string, string> = {
   pro: 'Trabajo de fotógrafo',
   social: 'Redes o su marca',
   learning: 'Aprendiendo fotografía',
+}
+
+const WHY_LABELS: Record<string, string> = {
+  free: 'Gratis y sin registro',
+  local: 'Las fotos no se suben',
+  once: 'Pago único',
+  ai: 'IA local',
+  presets: 'Presets y LUTs',
+  raw: 'Abrir RAW',
+}
+
+const CLOUD_AI_LABELS: Record<string, string> = {
+  yes: 'Sí, sin problema',
+  local_only: 'Solo si funciona en local',
+  no: 'No',
+}
+
+const CLOUD_PLAN_LABELS: Record<string, string> = {
+  none: 'No lo usaría',
+  monthly_150: '9,99 €/mes · 150 ediciones',
+  monthly_120_byok: '9,99 €/mes · 120 + su clave',
+  monthly_300: '19 €/mes · 300 ediciones',
 }
 
 const REFERRAL_LABELS: Record<string, string> = {
@@ -728,6 +753,18 @@ function Dashboard({ stats }: { stats: Stats }) {
 
         <Card title="Cómo nos conocieron" note="Misma tarjeta tras exportar, en el paso de «¡Gracias!».">
           <BarList rows={relabel(stats.lists.referral, REFERRAL_LABELS)} limit={14} empty="Nadie ha respondido todavía." />
+        </Card>
+
+        <Card title="Por qué eligieron Lightframes" note="Opcional, en el mismo paso de «¡Gracias!».">
+          <BarList rows={relabel(stats.lists.why, WHY_LABELS)} empty="Nadie ha respondido todavía." />
+        </Card>
+
+        <Card title="IA en la nube" note="Opcional. Nano Banana enviaría la foto a Google.">
+          <BarList rows={relabel(stats.lists.cloudAi, CLOUD_AI_LABELS)} empty="Nadie ha respondido todavía." />
+        </Card>
+
+        <Card title="Plan Pro de IA en la nube" note="Opcional, en el mismo paso de «¡Gracias!».">
+          <BarList rows={relabel(stats.lists.cloudPlan, CLOUD_PLAN_LABELS)} empty="Nadie ha respondido todavía." />
         </Card>
 
         <Card title="Apoyo y Creator">

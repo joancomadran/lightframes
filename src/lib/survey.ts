@@ -1,4 +1,12 @@
-import { trackReferralAnswered, trackSurveyAnswered, trackSurveyDismissed, trackSurveyShown } from './analytics'
+import {
+  trackCloudAiAnswered,
+  trackCloudPlanAnswered,
+  trackReferralAnswered,
+  trackSurveyAnswered,
+  trackSurveyDismissed,
+  trackSurveyShown,
+  trackWhyAnswered,
+} from './analytics'
 import { noteSuccessfulExport, type KeyValueStore } from './starNudge'
 
 /**
@@ -176,6 +184,9 @@ export function resetSurveyForTests(): void {
   shownThisSession = false
   active = false
   closeListeners.clear()
+  memoryWhy = null
+  memoryCloudAi = null
+  memoryCloudPlan = null
 }
 
 /** "How did you hear about Lightframes?" asked on the thank-you step, once. Kept apart from the use answer. */
@@ -211,4 +222,97 @@ export function answerReferral(source: ReferralSource, store: KeyValueStore | nu
     memoryReferral = source
   }
   trackReferralAnswered(source)
+}
+
+/** Optional follow-ups on the thank-you step. Each answer is kept once, like the referral. */
+export const WHY_STORAGE_KEY = 'lightframes:why'
+export const WHY_CHOICES = ['free', 'local', 'once', 'ai', 'presets', 'raw'] as const
+export type WhyChoice = (typeof WHY_CHOICES)[number]
+
+export const CLOUD_AI_STORAGE_KEY = 'lightframes:cloud-ai'
+export const CLOUD_AI_CHOICES = ['yes', 'local_only', 'no'] as const
+export type CloudAiChoice = (typeof CLOUD_AI_CHOICES)[number]
+
+export const CLOUD_PLAN_STORAGE_KEY = 'lightframes:cloud-plan'
+export const CLOUD_PLAN_CHOICES = ['none', 'monthly_150', 'monthly_120_byok', 'monthly_300'] as const
+export type CloudPlanChoice = (typeof CLOUD_PLAN_CHOICES)[number]
+
+function isChoice<T extends string>(value: unknown, choices: readonly T[]): value is T {
+  return typeof value === 'string' && (choices as readonly string[]).includes(value)
+}
+
+export function isWhyChoice(value: unknown): value is WhyChoice {
+  return isChoice(value, WHY_CHOICES)
+}
+
+export function isCloudAiChoice(value: unknown): value is CloudAiChoice {
+  return isChoice(value, CLOUD_AI_CHOICES)
+}
+
+export function isCloudPlanChoice(value: unknown): value is CloudPlanChoice {
+  return isChoice(value, CLOUD_PLAN_CHOICES)
+}
+
+let memoryWhy: WhyChoice | null = null
+let memoryCloudAi: CloudAiChoice | null = null
+let memoryCloudPlan: CloudPlanChoice | null = null
+
+function readChoice<T extends string>(
+  key: string,
+  memory: T | null,
+  guard: (value: unknown) => value is T,
+  store: KeyValueStore | null,
+): T | undefined {
+  if (memory) return memory
+  try {
+    const raw = store?.getItem(key)
+    return guard(raw) ? raw : undefined
+  } catch {
+    return undefined
+  }
+}
+
+function writeChoice<T extends string>(
+  key: string,
+  value: T,
+  current: T | undefined,
+  setMemory: (value: T | null) => void,
+  store: KeyValueStore | null,
+): boolean {
+  if (current === value) return false
+  setMemory(null)
+  try {
+    if (!store) throw new Error('no storage')
+    store.setItem(key, value)
+  } catch {
+    setMemory(value)
+  }
+  return true
+}
+
+export function readWhy(store: KeyValueStore | null = browserStore()): WhyChoice | undefined {
+  return readChoice(WHY_STORAGE_KEY, memoryWhy, isWhyChoice, store)
+}
+
+export function answerWhy(choice: WhyChoice, store: KeyValueStore | null = browserStore()): void {
+  if (!writeChoice(WHY_STORAGE_KEY, choice, readWhy(store), (value) => { memoryWhy = value }, store)) return
+  trackWhyAnswered(choice)
+}
+
+export function readCloudAi(store: KeyValueStore | null = browserStore()): CloudAiChoice | undefined {
+  return readChoice(CLOUD_AI_STORAGE_KEY, memoryCloudAi, isCloudAiChoice, store)
+}
+
+export function answerCloudAi(choice: CloudAiChoice, store: KeyValueStore | null = browserStore()): void {
+  if (!writeChoice(CLOUD_AI_STORAGE_KEY, choice, readCloudAi(store), (value) => { memoryCloudAi = value }, store)) return
+  trackCloudAiAnswered(choice)
+}
+
+export function readCloudPlan(store: KeyValueStore | null = browserStore()): CloudPlanChoice | undefined {
+  return readChoice(CLOUD_PLAN_STORAGE_KEY, memoryCloudPlan, isCloudPlanChoice, store)
+}
+
+export function answerCloudPlan(choice: CloudPlanChoice, store: KeyValueStore | null = browserStore()): void {
+  if (!writeChoice(CLOUD_PLAN_STORAGE_KEY, choice, readCloudPlan(store), (value) => { memoryCloudPlan = value }, store)) return
+  trackCloudPlanAnswered(choice)
 }

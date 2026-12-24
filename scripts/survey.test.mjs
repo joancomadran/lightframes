@@ -185,6 +185,56 @@ test('every answer has copy in English and Spanish', () => {
   assert.equal(editorCopy('es').survey.never, 'No volver a preguntar')
 })
 
+test('optional thank-you answers are kept once, sent as the option only, and copied in both languages', async () => {
+  const {
+    WHY_CHOICES,
+    WHY_STORAGE_KEY,
+    CLOUD_AI_CHOICES,
+    CLOUD_AI_STORAGE_KEY,
+    CLOUD_PLAN_CHOICES,
+    CLOUD_PLAN_STORAGE_KEY,
+    answerWhy,
+    answerCloudAi,
+    answerCloudPlan,
+    readWhy,
+    readCloudAi,
+    readCloudPlan,
+  } = await import('../src/lib/survey.ts')
+  resetSurveyForTests()
+  const store = memory()
+  const events = capture()
+  answerWhy('local', store)
+  answerCloudAi('local_only', store)
+  answerCloudPlan('monthly_120_byok', store)
+  assert.equal(store.data[WHY_STORAGE_KEY], 'local')
+  assert.equal(store.data[CLOUD_AI_STORAGE_KEY], 'local_only')
+  assert.equal(store.data[CLOUD_PLAN_STORAGE_KEY], 'monthly_120_byok')
+  answerWhy('local', store)
+  answerCloudAi('local_only', store)
+  answerCloudPlan('monthly_120_byok', store)
+  assert.deepEqual(events, [
+    { name: 'why_answered', props: { choice: 'local' } },
+    { name: 'cloud_ai_answered', props: { choice: 'local_only' } },
+    { name: 'cloud_plan_answered', props: { choice: 'monthly_120_byok' } },
+  ])
+  assert.equal(readWhy(memory({ [WHY_STORAGE_KEY]: 'spy' })), undefined)
+  assert.equal(readCloudAi(memory({ [CLOUD_AI_STORAGE_KEY]: 'maybe' })), undefined)
+  assert.equal(readCloudPlan(memory({ [CLOUD_PLAN_STORAGE_KEY]: 'free' })), undefined)
+  for (const lang of ['en', 'es']) {
+    const copy = editorCopy(lang).survey
+    assert.ok(copy.whyLabel)
+    assert.ok(copy.cloudAiLabel)
+    assert.ok(copy.cloudPlanLabel)
+    assert.ok(copy.optionalPlaceholder)
+    for (const choice of WHY_CHOICES) assert.ok(copy.why[choice], `${lang} why ${choice}`)
+    for (const choice of CLOUD_AI_CHOICES) assert.ok(copy.cloudAi[choice], `${lang} cloudAi ${choice}`)
+    for (const choice of CLOUD_PLAN_CHOICES) assert.ok(copy.cloudPlan[choice], `${lang} cloudPlan ${choice}`)
+  }
+  assert.equal(editorCopy('es').survey.whyLabel, '¿Por qué elegiste Lightframes?')
+  assert.equal(editorCopy('en').survey.whyLabel, 'Why did you choose Lightframes?')
+  setAnalyticsTransportForTests(null)
+})
+
 test('how they heard about us is kept once, sent to analytics as the option only', async () => {
   const { REFERRAL_SOURCES, REFERRAL_STORAGE_KEY, answerReferral, readReferral } = await import('../src/lib/survey.ts')
   const store = memory()

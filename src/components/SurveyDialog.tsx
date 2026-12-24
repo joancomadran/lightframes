@@ -3,25 +3,40 @@ import { useEditorLang } from '../hooks/useEditorLang'
 import { useEscapeToClose } from '../hooks/useEscapeToClose'
 import { markStarNudgeOutcome } from '../lib/starNudge'
 import {
+  answerCloudAi,
+  answerCloudPlan,
   answerReferral,
   answerSurvey,
+  answerWhy,
+  CLOUD_AI_CHOICES,
+  CLOUD_PLAN_CHOICES,
+  isCloudAiChoice,
+  isCloudPlanChoice,
   isReferralSource,
+  isWhyChoice,
+  readCloudAi,
+  readCloudPlan,
   readReferral,
+  readWhy,
   REFERRAL_SOURCES,
+  WHY_CHOICES,
   dropAfterSurvey,
   neverSurvey,
   snoozeSurvey,
   subscribeSurvey,
   surveyClosed,
   SURVEY_USES,
+  type CloudAiChoice,
+  type CloudPlanChoice,
   type SurveyUse,
+  type WhyChoice,
 } from '../lib/survey'
 import { ChatIcon } from './FeedbackDialog'
 import { FeedbackForm } from './FeedbackForm'
 import { StarIcon, StarNudgeActions } from './StarNudge'
 
 /**
- * After an export: "What do you use Lightframes for?" with one tap, then an optional "What's missing?".
+ * After an export: "What do you use Lightframes for?" with one tap, then optional follow-ups and "What's missing?".
  * Closing before answering (×, Escape, backdrop, "Not now") waits a week; "Don't ask again" ends it.
  * Once an answer is sent, the same card ends with the star and the coffee; otherwise, however it
  * closes, the export's thank-you (if due today) opens next.
@@ -32,9 +47,18 @@ export function SurveyDialog() {
   const titleId = useId()
   const messageId = useId()
   const referralId = useId()
+  const whyId = useId()
+  const cloudAiId = useId()
+  const cloudPlanId = useId()
   // Asked once: hidden on later cards if it was already answered.
   const [askReferral] = useState(() => !readReferral())
+  const [askWhy] = useState(() => !readWhy())
+  const [askCloudAi] = useState(() => !readCloudAi())
+  const [askCloudPlan] = useState(() => !readCloudPlan())
   const [referral, setReferral] = useState('')
+  const [why, setWhy] = useState('')
+  const [cloudAi, setCloudAi] = useState('')
+  const [cloudPlan, setCloudPlan] = useState('')
   const ref = useRef<HTMLDivElement>(null)
   const [step, setStep] = useState<'closed' | 'ask' | 'thanks' | 'sent'>('closed')
 
@@ -133,44 +157,118 @@ export function SurveyDialog() {
               {text.thanksMessage}
             </p>
             {askReferral && (
-              <div className="survey__referral">
-                <label className="feedback-form__label" htmlFor={referralId}>
-                  {text.referralLabel}
-                </label>
-                <div className="survey__referral-row">
-                  <select
-                    id={referralId}
-                    className="field"
-                    value={referral}
-                    onChange={(event) => {
-                      const value = event.target.value
-                      if (!isReferralSource(value)) return
-                      setReferral(value)
-                      answerReferral(value)
-                    }}
-                  >
-                    <option value="" disabled>
-                      {text.referralPlaceholder}
-                    </option>
-                    {REFERRAL_SOURCES.map((source) => (
-                      <option key={source} value={source}>
-                        {text.referrals[source]}
-                      </option>
-                    ))}
-                  </select>
-                  {referral && (
-                    <span className="survey__referral-thanks" role="status">
-                      {text.referralThanks}
-                    </span>
-                  )}
-                </div>
-              </div>
+              <OptionalChoice
+                id={referralId}
+                label={text.referralLabel}
+                placeholder={text.referralPlaceholder}
+                thanks={text.referralThanks}
+                value={referral}
+                options={REFERRAL_SOURCES.map((source) => ({ value: source, label: text.referrals[source] }))}
+                onPick={(value) => {
+                  if (!isReferralSource(value)) return
+                  setReferral(value)
+                  answerReferral(value)
+                }}
+              />
+            )}
+            {askWhy && (
+              <OptionalChoice
+                id={whyId}
+                label={text.whyLabel}
+                placeholder={text.optionalPlaceholder}
+                thanks={text.referralThanks}
+                value={why}
+                options={WHY_CHOICES.map((choice) => ({ value: choice, label: text.why[choice] }))}
+                onPick={(value) => {
+                  if (!isWhyChoice(value)) return
+                  setWhy(value)
+                  answerWhy(value as WhyChoice)
+                }}
+              />
+            )}
+            {askCloudAi && (
+              <OptionalChoice
+                id={cloudAiId}
+                label={text.cloudAiLabel}
+                placeholder={text.optionalPlaceholder}
+                thanks={text.referralThanks}
+                value={cloudAi}
+                options={CLOUD_AI_CHOICES.map((choice) => ({ value: choice, label: text.cloudAi[choice] }))}
+                onPick={(value) => {
+                  if (!isCloudAiChoice(value)) return
+                  setCloudAi(value)
+                  answerCloudAi(value as CloudAiChoice)
+                }}
+              />
+            )}
+            {askCloudPlan && (
+              <OptionalChoice
+                id={cloudPlanId}
+                label={text.cloudPlanLabel}
+                placeholder={text.optionalPlaceholder}
+                thanks={text.referralThanks}
+                value={cloudPlan}
+                options={CLOUD_PLAN_CHOICES.map((choice) => ({ value: choice, label: text.cloudPlan[choice] }))}
+                onPick={(value) => {
+                  if (!isCloudPlanChoice(value)) return
+                  setCloudPlan(value)
+                  answerCloudPlan(value as CloudPlanChoice)
+                }}
+              />
             )}
             <FeedbackForm source="export" onSent={sent} />
             <button type="button" className="btn btn--ghost btn--sm star-nudge__later" onClick={close}>
               {text.close}
             </button>
           </>
+        )}
+      </div>
+    </div>
+  )
+}
+
+function OptionalChoice({
+  id,
+  label,
+  placeholder,
+  thanks,
+  value,
+  options,
+  onPick,
+}: {
+  id: string
+  label: string
+  placeholder: string
+  thanks: string
+  value: string
+  options: { value: string; label: string }[]
+  onPick: (value: string) => void
+}) {
+  return (
+    <div className="survey__referral">
+      <label className="feedback-form__label" htmlFor={id}>
+        {label}
+      </label>
+      <div className="survey__referral-row">
+        <select
+          id={id}
+          className="field"
+          value={value}
+          onChange={(event) => onPick(event.target.value)}
+        >
+          <option value="" disabled>
+            {placeholder}
+          </option>
+          {options.map((option) => (
+            <option key={option.value} value={option.value}>
+              {option.label}
+            </option>
+          ))}
+        </select>
+        {value && (
+          <span className="survey__referral-thanks" role="status">
+            {thanks}
+          </span>
         )}
       </div>
     </div>

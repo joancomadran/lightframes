@@ -4,7 +4,7 @@ import { PHONE_QUERY } from '../hooks/useMediaQuery'
 import type { FeedbackSource } from '../lib/analytics'
 import { APP_VERSION } from '../lib/appUpdate'
 import { FEEDBACK_MAX_LENGTH, sendFeedback, type FeedbackResult } from '../lib/feedback'
-import { readReferral, surveyUse } from '../lib/survey'
+import { readCloudAi, readCloudPlan, readReferral, readWhy, surveyUse } from '../lib/survey'
 
 type Status = 'idle' | 'sending' | Exclude<FeedbackResult, 'ok'> | 'sent'
 
@@ -54,6 +54,9 @@ export function FeedbackForm({
     setStatus('sending')
     const use = surveyUse()
     const referral = readReferral()
+    const why = readWhy()
+    const cloudAi = readCloudAi()
+    const cloudPlan = readCloudPlan()
     const result = await sendFeedback({
       message,
       email,
@@ -64,6 +67,9 @@ export function FeedbackForm({
       company_website: honeypot,
       ...(use ? { use } : {}),
       ...(referral ? { referral } : {}),
+      ...(why ? { why } : {}),
+      ...(cloudAi ? { cloudAi } : {}),
+      ...(cloudPlan ? { cloudPlan } : {}),
     })
     setStatus(result === 'ok' ? 'sent' : result)
     if (result === 'ok') onSent?.()

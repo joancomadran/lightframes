@@ -62,6 +62,15 @@ test('after an export, one tap says what Lightframes is for, then "What\'s missi
 
   const thanks = page.getByRole('dialog', { name: 'Thank you!' })
   await expect(thanks).toContainText("And what's missing in Lightframes?")
+  await expect(thanks.getByLabel('Why did you choose Lightframes?')).toBeVisible()
+  await expect(thanks.getByLabel(/Would you use cloud AI like Google Nano Banana/)).toBeVisible()
+  await expect(thanks.getByLabel(/A Pro plan for cloud AI/)).toBeVisible()
+  await thanks.getByLabel('Why did you choose Lightframes?').selectOption('local')
+  await thanks.getByLabel(/Would you use cloud AI like Google Nano Banana/).selectOption('local_only')
+  await thanks.getByLabel(/A Pro plan for cloud AI/).selectOption('none')
+  expect(await page.evaluate(() => localStorage.getItem('lightframes:why'))).toBe('local')
+  expect(await page.evaluate(() => localStorage.getItem('lightframes:cloud-ai'))).toBe('local_only')
+  expect(await page.evaluate(() => localStorage.getItem('lightframes:cloud-plan'))).toBe('none')
   await thanks.getByLabel('Your answer').fill('Batch watermark')
   await thanks.getByRole('button', { name: 'Send' }).click()
   expect(await page.evaluate(() => localStorage.getItem('lightframes:survey'))).toBe('{"status":"answered","use":"pro"}')
@@ -71,7 +80,14 @@ test('after an export, one tap says what Lightframes is for, then "What\'s missi
   await expect(sent.getByRole('link', { name: 'Star on GitHub' })).toBeVisible()
   await expect(sent.getByRole('link', { name: 'Buy me a coffee' })).toHaveAttribute('href', 'https://buymeacoffee.com/devcoma')
   expect(posts).toHaveLength(1)
-  expect(posts[0]).toMatchObject({ message: 'Batch watermark', source: 'export', use: 'pro' })
+  expect(posts[0]).toMatchObject({
+    message: 'Batch watermark',
+    source: 'export',
+    use: 'pro',
+    why: 'local',
+    cloudAi: 'local_only',
+    cloudPlan: 'none',
+  })
   await expect(page.locator('.creator-hint')).toBeVisible()
   await page.screenshot({ path: test.info().outputPath('survey-sent.png') })
   await sent.getByRole('button', { name: 'Not now' }).click()
@@ -101,6 +117,21 @@ test('answered but closed without writing, the thank-you follows on its own', as
   await expect(page.getByRole('dialog', { name: 'Enjoying Lightframes?' })).toBeVisible()
 })
 
+test('the Spanish thank-you step offers the optional questions', async ({ page }) => {
+  await page.goto('/es/editor')
+  await page.getByRole('button', { name: 'Abrir la foto de ejemplo Pagoda' }).click()
+  await expect(page.locator('.toolbar__status')).toHaveText('1 imagen cargada')
+  await page.getByRole('banner').getByRole('button', { name: 'Exportar', exact: true }).click()
+  await page.getByRole('dialog', { name: 'Opciones de exportación' }).getByRole('button', { name: 'Exportar', exact: true }).click()
+  await expect(page.locator('.toolbar__status')).toContainText('Exportado')
+  await page.getByRole('dialog', { name: 'Una pregunta rápida' }).getByRole('button', { name: 'Mis fotos, por afición' }).click()
+  const thanks = page.getByRole('dialog', { name: '¡Gracias!' })
+  await expect(thanks.getByLabel('¿Por qué elegiste Lightframes?')).toBeVisible()
+  await expect(thanks.getByLabel(/¿Usarías IA en la nube como Google Nano Banana/)).toBeVisible()
+  await expect(thanks.getByLabel(/Un plan Pro de IA en la nube/)).toBeVisible()
+  await thanks.getByRole('button', { name: 'Cerrar' }).last().click()
+})
+
 test('"Not now" waits a week, "Don\'t ask again" ends it, and each asks once per visit', async ({ page }) => {
   await page.goto('/es/editor')
   await page.getByRole('button', { name: 'Abrir la foto de ejemplo Pagoda' }).click()
@@ -114,6 +145,7 @@ test('"Not now" waits a week, "Don\'t ask again" ends it, and each asks once per
 
   await exportEs()
   await expect(ask).toContainText('¿Para qué usas Lightframes?')
+  await expect(ask.getByLabel('¿Por qué elegiste Lightframes?')).toHaveCount(0)
   await ask.getByRole('button', { name: 'Ahora no' }).click()
   await expect(ask).toHaveCount(0)
   // Then the thank-you of the same export.
