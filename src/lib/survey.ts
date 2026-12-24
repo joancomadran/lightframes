@@ -184,6 +184,7 @@ export function resetSurveyForTests(): void {
   shownThisSession = false
   active = false
   closeListeners.clear()
+  memoryReferral = null
   memoryWhy = null
   memoryCloudAi = null
   memoryCloudPlan = null
@@ -222,6 +223,24 @@ export function answerReferral(source: ReferralSource, store: KeyValueStore | nu
     memoryReferral = source
   }
   trackReferralAnswered(source)
+}
+
+/** Drop a thank-you answer so the question can be left unanswered again. */
+function clearStored(key: string, clearMemory: () => void, store: KeyValueStore | null): void {
+  clearMemory()
+  try {
+    if (!store) return
+    if ('removeItem' in store && typeof store.removeItem === 'function') store.removeItem(key)
+    else store.setItem(key, '')
+  } catch {
+    // Private mode can block storage. The in-memory answer is already cleared.
+  }
+}
+
+export function clearReferral(store: KeyValueStore | null = browserStore()): void {
+  clearStored(REFERRAL_STORAGE_KEY, () => {
+    memoryReferral = null
+  }, store)
 }
 
 /** Optional follow-ups on the thank-you step. Each answer is kept once, like the referral. */
@@ -315,4 +334,22 @@ export function readCloudPlan(store: KeyValueStore | null = browserStore()): Clo
 export function answerCloudPlan(choice: CloudPlanChoice, store: KeyValueStore | null = browserStore()): void {
   if (!writeChoice(CLOUD_PLAN_STORAGE_KEY, choice, readCloudPlan(store), (value) => { memoryCloudPlan = value }, store)) return
   trackCloudPlanAnswered(choice)
+}
+
+export function clearWhy(store: KeyValueStore | null = browserStore()): void {
+  clearStored(WHY_STORAGE_KEY, () => {
+    memoryWhy = null
+  }, store)
+}
+
+export function clearCloudAi(store: KeyValueStore | null = browserStore()): void {
+  clearStored(CLOUD_AI_STORAGE_KEY, () => {
+    memoryCloudAi = null
+  }, store)
+}
+
+export function clearCloudPlan(store: KeyValueStore | null = browserStore()): void {
+  clearStored(CLOUD_PLAN_STORAGE_KEY, () => {
+    memoryCloudPlan = null
+  }, store)
 }

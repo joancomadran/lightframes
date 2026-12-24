@@ -30,6 +30,9 @@ function memory(initial = {}) {
     setItem: (key, value) => {
       data[key] = value
     },
+    removeItem: (key) => {
+      delete data[key]
+    },
   }
 }
 
@@ -196,6 +199,7 @@ test('optional thank-you answers are kept once, sent as the option only, and cop
     answerWhy,
     answerCloudAi,
     answerCloudPlan,
+    clearWhy,
     readWhy,
     readCloudAi,
     readCloudPlan,
@@ -220,6 +224,9 @@ test('optional thank-you answers are kept once, sent as the option only, and cop
   assert.equal(readWhy(memory({ [WHY_STORAGE_KEY]: 'spy' })), undefined)
   assert.equal(readCloudAi(memory({ [CLOUD_AI_STORAGE_KEY]: 'maybe' })), undefined)
   assert.equal(readCloudPlan(memory({ [CLOUD_PLAN_STORAGE_KEY]: 'free' })), undefined)
+  clearWhy(store)
+  assert.equal(readWhy(store), undefined)
+  assert.equal(store.data[WHY_STORAGE_KEY], undefined)
   for (const lang of ['en', 'es']) {
     const copy = editorCopy(lang).survey
     assert.ok(copy.whyLabel)

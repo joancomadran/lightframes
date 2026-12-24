@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useId, useRef, useState } from 'react'
+import { useCallback, useEffect, useId, useRef, useState, type KeyboardEvent } from 'react'
 import { useEditorLang } from '../hooks/useEditorLang'
 import { useEscapeToClose } from '../hooks/useEscapeToClose'
 import { markStarNudgeOutcome } from '../lib/starNudge'
@@ -8,6 +8,10 @@ import {
   answerReferral,
   answerSurvey,
   answerWhy,
+  clearCloudAi,
+  clearCloudPlan,
+  clearReferral,
+  clearWhy,
   CLOUD_AI_CHOICES,
   CLOUD_PLAN_CHOICES,
   isCloudAiChoice,
@@ -160,11 +164,15 @@ export function SurveyDialog() {
               <OptionalChoice
                 id={referralId}
                 label={text.referralLabel}
-                placeholder={text.referralPlaceholder}
                 thanks={text.referralThanks}
                 value={referral}
                 options={REFERRAL_SOURCES.map((source) => ({ value: source, label: text.referrals[source] }))}
                 onPick={(value) => {
+                  if (!value) {
+                    setReferral('')
+                    clearReferral()
+                    return
+                  }
                   if (!isReferralSource(value)) return
                   setReferral(value)
                   answerReferral(value)
@@ -175,11 +183,15 @@ export function SurveyDialog() {
               <OptionalChoice
                 id={whyId}
                 label={text.whyLabel}
-                placeholder={text.optionalPlaceholder}
                 thanks={text.referralThanks}
                 value={why}
                 options={WHY_CHOICES.map((choice) => ({ value: choice, label: text.why[choice] }))}
                 onPick={(value) => {
+                  if (!value) {
+                    setWhy('')
+                    clearWhy()
+                    return
+                  }
                   if (!isWhyChoice(value)) return
                   setWhy(value)
                   answerWhy(value as WhyChoice)
@@ -190,11 +202,15 @@ export function SurveyDialog() {
               <OptionalChoice
                 id={cloudAiId}
                 label={text.cloudAiLabel}
-                placeholder={text.optionalPlaceholder}
                 thanks={text.referralThanks}
                 value={cloudAi}
                 options={CLOUD_AI_CHOICES.map((choice) => ({ value: choice, label: text.cloudAi[choice] }))}
                 onPick={(value) => {
+                  if (!value) {
+                    setCloudAi('')
+                    clearCloudAi()
+                    return
+                  }
                   if (!isCloudAiChoice(value)) return
                   setCloudAi(value)
                   answerCloudAi(value as CloudAiChoice)
@@ -205,11 +221,15 @@ export function SurveyDialog() {
               <OptionalChoice
                 id={cloudPlanId}
                 label={text.cloudPlanLabel}
-                placeholder={text.optionalPlaceholder}
                 thanks={text.referralThanks}
                 value={cloudPlan}
                 options={CLOUD_PLAN_CHOICES.map((choice) => ({ value: choice, label: text.cloudPlan[choice] }))}
                 onPick={(value) => {
+                  if (!value) {
+                    setCloudPlan('')
+                    clearCloudPlan()
+                    return
+                  }
                   if (!isCloudPlanChoice(value)) return
                   setCloudPlan(value)
                   answerCloudPlan(value as CloudPlanChoice)
@@ -230,7 +250,6 @@ export function SurveyDialog() {
 function OptionalChoice({
   id,
   label,
-  placeholder,
   thanks,
   value,
   options,
@@ -238,38 +257,58 @@ function OptionalChoice({
 }: {
   id: string
   label: string
-  placeholder: string
   thanks: string
   value: string
   options: { value: string; label: string }[]
   onPick: (value: string) => void
 }) {
+  const selected = options.findIndex((option) => option.value === value)
+  const move = (event: KeyboardEvent<HTMLButtonElement>, index: number) => {
+    const last = options.length - 1
+    let next = index
+    if (event.key === 'ArrowRight' || event.key === 'ArrowDown') next = index === last ? 0 : index + 1
+    else if (event.key === 'ArrowLeft' || event.key === 'ArrowUp') next = index <= 0 ? last : index - 1
+    else if (event.key === 'Home') next = 0
+    else if (event.key === 'End') next = last
+    else return
+    event.preventDefault()
+    const choice = options[next]
+    if (!choice) return
+    onPick(choice.value)
+    const radios = event.currentTarget.parentElement?.querySelectorAll<HTMLButtonElement>('[role="radio"]')
+    radios?.[next]?.focus()
+  }
+
   return (
     <div className="survey__referral">
-      <label className="feedback-form__label" htmlFor={id}>
-        {label}
-      </label>
-      <div className="survey__referral-row">
-        <select
-          id={id}
-          className="field"
-          value={value}
-          onChange={(event) => onPick(event.target.value)}
-        >
-          <option value="" disabled>
-            {placeholder}
-          </option>
-          {options.map((option) => (
-            <option key={option.value} value={option.value}>
-              {option.label}
-            </option>
-          ))}
-        </select>
+      <div className="survey__referral-head">
+        <span className="feedback-form__label" id={id}>
+          {label}
+        </span>
         {value && (
           <span className="survey__referral-thanks" role="status">
             {thanks}
           </span>
         )}
+      </div>
+      <div className="survey__choices" role="radiogroup" aria-labelledby={id}>
+        {options.map((option, index) => {
+          const checked = value === option.value
+          return (
+            <button
+              key={option.value}
+              type="button"
+              role="radio"
+              aria-checked={checked}
+              tabIndex={checked || (selected < 0 && index === 0) ? 0 : -1}
+              className={checked ? 'survey__choice survey__choice--on' : 'survey__choice'}
+              onClick={() => onPick(checked ? '' : option.value)}
+              onKeyDown={(event) => move(event, index)}
+            >
+              {option.label}
+            </button>
+          )
+        })}
       </div>
     </div>
   )

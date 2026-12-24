@@ -62,12 +62,20 @@ test('after an export, one tap says what Lightframes is for, then "What\'s missi
 
   const thanks = page.getByRole('dialog', { name: 'Thank you!' })
   await expect(thanks).toContainText("And what's missing in Lightframes?")
-  await expect(thanks.getByLabel('Why did you choose Lightframes?')).toBeVisible()
-  await expect(thanks.getByLabel(/Would you use cloud AI like Google Nano Banana/)).toBeVisible()
-  await expect(thanks.getByLabel(/A Pro plan for cloud AI/)).toBeVisible()
-  await thanks.getByLabel('Why did you choose Lightframes?').selectOption('local')
-  await thanks.getByLabel(/Would you use cloud AI like Google Nano Banana/).selectOption('local_only')
-  await thanks.getByLabel(/A Pro plan for cloud AI/).selectOption('none')
+  await expect(thanks.locator('select')).toHaveCount(0)
+  await expect(thanks.getByRole('radiogroup', { name: 'How did you hear about Lightframes?' })).toBeVisible()
+  await expect(thanks.getByRole('radiogroup', { name: 'Why did you choose Lightframes?' })).toBeVisible()
+  await expect(thanks.getByRole('radiogroup', { name: /Would you use cloud AI like Google Nano Banana/ })).toBeVisible()
+  await expect(thanks.getByRole('radiogroup', { name: /A Pro plan for cloud AI/ })).toBeVisible()
+  await thanks.getByRole('radio', { name: 'Google' }).click()
+  await thanks.getByRole('radio', { name: "Photos aren't uploaded" }).click()
+  await thanks.getByRole('radio', { name: 'Only if it runs locally' }).click()
+  await thanks.getByRole('radio', { name: "I wouldn't use it" }).click()
+  await expect(thanks.getByRole('radio', { name: "Photos aren't uploaded" })).toHaveAttribute('aria-checked', 'true')
+  await thanks.getByRole('radio', { name: "Photos aren't uploaded" }).click()
+  await expect(thanks.getByRole('radio', { name: "Photos aren't uploaded" })).toHaveAttribute('aria-checked', 'false')
+  expect(await page.evaluate(() => localStorage.getItem('lightframes:why'))).toBeNull()
+  await thanks.getByRole('radio', { name: "Photos aren't uploaded" }).click()
   expect(await page.evaluate(() => localStorage.getItem('lightframes:why'))).toBe('local')
   expect(await page.evaluate(() => localStorage.getItem('lightframes:cloud-ai'))).toBe('local_only')
   expect(await page.evaluate(() => localStorage.getItem('lightframes:cloud-plan'))).toBe('none')
@@ -84,6 +92,7 @@ test('after an export, one tap says what Lightframes is for, then "What\'s missi
     message: 'Batch watermark',
     source: 'export',
     use: 'pro',
+    referral: 'google',
     why: 'local',
     cloudAi: 'local_only',
     cloudPlan: 'none',
@@ -126,9 +135,13 @@ test('the Spanish thank-you step offers the optional questions', async ({ page }
   await expect(page.locator('.toolbar__status')).toContainText('Exportado')
   await page.getByRole('dialog', { name: 'Una pregunta rápida' }).getByRole('button', { name: 'Mis fotos, por afición' }).click()
   const thanks = page.getByRole('dialog', { name: '¡Gracias!' })
-  await expect(thanks.getByLabel('¿Por qué elegiste Lightframes?')).toBeVisible()
-  await expect(thanks.getByLabel(/¿Usarías IA en la nube como Google Nano Banana/)).toBeVisible()
-  await expect(thanks.getByLabel(/Un plan Pro de IA en la nube/)).toBeVisible()
+  await expect(thanks.locator('select')).toHaveCount(0)
+  await expect(thanks.getByRole('radiogroup', { name: '¿Cómo nos has conocido?' })).toBeVisible()
+  await expect(thanks.getByRole('radiogroup', { name: '¿Por qué elegiste Lightframes?' })).toBeVisible()
+  await expect(thanks.getByRole('radiogroup', { name: /¿Usarías IA en la nube como Google Nano Banana/ })).toBeVisible()
+  await expect(thanks.getByRole('radiogroup', { name: /Un plan Pro de IA en la nube/ })).toBeVisible()
+  await expect(thanks.getByRole('radio', { name: 'Sí, lo pagaría (9,99 €/mes · 100 créditos)' })).toBeVisible()
+  await expect(thanks.getByRole('radio', { name: 'No lo usaría' })).toBeVisible()
   await thanks.getByRole('button', { name: 'Cerrar' }).last().click()
 })
 
@@ -145,7 +158,7 @@ test('"Not now" waits a week, "Don\'t ask again" ends it, and each asks once per
 
   await exportEs()
   await expect(ask).toContainText('¿Para qué usas Lightframes?')
-  await expect(ask.getByLabel('¿Por qué elegiste Lightframes?')).toHaveCount(0)
+  await expect(ask.getByRole('radiogroup', { name: '¿Por qué elegiste Lightframes?' })).toHaveCount(0)
   await ask.getByRole('button', { name: 'Ahora no' }).click()
   await expect(ask).toHaveCount(0)
   // Then the thank-you of the same export.

@@ -8125,30 +8125,74 @@ kbd {
   justify-content: center;
 }
 
-/* "How did you hear about us?" on the survey's thank-you step. */
+/* Thank-you follow-ups: every option is visible, one choice, tap again to clear. */
+.modal.star-nudge.survey .star-nudge__card {
+  width: min(520px, 100%);
+  gap: 0.5rem;
+}
+
 .survey__referral {
   display: flex;
   flex-direction: column;
-  gap: 0.35rem;
+  gap: 0.28rem;
   width: 100%;
-  margin-bottom: 0.9rem;
+  margin-bottom: 0.45rem;
   text-align: left;
 }
 
-.survey__referral-row {
+.survey__referral-head {
   display: flex;
-  align-items: center;
-  gap: 0.6rem;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.5rem;
 }
 
-.survey__referral-row select {
-  flex: 1;
-  min-width: 0;
+.survey__choices {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+}
+
+.survey__choice {
+  appearance: none;
+  min-height: 2.75rem;
+  max-width: 100%;
+  border: 1px solid var(--line-strong);
+  background: var(--bg-elevated);
+  color: var(--text);
+  border-radius: 999px;
+  padding: 0.28rem 0.65rem;
+  font-size: 0.76rem;
+  font-weight: 500;
+  line-height: 1.25;
+  text-align: left;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+@media (hover: hover) {
+  .survey__choice:hover:not(:disabled) {
+    background: var(--bg-hover);
+    border-color: var(--accent);
+  }
+
+  .survey__choice--on:hover:not(:disabled) {
+    background: var(--accent);
+    border-color: transparent;
+  }
+}
+
+.survey__choice--on,
+.survey__choice--on:hover:not(:disabled) {
+  background: var(--accent);
+  color: var(--accent-ink);
+  border-color: transparent;
+  font-weight: 600;
 }
 
 .survey__referral-thanks {
   flex: none;
-  font-size: 0.8rem;
+  font-size: 0.75rem;
   font-weight: 600;
   color: var(--accent);
 }
