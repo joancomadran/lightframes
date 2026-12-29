@@ -100,6 +100,17 @@ test('coarse reasons stay on the small enum', () => {
   assert.equal(coarseExportReason(new Error('Could not create export canvas')), 'encode')
   assert.equal(coarseExportReason(new Error('out of memory')), 'out_of_memory')
   assert.equal(coarseExportReason(new Error('network blip')), 'unknown')
+  assert.equal(coarseExportReason(new Error('Failed to encode jpeg')), 'to_blob_null')
+  assert.equal(coarseExportReason(new Error('Encoding failed')), 'to_blob_null')
+  assert.equal(coarseExportReason(new Error('Canvas too large to encode image/jpeg')), 'canvas_too_large')
+  assert.equal(coarseExportReason(new Error('The AI worker crashed')), 'worker_error')
+  assert.equal(coarseExportReason(new DOMException('The source image cannot be decoded.', 'EncodingError')), 'decode_error')
+  assert.equal(coarseExportReason(new DOMException('The quota has been exceeded.', 'QuotaExceededError')), 'out_of_memory')
+  assert.equal(
+    coarseExportReason(new DOMException("Failed to construct 'ImageData': The source width is zero or not a number.", 'IndexSizeError')),
+    'encode',
+  )
+  assert.equal(coarseExportReason({ reason: 'to_blob_null', message: 'ignored' }), 'to_blob_null')
 })
 
 test('file extensions are lowercase and nothing else', () => {

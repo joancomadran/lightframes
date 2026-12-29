@@ -56,7 +56,26 @@ export type AiFailReason = 'model_load' | 'out_of_memory' | 'runtime' | 'image' 
 
 export type PhotoLoadFailReason = 'unsupported' | 'decode_error' | 'too_large' | 'unknown'
 
-export type ExportFailReason = 'encode' | 'out_of_memory' | 'unknown'
+export type ExportFailReason =
+  | 'encode'
+  | 'out_of_memory'
+  | 'unknown'
+  | 'canvas_too_large'
+  | 'to_blob_null'
+  | 'worker_error'
+  | 'metadata'
+  | 'decode_error'
+
+const EXPORT_FAIL_REASONS = new Set<ExportFailReason>([
+  'encode',
+  'out_of_memory',
+  'unknown',
+  'canvas_too_large',
+  'to_blob_null',
+  'worker_error',
+  'metadata',
+  'decode_error',
+])
 
 export type BatchSizeBucket = '1' | '2-5' | '6-20' | '21+'
 
@@ -141,7 +160,7 @@ function errorName(error: unknown): string {
 }
 
 function isMemoryError(message: string): boolean {
-  return /out of memory|allocation failed|invalid array length|array buffer|oom\b/.test(message)
+  return /out of memory|allocation failed|invalid array length|invalid typed array length|array buffer|oom\b/.test(message)
 }
 
 /** Lowercased extension only (`CR2` → `cr2`). Anything else is `unknown`. */
@@ -211,12 +230,48 @@ export function coarsePhotoLoadReason(error: unknown): PhotoLoadFailReason {
   return 'unknown'
 }
 
+function taggedExportReason(error: unknown): ExportFailReason | null {
+  try {
+    if (typeof error === 'object' && error && 'reason' in error) {
+      const reason = (error as { reason?: unknown }).reason
+      if (typeof reason === 'string' && EXPORT_FAIL_REASONS.has(reason as ExportFailReason)) {
+        return reason as ExportFailReason
+      }
+    }
+  } catch {
+    // A hostile error object must not escape classification.
+  }
+  return null
+}
+
 export function coarseExportReason(error: unknown): ExportFailReason {
+  const tagged = taggedExportReason(error)
+  if (tagged) return tagged
   const message = errorText(error)
-  if (isMemoryError(message)) return 'out_of_memory'
-  if (/canvas|blob|encode|zip|prepare image|could not create export|could not read the photo/.test(message)) {
+  const name = errorName(error)
+  const text = `${name} ${message}`
+  if (isMemoryError(text) || name === 'quotaexceedederror' || /quota/.test(text)) return 'out_of_memory'
+  if (
+    /canvas too large|canvas_too_large|exceeds the maximum|offscreencanvas is zero|canvas area/.test(text)
+  ) {
+    return 'canvas_too_large'
+  }
+  if (/failed to encode|encoding failed|encoding of the source image|toblob|to_blob_null|empty canvas/.test(text)) {
+    return 'to_blob_null'
+  }
+  if (/worker crashed|workers unavailable|worker_error|ai worker/.test(text)) return 'worker_error'
+  if (/\bexif\b|metadata|embedexif/.test(text)) return 'metadata'
+  if (
+    /could not decode|cannot be decoded|encodingerror|decode_error|could not read the photo|could not read image|broken/.test(
+      text,
+    )
+  ) {
+    return 'decode_error'
+  }
+  if (name === 'indexsizeerror' || /imagedata|canvas|blob|encode|zip|prepare image|could not create export/.test(text)) {
     return 'encode'
   }
+  if (name === 'rangeerror') return 'out_of_memory'
   return 'unknown'
 }
 
