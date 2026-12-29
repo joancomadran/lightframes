@@ -1,6 +1,7 @@
 import type { EditParams, PhotoSession, RotateDegrees } from '../types/edits'
 import { cellDrawSize, coverWindow as coverWindowImpl } from './collageCover.js'
 import { deviceCanvasLimits } from './canvasLimits.js'
+import { encodeCanvasToBlob, releaseCanvas } from './exportEncode'
 import { paintCollageCell } from './collageExportPaint.js'
 import { prepareBase, type RenderSource } from './imageProcessing'
 import { developBase } from './renderPipeline'
@@ -430,17 +431,6 @@ export async function renderCollageSlide({
   }
 }
 
-/**
- * iPhone and iPad Safari count every canvas against a fixed memory budget until
- * it is garbage collected; zeroing the size hands the memory back at once.
- */
-function releaseCanvas(canvas: HTMLCanvasElement): void {
-  canvas.width = 0
-  canvas.height = 0
-}
-
 export function canvasToBlob(canvas: HTMLCanvasElement, mime = 'image/jpeg', quality = 0.92): Promise<Blob> {
-  return new Promise<Blob>((resolve, reject) => {
-    canvas.toBlob((blob) => (blob ? resolve(blob) : reject(new Error('Encoding failed'))), mime, quality)
-  })
+  return encodeCanvasToBlob(canvas, mime, quality)
 }

@@ -53,6 +53,7 @@ import {
   type PasteGroupId,
 } from "../lib/pasteEdits";
 import { exportEditedImage } from "../lib/renderPipeline";
+import { exportFailedMessage } from "../lib/exportEncode";
 import { denoiseForExport, isPro, upscaleForExport } from "../lib/pro";
 import { withSourceMetadata } from "../lib/exifMeta";
 import {
@@ -1513,7 +1514,7 @@ export function useEditorSession({
           ? copy.status.exportingMany(targets.length)
           : copy.status.exporting,
       );
-      try {
+      const exportOnce = async () => {
         // The export may change the extension (a transparent cutout saves as PNG): report what was written.
         const written: { name: string; data: Blob }[] = [];
         let skipped = 0;
@@ -1594,10 +1595,33 @@ export function useEditorSession({
         markGuidedExportDone();
         noteExportDone();
         noteExportForInstall();
+      };
+      try {
+        await exportOnce();
       } catch (error) {
-        trackExportFailed(options.format, coarseExportReason(error));
-        setStatus(copy.status.exportFailed);
-        showToast(copy.status.exportFailed, "error");
+        const firstReason = coarseExportReason(error);
+        const retryable =
+          firstReason === "to_blob_null" ||
+          firstReason === "encode" ||
+          firstReason === "out_of_memory" ||
+          firstReason === "worker_error";
+        if (retryable) {
+          try {
+            await exportOnce();
+            return;
+          } catch (retryError) {
+            const reason = coarseExportReason(retryError);
+            const message = exportFailedMessage(reason, copy.status);
+            trackExportFailed(options.format, reason);
+            setStatus(message);
+            showToast(message, "error");
+            return;
+          }
+        }
+        const message = exportFailedMessage(firstReason, copy.status);
+        trackExportFailed(options.format, firstReason);
+        setStatus(message);
+        showToast(message, "error");
       }
     },
     [showToast],

@@ -485,6 +485,11 @@ const en = {
     notUpscaled: (exported: string, skipped: number, total: number) =>
       `${exported} — not upscaled: ${skipped === total ? 'already' : `${skipped} were already`} at the size limit`,
     exportFailed: 'Export failed',
+    exportFailedMemory: 'Export failed: this photo needs more memory. Try a smaller size.',
+    exportFailedTooLarge: 'Export failed: this photo is too large for the browser. Try a smaller size.',
+    exportFailedEncode: 'Export failed: the browser could not write the image. Try again or use a smaller size.',
+    exportFailedDecode: 'Export failed: this photo could not be read for export.',
+    exportFailedWorker: 'Export failed: image processing stopped. Try again.',
     addedMask: (name: string) => `Added ${name} mask`,
     ratingCleared: 'Rating cleared',
     rated: (stars: string) => `Rated ${stars}`,
@@ -1298,6 +1303,11 @@ const es: EditorCopy = {
     notUpscaled: (exported, skipped, total) =>
       `${exported} — sin ampliar: ${skipped === total ? 'ya estaba' : `${skipped} ya estaban`} en el límite de tamaño`,
     exportFailed: 'Error al exportar',
+    exportFailedMemory: 'Error al exportar: esta foto necesita más memoria. Prueba un tamaño más pequeño.',
+    exportFailedTooLarge: 'Error al exportar: esta foto es demasiado grande para el navegador. Prueba un tamaño más pequeño.',
+    exportFailedEncode: 'Error al exportar: el navegador no ha podido escribir la imagen. Inténtalo de nuevo o usa un tamaño más pequeño.',
+    exportFailedDecode: 'Error al exportar: no se ha podido leer esta foto para exportarla.',
+    exportFailedWorker: 'Error al exportar: el procesado de la imagen se ha detenido. Inténtalo de nuevo.',
     addedMask: (name) => `Máscara ${name} añadida`,
     ratingCleared: 'Valoración quitada',
     rated: (stars) => `Valoración ${stars}`,

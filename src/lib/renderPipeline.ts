@@ -20,6 +20,7 @@ import {
   type BaseImage,
   type RenderSource,
 } from './imageProcessing'
+import { canvasFromRgba, encodeCanvasToBlob, ExportEncodeError, releaseCanvas } from './exportEncode'
 
 /** Rows per strip never go below this, so tiny previews don't pay for messaging. */
 const MIN_STRIP_ROWS = 48
@@ -294,10 +295,7 @@ export async function exportEditedImage(
   if (!base) throw new Error('Could not prepare image')
   const developed = await developBase(base, edits)
 
-  let photo = document.createElement('canvas')
-  photo.width = developed.width
-  photo.height = developed.height
-  photo.getContext('2d')?.putImageData(developed, 0, 0)
+  let photo = canvasFromRgba(developed)
 
   // Before upscaling, so the enlargement does not sharpen the noise.
   if (options.denoise > 0) {
@@ -308,7 +306,9 @@ export async function exportEditedImage(
   const factor = upscaleFactor(photo.width, photo.height, options.upscale, maxEdge)
   if (factor > 1) {
     onProgress?.('upscale', 0)
-    photo = await upscaleCanvas(photo, factor, (f) => onProgress?.('upscale', f))
+    const upscaled = await upscaleCanvas(photo, factor, (f) => onProgress?.('upscale', f))
+    if (upscaled !== photo) releaseCanvas(photo)
+    photo = upscaled
   }
 
   let canvas = photo
@@ -318,7 +318,7 @@ export async function exportEditedImage(
     canvas.width = frame.width
     canvas.height = frame.height
     const ctx = canvas.getContext('2d')
-    if (!ctx) throw new Error('Could not create export canvas')
+    if (!ctx) throw new ExportEncodeError('encode', 'Could not create export canvas')
     ctx.fillStyle = frame.background
     ctx.fillRect(0, 0, frame.width, frame.height)
     const scale = Math.min(frame.width / photo.width, frame.height / photo.height)
@@ -335,20 +335,16 @@ export async function exportEditedImage(
   const format = edits.background.mode === 'transparent' && options.format === 'jpeg' ? 'png' : options.format
   const mime = MIME_BY_FORMAT[format]
   const quality = format === 'png' ? undefined : Math.min(1, Math.max(0.1, options.quality))
-  const blob = await new Promise<Blob>((resolve, reject) => {
-    canvas.toBlob(
-      (result) => {
-        if (result) resolve(result)
-        else reject(new Error(`Failed to encode ${format}`))
-      },
-      mime,
-      quality,
-    )
-  })
-  return {
-    blob,
-    filename: buildExportFilename(baseName, { ...options, format }),
-    // Asked for, but the photo was already as big as the export allows.
-    upscaleSkipped: options.upscale > 1 && factor === 1,
+  try {
+    const blob = await encodeCanvasToBlob(canvas, mime, quality)
+    return {
+      blob,
+      filename: buildExportFilename(baseName, { ...options, format }),
+      // Asked for, but the photo was already as big as the export allows.
+      upscaleSkipped: options.upscale > 1 && factor === 1,
+    }
+  } finally {
+    releaseCanvas(photo)
+    if (canvas !== photo) releaseCanvas(canvas)
   }
 }

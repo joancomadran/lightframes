@@ -255,6 +255,8 @@ export async function renderCarousel({
     // Same strip geometry on every slide, shifted by whole slide widths, so the cuts line up exactly.
     paintCarouselSlide(ctx, width, height, doc.frames, k, (frame) => tiles.get(frame.id) ?? null)
     blobs.push(await canvasToBlob(canvas, mime, quality))
+    canvas.width = 0
+    canvas.height = 0
     onProgress?.(++step, total)
   }
   return blobs
