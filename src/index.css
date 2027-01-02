@@ -4632,8 +4632,10 @@ kbd {
   .field,
   .field--sm,
   .preset-save__input,
+  .welcome-capture__label input[type='email'],
   input[type='text'],
   input[type='number'],
+  input[type='email'],
   select {
     font-size: 16px;
   }
@@ -9577,6 +9579,24 @@ kbd {
   display: grid;
   gap: 0.25rem;
   font-size: 0.85rem;
+}
+
+.welcome-capture__label input[type='email'] {
+  width: 100%;
+  min-height: 2.35rem;
+  padding: 0.45rem 0.65rem;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius);
+  background: var(--bg-elevated);
+  color: var(--text);
+  font: inherit;
+  font-size: 0.9rem;
+}
+
+.welcome-capture__label input[type='email']:focus {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+  border-color: transparent;
 }
 
 .welcome-capture__consent {

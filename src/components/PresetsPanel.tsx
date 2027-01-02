@@ -517,7 +517,11 @@ export function PresetsPanel({
       <div className={pro ? 'look-export' : 'look-export look-export--locked'}>
         <div className="look-export__head">
           <span>{tx.exportLook}</span>
-          {!pro && <span className="creator-mark" aria-hidden="true">✦</span>}
+          {pro ? (
+            <span className="pro-badge pro-badge--static">{copy.pro.badge}</span>
+          ) : (
+            <span className="creator-mark" aria-hidden="true">✦</span>
+          )}
         </div>
         <p className="preset-hint">{tx.exportLookHint}</p>
         <div className="look-export__actions">

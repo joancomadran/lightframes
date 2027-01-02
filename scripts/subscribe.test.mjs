@@ -213,6 +213,24 @@ test('welcome email copy stays honest and has no em dash', () => {
   }
   assert.match(day0.text, /expires on 9 January 2027/)
   assert.match(day6.text, /4× upscale/)
+  assert.match(day0.html, /Use my 5 € discount/)
+  assert.match(day0.html, /href="https:\/\/www.lightframes.si\/creator\?discount_code=LFCODE12"/)
+  assert.equal(day0.html.includes('Open checkout:'), false)
+  assert.match(day0.html, /logo.png/)
+  assert.match(day3.html, /batch-tip.jpg/)
+  assert.match(day6.html, /Use my 5 € discount/)
+  assert.match(day6.html, /All current and future preset packs/)
+  const day0es = welcomeDay0Email({
+    lang: 'es',
+    key: 'LF-WELCOME-abc',
+    discountCode: 'LFCODE12',
+    expiresAt: '2027-01-09T12:00:00.000Z',
+    checkoutUrl: 'https://www.lightframes.si/es/creator?discount_code=LFCODE12',
+    unsubUrl: 'https://www.lightframes.si/api/welcome-unsubscribe',
+  })
+  assert.match(day0es.html, /Usar mi descuento de 5 €/)
+  assert.match(day0es.html, /Tus fotos nunca salen de tu dispositivo/)
+  assert.match(day0es.text, /clave/)
 })
 
 test('unsubscribe checks the token and cancels remaining scheduled emails', async () => {
