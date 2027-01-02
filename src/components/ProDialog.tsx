@@ -3,7 +3,12 @@ import { useEditorLang } from '../hooks/useEditorLang'
 import { useEscapeToClose } from '../hooks/useEscapeToClose'
 import { openProDialog, subscribeProDialogOpen, usePro } from '../hooks/usePro'
 import { trackCreatorCtaClick, trackProActivated, type ProUnlockSource } from '../lib/analytics'
+import { offerFreePath, offerKind, offerVisual } from '../lib/creatorOffer'
+import { buildOfferPreview, revokeOfferPreview, sampleOfferPreview, type OfferPreview } from '../lib/offerPreview'
 import { activatePro, deactivatePro } from '../lib/pro'
+import { creatorCheckoutUrl } from '../site/creator'
+import { ensurePolarCheckoutEmbed } from '../site/creatorCheckout'
+import type { PhotoSession } from '../types/edits'
 
 /** A small "Creator" button that opens the dialog, shown next to a locked option. */
 export function ProBadge({ source }: { source: ProUnlockSource }) {
@@ -16,27 +21,76 @@ export function ProBadge({ source }: { source: ProUnlockSource }) {
   )
 }
 
+function BeforeAfter({
+  preview,
+  beforeLabel,
+  afterLabel,
+  sliderLabel,
+}: {
+  preview: OfferPreview
+  beforeLabel: string
+  afterLabel: string
+  sliderLabel: string
+}) {
+  const [split, setSplit] = useState(52)
+  return (
+    <div className="creator-offer__compare">
+      <img className="creator-offer__shot" src={preview.afterUrl} alt="" />
+      <img
+        className="creator-offer__shot creator-offer__shot--before"
+        src={preview.beforeUrl}
+        alt=""
+        style={{ clipPath: `inset(0 ${100 - split}% 0 0)` }}
+      />
+      <span className="creator-offer__tag creator-offer__tag--before">{beforeLabel}</span>
+      <span className="creator-offer__tag creator-offer__tag--after">{afterLabel}</span>
+      <span className="creator-offer__handle" style={{ left: `${split}%` }} aria-hidden="true" />
+      <input
+        className="creator-offer__slider"
+        type="range"
+        min={8}
+        max={92}
+        value={split}
+        aria-label={sliderLabel}
+        onChange={(event) => setSplit(Number(event.target.value))}
+      />
+    </div>
+  )
+}
+
 /**
- * What Creator adds, and a field for a key. The dialog links to the Creator page
- * to buy a key, and accepts a key the buyer already has.
+ * In-editor Creator offer: what this locked feature does, a before/after, the
+ * one-time price, Polar checkout, a way to stay on the free editor, and key entry.
  */
-export function ProDialog() {
+export function ProDialog({ photo }: { photo: PhotoSession | null }) {
   const { copy, lang } = useEditorLang()
   const text = copy.pro
+  const offer = text.offer
   const pro = usePro()
   const titleId = useId()
   const inputId = useId()
   const ref = useRef<HTMLDivElement>(null)
+  const keyRef = useRef<HTMLTextAreaElement>(null)
   const [open, setOpen] = useState(false)
+  const [source, setSource] = useState<ProUnlockSource>('panel')
   const [key, setKey] = useState('')
   const [state, setState] = useState<'idle' | 'checking' | 'invalid' | 'activated'>('idle')
+  const [keyOpen, setKeyOpen] = useState(false)
+  const [checkout, setCheckout] = useState<'idle' | 'loading' | 'ready' | 'fallback'>('idle')
+  const [openingCheckout, setOpeningCheckout] = useState(false)
+  const [preview, setPreview] = useState<OfferPreview>(() => sampleOfferPreview('upscale'))
   const close = useCallback(() => setOpen(false), [])
 
   useEffect(
     () =>
-      subscribeProDialogOpen(() => {
+      subscribeProDialogOpen((next) => {
+        setSource(next)
         setKey('')
         setState('idle')
+        setKeyOpen(false)
+        setCheckout('loading')
+        setOpeningCheckout(false)
+        setPreview(sampleOfferPreview(offerVisual(next)))
         setOpen(true)
       }),
     [],
@@ -44,9 +98,57 @@ export function ProDialog() {
   useEffect(() => {
     if (open) ref.current?.focus()
   }, [open])
+  useEffect(() => {
+    if (open && keyOpen) keyRef.current?.focus()
+  }, [open, keyOpen])
   useEscapeToClose(open, close)
 
+  useEffect(() => {
+    if (!open) return
+    let cancelled = false
+    setCheckout('loading')
+    void ensurePolarCheckoutEmbed().then((ok) => {
+      if (cancelled) return
+      setCheckout(ok ? 'ready' : 'fallback')
+      if (ok) {
+        try {
+          window.Polar?.EmbedCheckout?.init()
+        } catch {
+          setCheckout('fallback')
+        }
+      }
+    })
+    return () => {
+      cancelled = true
+    }
+  }, [open])
+
+  useEffect(() => {
+    if (!open) return
+    let cancelled = false
+    let current: OfferPreview | null = sampleOfferPreview(offerVisual(source))
+    setPreview(current)
+    void buildOfferPreview(source, photo).then((next) => {
+      if (cancelled) {
+        revokeOfferPreview(next)
+        return
+      }
+      if (current && current.origin === 'photo') revokeOfferPreview(current)
+      current = next
+      setPreview(next)
+    })
+    return () => {
+      cancelled = true
+      revokeOfferPreview(current)
+    }
+  }, [open, source, photo?.id, photo?.edits, photo])
+
   if (!open) return null
+
+  const kind = offerKind(source)
+  const feature = offer.features[kind]
+  const free = offer.free[offerFreePath(source)]
+  const checkoutUrl = creatorCheckoutUrl(lang)
 
   const submit = async () => {
     if (!key.trim() || state === 'checking') return
@@ -57,92 +159,124 @@ export function ProDialog() {
   }
 
   return (
-    <div className="modal star-nudge" role="dialog" aria-modal="true" aria-labelledby={titleId}>
+    <div className="modal creator-offer" role="dialog" aria-modal="true" aria-labelledby={titleId}>
       <button type="button" className="modal__backdrop" aria-label={text.close} tabIndex={-1} onClick={close} />
-      <div ref={ref} className="modal__card star-nudge__card pro-dialog" tabIndex={-1}>
-        <button type="button" className="btn btn--icon btn--ghost star-nudge__close" onClick={close} aria-label={text.close}>
+      <div ref={ref} className="modal__card creator-offer__card" tabIndex={-1}>
+        <button type="button" className="btn btn--icon btn--ghost creator-offer__close" onClick={close} aria-label={text.close}>
           ×
         </button>
         <span className="pro-badge pro-badge--large" aria-hidden="true">
           ✦ {text.badge}
         </span>
-        <h2 id={titleId} className="star-nudge__title">
-          {text.title}
+        <h2 id={titleId} className="creator-offer__title">
+          <span className="sr-only">{text.title}: </span>
+          {feature.title}
         </h2>
-        <p className="star-nudge__copy">{text.intro}</p>
-        <ul className="pro-dialog__features">
-          {text.features.map((feature) => (
-            <li key={feature}>{feature}</li>
-          ))}
-        </ul>
+        <p className="creator-offer__copy">{feature.body}</p>
+
+        <BeforeAfter preview={preview} beforeLabel={offer.before} afterLabel={offer.after} sliderLabel={offer.slider} />
+        <p className="creator-offer__caption">{preview.origin === 'photo' ? offer.fromPhoto : offer.sample}</p>
+
         {pro ? (
           <>
-            <p className="star-nudge__copy" role="status">
+            <p className="creator-offer__copy" role="status">
               {state === 'activated' ? text.activated : text.active}
             </p>
-            <div className="star-nudge__actions">
-              <button type="button" className="btn btn--accent star-nudge__action" onClick={close}>
-                {text.close}
+            <div className="creator-offer__actions">
+              <button type="button" className="btn btn--accent creator-offer__btn" onClick={close}>
+                {offer.continue}
               </button>
-              <button type="button" className="btn btn--ghost btn--sm" onClick={() => deactivatePro()}>
+              <button type="button" className="btn btn--ghost creator-offer__btn" onClick={() => deactivatePro()}>
                 {text.remove}
               </button>
             </div>
           </>
         ) : (
           <>
-            <p className="star-nudge__copy">{text.notOnSale}</p>
-            <form
-              className="pro-dialog__form"
-              onSubmit={(event) => {
-                event.preventDefault()
-                void submit()
-              }}
-            >
-              <label htmlFor={inputId} className="pro-dialog__label">
-                {text.keyLabel}
-              </label>
-              <textarea
-                id={inputId}
-                className="field pro-dialog__key"
-                rows={3}
-                spellCheck={false}
-                autoComplete="off"
-                autoCapitalize="off"
-                value={key}
-                placeholder={text.keyPlaceholder}
-                aria-invalid={state === 'invalid'}
-                onChange={(event) => {
-                  setKey(event.target.value)
-                  if (state === 'invalid') setState('idle')
+            <div className="creator-offer__price">
+              <p className="creator-offer__amount">{offer.price}</p>
+              <p className="creator-offer__term">{offer.term}</p>
+            </div>
+            <div className="creator-offer__actions">
+              <a
+                className="btn btn--accent creator-offer__btn"
+                href={checkoutUrl}
+                data-polar-checkout=""
+                data-polar-checkout-theme="dark"
+                aria-busy={openingCheckout || checkout === 'loading'}
+                onClick={() => {
+                  setOpeningCheckout(true)
+                  try {
+                    trackCreatorCtaClick('pro')
+                  } catch {
+                    // Checkout still opens if analytics throws.
+                  }
                 }}
-              />
-              {state === 'invalid' && (
-                <p className="field-hint pro-dialog__error" role="alert">
-                  {text.invalid}
-                </p>
-              )}
-              <div className="star-nudge__actions">
-                <button type="submit" className="btn btn--accent star-nudge__action" disabled={!key.trim() || state === 'checking'}>
+              >
+                {openingCheckout ? offer.opening : offer.buy}
+              </a>
+              <button type="button" className="btn creator-offer__btn" onClick={close}>
+                {offer.keepFree}
+              </button>
+            </div>
+            <p className="creator-offer__free">{free}</p>
+            {checkout === 'fallback' && (
+              <p className="creator-offer__caption">
+                {offer.fallback}{' '}
+                <a href={checkoutUrl} target="_blank" rel="noopener noreferrer">
+                  {offer.buy}
+                </a>
+              </p>
+            )}
+            <button
+              type="button"
+              className="btn btn--ghost creator-offer__key-toggle"
+              aria-expanded={keyOpen}
+              onClick={() => setKeyOpen((value) => !value)}
+            >
+              {offer.haveKey}
+            </button>
+            {keyOpen && (
+              <form
+                className="pro-dialog__form"
+                onSubmit={(event) => {
+                  event.preventDefault()
+                  void submit()
+                }}
+              >
+                <label htmlFor={inputId} className="pro-dialog__label">
+                  {text.keyLabel}
+                </label>
+                <textarea
+                  ref={keyRef}
+                  id={inputId}
+                  className="field pro-dialog__key"
+                  rows={3}
+                  spellCheck={false}
+                  autoComplete="off"
+                  autoCapitalize="off"
+                  value={key}
+                  placeholder={text.keyPlaceholder}
+                  aria-invalid={state === 'invalid'}
+                  onChange={(event) => {
+                    setKey(event.target.value)
+                    if (state === 'invalid') setState('idle')
+                  }}
+                />
+                {state === 'invalid' && (
+                  <p className="field-hint pro-dialog__error" role="alert">
+                    {text.invalid}
+                  </p>
+                )}
+                <button
+                  type="submit"
+                  className="btn btn--accent creator-offer__btn"
+                  disabled={!key.trim() || state === 'checking'}
+                >
                   {state === 'checking' ? text.checking : text.activate}
                 </button>
-                <a
-                  className="btn star-nudge__action"
-                  href={lang === 'es' ? '/es/creator?source=pro' : '/creator?source=pro'}
-                  target="_blank"
-                  rel="noopener"
-                  onClick={() => {
-                    try {
-                      trackCreatorCtaClick('pro')
-                    } catch {
-                      // The link still opens if analytics throws.
-                    }
-                  }}
-                >
-                  {text.notify}
-                </a>
-              </div>
-            </form>
+              </form>
+            )}
           </>
         )}
       </div>

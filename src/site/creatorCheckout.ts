@@ -65,6 +65,11 @@ function renderState(root: HTMLElement): void {
   show(root.querySelector('[data-creator-active]'), active)
 }
 
+/** Load Polar's checkout embed once. Shared by the Creator page and the in-editor offer. */
+export function ensurePolarCheckoutEmbed(): Promise<boolean> {
+  return loadEmbed()
+}
+
 function loadEmbed(): Promise<boolean> {
   if (window.Polar?.EmbedCheckout) {
     window.Polar.EmbedCheckout.init()

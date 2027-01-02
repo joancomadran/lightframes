@@ -19,9 +19,9 @@ test('without Creator, AI upscale offers 2× and marks 4× as Creator', async ({
 
   // 4× opens the Creator dialog instead of switching.
   await upscale.getByRole('button', { name: '4×, Creator' }).click()
-  const creator = page.getByRole('dialog', { name: 'Lightframes Creator' })
-  await expect(creator.getByText('AI upscale 4×')).toBeVisible()
-  await creator.locator('.star-nudge__close').click()
+  const creator = page.getByRole('dialog', { name: /Lightframes Creator/ })
+  await expect(creator.getByText('Upscale this photo 4×')).toBeVisible()
+  await creator.locator('.creator-offer__close').click()
   await expect(upscale.getByRole('button', { name: '2×', exact: true })).toHaveAttribute('aria-pressed', 'true')
 })
 
@@ -41,8 +41,8 @@ test('without Creator, AI on several photos at once is locked', async ({ page })
   await expect(upscale.getByRole('button', { name: 'Off' })).toHaveAttribute('aria-pressed', 'true')
   const denoise = dialog.getByRole('group', { name: 'AI noise reduction' })
   await denoise.getByRole('button', { name: 'On, Creator' }).click()
-  await expect(page.getByRole('dialog', { name: 'Lightframes Creator' })).toBeVisible()
-  await page.getByRole('dialog', { name: 'Lightframes Creator' }).locator('.star-nudge__close').click()
+  await expect(page.getByRole('dialog', { name: /Lightframes Creator/ })).toBeVisible()
+  await page.getByRole('dialog', { name: /Lightframes Creator/ }).locator('.creator-offer__close').click()
   await expect(denoise.getByRole('button', { name: 'Off' })).toHaveAttribute('aria-pressed', 'true')
   await page.screenshot({ path: test.info().outputPath('export-batch-locked.png') })
 })

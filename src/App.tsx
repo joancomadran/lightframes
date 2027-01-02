@@ -30,6 +30,7 @@ import { Filmstrip } from './components/Filmstrip'
 import { ContinueCard } from './components/ContinueCard'
 import { GuidedFirstStep } from './components/GuidedFirstStep'
 import { CreatorHint } from './components/CreatorHint'
+import { CoffeeTip } from './components/CoffeeTip'
 import { PostExportInstall } from './components/PostExportInstall'
 import { SavedNotice } from './components/SavedNotice'
 import { DonateButton } from './components/DonateButton'
@@ -856,6 +857,7 @@ export default function App() {
               />
             )}
             <PostExportInstall />
+            <CoffeeTip />
             {/* Phones: the one-time saved line waits until the guided strip is done, so the photo is not buried. */}
             <SavedNotice hold={session.toast != null || (phone && showGuided)} />
           </main>
@@ -1320,7 +1322,7 @@ export default function App() {
       <StarNudge />
       <SurveyDialog />
       <FeedbackDialog />
-      <ProDialog />
+      <ProDialog photo={session.activePhoto ?? null} />
     </div>
   )
 }

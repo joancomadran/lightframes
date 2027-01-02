@@ -15,7 +15,7 @@ test('collage: Creator layouts are marked, and without a key they open the Creat
 
   const golden = layouts.getByRole('button', { name: 'Golden spiral (Creator)' })
   await golden.click()
-  const dialog = page.getByRole('dialog', { name: 'Lightframes Creator' })
+  const dialog = page.getByRole('dialog', { name: /Lightframes Creator/ })
   await expect(dialog).toBeVisible()
   // The slide keeps its layout.
   await expect(golden).toHaveAttribute('aria-pressed', 'false')

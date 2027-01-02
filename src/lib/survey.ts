@@ -7,6 +7,7 @@ import {
   trackSurveyShown,
   trackWhyAnswered,
 } from './analytics'
+import { noteCoffeeTipExport } from './coffeeTip'
 import { noteSuccessfulExport, type KeyValueStore } from './starNudge'
 
 /**
@@ -165,7 +166,12 @@ export function noteExportDone(store: KeyValueStore | null = browserStore(), now
     shownThisSession = true
     active = true
   }
-  noteSuccessfulExport(store, now)
+  const starShown = noteSuccessfulExport(store, now)
+  try {
+    noteCoffeeTipExport({ surveyShown: ask, starShown, installShown: false }, store, now.getTime())
+  } catch {
+    // The coffee tip is optional. A failure here must not undo the export.
+  }
   if (!ask) return false
   trackSurveyShown()
   for (const listener of listeners) {
