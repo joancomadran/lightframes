@@ -7,6 +7,7 @@ import { activateLicense } from '../lib/pro'
 import { creatorCheckoutUrl } from '../site/creator'
 import { ensurePolarCheckoutEmbed } from '../site/creatorCheckout'
 import { filmPackCheckoutUrl } from '../site/filmPack'
+import { RecoverKey } from './RecoverKey'
 
 type FilmPackDialogProps = {
   onUnlocked?: () => void
@@ -170,14 +171,17 @@ export function FilmPackDialog({ onUnlocked, onDismissLocked }: FilmPackDialogPr
                 </a>
               </p>
             )}
-            <button
-              type="button"
-              className="btn btn--ghost creator-offer__key-toggle"
-              aria-expanded={keyOpen}
-              onClick={() => setKeyOpen((value) => !value)}
-            >
-              {text.haveKey}
-            </button>
+            <div className="recover-key__row">
+              <button
+                type="button"
+                className="btn btn--ghost creator-offer__key-toggle"
+                aria-expanded={keyOpen}
+                onClick={() => setKeyOpen((value) => !value)}
+              >
+                {text.haveKey}
+              </button>
+              <RecoverKey lang={lang} />
+            </div>
             {keyOpen && (
               <form
                 className="pro-dialog__form"

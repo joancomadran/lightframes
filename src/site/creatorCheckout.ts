@@ -191,6 +191,65 @@ export function initCreatorCheckout(source: CreatorSource = creatorSourceFromLoc
       keyInput.focus()
     }
 
+    const recoverToggle = root.querySelector('[data-creator-recover-toggle]')
+    const recoverForm = root.querySelector('[data-creator-recover-form]')
+    const recoverDone = root.querySelector('[data-creator-recover-done]')
+    if (recoverToggle instanceof HTMLButtonElement && recoverForm instanceof HTMLFormElement) {
+      recoverToggle.addEventListener('click', () => {
+        const open = recoverForm.hidden
+        recoverForm.hidden = !open
+        recoverToggle.setAttribute('aria-expanded', open ? 'true' : 'false')
+        const emailField = recoverForm.querySelector('input[type="email"]')
+        if (open && emailField instanceof HTMLInputElement) emailField.focus()
+      })
+      recoverForm.addEventListener('submit', (event) => {
+        event.preventDefault()
+        const emailInput = recoverForm.querySelector('[data-creator-recover-email]')
+        const trap = recoverForm.querySelector('[data-creator-recover-trap]')
+        if (!(emailInput instanceof HTMLInputElement)) return
+        const email = emailInput.value.trim()
+        const error = recoverForm.querySelector('[data-creator-recover-error]')
+        const valid = /^[a-z0-9.!#$%&'*+/=?^_`{|}~-]+@[a-z0-9.-]+\.[a-z0-9.-]+$/i.test(email)
+        if (!valid) {
+          emailInput.setAttribute('aria-invalid', 'true')
+          if (error instanceof HTMLElement) {
+            error.hidden = false
+            error.textContent = recoverForm.getAttribute('data-msg-invalid') ?? ''
+          }
+          emailInput.focus()
+          return
+        }
+        emailInput.removeAttribute('aria-invalid')
+        if (error instanceof HTMLElement) error.hidden = true
+        const lang = recoverForm.getAttribute('data-lang') === 'es' ? 'es' : 'en'
+        void fetch('/api/recover-key', {
+          method: 'POST',
+          headers: { 'content-type': 'application/json', Accept: 'application/json' },
+          body: JSON.stringify({
+            email,
+            language: lang,
+            company_website: trap instanceof HTMLInputElement ? trap.value : '',
+          }),
+        }).then((response) => {
+          if (!response.ok) {
+            if (error instanceof HTMLElement) {
+              error.hidden = false
+              error.textContent = recoverForm.getAttribute('data-msg-failed') ?? ''
+            }
+            return
+          }
+          recoverForm.hidden = true
+          recoverToggle.hidden = true
+          if (recoverDone instanceof HTMLElement) recoverDone.hidden = false
+        }).catch(() => {
+          if (error instanceof HTMLElement) {
+            error.hidden = false
+            error.textContent = recoverForm.getAttribute('data-msg-failed') ?? ''
+          }
+        })
+      })
+    }
+
     const form = root.querySelector('[data-creator-activate-form]')
     if (form instanceof HTMLFormElement) {
       form.addEventListener('input', () => {

@@ -8,6 +8,7 @@ import { buildOfferPreview, revokeOfferPreview, sampleOfferPreview, type OfferPr
 import { activatePro, deactivatePro } from '../lib/pro'
 import { creatorCheckoutUrl } from '../site/creator'
 import { ensurePolarCheckoutEmbed } from '../site/creatorCheckout'
+import { RecoverKey } from './RecoverKey'
 import type { PhotoSession } from '../types/edits'
 
 /** A small "Creator" button that opens the dialog, shown next to a locked option. */
@@ -228,14 +229,17 @@ export function ProDialog({ photo }: { photo: PhotoSession | null }) {
                 </a>
               </p>
             )}
-            <button
-              type="button"
-              className="btn btn--ghost creator-offer__key-toggle"
-              aria-expanded={keyOpen}
-              onClick={() => setKeyOpen((value) => !value)}
-            >
-              {offer.haveKey}
-            </button>
+            <div className="recover-key__row">
+              <button
+                type="button"
+                className="btn btn--ghost creator-offer__key-toggle"
+                aria-expanded={keyOpen}
+                onClick={() => setKeyOpen((value) => !value)}
+              >
+                {offer.haveKey}
+              </button>
+              <RecoverKey lang={lang} />
+            </div>
             {keyOpen && (
               <form
                 className="pro-dialog__form"

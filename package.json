@@ -36,6 +36,7 @@
     "@fontsource/poppins": "^5.3.1",
     "@fontsource/space-mono": "^5.3.1",
     "@vercel/analytics": "^2.0.1",
+    "@vercel/functions": "^3.13.0",
     "astro": "^7.4.1",
     "gifenc": "^1.0.3",
     "heic-to": "^1.6.7",

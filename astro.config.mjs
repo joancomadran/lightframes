@@ -119,7 +119,7 @@ function waitlistDevRoute() {
     configureServer(server) {
       server.middlewares.use(async (req, res, next) => {
         const pathname = (req.url ?? '').split('?')[0]
-        if (pathname !== '/api/waitlist') return next()
+        if (pathname !== '/api/waitlist' && pathname !== '/api/recover-key') return next()
         try {
           const chunks = []
           for await (const chunk of req) chunks.push(Buffer.isBuffer(chunk) ? chunk : Buffer.from(chunk))
@@ -129,13 +129,14 @@ function waitlistDevRoute() {
             if (typeof value === 'string') headers.set(key, value)
             else if (Array.isArray(value)) headers.set(key, value.join(', '))
           }
-          const mod = await server.ssrLoadModule('/api/_lib/waitlist.ts')
-          const request = new Request(new URL(req.url ?? '/api/waitlist', 'http://127.0.0.1'), {
+          const recover = pathname === '/api/recover-key'
+          const mod = await server.ssrLoadModule(recover ? '/api/_lib/recoverKey.ts' : '/api/_lib/waitlist.ts')
+          const request = new Request(new URL(req.url ?? pathname, 'http://127.0.0.1'), {
             method: req.method,
             headers,
             body: req.method === 'GET' || req.method === 'HEAD' ? undefined : body,
           })
-          const response = await mod.handleWaitlist(request)
+          const response = recover ? await mod.handleRecoverKey(request) : await mod.handleWaitlist(request)
           res.statusCode = response.status
           response.headers.forEach((value, key) => {
             res.setHeader(key, value)
