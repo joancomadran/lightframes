@@ -1,0 +1,359 @@
+{
+  "looks": [
+    {
+      "id": "honey-negative",
+      "name": "Honey Negative",
+      "nameEs": "Negativo miel",
+      "group": "warm",
+      "description": "Warm daylight negative with honey mids and a soft shoulder in the highlights.",
+      "descriptionEs": "Negativo de luz de día, medios color miel y luces con hombro suave.",
+      "edits": {
+        "exposure": 0.08,
+        "contrast": 10,
+        "highlights": -28,
+        "shadows": 16,
+        "whites": -14,
+        "blacks": 12,
+        "temperature": 34,
+        "tint": 8,
+        "vibrance": 10,
+        "saturation": -6,
+        "toneCurve": { "points": [{ "x": 0, "y": 0.05 }, { "x": 0.24, "y": 0.22 }, { "x": 0.54, "y": 0.58 }, { "x": 0.82, "y": 0.86 }, { "x": 1, "y": 0.96 }] },
+        "colorGrading": {
+          "shadows": { "hue": 32, "saturation": 22, "luminance": 0 },
+          "midtones": { "hue": 40, "saturation": 14, "luminance": 0 },
+          "highlights": { "hue": 46, "saturation": 24, "luminance": 0 }
+        },
+        "hsl": {
+          "oranges": { "hue": -6, "saturation": 14, "luminance": 6 },
+          "yellows": { "hue": -10, "saturation": -4, "luminance": 4 },
+          "greens": { "hue": -10, "saturation": -18, "luminance": -4 }
+        },
+        "grain": 22,
+        "grainSize": 30
+      }
+    },
+    {
+      "id": "amber-lantern",
+      "name": "Amber Lantern",
+      "nameEs": "Farol ámbar",
+      "group": "warm",
+      "description": "Tungsten warmth with amber highlights and slightly deeper shadows.",
+      "descriptionEs": "Calidez de tungsteno, luces ámbar y sombras un poco más densas.",
+      "edits": {
+        "exposure": 0.02,
+        "contrast": 12,
+        "highlights": -28,
+        "shadows": 10,
+        "whites": -12,
+        "blacks": 2,
+        "temperature": 44,
+        "tint": 12,
+        "vibrance": 8,
+        "saturation": -8,
+        "toneCurve": { "points": [{ "x": 0, "y": 0.015 }, { "x": 0.2, "y": 0.15 }, { "x": 0.48, "y": 0.48 }, { "x": 0.76, "y": 0.8 }, { "x": 1, "y": 0.94 }] },
+        "colorGrading": {
+          "shadows": { "hue": 24, "saturation": 28, "luminance": 0 },
+          "midtones": { "hue": 34, "saturation": 20, "luminance": 0 },
+          "highlights": { "hue": 38, "saturation": 30, "luminance": 0 }
+        },
+        "hsl": {
+          "oranges": { "hue": -4, "saturation": 16, "luminance": 2 },
+          "yellows": { "hue": -6, "saturation": 8, "luminance": 0 },
+          "blues": { "hue": -8, "saturation": -18, "luminance": -8 }
+        },
+        "grain": 24,
+        "grainSize": 34
+      }
+    },
+    {
+      "id": "copper-afternoon",
+      "name": "Copper Afternoon",
+      "nameEs": "Tarde de cobre",
+      "group": "warm",
+      "description": "Late-day copper cast, gentle contrast, and warm skin without a heavy orange push.",
+      "descriptionEs": "Tono cobre de última hora, contraste suave y piel cálida sin un naranja fuerte.",
+      "edits": {
+        "exposure": 0.08,
+        "contrast": 6,
+        "highlights": -24,
+        "shadows": 14,
+        "whites": -8,
+        "blacks": 10,
+        "temperature": 34,
+        "tint": -6,
+        "vibrance": 12,
+        "saturation": -4,
+        "toneCurve": { "points": [{ "x": 0, "y": 0.055 }, { "x": 0.28, "y": 0.26 }, { "x": 0.58, "y": 0.58 }, { "x": 0.84, "y": 0.86 }, { "x": 1, "y": 0.97 }] },
+        "colorGrading": {
+          "shadows": { "hue": 16, "saturation": 20, "luminance": 0 },
+          "midtones": { "hue": 22, "saturation": 12, "luminance": 0 },
+          "highlights": { "hue": 28, "saturation": 22, "luminance": 0 }
+        },
+        "hsl": {
+          "reds": { "hue": 6, "saturation": 12, "luminance": 3 },
+          "oranges": { "hue": -14, "saturation": 24, "luminance": 6 },
+          "greens": { "hue": -14, "saturation": -24, "luminance": -6 }
+        },
+        "grain": 18,
+        "grainSize": 28
+      }
+    },
+    {
+      "id": "north-window",
+      "name": "North Window",
+      "nameEs": "Ventana norte",
+      "group": "cool",
+      "description": "Cool window light, clean neutrals, and a quiet blue in the shadows.",
+      "descriptionEs": "Luz fría de ventana, neutros limpios y un azul discreto en las sombras.",
+      "edits": {
+        "exposure": 0.06,
+        "contrast": 14,
+        "highlights": -18,
+        "shadows": 10,
+        "whites": -4,
+        "blacks": 4,
+        "temperature": -40,
+        "tint": -4,
+        "vibrance": -8,
+        "saturation": -14,
+        "toneCurve": { "points": [{ "x": 0, "y": 0.02 }, { "x": 0.22, "y": 0.2 }, { "x": 0.5, "y": 0.52 }, { "x": 0.78, "y": 0.84 }, { "x": 1, "y": 0.99 }] },
+        "colorGrading": {
+          "shadows": { "hue": 222, "saturation": 28, "luminance": 0 },
+          "midtones": { "hue": 216, "saturation": 10, "luminance": 0 },
+          "highlights": { "hue": 210, "saturation": 12, "luminance": 0 }
+        },
+        "hsl": {
+          "blues": { "hue": 4, "saturation": 10, "luminance": 2 },
+          "aquas": { "hue": -4, "saturation": 8, "luminance": 0 },
+          "oranges": { "hue": 4, "saturation": -10, "luminance": 2 }
+        },
+        "grain": 16,
+        "grainSize": 22
+      }
+    },
+    {
+      "id": "tide-glass",
+      "name": "Tide Glass",
+      "nameEs": "Cristal de marea",
+      "group": "cool",
+      "description": "Sea-glass cyan in the shadows, restrained greens, and open highlights.",
+      "descriptionEs": "Cian de cristal marino en las sombras, verdes contenidos y luces abiertas.",
+      "edits": {
+        "exposure": 0.04,
+        "contrast": 8,
+        "highlights": -26,
+        "shadows": 18,
+        "whites": -10,
+        "blacks": 14,
+        "temperature": -32,
+        "tint": -20,
+        "vibrance": -4,
+        "saturation": -10,
+        "toneCurve": { "points": [{ "x": 0, "y": 0.055 }, { "x": 0.26, "y": 0.26 }, { "x": 0.54, "y": 0.55 }, { "x": 0.82, "y": 0.85 }, { "x": 1, "y": 0.96 }] },
+        "colorGrading": {
+          "shadows": { "hue": 178, "saturation": 36, "luminance": 0 },
+          "midtones": { "hue": 172, "saturation": 16, "luminance": 0 },
+          "highlights": { "hue": 164, "saturation": 14, "luminance": 0 }
+        },
+        "hsl": {
+          "aquas": { "hue": -10, "saturation": 18, "luminance": 4 },
+          "blues": { "hue": 10, "saturation": 6, "luminance": 2 },
+          "greens": { "hue": 18, "saturation": -28, "luminance": -4 }
+        },
+        "grain": 18,
+        "grainSize": 26
+      }
+    },
+    {
+      "id": "winter-plate",
+      "name": "Winter Plate",
+      "nameEs": "Placa de invierno",
+      "group": "cool",
+      "description": "Cool, slightly faded plate with lifted blacks and pale highlights.",
+      "descriptionEs": "Placa fría, un poco desvaída, con negros levantados y luces pálidas.",
+      "edits": {
+        "exposure": 0.12,
+        "contrast": -16,
+        "highlights": -16,
+        "shadows": 20,
+        "whites": -10,
+        "blacks": 28,
+        "temperature": -36,
+        "tint": 6,
+        "vibrance": -12,
+        "saturation": -22,
+        "toneCurve": { "points": [{ "x": 0, "y": 0.13 }, { "x": 0.28, "y": 0.34 }, { "x": 0.58, "y": 0.62 }, { "x": 0.84, "y": 0.86 }, { "x": 1, "y": 0.93 }] },
+        "colorGrading": {
+          "shadows": { "hue": 226, "saturation": 22, "luminance": 0 },
+          "highlights": { "hue": 48, "saturation": 12, "luminance": 0 }
+        },
+        "hsl": {
+          "blues": { "hue": 6, "saturation": -8, "luminance": 6 },
+          "greens": { "hue": 8, "saturation": -16, "luminance": 4 }
+        },
+        "grain": 28,
+        "grainSize": 34
+      }
+    },
+    {
+      "id": "soft-linen",
+      "name": "Soft Linen",
+      "nameEs": "Lino suave",
+      "group": "portrait",
+      "description": "Soft portrait contrast, protected highlights, and calm skin.",
+      "descriptionEs": "Contraste suave de retrato, luces protegidas y piel tranquila.",
+      "edits": {
+        "exposure": 0.06,
+        "contrast": -8,
+        "highlights": -26,
+        "shadows": 12,
+        "whites": -8,
+        "blacks": 8,
+        "temperature": 18,
+        "tint": 4,
+        "vibrance": 2,
+        "saturation": -8,
+        "clarity": -14,
+        "toneCurve": { "points": [{ "x": 0, "y": 0.04 }, { "x": 0.28, "y": 0.27 }, { "x": 0.56, "y": 0.56 }, { "x": 0.84, "y": 0.85 }, { "x": 1, "y": 0.98 }] },
+        "colorGrading": {
+          "highlights": { "hue": 36, "saturation": 10, "luminance": 0 },
+          "midtones": { "hue": 26, "saturation": 6, "luminance": 0 }
+        },
+        "hsl": {
+          "reds": { "hue": 3, "saturation": -8, "luminance": 8 },
+          "oranges": { "hue": -4, "saturation": 4, "luminance": 12 }
+        },
+        "grain": 14,
+        "grainSize": 20,
+        "noiseReduction": 10
+      }
+    },
+    {
+      "id": "quiet-rouge",
+      "name": "Quiet Rouge",
+      "nameEs": "Rubor quieto",
+      "group": "portrait",
+      "description": "Warm portrait grade with gentle rouge in the mids and muted greens.",
+      "descriptionEs": "Retrato cálido con un rubor suave en los medios y verdes apagados.",
+      "edits": {
+        "exposure": 0.08,
+        "contrast": 6,
+        "highlights": -26,
+        "shadows": 14,
+        "whites": -10,
+        "blacks": 8,
+        "temperature": 24,
+        "tint": 22,
+        "vibrance": 10,
+        "saturation": -4,
+        "toneCurve": { "points": [{ "x": 0, "y": 0.04 }, { "x": 0.24, "y": 0.23 }, { "x": 0.52, "y": 0.55 }, { "x": 0.8, "y": 0.84 }, { "x": 1, "y": 0.97 }] },
+        "colorGrading": {
+          "shadows": { "hue": 8, "saturation": 12, "luminance": 0 },
+          "midtones": { "hue": 8, "saturation": 26, "luminance": 0 },
+          "highlights": { "hue": 24, "saturation": 14, "luminance": 0 }
+        },
+        "hsl": {
+          "reds": { "hue": 6, "saturation": 16, "luminance": 4 },
+          "oranges": { "hue": -2, "saturation": 10, "luminance": 8 },
+          "magentas": { "hue": -4, "saturation": 12, "luminance": 2 },
+          "greens": { "hue": -16, "saturation": -28, "luminance": -4 }
+        },
+        "grain": 16,
+        "grainSize": 24
+      }
+    },
+    {
+      "id": "studio-veil",
+      "name": "Studio Veil",
+      "nameEs": "Velo de estudio",
+      "group": "portrait",
+      "description": "Creamy studio highlights, low clarity, and a light veil over the shadows.",
+      "descriptionEs": "Luces cremosas de estudio, poca claridad y un velo ligero en las sombras.",
+      "edits": {
+        "exposure": 0.2,
+        "contrast": -22,
+        "highlights": -36,
+        "shadows": 24,
+        "whites": -16,
+        "blacks": 24,
+        "temperature": 4,
+        "tint": 0,
+        "vibrance": -6,
+        "saturation": -18,
+        "clarity": -26,
+        "toneCurve": { "points": [{ "x": 0, "y": 0.1 }, { "x": 0.3, "y": 0.33 }, { "x": 0.58, "y": 0.61 }, { "x": 0.84, "y": 0.87 }, { "x": 1, "y": 0.95 }] },
+        "colorGrading": {
+          "shadows": { "hue": 40, "saturation": 8, "luminance": 0 },
+          "highlights": { "hue": 46, "saturation": 16, "luminance": 0 }
+        },
+        "grain": 18,
+        "grainSize": 18,
+        "noiseReduction": 12
+      }
+    },
+    {
+      "id": "graphite-print",
+      "name": "Graphite Print",
+      "nameEs": "Copia grafito",
+      "group": "bw",
+      "description": "Classic black and white print with a firm mid contrast and open shadows.",
+      "descriptionEs": "Copia clásica en blanco y negro, contraste medio firme y sombras abiertas.",
+      "edits": {
+        "saturation": -100,
+        "exposure": 0.02,
+        "contrast": 22,
+        "highlights": -20,
+        "shadows": 10,
+        "whites": 6,
+        "blacks": -8,
+        "toneCurve": { "points": [{ "x": 0, "y": 0.01 }, { "x": 0.2, "y": 0.16 }, { "x": 0.5, "y": 0.52 }, { "x": 0.78, "y": 0.84 }, { "x": 1, "y": 0.99 }] },
+        "clarity": 14,
+        "grain": 24,
+        "grainSize": 28
+      }
+    },
+    {
+      "id": "matte-silver",
+      "name": "Matte Silver",
+      "nameEs": "Plata mate",
+      "group": "bw",
+      "description": "Matte black and white with lifted blacks and a soft silver highlight.",
+      "descriptionEs": "Blanco y negro mate, negros levantados y luces de plata suave.",
+      "edits": {
+        "saturation": -100,
+        "exposure": 0.14,
+        "contrast": -12,
+        "highlights": -22,
+        "shadows": 20,
+        "whites": -14,
+        "blacks": 32,
+        "toneCurve": { "points": [{ "x": 0, "y": 0.14 }, { "x": 0.28, "y": 0.32 }, { "x": 0.58, "y": 0.6 }, { "x": 0.84, "y": 0.84 }, { "x": 1, "y": 0.93 }] },
+        "grain": 30,
+        "grainSize": 36
+      }
+    },
+    {
+      "id": "night-charcoal",
+      "name": "Night Charcoal",
+      "nameEs": "Carbón nocturno",
+      "group": "bw",
+      "description": "Deep charcoal blacks, held highlights, and a heavier grain for night frames.",
+      "descriptionEs": "Negros de carbón, luces contenidas y un grano más presente para la noche.",
+      "edits": {
+        "saturation": -100,
+        "exposure": 0.08,
+        "contrast": 18,
+        "highlights": -22,
+        "shadows": 14,
+        "whites": -4,
+        "blacks": -6,
+        "toneCurve": { "points": [{ "x": 0, "y": 0.01 }, { "x": 0.2, "y": 0.16 }, { "x": 0.48, "y": 0.5 }, { "x": 0.76, "y": 0.82 }, { "x": 1, "y": 0.97 }] },
+        "clarity": 10,
+        "vignette": -12,
+        "grain": 32,
+        "grainSize": 32
+      }
+    }
+  ]
+}

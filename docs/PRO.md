@@ -28,7 +28,7 @@ Pending decision: bigger, higher-quality AI models downloaded only with Creator.
 
 ## Keys
 
-A key is `LF-CREATOR-<payload>.<signature>`, base64url. Keys with the first prefix, `LF-PRO-`, still verify. The payload is `{ v: 1, p: 'pro', i: <random id>, t: <day> }`,
+A key is `LF-CREATOR-<payload>.<signature>`, base64url. Keys with the first prefix, `LF-PRO-`, still verify. Film Pack keys use `LF-FILM-` and payload `p: 'film'`. Creator keys (`p: 'pro'`) unlock Creator and the Film Pack. The payload is `{ v: 1, p: 'pro' | 'film', i: <random id>, t: <day> }`,
 signed with Ed25519. The browser checks it against `PRO_PUBLIC_KEY` in `src/lib/pro.ts` with WebCrypto and keeps it
 in localStorage (`lightframes-pro-key`).
 

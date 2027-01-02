@@ -232,41 +232,58 @@ const [heroLead, heroRest] = c.h1.split('. ')
         <h2 id="creator-activate-title">{c.activateTitle}</h2>
         <p class="cr-activate__lead">{c.activateLead}</p>
       </div>
-      <form
-        class="cr-card cr-activate__form"
-        data-creator-activate-form
-        data-lang={lang}
-        data-msg-invalid={c.invalid}
-        novalidate
-      >
-        <label class="cr-field" for="creator-key">
-          <span>{c.keyLabel}</span>
-        </label>
-        <textarea
-          id="creator-key"
-          class="cr-key-input"
-          data-creator-key
-          name="key"
-          rows="3"
-          spellcheck="false"
-          autocomplete="off"
-          autocapitalize="off"
-          placeholder={c.keyPlaceholder}
-          aria-describedby="creator-key-error creator-key-success"
-        ></textarea>
-        <p class="cr-form__error" id="creator-key-error" data-creator-error hidden role="alert" aria-live="polite"></p>
-        <p class="cr-form__success cr-form__success--compact" id="creator-key-success" data-creator-activated hidden role="status" aria-live="polite">
-          {c.activated}
-        </p>
-        <button
-          class="button button--primary button--large"
-          type="submit"
-          data-creator-activate-submit
-          data-label-pending={c.checking}
+      <div class="cr-activate__side">
+        <form
+          class="cr-card cr-activate__form"
+          data-creator-activate-form
+          data-lang={lang}
+          data-msg-invalid={c.invalid}
+          novalidate
         >
-          {c.activate}
-        </button>
-      </form>
+          <label class="cr-field" for="creator-key">
+            <span>{c.keyLabel}</span>
+          </label>
+          <textarea
+            id="creator-key"
+            class="cr-key-input"
+            data-creator-key
+            name="key"
+            rows="3"
+            spellcheck="false"
+            autocomplete="off"
+            autocapitalize="off"
+            placeholder={c.keyPlaceholder}
+            aria-describedby="creator-key-error creator-key-success"
+          ></textarea>
+          <p class="cr-form__error" id="creator-key-error" data-creator-error hidden role="alert" aria-live="polite"></p>
+          <p class="cr-form__success cr-form__success--compact" id="creator-key-success" data-creator-activated hidden role="status" aria-live="polite">
+            {c.activated}
+          </p>
+          <button
+            class="button button--primary button--large"
+            type="submit"
+            data-creator-activate-submit
+            data-label-pending={c.checking}
+          >
+            {c.activate}
+          </button>
+        </form>
+        <div class="cr-recover" data-creator-recover>
+          <button class="cr-recover__link" type="button" data-creator-recover-toggle aria-expanded="false">
+            {c.recoverKey}
+          </button>
+          <form class="cr-card cr-activate__form" data-creator-recover-form data-lang={lang} data-msg-invalid={c.recoverInvalid} data-msg-failed={c.recoverFailed} novalidate hidden>
+            <label class="cr-field" for="creator-recover-email">
+              <span>{c.recoverEmail}</span>
+              <input id="creator-recover-email" type="email" name="email" autocomplete="email" data-creator-recover-email />
+            </label>
+            <input type="text" name="company_website" tabindex="-1" autocomplete="off" aria-hidden="true" data-creator-recover-trap class="recover-key__trap" />
+            <p class="cr-form__error" data-creator-recover-error hidden role="alert"></p>
+            <button class="button button--primary" type="submit">{c.recoverSend}</button>
+          </form>
+          <p class="cr-form__success" data-creator-recover-done hidden role="status">{c.recoverDone}</p>
+        </div>
+      </div>
     </section>
 
     <section class="wrap cr-active" data-creator-active hidden aria-labelledby="creator-active-title">

@@ -31,12 +31,15 @@ test('AI noise reduction: free limits in the export dialog and the Creator dialo
 
   // Without a key, Export without noise opens Creator instead of the export dialog.
   await card.getByRole('button', { name: 'Export without noise' }).click()
-  const pro = page.getByRole('dialog', { name: 'Lightframes Creator' })
-  await expect(pro.getByText('No subscription, no account: just a key.', { exact: false })).toBeVisible()
+  const pro = page.getByRole('dialog', { name: /Lightframes Creator/ })
+  await expect(pro.getByText('Export with full-size noise reduction')).toBeVisible()
+  await expect(pro.getByText('29 €, one-time payment')).toBeVisible()
+  await expect(pro.getByText('The free editor still lets you try noise reduction on the photo.')).toHaveCount(0)
+  await pro.getByRole('button', { name: 'I already have a key' }).click()
   await pro.getByLabel('Creator key').fill('LF-CREATOR-not-a-real-key.abc')
   await pro.getByRole('button', { name: 'Activate' }).click()
   await expect(pro.getByRole('alert')).toHaveText('That key is not valid. Check that you pasted all of it.')
-  await pro.locator('.star-nudge__close').click()
+  await pro.locator('.creator-offer__close').click()
   await expect(pro).toHaveCount(0)
 
   await page.getByRole('banner').getByRole('button', { name: 'Export', exact: true }).click()
@@ -52,8 +55,8 @@ test('AI noise reduction: free limits in the export dialog and the Creator dialo
   await expect(dialog.locator('.field-hint')).toHaveCount(0)
 
   await option.getByRole('button', { name: 'On, Creator' }).click()
-  await expect(page.getByRole('dialog', { name: 'Lightframes Creator' })).toBeVisible()
-  await page.getByRole('dialog', { name: 'Lightframes Creator' }).locator('.star-nudge__close').click()
+  await expect(page.getByRole('dialog', { name: /Lightframes Creator/ })).toBeVisible()
+  await page.getByRole('dialog', { name: /Lightframes Creator/ }).locator('.creator-offer__close').click()
   await expect(option.getByRole('button', { name: 'Off' })).toHaveAttribute('aria-pressed', 'true')
 })
 

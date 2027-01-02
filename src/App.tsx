@@ -16,6 +16,9 @@ import { DenoisePanel } from './components/DenoisePanel'
 import { openProDialog, usePro } from './hooks/usePro'
 import { FREE_UPSCALE } from './lib/pro'
 import { ProBadge, ProDialog } from './components/ProDialog'
+import { FilmPackDialog } from './components/FilmPackDialog'
+import { openFilmPackDialog } from './hooks/useFilmPack'
+import { isFilmPackPreset } from './lib/filmPackPresets'
 import { preloadDenoiser } from './lib/denoise'
 import {
   currentDenoisePending,
@@ -30,6 +33,7 @@ import { Filmstrip } from './components/Filmstrip'
 import { ContinueCard } from './components/ContinueCard'
 import { GuidedFirstStep } from './components/GuidedFirstStep'
 import { CreatorHint } from './components/CreatorHint'
+import { CoffeeTip } from './components/CoffeeTip'
 import { PostExportInstall } from './components/PostExportInstall'
 import { SavedNotice } from './components/SavedNotice'
 import { DonateButton } from './components/DonateButton'
@@ -856,6 +860,7 @@ export default function App() {
               />
             )}
             <PostExportInstall />
+            <CoffeeTip />
             {/* Phones: the one-time saved line waits until the guided strip is done, so the photo is not buried. */}
             <SavedNotice hold={session.toast != null || (phone && showGuided)} />
           </main>
@@ -1211,6 +1216,10 @@ export default function App() {
                   onSave={session.savePreset}
                   onUpdateSelected={session.updateSelectedPreset}
                   onApply={session.applyPreset}
+                  onPreviewLocked={(preset) => {
+                    session.applyPreset(preset)
+                    openFilmPackDialog('film_pack')
+                  }}
                   onRemove={session.removePreset}
                   onIntensityChange={session.setPresetIntensity}
                   onDelete={session.deletePreset}
@@ -1233,7 +1242,7 @@ export default function App() {
             </div>
             </SheetTabsContext.Provider>
 
-            <CreatorPromo source="sidebar" height={250} />
+            {session.panelFocus !== 'presets' && <CreatorPromo source="sidebar" height={250} />}
             <div className="sidebar__github">
               <GithubStar compact />
               <DonateButton compact />
@@ -1320,7 +1329,12 @@ export default function App() {
       <StarNudge />
       <SurveyDialog />
       <FeedbackDialog />
-      <ProDialog />
+      <ProDialog photo={session.activePhoto ?? null} />
+      <FilmPackDialog
+        onDismissLocked={() => {
+          if (session.selectedPresetId && isFilmPackPreset(session.selectedPresetId)) session.removePreset()
+        }}
+      />
     </div>
   )
 }
