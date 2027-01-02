@@ -136,7 +136,6 @@ export function FilmPackDialog({ onUnlocked, onDismissLocked }: FilmPackDialogPr
                 <button
                   type="button"
                   className="btn btn--accent creator-offer__btn"
-                  title={text.checkoutSoon}
                   onClick={() => setKeyOpen(true)}
                 >
                   {text.buyPack}
@@ -162,7 +161,6 @@ export function FilmPackDialog({ onUnlocked, onDismissLocked }: FilmPackDialogPr
               </button>
             </div>
             <p className="creator-offer__caption">{text.creatorNote}</p>
-            {!packUrl && <p className="creator-offer__caption">{text.checkoutSoon}</p>}
             {packUrl && checkout === 'fallback' && (
               <p className="creator-offer__caption">
                 {text.fallback}{' '}

@@ -246,7 +246,6 @@ const en = {
     continue: 'Continue',
     close: 'Close',
     fallback: 'If checkout does not open, use this Polar payment link.',
-    checkoutSoon: 'Film Pack checkout opens once the Polar product is connected. You can still paste a key.',
   },
   export: {
     dialog: 'Export options',
@@ -825,7 +824,7 @@ const en = {
       /** The phones' floating button: one line beside the histogram. */
       fab: 'Unlock Creator lifetime',
       features: ['AI upscale 4×', 'AI on whole batches', 'Full-size noise reduction', 'All future updates and new features included'],
-      price: '29 EUR once. No subscription, no account.',
+      price: '29 €, one-time payment',
       cta: 'Buy now',
     },
   },
@@ -1142,7 +1141,6 @@ const es: EditorCopy = {
     continue: 'Continuar',
     close: 'Cerrar',
     fallback: 'Si el pago no se abre, usa este enlace de Polar.',
-    checkoutSoon: 'El pago del Pack Film se abre cuando el producto de Polar esté conectado. Mientras tanto puedes pegar una clave.',
   },
   export: {
     dialog: 'Opciones de exportación',
@@ -1731,7 +1729,7 @@ const es: EditorCopy = {
       title: 'Desbloquea Creator de por vida',
       fab: 'Creator de por vida',
       features: ['Ampliar con IA a 4×', 'IA en lotes enteros', 'Ruido con IA a tamaño completo', 'Futuras actualizaciones y nuevas funciones incluidas'],
-      price: '29 EUR una vez. Sin suscripción ni cuenta.',
+      price: '29 €, pago único',
       cta: 'Comprar ahora',
     },
   },

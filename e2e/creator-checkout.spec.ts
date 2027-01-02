@@ -112,7 +112,7 @@ test('Creator takes the place of the ads in the filmstrip and the sidebar', asyn
   await expect(filmstrip).toContainText('Desbloquea Creator de por vida')
   const sidebar = page.locator('.sidebar').getByRole('complementary', { name: 'Lightframes Creator' })
   await expect(sidebar.getByRole('link')).toHaveAttribute('href', '/es/creator?source=sidebar')
-  await expect(sidebar).toContainText('29 EUR')
+  await expect(sidebar).toContainText('29 €, pago único')
   await expect(page.getByText('Patrocinado')).toHaveCount(0)
   await expect(page.locator('a[href*="amazon."]')).toHaveCount(0)
   expect(await cards.count()).toBe(2)

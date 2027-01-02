@@ -1242,7 +1242,7 @@ export default function App() {
             </div>
             </SheetTabsContext.Provider>
 
-            <CreatorPromo source="sidebar" height={250} />
+            {session.panelFocus !== 'presets' && <CreatorPromo source="sidebar" height={250} />}
             <div className="sidebar__github">
               <GithubStar compact />
               <DonateButton compact />

@@ -148,7 +148,14 @@ const crumbs = [
           c.filmLooks.map((look) => (
             <li>
               <a href={look.editorUrl}>
-                <img src={look.preview} alt={look.name} width="280" height="350" decoding="async" />
+                <img
+                  src={look.preview}
+                  alt={look.name}
+                  width="280"
+                  height="350"
+                  loading="eager"
+                  decoding="async"
+                />
                 <span>{look.name}</span>
               </a>
             </li>

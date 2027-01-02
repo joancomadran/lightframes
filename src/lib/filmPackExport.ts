@@ -153,10 +153,14 @@ export function gradeFilmPixel(rgb: number[], edits: EditParams): number[] {
   }
   if (edits.whites) linear = linear.map((c) => c + (edits.whites / 100) * c * 0.12)
   if (edits.blacks) linear = linear.map((c) => c + (edits.blacks / 100) * (1 - c) * 0.08)
-  const t = edits.temperature / 100
-  linear = [linear[0]! * (1 + t * 0.08), linear[1]!, linear[2]! * (1 - t * 0.08)]
-  const tint = edits.tint / 100
-  linear = [linear[0]!, linear[1]! * (1 + tint * 0.04), linear[2]! * (1 - tint * 0.04)]
+  // Match the editor white-balance stops so page stills and .cube files follow the same look.
+  const temp = edits.temperature / 100
+  const tintAmt = edits.tint / 100
+  const wbR = 2 ** (0.4 * temp)
+  const wbG = 2 ** (-0.3 * tintAmt)
+  const wbB = 2 ** (-0.4 * temp)
+  const wbNorm = 0.2126 * wbR + 0.7152 * wbG + 0.0722 * wbB
+  linear = [linear[0]! * (wbR / wbNorm), linear[1]! * (wbG / wbNorm), linear[2]! * (wbB / wbNorm)]
   const sat = 1 + edits.saturation / 100
   const luma = 0.2126 * linear[0]! + 0.7152 * linear[1]! + 0.0722 * linear[2]!
   linear = linear.map((c) => luma + (c - luma) * sat)

@@ -69,6 +69,12 @@ test('Film Pack copy is in English and Spanish without an em dash', () => {
   assert.match(creator.es.included.map((item) => item.text).join(' '), /Pack Film incluido/)
   assert.equal(freePresetsPack.en.filmLooks.length, 12)
   assert.equal(freePresetsPack.es.filmLooks.length, 12)
+  assert.match(freePresetsPack.en.filmLead, /9 €, one-time payment/)
+  assert.match(freePresetsPack.es.filmLead, /9 €, pago único/)
+  assert.equal(editorCopy('en').creator.promo.price, '29 €, one-time payment')
+  assert.equal(editorCopy('es').creator.promo.price, '29 €, pago único')
+  assert.equal('checkoutSoon' in editorCopy('en').filmPack, false)
+  assert.equal('checkoutSoon' in editorCopy('es').filmPack, false)
 })
 
 test('a paid Film Pack order emails a film key when the product id is set', async () => {
