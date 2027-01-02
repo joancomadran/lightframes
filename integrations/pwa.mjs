@@ -6,25 +6,9 @@ import {
   HASHED_ASSET,
   collectEditorPrecacheUrls,
   editorPrecacheManifest,
+  isLazyEditorChunk,
 } from '../src/lib/precacheManifest.js'
 import { serviceWorkerNavigationSource } from '../src/lib/swNavigation.js'
-
-/**
- * Lazy chunks the first visit should not download: the HEIC decoder, and the
- * 3D photo runtime (img-auto-parallax, vgpu, its ONNX build). The depth models
- * are .onnx under /models and are not in the precache globs.
- */
-function isLazyChunk(url, source) {
-  if (!url.endsWith('.js')) return false
-  // The WebGPU ONNX build is fetched with the 3D runtime. Upscale inlines its own copy.
-  if (url.includes('ort.webgpu')) return true
-  return (
-    source.includes('HEIF image not found') ||
-    source.includes('img-auto-parallax') ||
-    source.includes('depth-anything-v2') ||
-    source.includes('createParallaxRenderer')
-  )
-}
 
 /**
  * Writes dist/sw.js once Astro has rendered every page. The precache is only the
@@ -44,7 +28,7 @@ export function pwa() {
             return null
           }
         }
-        const editorUrls = collectEditorPrecacheUrls(readBuiltFile, isLazyChunk)
+        const editorUrls = collectEditorPrecacheUrls(readBuiltFile, isLazyEditorChunk)
         const { count, size, warnings } = await generateSW({
           globDirectory,
           swDest: `${globDirectory}sw.js`,

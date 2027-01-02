@@ -7,6 +7,7 @@ import {
   cleanShellUrl,
   collectEditorPrecacheUrls,
   editorPrecacheManifest,
+  isLazyEditorChunk,
 } from '../src/lib/precacheManifest.js'
 
 test('shells are stored as the clean URLs Vercel serves', () => {
@@ -70,6 +71,16 @@ test('the precache keeps the editor graph and never a redirecting html url', () 
   assert.equal(manifest.some((entry) => entry.url === '_astro/Footer.abc.js'), false)
 })
 
+test('the editor shell stays precached when it names the depth model file', () => {
+  assert.equal(
+    isLazyEditorChunk('_astro/EditorRoot.CDCFUTxp.js', 'url:`/models/depth-anything-v2-small-q4f16.onnx`'),
+    false,
+  )
+  assert.equal(isLazyEditorChunk('_astro/heic-to.B6FBLvWN.js', 'HEIF image not found'), true)
+  assert.equal(isLazyEditorChunk('_astro/dist.B-bDxPgY.js', 'img-auto-parallax'), true)
+  assert.equal(isLazyEditorChunk('_astro/ort.webgpu.bundle.min.IxV_4kCV.js', ''), true)
+})
+
 test('a missing editor shell is reported', () => {
   const { warnings } = editorPrecacheManifest([{ url: 'favicon.svg', revision: 'a' }], new Set(['favicon.svg']))
   assert.ok(warnings.some((warning) => warning.includes('editor.html')))
@@ -109,4 +120,11 @@ test('the built service worker precaches the editor without html redirects', { s
   assert.equal(entries.some((entry) => entry.url.includes('terms')), false)
   assert.equal(entries.some((entry) => entry.url.includes('ort.webgpu')), false)
   assert.equal(entries.some((entry) => entry.url.includes('heic-to')), false)
+  const html = readFileSync('dist/editor.html', 'utf8')
+  const editorRoot = html.match(/component-url="\/(_astro\/EditorRoot\.[^"]+\.js)"/)
+  assert.ok(editorRoot, 'editor.html names the EditorRoot script')
+  assert.ok(
+    entries.some((entry) => entry.url === editorRoot[1]),
+    `expected ${editorRoot[1]} in the offline precache`,
+  )
 })

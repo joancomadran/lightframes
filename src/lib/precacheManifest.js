@@ -62,6 +62,23 @@ export function isOnDemandFont(url) {
 }
 
 /**
+ * Chunks the first editor visit should not download: the HEIC decoder and the
+ * 3D photo runtime. The model catalog URL `/models/depth-anything-v2-…` is not
+ * a marker: that path is also in the editor shell, and treating it as lazy
+ * drops EditorRoot from the offline precache.
+ */
+export function isLazyEditorChunk(url, source) {
+  if (!url.endsWith('.js')) return false
+  // The WebGPU ONNX build is fetched with the 3D runtime. Upscale inlines its own copy.
+  if (url.includes('ort.webgpu')) return true
+  return (
+    source.includes('HEIF image not found') ||
+    source.includes('img-auto-parallax') ||
+    source.includes('createParallaxRenderer')
+  )
+}
+
+/**
  * Dist-relative URLs the editor needs offline, including the shell HTML files
  * (still with `.html`, matching the files on disk). Lazy chunks are omitted so
  * their wasm stays out of the precache.
