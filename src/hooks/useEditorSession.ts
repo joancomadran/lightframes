@@ -48,8 +48,15 @@ import {
   filmPackPresetLabel,
   isFilmPackPreset,
 } from "../lib/filmPackPresets";
-import { hasFilmPack } from "../lib/pro";
+import { hasFilmPack, hasWelcomePack } from "../lib/pro";
+import {
+  WELCOME_PACK_PRESETS,
+  isWelcomePackPreset,
+  welcomePackPresetBySlug,
+  welcomePackPresetLabel,
+} from "../lib/welcomePackPresets";
 import { openFilmPackDialog } from "../hooks/useFilmPack";
+import { openWelcomeCapture } from "../hooks/useWelcomePack";
 import type { ContinueOffer } from "../components/ContinueCard";
 import { useEditorLang } from "./useEditorLang";
 import { setSourceKey } from "../lib/cutout";
@@ -128,7 +135,7 @@ import {
 import { uid } from "../lib/uid";
 import { processBatchIndividually } from "../lib/processBatchIndividually.js";
 
-const ALL_SHIPPED_PRESETS = [...BUILTIN_PRESETS, ...FREE_PACK_PRESETS, ...FILM_PACK_PRESETS];
+const ALL_SHIPPED_PRESETS = [...BUILTIN_PRESETS, ...FREE_PACK_PRESETS, ...WELCOME_PACK_PRESETS, ...FILM_PACK_PRESETS];
 
 function coarseFileType(
   file: File,
@@ -143,9 +150,10 @@ function coarseFileType(
   return "other";
 }
 
-function presetAnalyticsKind(id: string): "builtin" | "saved" | "imported" | "free_pack" | "film_pack" {
+function presetAnalyticsKind(id: string): "builtin" | "saved" | "imported" | "free_pack" | "film_pack" | "welcome_pack" {
   if (isBuiltinPreset(id)) return "builtin";
   if (isFreePackPreset(id)) return "free_pack";
+  if (isWelcomePackPreset(id)) return "welcome_pack";
   if (isFilmPackPreset(id)) return "film_pack";
   if (id.startsWith("import:")) return "imported";
   return "saved";
@@ -356,7 +364,9 @@ export function useEditorSession({
       ? t(preset.name)
       : isFilmPackPreset(preset.id)
         ? filmPackPresetLabel(preset, lang)
-        : freePackPresetLabel(preset, lang);
+        : isWelcomePackPreset(preset.id)
+          ? welcomePackPresetLabel(preset, lang)
+          : freePackPresetLabel(preset, lang);
   // Other modes (the collage studio) turn the editor's shortcuts off.
   const keyboardRef = useRef(keyboard);
   useEffect(() => {
@@ -1229,8 +1239,11 @@ export function useEditorSession({
   );
 
   const lockedFilmLook = (photoId: string | null) => {
-    if (!photoId || hasFilmPack()) return false;
-    return isFilmPackPreset(appliedPresetsRef.current[photoId]?.presetId ?? "");
+    if (!photoId) return false;
+    const presetId = appliedPresetsRef.current[photoId]?.presetId ?? "";
+    if (isFilmPackPreset(presetId) && !hasFilmPack()) return true;
+    if (isWelcomePackPreset(presetId) && !hasWelcomePack()) return true;
+    return false;
   };
 
   const copyEdits = useCallback(() => {
@@ -1342,6 +1355,7 @@ export function useEditorSession({
       isBuiltinPreset(selectedPresetId) ||
       isFreePackPreset(selectedPresetId) ||
       isFilmPackPreset(selectedPresetId) ||
+      isWelcomePackPreset(selectedPresetId) ||
       !activeIdRef.current
     )
       return;
@@ -1380,7 +1394,8 @@ export function useEditorSession({
       }
       setAppliedPreset(targets, preset.id, intensityRef.current);
       applyPresetAtIntensity(preset, intensityRef.current, targets);
-      const previewOnly = isFilmPackPreset(preset.id) && !hasFilmPack();
+      const previewOnly =
+        (isFilmPackPreset(preset.id) && !hasFilmPack()) || (isWelcomePackPreset(preset.id) && !hasWelcomePack());
       setStatus(
         previewOnly
           ? copy.status.previewed(presetLabel(preset), targets.length)
@@ -1493,9 +1508,19 @@ export function useEditorSession({
       const presets = luts > 0 ? 0 : imported.length;
       const name = imported.length === 1 ? imported[0]!.name : null;
       if (imported.length === 1) {
-        if (activeIdRef.current)
-          setAppliedPreset([activeIdRef.current], imported[0]!.id);
-        if (!opts?.quiet) setStatus(copy.status.importedOne(imported[0]!.name));
+        const id = activeIdRef.current;
+        const preset = imported[0]!;
+        if (id) {
+          const photo = photosRef.current.find((p) => p.id === id);
+          if (photo) {
+            pushHistory(id, photo.edits);
+            if (!presetBaseRef.current.has(id))
+              presetBaseRef.current.set(id, cloneEdits(photo.edits));
+          }
+          setAppliedPreset([id], preset.id);
+          applyPresetAtIntensity(preset, 100, [id]);
+        }
+        if (!opts?.quiet) setStatus(copy.status.importedOne(preset.name));
         trackPresetApplied("imported");
       } else if (!opts?.quiet) {
         setStatus(
@@ -1507,7 +1532,7 @@ export function useEditorSession({
       if (!opts?.quiet) setStatus(copy.status.importFailed);
       return empty;
     }
-  }, [setAppliedPreset]);
+  }, [applyPresetAtIntensity, pushHistory, setAppliedPreset]);
 
   const importDroppedPresets = useCallback(async (files: File[]) => {
     let presets = 0;
@@ -1548,6 +1573,13 @@ export function useEditorSession({
           return;
         }
       }
+      if (!hasWelcomePack()) {
+        const locked = targets.some((id) => isWelcomePackPreset(appliedPresets[id]?.presetId ?? ""));
+        if (locked) {
+          openWelcomeCapture();
+          return;
+        }
+      }
       setExportOptions(options);
       // The dialog already shows the free limits; this keeps them whatever reaches here.
       const creator = isPro();
@@ -1555,7 +1587,7 @@ export function useEditorSession({
       const upscale = upscaleForExport(options.upscale, creator, targets.length).upscale;
       if (upscale > 1) trackToolUsed("upscale");
       if (limits.denoise > 0) trackToolUsed("denoise");
-      const effective = { ...options, denoise: limits.denoise, maxEdge: limits.maxEdge, upscale };
+      const effective = { ...options, denoise: limits.denoise, maxEdge: limits.maxEdge, upscale, logo: options.logo };
       setExportOpen(false);
       setStatus(
         targets.length > 1
@@ -2026,7 +2058,7 @@ export function useEditorSession({
     deepLinkDone.current = true;
 
     if (look) {
-      const preset = freePackPresetBySlug(look) ?? filmPackPresetBySlug(look);
+      const preset = freePackPresetBySlug(look) ?? filmPackPresetBySlug(look) ?? welcomePackPresetBySlug(look);
       if (preset) {
         void (async () => {
           if (photosRef.current.length === 0) await openSamples();

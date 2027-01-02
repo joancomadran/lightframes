@@ -119,7 +119,14 @@ function waitlistDevRoute() {
     configureServer(server) {
       server.middlewares.use(async (req, res, next) => {
         const pathname = (req.url ?? '').split('?')[0]
-        if (pathname !== '/api/waitlist' && pathname !== '/api/recover-key') return next()
+        if (
+          pathname !== '/api/waitlist' &&
+          pathname !== '/api/recover-key' &&
+          pathname !== '/api/subscribe' &&
+          pathname !== '/api/welcome-unsubscribe'
+        ) {
+          return next()
+        }
         try {
           const chunks = []
           for await (const chunk of req) chunks.push(Buffer.isBuffer(chunk) ? chunk : Buffer.from(chunk))
@@ -130,13 +137,26 @@ function waitlistDevRoute() {
             else if (Array.isArray(value)) headers.set(key, value.join(', '))
           }
           const recover = pathname === '/api/recover-key'
-          const mod = await server.ssrLoadModule(recover ? '/api/_lib/recoverKey.ts' : '/api/_lib/waitlist.ts')
+          const subscribe = pathname === '/api/subscribe'
+          const unsub = pathname === '/api/welcome-unsubscribe'
+          const modulePath = recover
+            ? '/api/_lib/recoverKey.ts'
+            : subscribe || unsub
+              ? '/api/_lib/subscribe.ts'
+              : '/api/_lib/waitlist.ts'
+          const mod = await server.ssrLoadModule(modulePath)
           const request = new Request(new URL(req.url ?? pathname, 'http://127.0.0.1'), {
             method: req.method,
             headers,
             body: req.method === 'GET' || req.method === 'HEAD' ? undefined : body,
           })
-          const response = recover ? await mod.handleRecoverKey(request) : await mod.handleWaitlist(request)
+          const response = recover
+            ? await mod.handleRecoverKey(request)
+            : subscribe
+              ? await mod.handleSubscribe(request)
+              : unsub
+                ? await mod.handleWelcomeUnsubscribe(request)
+                : await mod.handleWaitlist(request)
           res.statusCode = response.status
           response.headers.forEach((value, key) => {
             res.setHeader(key, value)

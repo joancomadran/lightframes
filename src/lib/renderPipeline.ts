@@ -21,6 +21,9 @@ import {
   type RenderSource,
 } from './imageProcessing'
 import { canvasFromRgba, encodeCanvasToBlob, ExportEncodeError, releaseCanvas } from './exportEncode'
+import { isPro } from './pro'
+import { logoImage } from './logoStore'
+import { drawLogoWatermark } from './logoWatermark'
 
 /** Rows per strip never go below this, so tiny previews don't pay for messaging. */
 const MIN_STRIP_ROWS = 48
@@ -247,6 +250,17 @@ export async function developBase(
   return image
 }
 
+async function drawExportLogo(
+  ctx: CanvasRenderingContext2D,
+  options: ExportOptions,
+  area: { x: number; y: number; w: number; h: number },
+): Promise<void> {
+  if (!isPro() || !options.logo?.enabled) return
+  const logo = await logoImage()
+  if (!logo) return
+  drawLogoWatermark(ctx, logo.image, logo, options.logo, area)
+}
+
 function drawWatermark(
   ctx: CanvasRenderingContext2D,
   options: ExportOptions,
@@ -329,7 +343,10 @@ export async function exportEditedImage(
     ctx.drawImage(photo, area.x, area.y, w, h)
   }
   const ctx = canvas.getContext('2d')
-  if (ctx) drawWatermark(ctx, options, area)
+  if (ctx) {
+    drawWatermark(ctx, options, area)
+    await drawExportLogo(ctx, options, area)
+  }
 
   // JPEG has no transparency: a cut-out subject on transparency goes out as PNG instead.
   const format = edits.background.mode === 'transparent' && options.format === 'jpeg' ? 'png' : options.format

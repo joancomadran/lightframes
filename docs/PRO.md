@@ -20,17 +20,27 @@ card (`CreatorPromo`) links to /creator and disappears once a key is active.
 - **Extra collage layouts** (`CREATOR_LAYOUTS` in `src/lib/collage.ts`): golden ratio, golden spiral, staggered,
   film strip, spotlight and hero, for 2 to 9 photos. The free layouts stay free. Without a key the picker marks
   them in gold and a click opens the Creator dialog instead of applying them.
+- **All current and future preset packs.** A Creator key unlocks every paid pack id (`hasPack` in `src/lib/pro.ts`).
+  A pack key unlocks only that pack. Keys are stored together (`lightframes-licenses`); a Film Pack key never
+  replaces a stored Creator key. The old single slot `lightframes-pro-key` is migrated on load.
+- **Export a look as a LUT or preset.** From the current photo or a saved preset, Creator writes a 33³ `.cube`
+  (global colour and tone only) and a Lightroom `.xmp` for the sliders the importer maps. Local masks, retouch,
+  crop, clarity, grain and vignette are not in the LUT.
+- **Logo watermark.** A PNG or SVG stays in IndexedDB on this device. Position (9-grid), size, opacity and
+  margin apply on single export, batch export and Instagram carousel export, with a live preview. The free
+  text watermark is unchanged.
 
-Planned (listed on /creator, not built): brand kit, advanced carousel templates, and a backup file for presets,
-templates and the brand kit.
+Planned (listed on /creator, not built): brand kit colours and export templates, advanced carousel templates,
+and a backup file for presets, templates and the brand kit.
 
 Pending decision: bigger, higher-quality AI models downloaded only with Creator.
 
 ## Keys
 
-A key is `LF-CREATOR-<payload>.<signature>`, base64url. Keys with the first prefix, `LF-PRO-`, still verify. Film Pack keys use `LF-FILM-` and payload `p: 'film'`. Creator keys (`p: 'pro'`) unlock Creator and the Film Pack. The payload is `{ v: 1, p: 'pro' | 'film', i: <random id>, t: <day> }`,
-signed with Ed25519. The browser checks it against `PRO_PUBLIC_KEY` in `src/lib/pro.ts` with WebCrypto and keeps it
-in localStorage (`lightframes-pro-key`).
+A key is `LF-CREATOR-<payload>.<signature>`, base64url. Keys with the first prefix, `LF-PRO-`, still verify. Film Pack keys use `LF-FILM-` and payload `p: 'film'`. Welcome pack keys use `LF-WELCOME-` and payload `p: 'welcome'`. Creator keys (`p: 'pro'`) unlock Creator and every pack. The payload is `{ v: 1, p: 'pro' | 'film' | 'welcome', i: <random id>, t: <day> }`,
+signed with Ed25519. The browser checks it against `PRO_PUBLIC_KEY` in `src/lib/pro.ts` with WebCrypto and keeps every
+verified key in localStorage (`lightframes-licenses`). The first single-key slot (`lightframes-pro-key`)
+is still read once and migrated.
 
 ```sh
 node scripts/pro-key.mjs issue /path/to/private.pem   # prints one key

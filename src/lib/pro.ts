@@ -18,15 +18,22 @@ export const PRO_PUBLIC_KEY = 'qYFiyJ1ctENNtQjSvO0yQ3qQy2F6rM4UsGnHPtvzQ3I'
 export const PRO_KEY_PREFIX = 'LF-CREATOR-'
 /** Film Pack keys. Creator keys also unlock the pack. */
 export const FILM_KEY_PREFIX = 'LF-FILM-'
-const PRO_KEY_PREFIXES = [PRO_KEY_PREFIX, 'LF-PRO-', FILM_KEY_PREFIX]
+/** Welcome pack keys, issued after an optional email signup. */
+export const WELCOME_KEY_PREFIX = 'LF-WELCOME-'
+const PRO_KEY_PREFIXES = [PRO_KEY_PREFIX, 'LF-PRO-', FILM_KEY_PREFIX, WELCOME_KEY_PREFIX]
 
 /** The strength noise reduction starts at, on the photo and in the export. */
 export const DEFAULT_DENOISE_STRENGTH = 0.8
 
+/** First slot: one key. Kept so a stored key from earlier builds still loads. */
 const STORAGE_KEY = 'lightframes-pro-key'
+/** All verified keys on this device. Creator and pack keys live side by side. */
+const LICENSES_KEY = 'lightframes-licenses'
 
-export type LicenseKind = 'pro' | 'film'
+export type LicenseKind = 'pro' | 'film' | 'welcome'
 export type ProPayload = { v: 1; p: LicenseKind; i: string; t: number }
+/** Paid preset packs. Creator unlocks every id, including packs added later. */
+export type PackId = string
 
 function fromBase64Url(text: string): Uint8Array<ArrayBuffer> | null {
   if (!/^[A-Za-z0-9_-]*$/.test(text)) return null
@@ -53,15 +60,22 @@ export function parseProKey(key: string): { signed: Uint8Array<ArrayBuffer>; sig
   if (!signed || !signature || signature.length !== 64) return null
   try {
     const payload = JSON.parse(new TextDecoder().decode(signed)) as Partial<ProPayload>
-    if (payload.v !== 1 || (payload.p !== 'pro' && payload.p !== 'film') || typeof payload.i !== 'string' || typeof payload.t !== 'number') return null
+    if (payload.v !== 1 || (payload.p !== 'pro' && payload.p !== 'film' && payload.p !== 'welcome') || typeof payload.i !== 'string' || typeof payload.t !== 'number') return null
     return { signed, signature, payload: payload as ProPayload }
   } catch {
     return null
   }
 }
 
+let publicKeyForVerify = PRO_PUBLIC_KEY
+
+/** @internal */
+export function setProPublicKeyForTests(publicKey: string | null): void {
+  publicKeyForVerify = publicKey ?? PRO_PUBLIC_KEY
+}
+
 /** True when the key is well formed and signed by PRO_PUBLIC_KEY. */
-export async function verifyProKey(key: string, publicKey = PRO_PUBLIC_KEY): Promise<boolean> {
+export async function verifyProKey(key: string, publicKey = publicKeyForVerify): Promise<boolean> {
   const parsed = parseProKey(key)
   const raw = fromBase64Url(publicKey)
   if (!parsed || !raw || raw.length !== 32) return false
@@ -77,20 +91,16 @@ export async function verifyProKey(key: string, publicKey = PRO_PUBLIC_KEY): Pro
 /* ------------------------------------------------------------------ state */
 
 let active = false
-let film = false
+const packs = new Set<string>()
 let checked = false
+let storedKeys: string[] = []
 const listeners = new Set<() => void>()
-
-function applyVerified(payload: ProPayload | null, ok: boolean): void {
-  active = Boolean(ok && payload?.p === 'pro')
-  film = Boolean(ok && (payload?.p === 'pro' || payload?.p === 'film'))
-}
 
 function notify() {
   for (const listener of listeners) listener()
 }
 
-function readStored(): string | null {
+function readLegacy(): string | null {
   try {
     return localStorage.getItem(STORAGE_KEY)
   } catch {
@@ -98,20 +108,74 @@ function readStored(): string | null {
   }
 }
 
-/** Check the stored key once per page load. */
+function readLicenseBlob(): string[] {
+  try {
+    const raw = localStorage.getItem(LICENSES_KEY)
+    if (raw) {
+      const parsed = JSON.parse(raw) as { v?: unknown; keys?: unknown }
+      if (parsed && parsed.v === 1 && Array.isArray(parsed.keys)) {
+        return parsed.keys.filter((item): item is string => typeof item === 'string' && item.length > 0)
+      }
+    }
+  } catch {
+    // Fall through to the first slot.
+  }
+  const legacy = readLegacy()
+  return legacy ? [legacy] : []
+}
+
+function writeLicenses(keys: string[]): void {
+  storedKeys = [...new Set(keys)]
+  try {
+    localStorage.setItem(LICENSES_KEY, JSON.stringify({ v: 1, keys: storedKeys }))
+    const creator = storedKeys.find((item) => parseProKey(item)?.payload.p === 'pro')
+    if (creator) localStorage.setItem(STORAGE_KEY, creator)
+    else if (storedKeys[0]) localStorage.setItem(STORAGE_KEY, storedKeys[0])
+    else localStorage.removeItem(STORAGE_KEY)
+  } catch {
+    // Private mode: entitlements still work until the page closes.
+  }
+}
+
+function applyKeys(payloads: ProPayload[]): void {
+  active = payloads.some((payload) => payload.p === 'pro')
+  packs.clear()
+  for (const payload of payloads) {
+    if (payload.p !== 'pro') packs.add(payload.p)
+  }
+}
+
+async function verifyStored(keys: string[]): Promise<{ keys: string[]; payloads: ProPayload[] }> {
+  const kept: string[] = []
+  const payloads: ProPayload[] = []
+  for (const key of keys) {
+    const compact = key.replace(/\s+/g, '')
+    if (!(await verifyProKey(compact))) continue
+    const parsed = parseProKey(compact)
+    if (!parsed) continue
+    kept.push(compact)
+    payloads.push(parsed.payload)
+  }
+  return { keys: kept, payloads }
+}
+
+/** Load stored keys once, migrating the first single-key slot when needed. */
+export async function restoreLicenses(): Promise<void> {
+  const raw = readLicenseBlob()
+  const verified = await verifyStored(raw)
+  writeLicenses(verified.keys)
+  applyKeys(verified.payloads)
+  checked = true
+  notify()
+}
+
+/** Check the stored keys once per page load. */
 function checkStored(): void {
   if (checked) return
   checked = true
-  const stored = readStored()
-  if (!stored) return
-  void verifyProKey(stored).then((ok) => {
-    const payload = ok ? parseProKey(stored)?.payload ?? null : null
-    const nextPro = Boolean(ok && payload?.p === 'pro')
-    const nextFilm = Boolean(ok && (payload?.p === 'pro' || payload?.p === 'film'))
-    if (nextPro === active && nextFilm === film) return
-    applyVerified(payload, ok)
-    notify()
-  })
+  const raw = readLicenseBlob()
+  if (raw.length === 0) return
+  void restoreLicenses()
 }
 
 export function subscribePro(listener: () => void): () => void {
@@ -125,10 +189,33 @@ export function isPro(): boolean {
   return active
 }
 
+/**
+ * Creator unlocks every paid preset pack, including packs that ship later.
+ * A pack key unlocks only that pack.
+ */
+export function hasPack(packId: PackId): boolean {
+  checkStored()
+  return active || packs.has(packId)
+}
+
 /** Creator keys and Film Pack keys both unlock the paid looks. */
 export function hasFilmPack(): boolean {
-  checkStored()
-  return film
+  return hasPack('film')
+}
+
+/** Creator keys and welcome keys both unlock the welcome looks. */
+export function hasWelcomePack(): boolean {
+  return hasPack('welcome')
+}
+
+function mergeKey(compact: string, payload: ProPayload): void {
+  const next = storedKeys.filter((item) => parseProKey(item)?.payload.p !== payload.p)
+  next.push(compact)
+  const payloads = next
+    .map((item) => parseProKey(item)?.payload)
+    .filter((item): item is ProPayload => Boolean(item))
+  writeLicenses(next)
+  applyKeys(payloads)
 }
 
 /** Store a valid Creator or Film Pack key. Null, and nothing stored, when it does not verify. */
@@ -137,13 +224,11 @@ export async function activateLicense(key: string): Promise<LicenseKind | null> 
   if (!(await verifyProKey(compact))) return null
   const parsed = parseProKey(compact)
   if (!parsed) return null
-  try {
-    localStorage.setItem(STORAGE_KEY, compact)
-  } catch {
-    // Private mode: the key still works until the page closes.
-  }
+  const existing = await verifyStored(readLicenseBlob())
+  storedKeys = existing.keys
+  applyKeys(existing.payloads)
+  mergeKey(compact, parsed.payload)
   checked = true
-  applyVerified(parsed.payload, true)
   notify()
   return parsed.payload.p
 }
@@ -154,34 +239,27 @@ export async function activatePro(key: string): Promise<boolean> {
   if (!(await verifyProKey(compact))) return false
   const parsed = parseProKey(compact)
   if (!parsed || parsed.payload.p !== 'pro') return false
-  try {
-    localStorage.setItem(STORAGE_KEY, compact)
-  } catch {
-    // Private mode: Pro still works until the page closes.
-  }
-  checked = true
-  applyVerified(parsed.payload, true)
-  notify()
-  return true
+  const kind = await activateLicense(compact)
+  return kind === 'pro'
 }
 
 export function deactivatePro(): void {
-  try {
-    localStorage.removeItem(STORAGE_KEY)
-  } catch {
-    // Nothing stored.
-  }
+  const kept = storedKeys.filter((item) => parseProKey(item)?.payload.p !== 'pro')
+  const payloads = kept
+    .map((item) => parseProKey(item)?.payload)
+    .filter((item): item is ProPayload => Boolean(item))
+  writeLicenses(kept)
+  applyKeys(payloads)
   checked = true
-  active = false
-  film = false
   notify()
 }
 
 /** @internal */
 export function resetProForTests(): void {
   active = false
-  film = false
+  packs.clear()
   checked = false
+  storedKeys = []
   listeners.clear()
 }
 

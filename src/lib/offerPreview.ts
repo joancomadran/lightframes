@@ -25,6 +25,14 @@ export const OFFER_SAMPLES = {
     beforeUrl: '/site/results/upscale-before.webp',
     afterUrl: '/site/results/upscale-after.webp',
   },
+  look: {
+    beforeUrl: '/samples/pagoda.jpg',
+    afterUrl: '/site/looks/film-pack/copper-afternoon.jpg',
+  },
+  logo: {
+    beforeUrl: '/samples/twelve-apostles.jpg',
+    afterUrl: '/samples/twelve-apostles.jpg',
+  },
 } as const
 
 const LIVE_TIMEOUT_MS = 9000
@@ -211,6 +219,7 @@ async function renderPhotoCrop(photo: PhotoSession, edge: number): Promise<{
       upscale: 1,
       denoise: 0,
       watermark: { ...DEFAULT_EXPORT_OPTIONS.watermark, enabled: false },
+      logo: { ...DEFAULT_EXPORT_OPTIONS.logo, enabled: false },
     },
     photo.name,
   )
@@ -250,6 +259,78 @@ async function liveDenoise(photo: PhotoSession): Promise<OfferPreview | null> {
   }
 }
 
+async function liveLook(photo: PhotoSession): Promise<OfferPreview | null> {
+  const source = await loadExportSource(photo)
+  const plain = {
+    ...DEFAULT_EXPORT_OPTIONS,
+    format: 'jpeg' as const,
+    maxEdge: 640,
+    frame: null,
+    upscale: 1 as const,
+    denoise: 0,
+    watermark: { ...DEFAULT_EXPORT_OPTIONS.watermark, enabled: false },
+    logo: { ...DEFAULT_EXPORT_OPTIONS.logo, enabled: false },
+  }
+  const beforeEdits = {
+    ...photo.edits,
+    exposure: 0,
+    contrast: 0,
+    highlights: 0,
+    shadows: 0,
+    whites: 0,
+    blacks: 0,
+    temperature: 0,
+    tint: 0,
+    vibrance: 0,
+    saturation: 0,
+  }
+  delete beforeEdits.lut
+  delete beforeEdits.lutMix
+  const before = await exportEditedImage(source, beforeEdits, plain, photo.name)
+  const after = await exportEditedImage(source, photo.edits, plain, photo.name)
+  return {
+    beforeUrl: URL.createObjectURL(before.blob),
+    afterUrl: URL.createObjectURL(after.blob),
+    origin: 'photo',
+  }
+}
+
+async function liveLogo(photo: PhotoSession): Promise<OfferPreview | null> {
+  const source = await loadExportSource(photo)
+  const plain = {
+    ...DEFAULT_EXPORT_OPTIONS,
+    format: 'jpeg' as const,
+    maxEdge: 640,
+    frame: null,
+    upscale: 1 as const,
+    denoise: 0,
+    watermark: { ...DEFAULT_EXPORT_OPTIONS.watermark, enabled: false },
+    logo: { ...DEFAULT_EXPORT_OPTIONS.logo, enabled: false },
+  }
+  const before = await exportEditedImage(source, photo.edits, plain, photo.name)
+  const bitmap = await createImageBitmap(before.blob)
+  const canvas = document.createElement('canvas')
+  canvas.width = bitmap.width
+  canvas.height = bitmap.height
+  const ctx = canvas.getContext('2d')
+  if (!ctx) return null
+  ctx.drawImage(bitmap, 0, 0)
+  const mark = Math.max(28, Math.round(Math.min(canvas.width, canvas.height) * 0.16))
+  const pad = Math.round(mark * 0.35)
+  ctx.fillStyle = 'rgba(200, 245, 96, 0.92)'
+  ctx.fillRect(canvas.width - mark - pad, canvas.height - mark - pad, mark, mark)
+  ctx.fillStyle = '#141a12'
+  ctx.font = `700 ${Math.round(mark * 0.42)}px Figtree, sans-serif`
+  ctx.textAlign = 'center'
+  ctx.textBaseline = 'middle'
+  ctx.fillText('LF', canvas.width - pad - mark / 2, canvas.height - pad - mark / 2)
+  return {
+    beforeUrl: URL.createObjectURL(before.blob),
+    afterUrl: await blobUrl(canvas),
+    origin: 'photo',
+  }
+}
+
 async function liveUpscale(photo: PhotoSession): Promise<OfferPreview | null> {
   // Prefer a cached model, but still try: the file is served from this site.
   void upscaleModelCached()
@@ -283,7 +364,14 @@ export async function buildOfferPreview(
   const visual = offerVisual(source)
   const fallback = sampleOfferPreview(visual)
   if (!photo) return fallback
-  const live = await withTimeout(visual === 'denoise' ? liveDenoise(photo) : liveUpscale(photo), LIVE_TIMEOUT_MS)
+  const live =
+    visual === 'denoise'
+      ? await withTimeout(liveDenoise(photo), LIVE_TIMEOUT_MS)
+      : visual === 'look'
+        ? await withTimeout(liveLook(photo), LIVE_TIMEOUT_MS)
+        : visual === 'logo'
+          ? await withTimeout(liveLogo(photo), LIVE_TIMEOUT_MS)
+          : await withTimeout(liveUpscale(photo), LIVE_TIMEOUT_MS)
   return live ?? fallback
 }
 

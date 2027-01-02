@@ -39,6 +39,9 @@ import { ensurePatches } from '../lib/inpaint'
 import { decodeObjectUrl } from '../lib/photoLoad'
 import { loadRawPreview } from '../lib/rawDecode'
 import { developBase } from '../lib/renderPipeline'
+import { isPro } from '../lib/pro'
+import { loadLogoSettings, logoImage, subscribeLogo } from '../lib/logoStore'
+import { drawLogoWatermark } from '../lib/logoWatermark'
 import {
   isRangeActive,
   needsCutout,
@@ -222,6 +225,15 @@ function sourceSize(source: RenderSource): Size {
   return { w: source.width, h: source.height }
 }
 
+async function paintLogoPreview(ctx: CanvasRenderingContext2D, width: number, height: number): Promise<void> {
+  if (!isPro()) return
+  const mark = loadLogoSettings()
+  if (!mark.enabled) return
+  const logo = await logoImage()
+  if (!logo) return
+  drawLogoWatermark(ctx, logo.image, logo, mark, { x: 0, y: 0, w: width, h: height })
+}
+
 export function PreviewCanvas({
   src,
   rawFile = null,
@@ -254,6 +266,8 @@ export function PreviewCanvas({
   const { copy, t } = useEditorLang()
   const coarsePointer = useMediaQuery(COARSE_QUERY)
   const phone = useMediaQuery(PHONE_QUERY)
+  const [logoTick, setLogoTick] = useState(0)
+  useEffect(() => subscribeLogo(() => setLogoTick((n) => n + 1)), [])
   const rootRef = useRef<HTMLDivElement>(null)
   const viewportRef = useRef<HTMLDivElement>(null)
   const canvasRef = useRef<HTMLCanvasElement>(null)
@@ -449,7 +463,11 @@ export function PreviewCanvas({
 
         canvas.width = base.width
         canvas.height = base.height
-        canvas.getContext('2d')?.putImageData(imageData, 0, 0)
+        const previewCtx = canvas.getContext('2d')
+        previewCtx?.putImageData(imageData, 0, 0)
+        if (previewCtx && !compareMode) {
+          void paintLogoPreview(previewCtx, canvas.width, canvas.height)
+        }
         setContentSize({ w: base.width, h: base.height })
         setRenderedBase(base)
         if (onHistogram && !compareMode) {
@@ -726,7 +744,7 @@ export function PreviewCanvas({
     cancelAnimationFrame(frameRef.current)
     frameRef.current = requestAnimationFrame(() => void renderNow())
     return () => cancelAnimationFrame(frameRef.current)
-  }, [renderEdits, src, sourceVersion, aiVersion, maxEdge, compareMode, showClipping, splitActive, onHistogram, renderNow])
+  }, [renderEdits, src, sourceVersion, aiVersion, maxEdge, compareMode, showClipping, splitActive, onHistogram, renderNow, logoTick])
 
   // Fill any "remove" spot that has no inpainted patch yet (new, resized, or after a reload).
   useEffect(() => {

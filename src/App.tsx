@@ -34,6 +34,7 @@ import { ContinueCard } from './components/ContinueCard'
 import { GuidedFirstStep } from './components/GuidedFirstStep'
 import { CreatorHint } from './components/CreatorHint'
 import { CoffeeTip } from './components/CoffeeTip'
+import { WelcomeCapture } from './components/WelcomeCapture'
 import { PostExportInstall } from './components/PostExportInstall'
 import { SavedNotice } from './components/SavedNotice'
 import { DonateButton } from './components/DonateButton'
@@ -861,6 +862,7 @@ export default function App() {
             )}
             <PostExportInstall />
             <CoffeeTip />
+            <WelcomeCapture />
             {/* Phones: the one-time saved line waits until the guided strip is done, so the photo is not buried. */}
             <SavedNotice hold={session.toast != null || (phone && showGuided)} />
           </main>
@@ -1226,6 +1228,8 @@ export default function App() {
                   onExport={session.exportPreset}
                   onExportAll={session.exportAllPresets}
                   onImport={session.importPreset}
+                  currentEdits={session.activePhoto?.edits ?? null}
+                  currentName={session.activePhoto?.name ?? 'look'}
                 />
               )}
 
@@ -1259,6 +1263,7 @@ export default function App() {
         key={exportDialogKey}
         open={session.exportOpen}
         initial={session.exportOptions}
+        previewSrc={session.activePhoto?.objectUrl ?? null}
         selectionCount={Math.max(1, session.selectedIds.length)}
         onClose={() => session.setExportOpen(false)}
         onExport={session.runExport}

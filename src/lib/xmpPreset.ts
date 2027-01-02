@@ -319,3 +319,103 @@ export function isXmpText(text: string): boolean {
     /<(?:crs|lr):[A-Za-z]/i.test(head)
   )
 }
+
+function xmlEscape(value: string): string {
+  return value
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+}
+
+function xmpNumber(n: number, digits = 0): string {
+  return Number(n).toFixed(digits)
+}
+
+function curveXml(tag: string, points: { x: number; y: number }[]): string {
+  const items = points
+    .map((point) => `          <rdf:li>${Math.round(point.x * 255)}, ${Math.round(point.y * 255)}</rdf:li>`)
+    .join('\n')
+  return `      <crs:${tag}>
+        <rdf:Seq>
+${items}
+        </rdf:Seq>
+      </crs:${tag}>`
+}
+
+/**
+ * Write a Lightroom-compatible develop preset from Lightframes sliders.
+ * Reverse of `parseXmpToEdits` for every field that importer maps.
+ * Crop, masks, retouch and lens corrections are left out.
+ */
+export function editsToXmp(name: string, edits: EditParams): string {
+  const hsl = HSL_XMP.flatMap(({ channel, hue, sat, lum }) => {
+    const band = edits.hsl[channel]
+    if (!band.hue && !band.saturation && !band.luminance) return []
+    return [
+      `      crs:${hue}="${xmpNumber(band.hue)}"`,
+      `      crs:${sat}="${xmpNumber(band.saturation)}"`,
+      `      crs:${lum}="${xmpNumber(band.luminance)}"`,
+    ]
+  }).join('\n')
+  const curves = [
+    curveXml('ToneCurvePV2012', edits.toneCurve.points),
+    edits.toneCurve.red ? curveXml('ToneCurvePV2012Red', edits.toneCurve.red) : '',
+    edits.toneCurve.green ? curveXml('ToneCurvePV2012Green', edits.toneCurve.green) : '',
+    edits.toneCurve.blue ? curveXml('ToneCurvePV2012Blue', edits.toneCurve.blue) : '',
+  ]
+    .filter(Boolean)
+    .join('\n')
+  const cg = edits.colorGrading
+  return `<?xml version="1.0" encoding="UTF-8"?>
+<x:xmpmeta xmlns:x="adobe:ns:meta/">
+  <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#">
+    <rdf:Description rdf:about=""
+      xmlns:crs="http://ns.adobe.com/camera-raw-settings/1.0/"
+      crs:PresetType="Normal"
+      crs:Version="15.4"
+      crs:ProcessVersion="11.0"
+      crs:WhiteBalance="As Shot"
+      crs:Exposure2012="${xmpNumber(edits.exposure, 2)}"
+      crs:Contrast2012="${xmpNumber(edits.contrast)}"
+      crs:Highlights2012="${xmpNumber(edits.highlights)}"
+      crs:Shadows2012="${xmpNumber(edits.shadows)}"
+      crs:Whites2012="${xmpNumber(edits.whites)}"
+      crs:Blacks2012="${xmpNumber(edits.blacks)}"
+      crs:IncrementalTemperature="${xmpNumber(edits.temperature)}"
+      crs:IncrementalTint="${xmpNumber(edits.tint)}"
+      crs:Vibrance="${xmpNumber(edits.vibrance)}"
+      crs:Saturation="${xmpNumber(edits.saturation)}"
+      crs:Texture="${xmpNumber(edits.texture)}"
+      crs:Clarity2012="${xmpNumber(edits.clarity)}"
+      crs:Dehaze="${xmpNumber(edits.dehaze)}"
+      crs:Sharpness="${xmpNumber(edits.sharpening)}"
+      crs:LuminanceSmoothing="${xmpNumber(edits.noiseReduction)}"
+      crs:ColorNoiseReduction="${xmpNumber(edits.colorNoiseReduction)}"
+      crs:PostCropVignetteAmount="${xmpNumber(edits.vignette)}"
+      crs:PostCropVignetteMidpoint="${xmpNumber(edits.vignetteMidpoint)}"
+      crs:GrainAmount="${xmpNumber(edits.grain)}"
+      crs:GrainSize="${xmpNumber(edits.grainSize)}"
+      crs:ColorGradeShadowHue="${xmpNumber(cg.shadows.hue)}"
+      crs:ColorGradeShadowSat="${xmpNumber(cg.shadows.saturation)}"
+      crs:ColorGradeShadowLum="${xmpNumber(cg.shadows.luminance)}"
+      crs:ColorGradeMidtoneHue="${xmpNumber(cg.midtones.hue)}"
+      crs:ColorGradeMidtoneSat="${xmpNumber(cg.midtones.saturation)}"
+      crs:ColorGradeMidtoneLum="${xmpNumber(cg.midtones.luminance)}"
+      crs:ColorGradeHighlightHue="${xmpNumber(cg.highlights.hue)}"
+      crs:ColorGradeHighlightSat="${xmpNumber(cg.highlights.saturation)}"
+      crs:ColorGradeHighlightLum="${xmpNumber(cg.highlights.luminance)}"
+      crs:ColorGradeGlobalHue="${xmpNumber(cg.global.hue)}"
+      crs:ColorGradeGlobalSat="${xmpNumber(cg.global.saturation)}"
+      crs:ColorGradeGlobalLum="${xmpNumber(cg.global.luminance)}"
+      crs:ColorGradeBlending="${xmpNumber(cg.blending)}"
+      crs:SplitToningBalance="${xmpNumber(cg.balance)}"
+${hsl}
+      crs:HasSettings="True">
+      <crs:Name>${xmlEscape(name)}</crs:Name>
+${curves}
+    </rdf:Description>
+  </rdf:RDF>
+</x:xmpmeta>
+`
+}
