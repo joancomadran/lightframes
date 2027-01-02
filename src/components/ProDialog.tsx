@@ -219,7 +219,7 @@ export function ProDialog({ photo }: { photo: PhotoSession | null }) {
                 {offer.keepFree}
               </button>
             </div>
-            <p className="creator-offer__free">{free}</p>
+            {free ? <p className="creator-offer__free">{free}</p> : null}
             {checkout === 'fallback' && (
               <p className="creator-offer__caption">
                 {offer.fallback}{' '}
