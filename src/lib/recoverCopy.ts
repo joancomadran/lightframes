@@ -10,7 +10,7 @@ export const recoverCopy = {
     failed: 'The key could not be sent just now. Try again in a moment.',
   },
   es: {
-    link: 'Recuperar mi key',
+    link: 'Recuperar mi clave',
     emailLabel: 'Correo usado en el pago',
     emailPlaceholder: 'tu@ejemplo.com',
     send: 'Enviar mi clave',

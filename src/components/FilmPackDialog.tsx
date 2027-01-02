@@ -6,7 +6,7 @@ import { trackCreatorCtaClick, trackProActivated } from '../lib/analytics'
 import { activateLicense } from '../lib/pro'
 import { creatorCheckoutUrl } from '../site/creator'
 import { ensurePolarCheckoutEmbed } from '../site/creatorCheckout'
-import { filmPackCheckoutUrl } from '../site/filmPack'
+import { filmPackCheckoutUrl, rememberFilmCheckoutLang } from '../site/filmPack'
 import { RecoverKey } from './RecoverKey'
 
 type FilmPackDialogProps = {
@@ -28,6 +28,7 @@ export function FilmPackDialog({ onUnlocked, onDismissLocked }: FilmPackDialogPr
   const [state, setState] = useState<'idle' | 'checking' | 'invalid' | 'activated'>('idle')
   const [keyOpen, setKeyOpen] = useState(false)
   const [checkout, setCheckout] = useState<'idle' | 'loading' | 'ready' | 'fallback'>('idle')
+  const [checkoutNote, setCheckoutNote] = useState<'pending' | 'activated' | 'emailed' | null>(null)
   const close = useCallback(() => {
     setOpen(false)
     if (!owned) onDismissLocked?.()
@@ -37,8 +38,9 @@ export function FilmPackDialog({ onUnlocked, onDismissLocked }: FilmPackDialogPr
     () =>
       subscribeFilmPackDialogOpen((open) => {
         setKey('')
-        setState('idle')
-        setKeyOpen(Boolean(open.keyEntry))
+        setState(open.checkout === 'activated' ? 'activated' : 'idle')
+        setKeyOpen(Boolean(open.keyEntry) || open.checkout === 'emailed')
+        setCheckoutNote(open.checkout ?? null)
         setCheckout('loading')
         setOpen(true)
       }),
@@ -105,10 +107,21 @@ export function FilmPackDialog({ onUnlocked, onDismissLocked }: FilmPackDialogPr
         </h2>
         <p className="creator-offer__copy">{text.body}</p>
 
-        {owned ? (
+        {checkoutNote === 'pending' && !owned ? (
           <>
             <p className="creator-offer__copy" role="status">
-              {state === 'activated' ? text.activated : text.included}
+              {text.checkoutPending}
+            </p>
+            <div className="creator-offer__actions">
+              <button type="button" className="btn btn--accent creator-offer__btn" onClick={() => setOpen(false)}>
+                {text.continue}
+              </button>
+            </div>
+          </>
+        ) : owned ? (
+          <>
+            <p className="creator-offer__copy" role="status">
+              {state === 'activated' || checkoutNote === 'activated' ? text.activated : text.included}
             </p>
             <div className="creator-offer__actions">
               <button type="button" className="btn btn--accent creator-offer__btn" onClick={() => setOpen(false)}>
@@ -131,6 +144,7 @@ export function FilmPackDialog({ onUnlocked, onDismissLocked }: FilmPackDialogPr
                   data-polar-checkout=""
                   data-polar-checkout-theme="dark"
                   aria-busy={checkout === 'loading'}
+                  onClick={() => rememberFilmCheckoutLang(lang)}
                 >
                   {checkout === 'loading' ? text.opening : text.buyPack}
                 </a>
@@ -163,6 +177,11 @@ export function FilmPackDialog({ onUnlocked, onDismissLocked }: FilmPackDialogPr
               </button>
             </div>
             <p className="creator-offer__caption">{text.creatorNote}</p>
+            {checkoutNote === 'emailed' && (
+              <p className="creator-offer__copy" role="status">
+                {text.checkoutEmailed}
+              </p>
+            )}
             {packUrl && checkout === 'fallback' && (
               <p className="creator-offer__caption">
                 {text.fallback}{' '}

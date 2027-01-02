@@ -246,6 +246,9 @@ const en = {
     invalid: 'That key is not valid. Check that you pasted all of it.',
     activated: 'The Film Pack is active on this browser. Thank you!',
     included: 'The Film Pack is included.',
+    checkoutPending: 'Payment received. Unlocking the Film Pack in this browser…',
+    checkoutEmailed:
+      'Payment received. Your Film Pack key is on its way by email from support@lightframes.si. Paste it here if this browser did not unlock.',
     continue: 'Continue',
     close: 'Close',
     fallback: 'If checkout does not open, use this Polar payment link.',
@@ -1116,7 +1119,7 @@ const es: EditorCopy = {
     filmPackText: 'Doce looks de película. Prueba cualquiera sobre tu foto. Aplicar y exportar piden el pack.',
     filmPackOwned: 'Doce looks de película, listos para aplicar y exportar. Descarga los .xmp y .cube para otros editores.',
     buyFilmPack: 'Comprar pack · 9 €',
-    haveFilmKey: 'Tengo una key',
+    haveFilmKey: 'Tengo una clave',
     downloadFilmZip: 'Descargar pack (.xmp + .cube)',
     warm: 'Cálidos',
     cool: 'Fríos',
@@ -1144,6 +1147,9 @@ const es: EditorCopy = {
     invalid: 'Esa clave no es válida. Comprueba que la has pegado entera.',
     activated: 'El Pack Film está activo en este navegador. ¡Gracias!',
     included: 'El Pack Film está incluido.',
+    checkoutPending: 'Pago recibido. Desbloqueando el Pack Film en este navegador…',
+    checkoutEmailed:
+      'Pago recibido. La clave del Pack Film llega por correo desde support@lightframes.si. Pégala aquí si este navegador no se ha desbloqueado.',
     continue: 'Continuar',
     close: 'Cerrar',
     fallback: 'Si el pago no se abre, usa este enlace de Polar.',

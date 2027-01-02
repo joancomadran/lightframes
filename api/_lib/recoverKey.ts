@@ -195,7 +195,8 @@ export async function handleRecoverKey(request: Request, deps: RecoverKeyDeps = 
   const token = env.POLAR_ACCESS_TOKEN?.trim() ?? ''
   const privateKey = env.PRO_PRIVATE_KEY ?? ''
   const resendKey = env.RESEND_API_KEY?.trim() ?? ''
-  if (!token || !privateKey.trim() || !resendKey) return json(503, { ok: false, error: 'unavailable' })
+  // A missing Polar token cannot look up the order. The browser still gets the generic answer.
+  if (!token || !privateKey.trim() || !resendKey) return generic()
 
   const store = deps.store === undefined ? await defaultRecoverStore() : deps.store
   if (!store) return generic()

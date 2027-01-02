@@ -15,10 +15,9 @@ import { issueCreatorKey, issueFilmPackKey } from './creatorKey.js'
 export const CREATOR_PRODUCT_ID = '2df54b9f-05f6-40fb-b642-a0641e6627e5'
 /**
  * Polar product id for the Film Pack.
- * TODO: paste the Polar product id here after it is created, or set POLAR_FILM_PACK_PRODUCT_ID.
- * An empty value means Film Pack orders are ignored until the product exists.
+ * POLAR_FILM_PACK_PRODUCT_ID overrides this when it is set.
  */
-export const FILM_PACK_PRODUCT_ID = ''
+export const FILM_PACK_PRODUCT_ID = 'b6039acc-15f2-47c4-9fba-9042f5d9c085'
 export const CREATOR_FROM = 'Lightframes <support@lightframes.si>'
 export const CREATOR_REPLY_TO = 'support@lightframes.si'
 const TOLERANCE_SEC = 5 * 60

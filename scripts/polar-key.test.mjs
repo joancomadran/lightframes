@@ -76,6 +76,17 @@ test('a succeeded Creator checkout returns a Creator key and hides buyer details
   assert.equal(await verifyProKey(body.key, pub), true)
 })
 
+test('a missing Polar token does not unlock the checkout', async () => {
+  const { pem } = pair()
+  const response = await handlePolarKey(new Request(`http://127.0.0.1/api/polar/key?checkout_id=${checkoutId}`), {
+    env: { PRO_PRIVATE_KEY: pem },
+    fetchImpl: async () => {
+      throw new Error('Polar should not be called')
+    },
+  })
+  assert.equal(response.status, 503)
+})
+
 test('an unpaid or unknown checkout does not issue a key', async () => {
   const { pem } = pair()
   const pending = await handlePolarKey(new Request(`http://127.0.0.1/api/polar/key?checkout_id=${checkoutId}`), {
@@ -95,7 +106,11 @@ test('an unpaid or unknown checkout does not issue a key', async () => {
 
 test('success URLs yield a checkout id only when Polar filled one in', () => {
   assert.equal(
-    checkoutIdFromSuccessUrl(`https://www.lightframes.si/editor?checkout=success&checkout_id=${checkoutId}`),
+    checkoutIdFromSuccessUrl(`https://www.lightframes.si/editor?checkout=success&checkout_id=${checkoutId}&product=film`),
+    checkoutId,
+  )
+  assert.equal(
+    checkoutIdFromSearch(`?checkout=success&checkout_id=${checkoutId}&product=film`),
     checkoutId,
   )
   assert.equal(checkoutIdFromSuccessUrl('https://www.lightframes.si/creator?checkout=success'), '')

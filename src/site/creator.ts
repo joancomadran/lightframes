@@ -187,7 +187,7 @@ export const creator = {
     submit: 'Comprar Creator',
     pending: 'Abriendo el pago…',
     haveKey: 'Ya tengo una clave',
-    recoverKey: 'Recuperar mi key',
+    recoverKey: 'Recuperar mi clave',
     recoverEmail: 'Correo usado en el pago',
     recoverSend: 'Enviar mi clave',
     recoverDone: 'Si ese correo tiene una compra, te hemos enviado la clave.',

@@ -66,7 +66,10 @@ export async function activateCheckout(checkoutId: string): Promise<LicenseKind 
 let listening = false
 
 /** Unlock from Polar's embed success message, or from a checkout return URL. */
-export function listenForCheckoutActivation(onActivated?: (kind: LicenseKind) => void): void {
+export function listenForCheckoutActivation(
+  onActivated?: (kind: LicenseKind) => void,
+  onFailed?: () => void,
+): void {
   if (listening || typeof window === 'undefined') return
   listening = true
 
@@ -74,6 +77,7 @@ export function listenForCheckoutActivation(onActivated?: (kind: LicenseKind) =>
     if (!checkoutId) return
     void activateCheckout(checkoutId).then((kind) => {
       if (kind) onActivated?.(kind)
+      else onFailed?.()
     })
   }
 

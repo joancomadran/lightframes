@@ -2,7 +2,8 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import { generateKeyPairSync } from 'node:crypto'
 import { issueCreatorKey, issueFilmPackKey } from '../api/_lib/creatorKey.ts'
-import { expectedFilmPackProductId, handlePolarWebhook, polarWebhookKeys } from '../api/_lib/polarWebhook.ts'
+import { expectedFilmPackProductId, FILM_PACK_PRODUCT_ID, handlePolarWebhook, polarWebhookKeys } from '../api/_lib/polarWebhook.ts'
+import { FILM_PACK_CHECKOUT_URL, filmPackCheckoutUrl } from '../src/site/filmPack.ts'
 import { FILM_PACK_LOOKS, FILM_PACK_PRESETS, isFilmPackPreset } from '../src/lib/filmPackPresets.ts'
 import { buildFilmPackCube, buildFilmPackXmp } from '../src/lib/filmPackExport.ts'
 import { parseXmpToEdits } from '../src/lib/xmpPreset.ts'
@@ -68,7 +69,11 @@ test('Film Pack copy is in English and Spanish without an em dash', () => {
   assert.equal(editorCopy('en').presets.buyFilmPack, 'Buy pack · 9 €')
   assert.equal(editorCopy('es').presets.buyFilmPack, 'Comprar pack · 9 €')
   assert.equal(editorCopy('en').presets.haveFilmKey, 'I have a key')
-  assert.equal(editorCopy('es').presets.haveFilmKey, 'Tengo una key')
+  assert.equal(editorCopy('es').presets.haveFilmKey, 'Tengo una clave')
+  assert.equal(JSON.stringify(editorCopy('es')).includes(' key'), false)
+  assert.equal(FILM_PACK_PRODUCT_ID, 'b6039acc-15f2-47c4-9fba-9042f5d9c085')
+  assert.equal(expectedFilmPackProductId({}), FILM_PACK_PRODUCT_ID)
+  assert.match(filmPackCheckoutUrl('es') ?? '', new RegExp(FILM_PACK_CHECKOUT_URL.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')))
   assert.equal(editorCopy('en').filmPack.unlocks, 'Unlocks right away. We also email you a key for your other devices.')
   assert.match(editorCopy('es').filmPack.unlocks, /desbloquea al momento/)
   assert.match(creator.en.included.map((item) => item.text).join(' '), /Film Pack included/)
@@ -81,6 +86,51 @@ test('Film Pack copy is in English and Spanish without an em dash', () => {
   assert.equal(editorCopy('es').creator.promo.price, '29 €, pago único')
   assert.equal('checkoutSoon' in editorCopy('en').filmPack, false)
   assert.equal('checkoutSoon' in editorCopy('es').filmPack, false)
+})
+
+test('a paid Film Pack order emails a film key for the baked-in product id', async () => {
+  const { pem, pub } = pair()
+  const secret = `whsec_${Buffer.from('standard-webhooks-secret-bytes!!').toString('base64')}`
+  const payload = {
+    type: 'order.paid',
+    data: { id: 'ord_film_default', product_id: FILM_PACK_PRODUCT_ID, customer: { email: 'buyer@example.com' } },
+  }
+  const body = JSON.stringify(payload)
+  const id = 'msg_film_default'
+  const timestamp = String(Math.floor(Date.now() / 1000))
+  const keyBytes = polarWebhookKeys(secret)[0]
+  const signature = `v1,${createHmac('sha256', keyBytes).update(`${id}.${timestamp}.${body}`).digest('base64')}`
+  const calls = []
+  const response = await handlePolarWebhook(
+    new Request('http://127.0.0.1/api/polar/webhook', {
+      method: 'POST',
+      headers: {
+        'content-type': 'application/json',
+        'webhook-id': id,
+        'webhook-timestamp': timestamp,
+        'webhook-signature': signature,
+      },
+      body,
+    }),
+    {
+      env: {
+        POLAR_WEBHOOK_SECRET: secret,
+        PRO_PRIVATE_KEY: pem,
+        RESEND_API_KEY: 're_test',
+      },
+      fetchImpl: async (url, init) => {
+        calls.push({ url, init })
+        return new Response(JSON.stringify({ id: 'email_1' }), { status: 200 })
+      },
+    },
+  )
+  assert.equal(response.status, 200)
+  const sent = JSON.parse(String(calls[0].init.body))
+  assert.match(sent.subject, /Film Pack/)
+  assert.match(sent.text, /Pack Film/)
+  const key = sent.text.split('\n').find((line) => line.startsWith('LF-FILM-'))
+  assert.ok(key)
+  assert.equal(await verifyProKey(key, pub), true)
 })
 
 test('a paid Film Pack order emails a film key when the product id is set', async () => {

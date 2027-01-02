@@ -137,3 +137,15 @@ test('an invalid email is rejected and a filled honeypot sends nothing', async (
   assert.equal(trap.status, 200)
   assert.deepEqual(await trap.json(), { ok: true })
 })
+
+test('a missing Polar token still returns the generic recovery answer', async () => {
+  const response = await handleRecoverKey(request({ email: 'buyer@example.com', language: 'es' }), {
+    env: { PRO_PRIVATE_KEY: 'unused', RESEND_API_KEY: 're_test' },
+    store: memoryRecoverStore(),
+    fetchImpl: async () => {
+      throw new Error('no lookup')
+    },
+  })
+  assert.equal(response.status, 200)
+  assert.deepEqual(await response.json(), { ok: true })
+})
