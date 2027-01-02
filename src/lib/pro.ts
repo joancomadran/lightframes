@@ -16,14 +16,17 @@ export const PRO_PUBLIC_KEY = 'qYFiyJ1ctENNtQjSvO0yQ3qQy2F6rM4UsGnHPtvzQ3I'
 
 /** New keys start with LF-CREATOR-. LF-PRO- is the first name and still works. */
 export const PRO_KEY_PREFIX = 'LF-CREATOR-'
-const PRO_KEY_PREFIXES = [PRO_KEY_PREFIX, 'LF-PRO-']
+/** Film Pack keys. Creator keys also unlock the pack. */
+export const FILM_KEY_PREFIX = 'LF-FILM-'
+const PRO_KEY_PREFIXES = [PRO_KEY_PREFIX, 'LF-PRO-', FILM_KEY_PREFIX]
 
 /** The strength noise reduction starts at, on the photo and in the export. */
 export const DEFAULT_DENOISE_STRENGTH = 0.8
 
 const STORAGE_KEY = 'lightframes-pro-key'
 
-export type ProPayload = { v: 1; p: 'pro'; i: string; t: number }
+export type LicenseKind = 'pro' | 'film'
+export type ProPayload = { v: 1; p: LicenseKind; i: string; t: number }
 
 function fromBase64Url(text: string): Uint8Array<ArrayBuffer> | null {
   if (!/^[A-Za-z0-9_-]*$/.test(text)) return null
@@ -50,7 +53,7 @@ export function parseProKey(key: string): { signed: Uint8Array<ArrayBuffer>; sig
   if (!signed || !signature || signature.length !== 64) return null
   try {
     const payload = JSON.parse(new TextDecoder().decode(signed)) as Partial<ProPayload>
-    if (payload.v !== 1 || payload.p !== 'pro' || typeof payload.i !== 'string' || typeof payload.t !== 'number') return null
+    if (payload.v !== 1 || (payload.p !== 'pro' && payload.p !== 'film') || typeof payload.i !== 'string' || typeof payload.t !== 'number') return null
     return { signed, signature, payload: payload as ProPayload }
   } catch {
     return null
@@ -74,8 +77,14 @@ export async function verifyProKey(key: string, publicKey = PRO_PUBLIC_KEY): Pro
 /* ------------------------------------------------------------------ state */
 
 let active = false
+let film = false
 let checked = false
 const listeners = new Set<() => void>()
+
+function applyVerified(payload: ProPayload | null, ok: boolean): void {
+  active = Boolean(ok && payload?.p === 'pro')
+  film = Boolean(ok && (payload?.p === 'pro' || payload?.p === 'film'))
+}
 
 function notify() {
   for (const listener of listeners) listener()
@@ -96,8 +105,11 @@ function checkStored(): void {
   const stored = readStored()
   if (!stored) return
   void verifyProKey(stored).then((ok) => {
-    if (ok === active) return
-    active = ok
+    const payload = ok ? parseProKey(stored)?.payload ?? null : null
+    const nextPro = Boolean(ok && payload?.p === 'pro')
+    const nextFilm = Boolean(ok && (payload?.p === 'pro' || payload?.p === 'film'))
+    if (nextPro === active && nextFilm === film) return
+    applyVerified(payload, ok)
     notify()
   })
 }
@@ -113,17 +125,42 @@ export function isPro(): boolean {
   return active
 }
 
-/** Store and turn on a valid key. False, and nothing stored, when it does not verify. */
+/** Creator keys and Film Pack keys both unlock the paid looks. */
+export function hasFilmPack(): boolean {
+  checkStored()
+  return film
+}
+
+/** Store a valid Creator or Film Pack key. Null, and nothing stored, when it does not verify. */
+export async function activateLicense(key: string): Promise<LicenseKind | null> {
+  const compact = key.replace(/\s+/g, '')
+  if (!(await verifyProKey(compact))) return null
+  const parsed = parseProKey(compact)
+  if (!parsed) return null
+  try {
+    localStorage.setItem(STORAGE_KEY, compact)
+  } catch {
+    // Private mode: the key still works until the page closes.
+  }
+  checked = true
+  applyVerified(parsed.payload, true)
+  notify()
+  return parsed.payload.p
+}
+
+/** Store and turn on a valid Creator key. A Film Pack key does not unlock Creator. */
 export async function activatePro(key: string): Promise<boolean> {
   const compact = key.replace(/\s+/g, '')
   if (!(await verifyProKey(compact))) return false
+  const parsed = parseProKey(compact)
+  if (!parsed || parsed.payload.p !== 'pro') return false
   try {
     localStorage.setItem(STORAGE_KEY, compact)
   } catch {
     // Private mode: Pro still works until the page closes.
   }
   checked = true
-  active = true
+  applyVerified(parsed.payload, true)
   notify()
   return true
 }
@@ -136,12 +173,14 @@ export function deactivatePro(): void {
   }
   checked = true
   active = false
+  film = false
   notify()
 }
 
 /** @internal */
 export function resetProForTests(): void {
   active = false
+  film = false
   checked = false
   listeners.clear()
 }

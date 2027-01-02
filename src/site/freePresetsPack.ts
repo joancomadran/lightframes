@@ -1,5 +1,6 @@
 import type { Lang } from './i18n'
 import { FREE_PACK_LOOKS, FREE_PACK_LICENSE } from '../lib/freePackPresets'
+import { FILM_PACK_LOOKS } from '../lib/filmPackPresets'
 
 export const freePresetsPackPath = {
   en: '/free-presets-luts',
@@ -46,6 +47,15 @@ export const freePresetsPack = {
     sampleAfterAlt: (look: string) => `The same photo with the ${look} look`,
     beforeLabel: 'Before',
     looksTitle: 'The eight looks',
+    filmTitle: 'Film Pack',
+    filmLead: 'Twelve original film looks for warm, cool, portrait and black and white. Preview them in the editor. The pack is 9 € once, and included with Creator.',
+    filmCta: 'Open the Film Pack in the editor',
+    filmLooks: FILM_PACK_LOOKS.map((look) => ({
+      id: look.id,
+      name: look.name,
+      preview: `/site/looks/film-pack/${look.id}.jpg`,
+      editorUrl: `/editor?look=${look.id}`,
+    })),
     compareLabel: 'Drag to compare the photo before and after the look',
     tryLabel: 'Try it in Lightframes',
     downloadXmp: 'Download .xmp',
@@ -211,6 +221,15 @@ export const freePresetsPack = {
     sampleAfterAlt: (look: string) => `La misma foto con el look ${look}`,
     beforeLabel: 'Antes',
     looksTitle: 'Los ocho looks',
+    filmTitle: 'Pack Film',
+    filmLead: 'Doce looks originales de película: cálidos, fríos, retrato y blanco y negro. Pruébalos en el editor. El pack cuesta 9 € una vez y va incluido con Creator.',
+    filmCta: 'Abrir el Pack Film en el editor',
+    filmLooks: FILM_PACK_LOOKS.map((look) => ({
+      id: look.id,
+      name: look.nameEs,
+      preview: `/site/looks/film-pack/${look.id}.jpg`,
+      editorUrl: `/es/editor?look=${look.id}`,
+    })),
     compareLabel: 'Arrastra para comparar la foto antes y después del look',
     tryLabel: 'Probar en Lightframes',
     downloadXmp: 'Descargar .xmp',

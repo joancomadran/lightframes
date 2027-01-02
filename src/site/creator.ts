@@ -55,6 +55,7 @@ export const creator = {
     statusPlanned: 'Planned',
     included: [
       { icon: 'upscale', text: 'AI upscale 4× (free goes up to 2×)', now: true },
+      { icon: 'brand', text: 'Film Pack included', now: true },
       { icon: 'batch', text: 'AI on whole batches: upscale and noise reduction on many photos at once', now: true },
       { icon: 'denoise', text: 'AI noise reduction at full size, with adjustable strength', now: true },
       { icon: 'brand', text: 'Brand kit: your logo, watermark, colours and export templates' },
@@ -148,6 +149,7 @@ export const creator = {
     statusPlanned: 'Previsto',
     included: [
       { icon: 'upscale', text: 'Ampliar con IA a 4× (gratis llega a 2×)', now: true },
+      { icon: 'brand', text: 'Pack Film incluido', now: true },
       { icon: 'batch', text: 'IA en lotes enteros: ampliar y reducir el ruido de muchas fotos a la vez', now: true },
       { icon: 'denoise', text: 'Reducción de ruido con IA a tamaño completo, con intensidad ajustable', now: true },
       { icon: 'brand', text: 'Kit de marca: tu logo, marca de agua, colores y plantillas de exportación' },

@@ -5,6 +5,7 @@
 import { createHash, createPrivateKey, randomBytes, sign } from 'node:crypto'
 
 export const CREATOR_KEY_PREFIX = 'LF-CREATOR-'
+export const FILM_KEY_PREFIX = 'LF-FILM-'
 
 const base64url = (bytes: Buffer | Uint8Array) => Buffer.from(bytes).toString('base64url')
 
@@ -31,4 +32,16 @@ export function issueCreatorKey(privateKeyPem: string, options: IssueCreatorKeyO
   const body = Buffer.from(JSON.stringify(payload))
   const signature = sign(null, body, createPrivateKey(normalizePrivateKeyPem(privateKeyPem)))
   return `${CREATOR_KEY_PREFIX}${base64url(body)}.${base64url(signature)}`
+}
+
+/** A signed Film Pack key. Creator keys still unlock the pack; this one unlocks only the pack. */
+export function issueFilmPackKey(privateKeyPem: string, options: IssueCreatorKeyOptions = {}): string {
+  const now = options.now ?? Date.now()
+  const id = options.orderId
+    ? base64url(createHash('sha256').update(`lightframes-film:${options.orderId}`).digest().subarray(0, 9))
+    : base64url(randomBytes(9))
+  const payload = { v: 1, p: 'film', i: id, t: Math.floor(now / 86_400_000) }
+  const body = Buffer.from(JSON.stringify(payload))
+  const signature = sign(null, body, createPrivateKey(normalizePrivateKeyPem(privateKeyPem)))
+  return `${FILM_KEY_PREFIX}${base64url(body)}.${base64url(signature)}`
 }

@@ -279,7 +279,7 @@ test('lists the eight free pack looks in the presets panel', async ({ page }) =>
   await expect(page.locator('.toolbar__status')).toHaveText('Loaded 1 image')
 
   await openPresets(page)
-  await openSection(page, 'Pack')
+  await openSection(page, 'Free')
   const panel = page.getByRole('region', { name: 'Presets' })
   for (const name of FREE_PACK_LOOKS) {
     // A phone shows the looks as a strip that scrolls sideways.
@@ -308,7 +308,7 @@ test('spanish presets panel names the free pack in Spanish', async ({ page }) =>
     await page.getByRole('button', { name: 'Preajustes', exact: true }).click()
   }
 
-  await openSection(page, 'Pack')
+  await openSection(page, 'Gratis')
   const panel = page.getByRole('region', { name: 'Preajustes' })
   await expect(panel.getByRole('heading', { name: 'Pack Lightframes', includeHidden: true })).toBeAttached()
   await expect(panel.getByRole('button', { name: 'Bruma costera', exact: true })).toBeVisible()

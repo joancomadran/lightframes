@@ -16,6 +16,9 @@ import { DenoisePanel } from './components/DenoisePanel'
 import { openProDialog, usePro } from './hooks/usePro'
 import { FREE_UPSCALE } from './lib/pro'
 import { ProBadge, ProDialog } from './components/ProDialog'
+import { FilmPackDialog } from './components/FilmPackDialog'
+import { openFilmPackDialog } from './hooks/useFilmPack'
+import { isFilmPackPreset } from './lib/filmPackPresets'
 import { preloadDenoiser } from './lib/denoise'
 import {
   currentDenoisePending,
@@ -1213,6 +1216,10 @@ export default function App() {
                   onSave={session.savePreset}
                   onUpdateSelected={session.updateSelectedPreset}
                   onApply={session.applyPreset}
+                  onPreviewLocked={(preset) => {
+                    session.applyPreset(preset)
+                    openFilmPackDialog('film_pack')
+                  }}
                   onRemove={session.removePreset}
                   onIntensityChange={session.setPresetIntensity}
                   onDelete={session.deletePreset}
@@ -1323,6 +1330,11 @@ export default function App() {
       <SurveyDialog />
       <FeedbackDialog />
       <ProDialog photo={session.activePhoto ?? null} />
+      <FilmPackDialog
+        onDismissLocked={() => {
+          if (session.selectedPresetId && isFilmPackPreset(session.selectedPresetId)) session.removePreset()
+        }}
+      />
     </div>
   )
 }

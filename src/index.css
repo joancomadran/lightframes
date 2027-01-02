@@ -1691,6 +1691,7 @@ a.github-star {
 }
 
 .preset-grid__thumb {
+  position: relative;
   display: block;
   aspect-ratio: 1;
   border-radius: var(--radius);
@@ -1729,6 +1730,36 @@ a.github-star {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+}
+
+.preset-grid__lock {
+  position: absolute;
+  right: 0.28rem;
+  bottom: 0.28rem;
+  display: grid;
+  place-items: center;
+  width: 1.15rem;
+  height: 1.15rem;
+  border-radius: 999px;
+  background: rgba(12, 16, 14, 0.82);
+  color: #f5d36b;
+  box-shadow: 0 0 0 1px rgba(245, 211, 107, 0.35);
+}
+
+.preset-film-group {
+  margin-top: 0.7rem;
+}
+
+.film-pack-offer__badge {
+  align-self: flex-start;
+  padding: 0.18rem 0.5rem;
+  border-radius: 999px;
+  border: 1px solid rgba(245, 211, 107, 0.35);
+  color: #f5d36b;
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
 }
 
 .preset-grid__apply:not(:disabled):hover .preset-grid__name {

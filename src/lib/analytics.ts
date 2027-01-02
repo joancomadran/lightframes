@@ -498,7 +498,7 @@ export function trackExportFailed(format: string, reason: ExportFailReason): voi
   emit('export_failed', { format, reason })
 }
 
-export function trackPresetApplied(kind: 'builtin' | 'saved' | 'imported' | 'free_pack'): void {
+export function trackPresetApplied(kind: 'builtin' | 'saved' | 'imported' | 'free_pack' | 'film_pack'): void {
   emit('preset_applied', { kind })
 }
 
@@ -654,6 +654,8 @@ export type ProUnlockSource =
   | 'upscale4'
   | 'upscaleBatch'
   | 'collageLayout'
+  | 'film_pack'
+  | 'film_pack_panel'
 
 export function trackProUnlockClicked(source: ProUnlockSource): void {
   emit('pro_unlock_clicked', { source, ...visitProp() })

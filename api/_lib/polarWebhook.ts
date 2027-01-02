@@ -10,9 +10,15 @@
  * Verification tries the Standard Webhooks key and the legacy Polar key.
  */
 import { createHmac, timingSafeEqual } from 'node:crypto'
-import { issueCreatorKey } from './creatorKey.js'
+import { issueCreatorKey, issueFilmPackKey } from './creatorKey.js'
 
 export const CREATOR_PRODUCT_ID = '2df54b9f-05f6-40fb-b642-a0641e6627e5'
+/**
+ * Polar product id for the Film Pack.
+ * TODO: paste the Polar product id here after it is created, or set POLAR_FILM_PACK_PRODUCT_ID.
+ * An empty value means Film Pack orders are ignored until the product exists.
+ */
+export const FILM_PACK_PRODUCT_ID = ''
 export const CREATOR_FROM = 'Lightframes <support@lightframes.si>'
 export const CREATOR_REPLY_TO = 'support@lightframes.si'
 const TOLERANCE_SEC = 5 * 60
@@ -150,6 +156,10 @@ export function expectedProductId(env: Record<string, string | undefined> = proc
   return env.POLAR_PRODUCT_ID?.trim() || CREATOR_PRODUCT_ID
 }
 
+export function expectedFilmPackProductId(env: Record<string, string | undefined> = process.env): string {
+  return env.POLAR_FILM_PACK_PRODUCT_ID?.trim() || FILM_PACK_PRODUCT_ID
+}
+
 function escapeHtml(value: string): string {
   return value
     .replace(/&/g, '&amp;')
@@ -249,13 +259,88 @@ export function creatorLicenseEmail(key: string): { subject: string; text: strin
   return { subject, text, html }
 }
 
+export function filmPackLicenseEmail(key: string): { subject: string; text: string; html: string } {
+  const subject = 'Your Lightframes Film Pack key'
+  const safeKey = escapeHtml(key)
+  const text = [
+    'Thank you for buying the Lightframes Film Pack.',
+    '',
+    'Your license key:',
+    key,
+    '',
+    'To activate it:',
+    '1. Open https://www.lightframes.si/editor (or https://www.lightframes.si/es/editor).',
+    '2. Open Presets, click a Film Pack look, and paste the key.',
+    '3. The same key works on your computer, phone and tablet. There is no account.',
+    '',
+    'Creator keys also unlock the Film Pack. Original photos stay on your device.',
+    '',
+    'If you did not buy the Film Pack, reply to this email.',
+    '',
+    '---',
+    '',
+    'Gracias por comprar el Pack Film de Lightframes.',
+    '',
+    'Tu clave de licencia:',
+    key,
+    '',
+    'Para activarla:',
+    '1. Abre https://www.lightframes.si/es/editor (o https://www.lightframes.si/editor).',
+    '2. Abre Presets, pulsa un look del Pack Film y pega la clave.',
+    '3. La misma clave vale en el ordenador, el móvil y la tableta. No hay cuenta.',
+    '',
+    'Las claves de Creator también desbloquean el Pack Film. Las fotos originales se quedan en tu dispositivo.',
+    '',
+    'Si no has comprado el Pack Film, responde a este correo.',
+    '',
+    'Lightframes · support@lightframes.si',
+  ].join('\n')
+
+  const html = `<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>${escapeHtml(subject)}</title>
+  </head>
+  <body style="margin:0;padding:0;background:#f1f3ee;font-family:Figtree,Segoe UI,sans-serif;">
+    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#f1f3ee;padding:24px 12px;">
+      <tr>
+        <td align="center">
+          <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:560px;background:#ffffff;border-radius:14px;overflow:hidden;border:1px solid #e3e7df;">
+            <tr>
+              <td style="background:#141a12;padding:20px 32px;">
+                <span style="color:#c8f560;font-size:18px;font-weight:700;">Lightframes</span>
+                <span style="color:#8f9c90;font-size:13px;padding-left:8px;">Film Pack</span>
+              </td>
+            </tr>
+            <tr>
+              <td style="padding:28px 32px 8px;color:#141a12;font-size:16px;line-height:1.55;">
+                <p style="margin:0 0 12px;font-size:20px;font-weight:700;">Thank you for buying the Film Pack.</p>
+                <p style="margin:0 0 18px;">Paste this key in the editor. It unlocks the 12 Film Pack looks. Creator keys also unlock the pack. There is no account.</p>
+                <p style="margin:0 0 8px;font-size:13px;font-weight:700;letter-spacing:0.04em;text-transform:uppercase;color:#5c675d;">Your license key</p>
+                <p style="margin:0 0 20px;padding:14px 16px;border-radius:10px;background:#f7f9f4;border:1px solid #e3e7df;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:14px;line-height:1.5;word-break:break-all;">${safeKey}</p>
+                <p style="margin:0 0 18px;">Gracias por comprar el Pack Film. Pega esta clave en el editor. Desbloquea los 12 looks. Las claves de Creator también lo incluyen.</p>
+              </td>
+            </tr>
+          </table>
+        </td>
+      </tr>
+    </table>
+  </body>
+</html>`
+
+  return { subject, text, html }
+}
+
 async function sendLicenseEmail(
   fetchImpl: FetchImpl,
   apiKey: string,
   to: string,
   key: string,
+  kind: 'pro' | 'film' = 'pro',
 ): Promise<boolean> {
-  const email = creatorLicenseEmail(key)
+  const email = kind === 'film' ? filmPackLicenseEmail(key) : creatorLicenseEmail(key)
   const response = await fetchImpl('https://api.resend.com/emails', {
     method: 'POST',
     headers: {
@@ -313,7 +398,10 @@ export async function handlePolarWebhook(request: Request, deps: PolarWebhookDep
 
   const data = asRecord(event.data)
   if (!data) return json(200, { ok: true, ignored: true })
-  if (orderProductId(data) !== expectedProductId(env)) return json(200, { ok: true, ignored: true })
+  const productId = orderProductId(data)
+  const filmProductId = expectedFilmPackProductId(env)
+  const kind = productId === expectedProductId(env) ? 'pro' : filmProductId && productId === filmProductId ? 'film' : null
+  if (!kind) return json(200, { ok: true, ignored: true })
 
   const email = customerEmail(data)
   if (!email) return json(200, { ok: true, ignored: true })
@@ -325,13 +413,14 @@ export async function handlePolarWebhook(request: Request, deps: PolarWebhookDep
   const orderId = typeof data.id === 'string' ? data.id : ''
   let key = ''
   try {
-    key = issueCreatorKey(privateKey, { now: deps.now?.() ?? Date.now(), orderId: orderId || undefined })
+    const issue = kind === 'film' ? issueFilmPackKey : issueCreatorKey
+    key = issue(privateKey, { now: deps.now?.() ?? Date.now(), orderId: orderId || undefined })
   } catch {
     return json(500, { ok: false, error: 'failed' })
   }
 
   try {
-    const sent = await sendLicenseEmail(deps.fetchImpl ?? fetch, resendKey, email, key)
+    const sent = await sendLicenseEmail(deps.fetchImpl ?? fetch, resendKey, email, key, kind)
     if (!sent) return json(502, { ok: false, error: 'failed' })
     return json(200, { ok: true })
   } catch {

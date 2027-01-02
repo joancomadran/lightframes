@@ -1,4 +1,4 @@
-import pack from '../data/free-pack-looks.json'
+import pack from '../data/free-pack-looks.json' with { type: 'json' }
 import type { Lang } from '../site/i18n'
 import {
   DEFAULT_EDITS,
