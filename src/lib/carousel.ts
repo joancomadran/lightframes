@@ -8,7 +8,11 @@ import {
 } from './collage'
 import { carouselFrameDrawSize, paintCarouselSlide } from './carouselPaint.js'
 import type { RotateDegrees } from '../types/edits'
+import type { LogoWatermark } from './logoWatermark'
 import { uid } from './uid'
+import { isPro } from './pro'
+import { logoImage } from './logoStore'
+import { drawLogoWatermark } from './logoWatermark'
 
 /**
  * A photo placed on the carousel strip. Position and size are in slides:
@@ -216,6 +220,7 @@ export type CarouselRenderOptions = {
   onProgress?: (step: number, total: number) => void
   mime?: string
   quality?: number
+  logo?: LogoWatermark
 }
 
 /** Render the strip and cut it into one image per slide, at Instagram's full size. */
@@ -225,6 +230,7 @@ export async function renderCarousel({
   onProgress,
   mime = 'image/jpeg',
   quality = 0.92,
+  logo,
 }: CarouselRenderOptions): Promise<Blob[]> {
   const { width, height } = aspectById(doc.aspect)
   const total = doc.frames.length + doc.slideCount
@@ -254,6 +260,10 @@ export async function renderCarousel({
     ctx.imageSmoothingQuality = 'high'
     // Same strip geometry on every slide, shifted by whole slide widths, so the cuts line up exactly.
     paintCarouselSlide(ctx, width, height, doc.frames, k, (frame) => tiles.get(frame.id) ?? null)
+    if (logo?.enabled && isPro()) {
+      const stamp = await logoImage()
+      if (stamp) drawLogoWatermark(ctx, stamp.image, stamp, logo, { x: 0, y: 0, w: width, h: height })
+    }
     blobs.push(await canvasToBlob(canvas, mime, quality))
     canvas.width = 0
     canvas.height = 0

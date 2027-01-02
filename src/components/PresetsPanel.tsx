@@ -14,9 +14,19 @@ import {
   isFilmPackPreset,
 } from '../lib/filmPackPresets'
 import { FREE_PACK_PRESETS, freePackPresetLabel, isFreePackPreset } from '../lib/freePackPresets'
+import { buildWelcomePackZip } from '../lib/welcomePackExport'
+import {
+  WELCOME_PACK_PRESETS,
+  isWelcomePackPreset,
+  welcomePackPresetLabel,
+} from '../lib/welcomePackPresets'
+import { openWelcomeCapture, useWelcomePack } from '../hooks/useWelcomePack'
 import { freePresetsPackPath, freePresetsPackZipUrl } from '../site/freePresetsPack'
 import type { Preset } from '../types/edits'
 import { usePhoneSheet } from '../hooks/usePhoneSheet'
+import { openProDialog, usePro } from '../hooks/usePro'
+import { downloadLookCube, downloadLookXmp } from '../lib/lookExport'
+import type { EditParams } from '../types/edits'
 import { Section, Sections } from './PanelSections'
 import { Slider } from './Slider'
 
@@ -129,6 +139,8 @@ type PresetsPanelProps = {
   onExport: (preset: Preset) => void
   onExportAll: () => void
   onImport: (file: File) => void
+  currentEdits?: EditParams | null
+  currentName?: string
 }
 
 export function PresetsPanel({
@@ -148,23 +160,40 @@ export function PresetsPanel({
   onExport,
   onExportAll,
   onImport,
+  currentEdits = null,
+  currentName = 'look',
 }: PresetsPanelProps) {
   const { lang, copy, t } = useEditorLang()
   const tx = copy.presets
   const owned = useFilmPack()
+  const welcomeOwned = useWelcomePack()
+  const pro = usePro()
+  const exportLook = (name: string, edits: EditParams, kind: 'cube' | 'xmp') => {
+    if (!pro) {
+      openProDialog('export_lut')
+      return
+    }
+    if (kind === 'cube') downloadLookCube(name, edits)
+    else downloadLookXmp(name, edits)
+  }
   const [name, setName] = useState('')
   const [zipping, setZipping] = useState(false)
   const fileRef = useRef<HTMLInputElement>(null)
-  const catalog = [...BUILTIN_PRESETS, ...FREE_PACK_PRESETS, ...FILM_PACK_PRESETS, ...presets]
+  const catalog = [...BUILTIN_PRESETS, ...FREE_PACK_PRESETS, ...WELCOME_PACK_PRESETS, ...FILM_PACK_PRESETS, ...presets]
   const selected = catalog.find((p) => p.id === selectedPresetId) ?? null
   const selectedIsLocked = Boolean(
-    selected && (isBuiltinPreset(selected.id) || isFreePackPreset(selected.id) || isFilmPackPreset(selected.id)),
+    selected &&
+      (isBuiltinPreset(selected.id) ||
+        isFreePackPreset(selected.id) ||
+        isFilmPackPreset(selected.id) ||
+        isWelcomePackPreset(selected.id)),
   )
   const canSave = Boolean(!disabled && name.trim())
   const canUpdate = Boolean(!disabled && selected && !selectedIsLocked)
   const builtinThumbs = usePresetThumbnails(BUILTIN_PRESETS, previewSrc, previewGeometry)
   const freePackThumbs = usePresetThumbnails(FREE_PACK_PRESETS, previewSrc, previewGeometry)
   const filmThumbs = usePresetThumbnails(FILM_PACK_PRESETS, previewSrc, previewGeometry)
+  const welcomeThumbs = usePresetThumbnails(WELCOME_PACK_PRESETS, previewSrc, previewGeometry)
   const customThumbs = usePresetThumbnails(presets, previewSrc, previewGeometry)
   const phone = usePhoneSheet()
   const tabs = copy.panels.sections
@@ -215,7 +244,7 @@ export function PresetsPanel({
 
   return (
     <section className="panel panel--presets" aria-label={copy.panels.presets} ref={stripRef}>
-      <Sections name="presets" label={tabs.tablist} order={['free', 'film', 'mine']}>
+      <Sections name="presets" label={tabs.tablist} order={['free', 'welcome', 'film', 'mine']}>
       <Section
         id="free"
         label={tabs.free}
@@ -294,6 +323,60 @@ export function PresetsPanel({
         </ul>
       </div>
       {intensitySlider(FREE_PACK_PRESETS.map((preset) => preset.id))}
+      </Section>
+
+      <Section id="welcome" label={tabs.welcome} dot={Boolean(selected && isWelcomePackPreset(selected.id))}>
+      <div className="preset-section preset-section--welcome">
+        <div className="preset-section__head">
+          <h4 className="preset-section__title">{tx.welcomePack}</h4>
+          <span className="field-row__count">{WELCOME_PACK_PRESETS.length}</span>
+        </div>
+        <p className="preset-pack__text">{welcomeOwned ? tx.welcomePackOwned : tx.welcomePackText}</p>
+        <div className="preset-pack__actions">
+          {welcomeOwned ? (
+            <button
+              type="button"
+              className="btn btn--sm preset-pack__download"
+              disabled={zipping}
+              onClick={() => {
+                if (!welcomeOwned || zipping) return
+                setZipping(true)
+                void buildWelcomePackZip()
+                  .then((blob) => downloadBlob(blob, 'lightframes-welcome-pack.zip'))
+                  .finally(() => setZipping(false))
+              }}
+            >
+              {tx.downloadWelcomeZip}
+            </button>
+          ) : (
+            <button type="button" className="btn btn--accent btn--sm" onClick={() => openWelcomeCapture()}>
+              {tx.welcomeCta}
+            </button>
+          )}
+        </div>
+        <ul className="preset-grid" aria-label={tx.welcomePack}>
+          {WELCOME_PACK_PRESETS.map((preset) => {
+            const labeled = { ...preset, name: welcomePackPresetLabel(preset, lang) }
+            return (
+              <PresetTile
+                key={preset.id}
+                preset={labeled}
+                thumb={welcomeThumbs[preset.id]}
+                selected={preset.id === selectedPresetId}
+                intensity={intensity}
+                disabled={disabled}
+                locked={!welcomeOwned}
+                lockedLabel={tx.welcomeLocked(labeled.name)}
+                onApply={() => (welcomeOwned ? onApply(preset) : onPreviewLocked(preset))}
+                onRemove={onRemove}
+                onIntensityChange={onIntensityChange}
+                {...tileLabels}
+              />
+            )
+          })}
+        </ul>
+      </div>
+      {intensitySlider(WELCOME_PACK_PRESETS.map((preset) => preset.id))}
       </Section>
 
       <Section id="film" label={tabs.film} dot={Boolean(selected && isFilmPackPreset(selected.id))} creator>
@@ -431,6 +514,38 @@ export function PresetsPanel({
         </button>
       </form>
 
+      <div className={pro ? 'look-export' : 'look-export look-export--locked'}>
+        <div className="look-export__head">
+          <span>{tx.exportLook}</span>
+          {pro ? (
+            <span className="pro-badge pro-badge--static">{copy.pro.badge}</span>
+          ) : (
+            <span className="creator-mark" aria-hidden="true">✦</span>
+          )}
+        </div>
+        <p className="preset-hint">{tx.exportLookHint}</p>
+        <div className="look-export__actions">
+          <button
+            type="button"
+            className={pro ? 'btn btn--sm' : 'btn btn--sm btn--creator'}
+            disabled={disabled || !currentEdits}
+            title={pro ? tx.exportCube : tx.exportLookLocked}
+            onClick={() => currentEdits && exportLook(currentName, currentEdits, 'cube')}
+          >
+            {tx.exportCube}
+          </button>
+          <button
+            type="button"
+            className={pro ? 'btn btn--sm' : 'btn btn--sm btn--creator'}
+            disabled={disabled || !currentEdits}
+            title={pro ? tx.exportXmp : tx.exportLookLocked}
+            onClick={() => currentEdits && exportLook(currentName, currentEdits, 'xmp')}
+          >
+            {tx.exportXmp}
+          </button>
+        </div>
+      </div>
+
       {presets.length === 0 ? (
         <p className="preset-hint">{tx.empty}</p>
       ) : (
@@ -471,6 +586,24 @@ export function PresetsPanel({
                         </svg>
                       </button>
                     )}
+                    <button
+                      type="button"
+                      className="btn btn--ghost btn--sm btn--icon"
+                      onClick={() => exportLook(preset.name, preset.edits, 'cube')}
+                      title={pro ? tx.exportCube : tx.exportLookLocked}
+                      aria-label={`${pro ? tx.exportCube : tx.exportLookLocked}: ${preset.name}`}
+                    >
+                      LUT
+                    </button>
+                    <button
+                      type="button"
+                      className="btn btn--ghost btn--sm btn--icon"
+                      onClick={() => exportLook(preset.name, preset.edits, 'xmp')}
+                      title={pro ? tx.exportXmp : tx.exportLookLocked}
+                      aria-label={`${pro ? tx.exportXmp : tx.exportLookLocked}: ${preset.name}`}
+                    >
+                      XMP
+                    </button>
                     <button
                       type="button"
                       className="btn btn--ghost btn--sm btn--icon"

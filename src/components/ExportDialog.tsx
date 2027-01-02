@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { useEditorLang } from '../hooks/useEditorLang'
 import { preloadModel } from '../lib/ai'
 import { DENOISE_DOWNLOAD_MB, preloadDenoiser } from '../lib/denoise'
@@ -15,13 +15,23 @@ import {
   type WatermarkPosition,
 } from '../types/edits'
 import { Slider } from './Slider'
+import {
+  clearLogoFile,
+  ensureLogoPreviewUrl,
+  loadLogoSettings,
+  saveLogoFile,
+  saveLogoSettings,
+} from '../lib/logoStore'
+import { LOGO_POSITIONS, logoPlacement, type LogoPosition, type LogoWatermark } from '../lib/logoWatermark'
 
 type ExportDialogProps = {
   open: boolean
   initial: ExportOptions
+  previewSrc?: string | null
   selectionCount: number
   onClose: () => void
   onExport: (options: ExportOptions) => void
+  onLogoPreview?: (logo: LogoWatermark) => void
 }
 
 type SizePreset = {
@@ -48,6 +58,18 @@ const POSITIONS: { id: WatermarkPosition; label: string }[] = [
   { id: 'bottom-right', label: '↘' },
 ]
 
+const LOGO_LABEL = {
+  'top-left': 'posTopLeft',
+  'top-center': 'posTopCenter',
+  'top-right': 'posTopRight',
+  'middle-left': 'posMiddleLeft',
+  center: 'posCenter',
+  'middle-right': 'posMiddleRight',
+  'bottom-left': 'posBottomLeft',
+  'bottom-center': 'posBottomCenter',
+  'bottom-right': 'posBottomRight',
+} as const satisfies Record<LogoPosition, string>
+
 function presetFor(options: ExportOptions, presets: SizePreset[]): string {
   const match = presets.find((p) =>
     p.frame
@@ -70,7 +92,15 @@ function CreatorMark() {
   )
 }
 
-export function ExportDialog({ open, initial, selectionCount, onClose, onExport }: ExportDialogProps) {
+export function ExportDialog({
+  open,
+  initial,
+  previewSrc = null,
+  selectionCount,
+  onClose,
+  onExport,
+  onLogoPreview,
+}: ExportDialogProps) {
   const { copy, t } = useEditorLang()
   const ex = copy.export
   const dn = copy.denoise
@@ -82,11 +112,65 @@ export function ExportDialog({ open, initial, selectionCount, onClose, onExport 
     { ...SIZE_PRESETS[3]!, label: ex.igSquare, detail: ex.igSquareDetail },
     { ...SIZE_PRESETS[4]!, label: ex.story, detail: ex.storyDetail },
   ]
-  const [options, setOptions] = useState<ExportOptions>(initial)
+  const [options, setOptions] = useState<ExportOptions>(() => ({ ...initial, logo: { ...initial.logo, ...loadLogoSettings() } }))
   const patch = (next: Partial<ExportOptions>) => setOptions((prev) => ({ ...prev, ...next }))
   const mark = options.watermark
   const patchMark = (next: Partial<ExportOptions['watermark']>) =>
     setOptions((prev) => ({ ...prev, watermark: { ...prev.watermark, ...next } }))
+  const logo = options.logo
+  const patchLogo = (next: Partial<LogoWatermark>) =>
+    setOptions((prev) => {
+      const merged = { ...prev.logo, ...next }
+      saveLogoSettings(merged)
+      onLogoPreview?.(merged)
+      return { ...prev, logo: merged }
+    })
+  const fileRef = useRef<HTMLInputElement>(null)
+  const previewRef = useRef<HTMLCanvasElement>(null)
+  const [logoUrl, setLogoUrl] = useState<string | null>(null)
+  const [logoError, setLogoError] = useState<string | null>(null)
+
+  useEffect(() => {
+    if (!open) return
+    void ensureLogoPreviewUrl().then(setLogoUrl)
+  }, [open])
+
+  useEffect(() => {
+    const canvas = previewRef.current
+    if (!canvas || !previewSrc || !logo.enabled || !pro) return
+    const photo = new Image()
+    photo.src = previewSrc
+    const stamp = logoUrl ? new Image() : null
+    if (stamp && logoUrl) stamp.src = logoUrl
+    let cancelled = false
+    const draw = () => {
+      if (cancelled || !photo.naturalWidth) return
+      const max = 280
+      const scale = Math.min(1, max / Math.max(photo.naturalWidth, photo.naturalHeight))
+      canvas.width = Math.max(1, Math.round(photo.naturalWidth * scale))
+      canvas.height = Math.max(1, Math.round(photo.naturalHeight * scale))
+      const ctx = canvas.getContext('2d')
+      if (!ctx) return
+      ctx.drawImage(photo, 0, 0, canvas.width, canvas.height)
+      if (stamp?.naturalWidth) {
+        const box = logoPlacement(
+          { x: 0, y: 0, w: canvas.width, h: canvas.height },
+          { width: stamp.naturalWidth, height: stamp.naturalHeight },
+          logo,
+        )
+        ctx.save()
+        ctx.globalAlpha = logo.opacity
+        ctx.drawImage(stamp, box.x, box.y, box.w, box.h)
+        ctx.restore()
+      }
+    }
+    photo.onload = draw
+    if (stamp) stamp.onload = draw
+    if (photo.complete) draw()
+    return () => {
+      cancelled = true
+    }
+  }, [previewSrc, logo, logoUrl, pro])
 
   if (!open) return null
   const preset = presetFor(options, sizePresets)
@@ -365,10 +449,132 @@ export function ExportDialog({ open, initial, selectionCount, onClose, onExport 
             </>
           )}
         </div>
+
+        <div className="export-section">
+          <div className="adjust-group__header">
+            <h3 className="adjust-group__title">
+              {ex.logo}
+              {!pro && <CreatorMark />}
+            </h3>
+            {pro ? (
+              <label className="check">
+                <input
+                  type="checkbox"
+                  checked={logo.enabled}
+                  onChange={(e) => patchLogo({ enabled: e.target.checked })}
+                />
+                <span>{ex.logoAdd}</span>
+              </label>
+            ) : (
+              <button
+                type="button"
+                className="btn btn--ghost btn--sm btn--creator"
+                onClick={() => openProDialog('logo_watermark')}
+              >
+                {ex.logoLocked}
+              </button>
+            )}
+          </div>
+          {pro && logo.enabled && (
+            <>
+              <p className="field-hint">{ex.logoHint}</p>
+              <div className="logo-watermark__row">
+                <button type="button" className="btn btn--sm" onClick={() => fileRef.current?.click()}>
+                  {logoUrl ? ex.logoReplace : ex.logoUpload}
+                </button>
+                {logoUrl && (
+                  <button
+                    type="button"
+                    className="btn btn--ghost btn--sm"
+                    onClick={() => {
+                      void clearLogoFile().then(() => setLogoUrl(null))
+                    }}
+                  >
+                    {ex.logoRemove}
+                  </button>
+                )}
+              </div>
+              <input
+                ref={fileRef}
+                type="file"
+                accept="image/png,image/svg+xml,.png,.svg"
+                hidden
+                onChange={(event) => {
+                  const file = event.target.files?.[0]
+                  event.target.value = ''
+                  if (!file) return
+                  setLogoError(null)
+                  void saveLogoFile(file)
+                    .then(() => ensureLogoPreviewUrl())
+                    .then(setLogoUrl)
+                    .catch((error: unknown) => {
+                      const code = error instanceof Error ? error.message : ''
+                      setLogoError(code === 'too-large' ? ex.logoTooBig : ex.logoBadType)
+                    })
+                }}
+              />
+              {logoError && (
+                <p className="field-hint pro-dialog__error" role="alert">
+                  {logoError}
+                </p>
+              )}
+              <div className="logo-grid" role="group" aria-label={ex.position}>
+                {LOGO_POSITIONS.map((position) => (
+                  <button
+                    key={position}
+                    type="button"
+                    className={logo.position === position ? 'logo-grid__btn logo-grid__btn--active' : 'logo-grid__btn'}
+                    aria-pressed={logo.position === position}
+                    aria-label={ex[LOGO_LABEL[position]]}
+                    onClick={() => patchLogo({ position })}
+                  />
+                ))}
+              </div>
+              <Slider
+                label={ex.markSize}
+                value={Math.round(logo.size * 100)}
+                min={6}
+                max={45}
+                step={1}
+                format={(v) => `${v}%`}
+                onChange={(v) => patchLogo({ size: v / 100 })}
+              />
+              <Slider
+                label={ex.opacity}
+                value={Math.round(logo.opacity * 100)}
+                min={10}
+                max={100}
+                step={1}
+                format={(v) => `${v}%`}
+                onChange={(v) => patchLogo({ opacity: v / 100 })}
+              />
+              <Slider
+                label={ex.margin}
+                value={Math.round(logo.margin * 100)}
+                min={0}
+                max={20}
+                step={1}
+                format={(v) => `${v}%`}
+                onChange={(v) => patchLogo({ margin: v / 100 })}
+              />
+              {previewSrc && (
+                <canvas ref={previewRef} className="logo-watermark__preview" aria-label={ex.logoPreview} />
+              )}
+            </>
+          )}
+        </div>
         </div>
 
         <div className="modal__actions">
-          <button type="button" className="btn" onClick={() => setOptions(DEFAULT_EXPORT_OPTIONS)}>
+          <button
+            type="button"
+            className="btn"
+            onClick={() => {
+              saveLogoSettings(DEFAULT_EXPORT_OPTIONS.logo)
+              onLogoPreview?.(DEFAULT_EXPORT_OPTIONS.logo)
+              setOptions(DEFAULT_EXPORT_OPTIONS)
+            }}
+          >
             {ex.reset}
           </button>
           <button type="button" className="btn btn--accent" onClick={() => onExport(options)}>

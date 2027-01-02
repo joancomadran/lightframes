@@ -4,14 +4,14 @@ slug: privacidad
 title: "Política de privacidad"
 description: "Cómo trata Lightframes tus datos: tus fotos se editan en tu navegador y nunca se suben. Qué implican el alojamiento, las fuentes y las descargas de IA."
 h1: "Política de privacidad"
-updated: 2026-12-23
+updated: 2027-01-02
 schemaType: WebPage
 ---
 
 ## Resumen
 
 - **Tus fotos no salen de tu dispositivo.** Lightframes abre, decodifica y edita las imágenes dentro de tu navegador (WebAssembly y Web Workers). No se suben a nuestros servidores ni a los de terceros, y no tenemos acceso ni a tus fotos ni a tus ediciones.
-- **No hay cuenta ni inicio de sesión.** El editor gratis no pide un correo. Si compras Creator, Polar cobra el pago y usamos el correo de esa compra para enviarte la clave de licencia, como se explica más abajo.
+- **No hay cuenta ni inicio de sesión.** El editor gratis no pide un correo. Si eliges el alta opcional de bienvenida, guardamos en Resend el correo que nos das para enviarte el pack de bienvenida, un descuento de Creator y aviso cuando salgan packs nuevos. Puedes darte de baja cuando quieras. Si compras Creator, Polar cobra el pago y usamos el correo de esa compra para enviarte la clave de licencia, como se explica más abajo.
 - **El borrado de objetos y la reducción de ruido con IA** descargan sus modelos de IA de Hugging Face la primera vez que los usas; tus fotos no salen de tu dispositivo. Esa descarga, como cualquier otra, muestra tu dirección IP a Hugging Face. La eliminación de fondo, las máscaras de sujeto, la ampliación y el efecto de foto 3D descargan sus modelos desde lightframes.si, no desde otro servidor.
 - Como en cualquier web, al visitar Lightframes ciertos datos técnicos (principalmente tu dirección IP) llegan al proveedor de alojamiento. Las visitas se cuentan con Vercel Web Analytics, que no usa cookies y no recibe tus fotos. A continuación te explicamos cada caso.
 
@@ -90,6 +90,17 @@ Lightframes Creator es una compra opcional de 29 EUR, en un solo pago. El cobro 
 - **Supresión:** mensaje directo en X a [@dev_coma](https://x.com/dev_coma), o responde al correo de la licencia.
 
 Si te apuntaste a la lista de espera anterior de Creator, podemos seguir conservando el correo que nos diste hasta que pidas que lo borremos.
+
+### 6. Correos opcionales de bienvenida
+
+Puedes dejar un correo para recibir un pack de bienvenida gratis, 5 € de descuento en Creator y un aviso cuando salgan packs nuevos. Es opcional.
+
+- **Qué:** el correo que escribes y el hecho de que aceptaste estos mensajes. No recibimos tus fotos, ediciones ni EXIF. Las fotos siguen sin salir de tu dispositivo.
+- **Para qué:** enviar la clave del pack de bienvenida, el código de descuento, dos correos breves de seguimiento y el aviso de packs nuevos.
+- **Quién:** Resend, como encargado del tratamiento. El correo se guarda en Resend, en el segmento Lightframes welcome.
+- **Base jurídica:** tu consentimiento (art. 6.1.a RGPD). El formulario pide ese consentimiento con una casilla.
+- **Cuánto tiempo:** hasta que te des de baja o pidas que borremos el correo.
+- **Baja:** cada correo de bienvenida incluye un enlace para darte de baja. También puedes enviar un mensaje directo en X a [@dev_coma](https://x.com/dev_coma).
 
 ## Donaciones y sitios externos
 

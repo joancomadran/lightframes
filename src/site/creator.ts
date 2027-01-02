@@ -21,10 +21,15 @@ export const CREATOR_PRODUCT_ID = '2df54b9f-05f6-40fb-b642-a0641e6627e5'
 export const CREATOR_SUPPORT_EMAIL = 'support@lightframes.si'
 
 /** Hosted Polar checkout, used as the embed target and as the no-script fallback. */
-export function creatorCheckoutUrl(lang: Lang): string {
+export function creatorCheckoutUrl(lang: Lang, discountCode?: string | null): string {
   const url = new URL(CREATOR_CHECKOUT_URL)
   url.searchParams.set('theme', 'dark')
   if (lang === 'es') url.searchParams.set('locale', 'es')
+  const fromArg = discountCode?.trim() ?? ''
+  const fromPage =
+    typeof location !== 'undefined' ? new URLSearchParams(location.search).get('discount_code')?.trim() ?? '' : ''
+  const code = fromArg || fromPage
+  if (/^[A-Za-z0-9]{3,256}$/.test(code)) url.searchParams.set('discount_code', code)
   return url.toString()
 }
 
@@ -55,10 +60,12 @@ export const creator = {
     statusPlanned: 'Planned',
     included: [
       { icon: 'upscale', text: 'AI upscale 4× (free goes up to 2×)', now: true },
-      { icon: 'brand', text: 'Film Pack included', now: true },
+      { icon: 'brand', text: 'All current and future preset packs included', now: true },
       { icon: 'batch', text: 'AI on whole batches: upscale and noise reduction on many photos at once', now: true },
       { icon: 'denoise', text: 'AI noise reduction at full size, with adjustable strength', now: true },
-      { icon: 'brand', text: 'Brand kit: your logo, watermark, colours and export templates' },
+      { icon: 'export', text: 'Export your edit as a .cube LUT or a Lightroom .xmp preset', now: true },
+      { icon: 'brand', text: 'Logo watermark on export, with position, size, opacity and margin', now: true },
+      { icon: 'brand', text: 'Brand kit: colours and export templates' },
       { icon: 'carousel', text: 'Extra collage layouts: golden ratio, spotlight, staggered and more', now: true },
       { icon: 'carousel', text: 'Advanced carousel templates' },
       { icon: 'export', text: 'A backup file with your presets, templates and brand kit, to move them to another device' },
@@ -155,10 +162,12 @@ export const creator = {
     statusPlanned: 'Previsto',
     included: [
       { icon: 'upscale', text: 'Ampliar con IA a 4× (gratis llega a 2×)', now: true },
-      { icon: 'brand', text: 'Pack Film incluido', now: true },
+      { icon: 'brand', text: 'Incluye todos los packs de presets actuales y futuros', now: true },
       { icon: 'batch', text: 'IA en lotes enteros: ampliar y reducir el ruido de muchas fotos a la vez', now: true },
       { icon: 'denoise', text: 'Reducción de ruido con IA a tamaño completo, con intensidad ajustable', now: true },
-      { icon: 'brand', text: 'Kit de marca: tu logo, marca de agua, colores y plantillas de exportación' },
+      { icon: 'export', text: 'Exporta tu edición como LUT .cube o preset .xmp para Lightroom', now: true },
+      { icon: 'brand', text: 'Logo en la exportación, con posición, tamaño, opacidad y margen', now: true },
+      { icon: 'brand', text: 'Kit de marca: colores y plantillas de exportación' },
       { icon: 'carousel', text: 'Diseños de collage extra: proporción áurea, foco central, escalonados y más', now: true },
       { icon: 'carousel', text: 'Plantillas avanzadas de carrusel' },
       { icon: 'export', text: 'Un archivo de copia con tus presets, plantillas y kit de marca, para llevarlos a otro dispositivo' },

@@ -1,0 +1,88 @@
+{
+  "looks": [
+    {
+      "id": "morning-walk",
+      "name": "Morning Walk",
+      "nameEs": "Paseo de mañana",
+      "description": "Everyday daylight: a little lift in the shadows, clean whites, and colour that stays close to the scene.",
+      "descriptionEs": "Luz de día de diario: un poco de aire en las sombras, blancos limpios y color cercano a la escena.",
+      "edits": {
+        "exposure": 0.12,
+        "contrast": 6,
+        "highlights": -12,
+        "shadows": 18,
+        "whites": 4,
+        "blacks": -4,
+        "temperature": 8,
+        "tint": 2,
+        "vibrance": 8,
+        "saturation": 2
+      }
+    },
+    {
+      "id": "kitchen-light",
+      "name": "Kitchen Light",
+      "nameEs": "Luz de cocina",
+      "description": "Indoor tungsten pulled toward neutral, with soft contrast for rooms and tables.",
+      "descriptionEs": "Tungsteno de interior llevado a neutro, con contraste suave para habitaciones y mesas.",
+      "edits": {
+        "exposure": 0.06,
+        "contrast": 4,
+        "highlights": -8,
+        "shadows": 14,
+        "temperature": -18,
+        "tint": 6,
+        "vibrance": 4,
+        "saturation": -2,
+        "hsl": {
+          "oranges": { "hue": 0, "saturation": -8, "luminance": 4 },
+          "yellows": { "hue": 4, "saturation": -10, "luminance": 2 }
+        }
+      }
+    },
+    {
+      "id": "overcast-street",
+      "name": "Overcast Street",
+      "nameEs": "Calle nublada",
+      "description": "Cool grey daylight with muted colour, for streets, rain and cloudy afternoons.",
+      "descriptionEs": "Luz gris y fría, con color contenido, para calles, lluvia y tardes nubladas.",
+      "edits": {
+        "exposure": 0.04,
+        "contrast": 8,
+        "highlights": -16,
+        "shadows": 10,
+        "whites": -6,
+        "blacks": 6,
+        "temperature": -12,
+        "tint": -2,
+        "vibrance": -4,
+        "saturation": -10,
+        "colorGrading": {
+          "shadows": { "hue": 210, "saturation": 8, "luminance": 0 },
+          "midtones": { "hue": 200, "saturation": 4, "luminance": 0 },
+          "highlights": { "hue": 40, "saturation": 6, "luminance": 0 }
+        }
+      }
+    },
+    {
+      "id": "evening-window",
+      "name": "Evening Window",
+      "nameEs": "Ventana al atardecer",
+      "description": "Warm last light through a window: gentle contrast, held highlights, and a quiet falloff.",
+      "descriptionEs": "Última luz cálida por una ventana: contraste suave, luces contenidas y una caída quieta.",
+      "edits": {
+        "exposure": -0.04,
+        "contrast": 10,
+        "highlights": -22,
+        "shadows": 12,
+        "whites": -8,
+        "blacks": 8,
+        "temperature": 22,
+        "tint": 4,
+        "vibrance": 6,
+        "saturation": -4,
+        "toneCurve": { "points": [{ "x": 0, "y": 0.04 }, { "x": 0.28, "y": 0.26 }, { "x": 0.62, "y": 0.64 }, { "x": 1, "y": 0.97 }] }
+      }
+    }
+  ]
+}

@@ -35,6 +35,7 @@ import {
 } from '../hooks/useStudio'
 import { StudioExportBar } from './CollageExportControls'
 import { useEditorLang } from '../hooks/useEditorLang'
+import { loadLogoSettings } from '../lib/logoStore'
 import type { FilmstripFilter } from '../hooks/useEditorSession'
 import { ColorSwatches, ExportStatus, FormatSwitch, PhotoTray } from './StudioShared'
 
@@ -597,7 +598,12 @@ export function CarouselStudio({ photos, doc, onChange, onFormatChange, onOpen, 
     trackToolUsed('carousel')
     const photoCount = new Set(current.frames.map((frame) => frame.photoId)).size
     void run(async (onProgress) => {
-      const blobs = await renderCarousel({ doc: current, getPhoto: createExportLoader(photoById), onProgress })
+      const blobs = await renderCarousel({
+        doc: current,
+        getPhoto: createExportLoader(photoById),
+        onProgress,
+        logo: loadLogoSettings(),
+      })
       if (blobs.length > 0) trackCarouselExported(blobs.length, photoCount, 'jpeg')
       return blobs.map((blob, i) => new File([blob], slideFileName('carousel', i, blobs.length), { type: 'image/jpeg' }))
     })

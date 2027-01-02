@@ -119,6 +119,7 @@ async function renderFrame(photo: PhotoSession): Promise<Blob> {
       upscale: 1,
       denoise: 0,
       watermark: { ...DEFAULT_EXPORT_OPTIONS.watermark, enabled: false },
+      logo: { ...DEFAULT_EXPORT_OPTIONS.logo, enabled: false },
     },
     photo.name,
   )

@@ -1212,6 +1212,93 @@ export function applyEditsToImageData(
   }
 }
 
+/**
+ * Bake the global colour and tone of `edits` into a 3D LUT.
+ * Shadows and highlights use each sample's own luminance, because a LUT
+ * cannot see neighbouring pixels. Local masks, retouch and detail stay out.
+ */
+export function bakeGlobalLookLut(edits: EditParams, size = 33): { size: number; data: number[] } {
+  const n = Math.max(2, Math.min(64, Math.round(size)))
+  const setup = developSetup(edits, false)
+  const { encode } = setup
+  const contrast = edits.contrast / 100
+  const whites = edits.whites / 100
+  const blacks = edits.blacks / 100
+  const colorGrid =
+    edits.saturation !== 0 ||
+    edits.vibrance !== 0 ||
+    !isNeutralHsl(edits.hsl) ||
+    !isNeutralColorGrading(edits.colorGrading)
+      ? buildColorGrid(edits.saturation / 100, edits.vibrance / 100, edits.hsl, edits.colorGrading)
+      : null
+  const toneTable =
+    contrast !== 0 || whites !== 0 || blacks !== 0 ? buildBasicToneTable(contrast, whites, blacks) : null
+  const curve = edits.toneCurve
+  const curveTable = isIdentityCurve(curve.points) ? null : buildToneCurveLut(curve)
+  const channelTables = CURVE_CHANNELS.map((channel) => {
+    const points = curve[channel]
+    return points && !isIdentityCurve(points) ? buildToneCurveLut({ points }) : null
+  })
+  const [redTable, greenTable, blueTable] = channelTables
+  const gainTable =
+    edits.shadows !== 0 || edits.highlights !== 0
+      ? buildLocalToneGainTable(edits.shadows / 100, edits.highlights / 100)
+      : null
+  const data: number[] = []
+  const pixel = new Uint8ClampedArray(4)
+  const lin = new Float32Array(3)
+  const max = n - 1
+  for (let b = 0; b < n; b++) {
+    for (let g = 0; g < n; g++) {
+      for (let r = 0; r < n; r++) {
+        pixel[0] = Math.round((r / max) * 255)
+        pixel[1] = Math.round((g / max) * 255)
+        pixel[2] = Math.round((b / max) * 255)
+        pixel[3] = 255
+        const toLinear = makeToLinear(setup, pixel, undefined, lin)
+        toLinear(0)
+        let rr = lin[0]!
+        let gg = lin[1]!
+        let bb = lin[2]!
+        if (gainTable) {
+          const own = encode(LUMA_R * rr + LUMA_G * gg + LUMA_B * bb)
+          const gain = sampleTable(gainTable, clamp01(own))
+          rr *= gain
+          gg *= gain
+          bb *= gain
+        }
+        rr = encode(rr)
+        gg = encode(gg)
+        bb = encode(bb)
+        if (toneTable) {
+          rr = sampleTable(toneTable, rr)
+          gg = sampleTable(toneTable, gg)
+          bb = sampleTable(toneTable, bb)
+        }
+        rr = clamp01(rr)
+        gg = clamp01(gg)
+        bb = clamp01(bb)
+        if (colorGrid) {
+          sampleColorGrid(colorGrid, rr, gg, bb, lin)
+          rr = lin[0]!
+          gg = lin[1]!
+          bb = lin[2]!
+        }
+        if (curveTable) {
+          rr = sampleTable(curveTable, rr)
+          gg = sampleTable(curveTable, gg)
+          bb = sampleTable(curveTable, bb)
+        }
+        if (redTable) rr = sampleTable(redTable, rr)
+        if (greenTable) gg = sampleTable(greenTable, gg)
+        if (blueTable) bb = sampleTable(blueTable, bb)
+        data.push(clamp01(rr), clamp01(gg), clamp01(bb))
+      }
+    }
+  }
+  return { size: n, data }
+}
+
 // ——— Detail & effects ————————————————————————————————————————————————————
 //
 // Texture, clarity, dehaze, sharpening, noise reduction, vignette and grain

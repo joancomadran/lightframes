@@ -175,6 +175,20 @@ export function initCreatorCheckout(source: CreatorSource = creatorSourceFromLoc
     renderState(root)
     listenForCheckoutActivation(() => renderState(root))
 
+    const discount = new URLSearchParams(window.location.search).get('discount_code')?.trim() ?? ''
+    if (/^[A-Za-z0-9]{3,256}$/.test(discount)) {
+      for (const link of root.querySelectorAll('[data-polar-checkout]')) {
+        if (!(link instanceof HTMLAnchorElement)) continue
+        try {
+          const href = new URL(link.href)
+          href.searchParams.set('discount_code', discount)
+          link.href = href.toString()
+        } catch {
+          // Keep the original checkout link.
+        }
+      }
+    }
+
     const keyToggle = root.querySelector('[data-creator-have-key]')
     const activatePanel = root.querySelector('[data-creator-activate]')
     const keyInput = root.querySelector('[data-creator-key]')

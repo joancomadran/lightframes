@@ -4,14 +4,14 @@ slug: privacy
 title: "Privacy policy"
 description: "How Lightframes handles your data: photos are edited locally in your browser and never uploaded. What the hosting, fonts and AI downloads involve."
 h1: "Privacy policy"
-updated: 2026-12-23
+updated: 2027-01-02
 schemaType: WebPage
 ---
 
 ## In short
 
 - **Your photos never leave your device.** Lightframes opens, decodes and edits images inside your browser (WebAssembly and Web Workers). Nothing is uploaded to us or to anyone else, and we cannot see your photos or your edits.
-- There is **no account and no login**. The free editor does not ask for an email. If you buy Creator, Polar takes the payment and we use the email from that purchase to send your license key, as described below.
+- There is **no account and no login**. The free editor does not ask for an email. If you choose the optional welcome signup, we store the email you give in Resend to send the welcome pack, a Creator discount and news when new packs ship. You can unsubscribe anytime. If you buy Creator, Polar takes the payment and we use the email from that purchase to send your license key, as described below.
 - **Object removal and AI noise reduction** download their AI models from Hugging Face the first time you use them; your photos never leave your device. That download shows Hugging Face your IP address, as any download does. Background removal, subject masks, upscaling and the 3D photo effect download their models from lightframes.si, not from another host.
 - Like any website, visiting Lightframes sends some technical data (mainly your IP address) to the hosting provider. Page visits are counted with Vercel Web Analytics, which does not use cookies and does not receive your photos. This policy explains each case.
 
@@ -90,6 +90,17 @@ Lightframes Creator is an optional one-time purchase of 29 EUR. Payment is handl
 - **Deletion:** send a direct message on X to [@dev_coma](https://x.com/dev_coma), or reply to the license email.
 
 If you joined the earlier Creator waitlist, we may still hold the email you gave us until you ask us to delete it.
+
+### 6. Optional welcome emails
+
+You can leave an email to receive a free welcome pack, a 5 € Creator discount and a note when new packs ship. This is optional.
+
+- **What:** the email address you type, and the fact that you agreed to these messages. We do not receive your photos, edits or EXIF. Photos still never leave your device.
+- **Why:** to send the welcome pack key, the discount code, two short follow-up emails, and news when new packs ship.
+- **Who:** Resend, acting as processor. The address is stored in Resend, in the Lightframes welcome segment.
+- **Legal basis:** your consent (art. 6(1)(a) GDPR). The form asks for that consent with a checkbox.
+- **How long:** until you unsubscribe or ask us to delete the address.
+- **Unsubscribe:** every welcome email has an unsubscribe link. You can also send a direct message on X to [@dev_coma](https://x.com/dev_coma).
 
 ## Donations and external sites
 

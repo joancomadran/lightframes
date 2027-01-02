@@ -8,6 +8,7 @@ import {
   trackWhyAnswered,
 } from './analytics'
 import { noteCoffeeTipExport } from './coffeeTip'
+import { noteWelcomeCaptureExport } from './welcomeCapture'
 import { noteSuccessfulExport, type KeyValueStore } from './starNudge'
 
 /**
@@ -171,6 +172,11 @@ export function noteExportDone(store: KeyValueStore | null = browserStore(), now
     noteCoffeeTipExport({ surveyShown: ask, starShown, installShown: false }, store, now.getTime())
   } catch {
     // The coffee tip is optional. A failure here must not undo the export.
+  }
+  try {
+    noteWelcomeCaptureExport({ surveyShown: ask, starShown, installShown: false }, store, now.getTime())
+  } catch {
+    // The welcome card is optional. A failure here must not undo the export.
   }
   if (!ask) return false
   trackSurveyShown()

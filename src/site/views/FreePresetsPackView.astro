@@ -225,6 +225,43 @@ const crumbs = [
       )
     }
 
+    <section class="section-block pack-welcome" aria-labelledby="welcome-title">
+      <h2 id="welcome-title">{lang === 'es' ? 'Pack de bienvenida' : 'Welcome pack'}</h2>
+      <p>
+        {lang === 'es'
+          ? 'Recibe un pack de bienvenida gratis, 5 € de descuento en Creator y aviso de nuevos packs'
+          : 'Get a free welcome pack, 5 € off Creator, and news when new packs ship'}
+      </p>
+      <form
+        class="pack-welcome__form"
+        data-welcome-form
+        data-lang={lang}
+        data-msg-consent={lang === 'es' ? 'Marca la casilla de consentimiento para continuar.' : 'Please tick the consent box to continue.'}
+        data-msg-failed={lang === 'es' ? 'No se ha podido completar el alta. Prueba de nuevo en un momento.' : 'Could not sign up just now. Try again in a moment.'}
+      >
+        <label>
+          {lang === 'es' ? 'Correo' : 'Email'}
+          <input type="email" name="email" autocomplete="email" required data-welcome-email />
+        </label>
+        <input type="text" name="company_website" tabindex="-1" autocomplete="off" aria-hidden="true" data-welcome-trap class="pack-welcome__trap" />
+        <label class="pack-welcome__consent">
+          <input type="checkbox" data-welcome-consent />
+          <span>
+            {lang === 'es' ? 'Acepto recibir estos correos. Puedo darme de baja cuando quiera.' : 'I agree to receive these emails. I can unsubscribe anytime.'}
+            {' '}
+            <a href={lang === 'es' ? '/es/privacidad' : '/privacy'}>{lang === 'es' ? 'Política de privacidad' : 'Privacy policy'}</a>
+          </span>
+        </label>
+        <p class="pack-welcome__error" data-welcome-error hidden role="alert"></p>
+        <button class="button button--primary" type="submit">{lang === 'es' ? 'Enviar el pack' : 'Send the pack'}</button>
+      </form>
+      <p class="pack-welcome__done" data-welcome-done hidden role="status">
+        {lang === 'es'
+          ? 'Pack de bienvenida desbloqueado. Los cuatro looks están en el editor, y también te hemos enviado la clave por correo.'
+          : 'Welcome pack unlocked. The four looks are in the editor, and we also emailed your key.'}
+      </p>
+    </section>
+
     <section class="section-block pack-faq" aria-labelledby="faq-title">
       <h2 id="faq-title">{t.tool.faq}</h2>
       <FaqList items={c.faq} openFirst />
@@ -248,6 +285,8 @@ const crumbs = [
 
   <script>
     import { trackFreePackDownload } from '../../lib/analytics'
+    import { bindWelcomeSignup } from '../../site/welcomeSignup'
+    bindWelcomeSignup()
 
     document.querySelectorAll('[data-pack-download]').forEach((el) => {
       el.addEventListener('click', () => {
@@ -536,6 +575,63 @@ const crumbs = [
     .pack-film__grid {
       grid-template-columns: repeat(6, minmax(0, 1fr));
     }
+  }
+
+  .pack-welcome {
+    max-width: 36rem;
+  }
+  .pack-welcome p {
+    color: var(--text-muted);
+  }
+  .pack-welcome__form {
+    display: grid;
+    gap: 0.85rem;
+    margin-top: 1rem;
+  }
+  .pack-welcome__form[hidden],
+  .pack-welcome__done[hidden],
+  .pack-welcome__error[hidden] {
+    display: none;
+  }
+  .pack-welcome__form label {
+    display: grid;
+    gap: 0.35rem;
+    font-size: 0.95rem;
+  }
+  .pack-welcome__form input[type='email'] {
+    width: 100%;
+    min-height: 2.75rem;
+    padding: 0.55rem 0.75rem;
+    border: 1px solid var(--line-strong);
+    border-radius: var(--radius);
+    background: var(--bg-panel);
+    color: var(--text);
+    font: inherit;
+  }
+  .pack-welcome__form input[type='email']:focus {
+    outline: 2px solid var(--accent);
+    outline-offset: 1px;
+    border-color: transparent;
+  }
+  .pack-welcome__consent {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: 0.55rem;
+    align-items: start;
+  }
+  .pack-welcome__trap {
+    position: absolute;
+    left: -9999px;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+  }
+  .pack-welcome__error {
+    margin: 0;
+    color: #f0a0a0;
+  }
+  .pack-welcome__done {
+    margin-top: 0.85rem;
   }
 
   .pack-faq {

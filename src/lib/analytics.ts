@@ -498,7 +498,7 @@ export function trackExportFailed(format: string, reason: ExportFailReason): voi
   emit('export_failed', { format, reason })
 }
 
-export function trackPresetApplied(kind: 'builtin' | 'saved' | 'imported' | 'free_pack' | 'film_pack'): void {
+export function trackPresetApplied(kind: 'builtin' | 'saved' | 'imported' | 'free_pack' | 'film_pack' | 'welcome_pack'): void {
   emit('preset_applied', { kind })
 }
 
@@ -656,6 +656,8 @@ export type ProUnlockSource =
   | 'collageLayout'
   | 'film_pack'
   | 'film_pack_panel'
+  | 'export_lut'
+  | 'logo_watermark'
 
 export function trackProUnlockClicked(source: ProUnlockSource): void {
   emit('pro_unlock_clicked', { source, ...visitProp() })

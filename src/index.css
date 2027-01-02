@@ -4326,6 +4326,78 @@ select.field option {
   border-top: 1px solid var(--line);
 }
 
+.look-export {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+  margin: 0.35rem 0 0.7rem;
+  padding: 0.65rem 0.7rem 0.75rem;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--bg-elevated);
+}
+
+.look-export--locked {
+  border-color: transparent;
+  background:
+    linear-gradient(160deg, rgba(200, 245, 96, 0.06), rgba(245, 211, 107, 0.04)) padding-box,
+    linear-gradient(var(--bg-elevated), var(--bg-elevated)) padding-box,
+    linear-gradient(140deg, rgba(200, 245, 96, 0.55), rgba(245, 211, 107, 0.55)) border-box;
+}
+
+.look-export__head {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  font-weight: 700;
+}
+
+.look-export__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+
+.logo-watermark__row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+
+.logo-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 2rem);
+  gap: 0.28rem;
+  width: max-content;
+}
+
+.logo-grid__btn {
+  width: 2rem;
+  height: 2rem;
+  border: 1px solid var(--line-strong);
+  border-radius: 5px;
+  background:
+    radial-gradient(circle at center, var(--text-muted) 0 2px, transparent 2.5px),
+    var(--bg-panel);
+  cursor: pointer;
+}
+
+.logo-grid__btn--active {
+  border-color: var(--accent);
+  box-shadow: inset 0 0 0 1px var(--accent);
+  background:
+    radial-gradient(circle at center, var(--accent) 0 2.5px, transparent 3px),
+    rgba(200, 245, 96, 0.1);
+}
+
+.logo-watermark__preview {
+  width: 100%;
+  max-height: 180px;
+  object-fit: contain;
+  border-radius: 6px;
+  background: #000;
+}
+
 .studio-export {
   display: flex;
   flex-direction: column;
@@ -4560,8 +4632,10 @@ kbd {
   .field,
   .field--sm,
   .preset-save__input,
+  .welcome-capture__label input[type='email'],
   input[type='text'],
   input[type='number'],
+  input[type='email'],
   select {
     font-size: 16px;
   }
@@ -9485,6 +9559,80 @@ kbd {
   left: 0.75rem;
   bottom: 0.75rem;
   align-items: flex-start;
+}
+
+.welcome-capture {
+  left: 0.75rem;
+  bottom: 0.75rem;
+  align-items: flex-start;
+  max-width: 22rem;
+}
+
+.welcome-capture__form {
+  display: grid;
+  gap: 0.55rem;
+  margin-top: 0.45rem;
+}
+
+.welcome-capture__label,
+.welcome-capture__consent {
+  display: grid;
+  gap: 0.25rem;
+  font-size: 0.85rem;
+}
+
+.welcome-capture__label input[type='email'] {
+  width: 100%;
+  min-height: 2.35rem;
+  padding: 0.45rem 0.65rem;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius);
+  background: var(--bg-elevated);
+  color: var(--text);
+  font: inherit;
+  font-size: 0.9rem;
+}
+
+.welcome-capture__label input[type='email']:focus {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+  border-color: transparent;
+}
+
+.welcome-capture__consent {
+  grid-template-columns: auto 1fr;
+  align-items: start;
+  gap: 0.45rem;
+}
+
+.welcome-capture__trap,
+.pack-welcome__trap {
+  position: absolute;
+  left: -9999px;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+}
+
+.welcome-capture__error,
+.pack-welcome__error {
+  margin: 0;
+  color: var(--danger, #c45);
+  font-size: 0.85rem;
+}
+
+.pack-welcome__form {
+  display: grid;
+  gap: 0.75rem;
+  max-width: 28rem;
+  margin-top: 1rem;
+}
+
+.pack-welcome__consent {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 0.5rem;
+  align-items: start;
 }
 
 .coffee-tip__icon {

@@ -1,4 +1,7 @@
 import { uid } from '../lib/uid'
+import { DEFAULT_LOGO_WATERMARK, type LogoWatermark } from '../lib/logoWatermark'
+
+export type { LogoWatermark }
 
 export type HslChannel =
   | 'reds'
@@ -402,6 +405,8 @@ export type ExportOptions = {
   /** When set, output is exactly this size (fit + pad); `maxEdge` is ignored. */
   frame: ExportFrame | null
   watermark: Watermark
+  /** Creator logo stamp. Free exports ignore it. */
+  logo: LogoWatermark
   /** `{name}` is replaced with the source basename. */
   filenamePattern: string
   /** AI upscaling (Real-ESRGAN): 1 = off. Capped by the export size and 8192 px. */
@@ -427,6 +432,7 @@ export const DEFAULT_EXPORT_OPTIONS: ExportOptions = {
   upscale: 1,
   denoise: 0,
   watermark: DEFAULT_WATERMARK,
+  logo: DEFAULT_LOGO_WATERMARK,
   filenamePattern: '{name}-edited',
   metadata: 'noLocation',
 }
