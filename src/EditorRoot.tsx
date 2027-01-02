@@ -2,6 +2,7 @@ import { StrictMode, useEffect } from 'react'
 import { Analytics } from '@vercel/analytics/react'
 import App from './App'
 import { trackEditorOpened } from './lib/analytics'
+import { listenForCheckoutActivation } from './lib/checkoutActivate'
 import { recordReturningVisit } from './lib/returningVisit'
 import './index.css'
 
@@ -14,6 +15,7 @@ export default function EditorRoot() {
   useEffect(() => {
     trackEditorOpened()
     recordReturningVisit()
+    listenForCheckoutActivation()
   }, [])
 
   return (

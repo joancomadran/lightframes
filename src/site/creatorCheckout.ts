@@ -1,4 +1,5 @@
 import { creatorSource, trackCreatorCtaClick, trackCreatorView, trackProActivated, type CreatorSource } from '../lib/analytics'
+import { listenForCheckoutActivation } from '../lib/checkoutActivate'
 import { activatePro, isPro, subscribePro } from '../lib/pro'
 
 const EMBED_SRC = 'https://cdn.jsdelivr.net/npm/@polar-sh/checkout@0.6.2/dist/embed.global.js'
@@ -172,6 +173,7 @@ export function initCreatorCheckout(source: CreatorSource = creatorSourceFromLoc
 
     subscribePro(() => renderState(root))
     renderState(root)
+    listenForCheckoutActivation(() => renderState(root))
 
     const keyToggle = root.querySelector('[data-creator-have-key]')
     const activatePanel = root.querySelector('[data-creator-activate]')

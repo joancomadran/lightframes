@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { usePresetThumbnails, type ThumbGeometry } from '../hooks/usePresetThumbnails'
 import { useEditorLang } from '../hooks/useEditorLang'
-import { useFilmPack } from '../hooks/useFilmPack'
+import { openFilmPackDialog, useFilmPack } from '../hooks/useFilmPack'
 import { trackFreePackDownload } from '../lib/analytics'
 import { BUILTIN_PRESETS, isBuiltinPreset } from '../lib/builtinPresets'
 import { downloadBlob } from '../lib/files'
@@ -176,7 +176,7 @@ export function PresetsPanel({
     showIntensity: !phone,
   }
   const stripRef = useRef<HTMLDivElement>(null)
-  const filmTitle = owned ? tx.filmPackIncluded : tx.filmPack
+  const filmTitle = tx.filmPack
 
   useEffect(() => {
     if (!phone) return
@@ -296,34 +296,46 @@ export function PresetsPanel({
       {intensitySlider(FREE_PACK_PRESETS.map((preset) => preset.id))}
       </Section>
 
-      <Section id="film" label={tabs.film} dot={Boolean(selected && isFilmPackPreset(selected.id))}>
-      <div className="preset-section">
-        <div className="preset-section__head">
-          <h4 className="preset-section__title">{filmTitle}</h4>
-          <span className="field-row__count">{FILM_PACK_PRESETS.length}</span>
+      <Section id="film" label={tabs.film} dot={Boolean(selected && isFilmPackPreset(selected.id))} creator>
+      <div className="preset-section preset-section--film">
+        <div className="preset-film">
+        <div className="preset-film__head">
+          <span className="creator-promo__tag">✦ {filmTitle}</span>
+          {owned ? (
+            <span className="preset-film__included">{tx.filmPackIncluded}</span>
+          ) : (
+            <span className="field-row__count">{FILM_PACK_PRESETS.length}</span>
+          )}
         </div>
-        <div className="preset-pack">
-          <p className="preset-pack__text">{owned ? tx.filmPackOwned : tx.filmPackText}</p>
-          {owned && (
-            <div className="preset-pack__actions">
-              <button
-                type="button"
-                className="btn btn--sm preset-pack__download"
-                disabled={zipping}
-                onClick={() => void downloadFilmPack()}
-              >
-                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-                  <path
-                    d="M12 4v11m0 0-4.5-4.5M12 15l4.5-4.5M5 20h14"
-                    stroke="currentColor"
-                    strokeWidth="2"
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                  />
-                </svg>
-                {tx.downloadFilmZip}
+        <p className="preset-pack__text">{owned ? tx.filmPackOwned : tx.filmPackText}</p>
+        <div className="preset-pack__actions">
+          {owned ? (
+            <button
+              type="button"
+              className="btn btn--sm preset-pack__download"
+              disabled={zipping}
+              onClick={() => void downloadFilmPack()}
+            >
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                <path
+                  d="M12 4v11m0 0-4.5-4.5M12 15l4.5-4.5M5 20h14"
+                  stroke="currentColor"
+                  strokeWidth="2"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                />
+              </svg>
+              {tx.downloadFilmZip}
+            </button>
+          ) : (
+            <>
+              <button type="button" className="btn btn--accent btn--sm preset-film__buy" onClick={() => openFilmPackDialog('film_pack')}>
+                {tx.buyFilmPack}
               </button>
-            </div>
+              <button type="button" className="preset-pack__more" onClick={() => openFilmPackDialog('film_pack', true)}>
+                {tx.haveFilmKey}
+              </button>
+            </>
           )}
         </div>
         {FILM_PACK_GROUPS.map((group) => {
@@ -356,6 +368,7 @@ export function PresetsPanel({
             </div>
           )
         })}
+        </div>
       </div>
       {intensitySlider(FILM_PACK_PRESETS.map((preset) => preset.id))}
       </Section>

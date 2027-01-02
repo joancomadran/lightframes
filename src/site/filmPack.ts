@@ -10,6 +10,7 @@ export const FILM_PACK_PRODUCT_ID = ''
 /**
  * Hosted Polar checkout for the Film Pack.
  * TODO: paste the Polar checkout link here after the product is created.
+ * Set the success URL to include checkout_id={CHECKOUT_ID} so this browser can unlock.
  * Until then the editor offer still shows the price and key entry.
  */
 export const FILM_PACK_CHECKOUT_URL = ''

@@ -34,10 +34,10 @@ export function FilmPackDialog({ onUnlocked, onDismissLocked }: FilmPackDialogPr
 
   useEffect(
     () =>
-      subscribeFilmPackDialogOpen(() => {
+      subscribeFilmPackDialogOpen((open) => {
         setKey('')
         setState('idle')
-        setKeyOpen(false)
+        setKeyOpen(Boolean(open.keyEntry))
         setCheckout('loading')
         setOpen(true)
       }),
@@ -120,6 +120,7 @@ export function FilmPackDialog({ onUnlocked, onDismissLocked }: FilmPackDialogPr
             <div className="creator-offer__price">
               <p className="creator-offer__amount">{text.price}</p>
               <p className="creator-offer__term">{text.term}</p>
+              <p className="creator-offer__term">{text.unlocks}</p>
             </div>
             <div className="creator-offer__actions">
               {packUrl ? (

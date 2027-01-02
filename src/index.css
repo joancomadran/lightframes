@@ -1750,6 +1750,50 @@ a.github-star {
   margin-top: 0.7rem;
 }
 
+/* Same frame as the Creator card: gradient border, fill and glow. No new colours. */
+.preset-film {
+  padding: 0.7rem 0.7rem 0.55rem;
+  border: 1px solid transparent;
+  border-radius: var(--radius);
+  background:
+    linear-gradient(160deg, #1c2414, #141a12 70%) padding-box,
+    linear-gradient(135deg, #c8f560, #f5d36b 45%, rgba(143, 211, 255, 0.6) 80%, rgba(196, 181, 253, 0.7)) border-box;
+  box-shadow:
+    0 0 16px -4px rgba(200, 245, 96, 0.35),
+    0 0 28px -10px rgba(245, 211, 107, 0.35);
+}
+
+.preset-film__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  margin-bottom: 0.45rem;
+}
+
+.preset-film__included {
+  color: #f5d36b;
+  font-size: 0.72rem;
+  font-weight: 700;
+}
+
+.preset-film .preset-pack__text {
+  margin-bottom: 0.55rem;
+}
+
+.preset-film .preset-pack__actions {
+  margin-bottom: 0.35rem;
+}
+
+.preset-film__buy {
+  background: var(--accent);
+  color: var(--accent-ink);
+}
+
+.preset-film .preset-pack__more {
+  color: var(--text);
+}
+
 .film-pack-offer__badge {
   align-self: flex-start;
   padding: 0.18rem 0.5rem;
@@ -6708,6 +6752,14 @@ kbd {
 
   .sheet-section .preset-pack {
     margin-bottom: 0.6rem;
+  }
+
+  .sheet-section .preset-section--film {
+    margin-top: 0.15rem;
+  }
+
+  .sheet-section .preset-film {
+    margin-bottom: 0.45rem;
   }
 
   .sheet-section > .preset-save {
